@@ -501,6 +501,8 @@ namespace FootballLegacy.Simulation
             return cross * cross < 300L * 300 * square;
         }
 
+        private readonly BallPhysics.Segment[] ballPath = new BallPhysics.Segment[BallPhysics.MaxSegments];
+
         private void AdvanceBall()
         {
             if (caught && owner >= 0)
@@ -510,7 +512,7 @@ namespace FootballLegacy.Simulation
             }
             Ball.Age++;
             int fromX = Ball.X, fromY = Ball.Y, fromZ = Ball.Z;
-            var exit = BallPhysics.Step(Ball, setup.Surface, out int remaining);
+            var exit = BallPhysics.Step(Ball, setup.Surface, ballPath, out int count);
             if (owner >= 0 && MatchMath.Distance(Ball.X, Ball.Y, Players[owner]) > 1450) owner = -1;
             if (owner < 0 && Ball.Z < 3350)
             {
@@ -518,7 +520,7 @@ namespace FootballLegacy.Simulation
                 if (gk.Active && (gk.Index != Ball.LastTouch || Ball.Age >= 5) && InBox(team, Ball.X, Ball.Y) &&
                     Math.Abs(gk.X - Ball.X) < 2500 && Math.Abs(gk.Y - Ball.Y) < 4500)
                 {
-                    var save = Keeping.TrySave(gk, Ball, PenaltyInFlight(), random, remaining);
+                    var save = Keeping.TrySave(gk, Ball, PenaltyInFlight(), random, ballPath.AsSpan(0, count));
                     if (save != SaveResult.Miss)
                     {
                         if (Ball.Action == Shoot) Log(gk, EventKind.Save, true);

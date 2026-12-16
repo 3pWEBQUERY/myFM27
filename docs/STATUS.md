@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die [Korrektur 4I](Abnahme-E1/Runde-7/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4J liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -516,6 +516,27 @@ Total tests: 953
 
 In Szene 15 verliert der Angreifer bei 3/84 statt 82/87 anfänglichen Dribblings den Ball ohne Gegnernähe. In der Liga nehmen die Distanzschüsse nach Dribblings von 2 730 auf 4 078 zu. 894 Tore, 47,67 % Strafraumschüsse, 29,97 % aufs Tor. Sechs Team-Saisons überschreiten die 15-%-Grenze, maximal 25 %. Die [23 Tore](Abnahme-E1/Runde-7/Tore-4I.md) sind in ME-82 nachspielbar. Fehler bei Abprallern und bei der Einschätzung zurückfallender Verfolger sind in 4I noch offen.
 
+### Korrektur 4J · Verfolger, Flugbahn und gehaltene Elfmeter
+
+- **ME-10, ME-12.** Ein vorwärts dribbelnder Spieler schätzt für das Weiterlaufen ein, ob ein bekannter Gegner hinter ihm zurückfällt. Ausserhalb von 1,75 m begrenzen Reaktionszeit und verbleibende Vorausschau die Hochrechnung. Bei einem aufschliessenden Gegner, unmittelbarer Reichweite oder unbekannter Position entsteht kein Vorteil. Die Schussbewertung bleibt gleich.
+- **ME-30, ME-31, ME-41.** Die Torwartprüfung durchläuft die Teilstrecken in zeitlicher Reihenfolge. Für die Fanghöhe und den Zeitpunkt zählen Ort und Geschwindigkeit vor dem jeweiligen Aufprall, Luftwiderstand und Effet. Die erste erfolgreiche Parade beendet den Flug. Ein Fehlschlag erhält die berechnete Endlage. Zweimal 10 000 isolierte Schritte über fünf Situationen mit je 8 000 Paraden ergaben denselben Prüfwert und jeweils null zusätzlich zugeteilte Bytes auf dem ausführenden Thread.
+- **ME-50, ME-52.** Im Elfmeterschiessen beendet ein gefangener Ball den Versuch in Fanghöhe. Eine Abwehr mit Abpraller bleibt im Spiel.
+- **ME-04, ME-81.** Zwölf neue Testfälle. Zunächst scheiterten sechs von zehn und anschliessend beide ergänzenden Tests. Danach bestanden 23/23 gezielte Tests. In der vollständigen Vorprüfung wich ausschliesslich die bisherige Verlaufsreferenz ab. Die Voll- und Schnellberechnung für Teams 1 und 2 lieferten bei Startwert 42 dieselben 31 703 Ereignisse.
+- Die regulären Szenenreihen ab 42 und die Zusatzreihen ab 2242 bestanden mit je 100 bzw. 500 Versuchen alle 30 Vorgaben. Bei einer gesonderten Betrachtung der ersten 100 Versuche ab 2242 lag Szene 9 mit 2/100 unter der Mindestquote von 3 %. Das war schon bei 4I der Fall. Die 500er-Reihe enthält diese 100 Versuche und erreicht 25/500. Die Unity-CLI fand bei 233 Dateien keine Fehler oder Warnungen. Editorprüfung auf dem Mac ausstehend.
+
+Ausgabe von `bash scripts/test.sh` unter Linux
+
+```text
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+Partie 42 · 111760 Schritte · 31703 Ereignisse · 3:1 · 3C11A0C94A8FBECD55DD60817ED323A4A1D957C2C3EB77958AE08684716E2684
+Test Run Successful.
+Total tests: 965
+     Passed: 965
+ Total time: 1.1153 Minutes
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -523,7 +544,7 @@ In Szene 15 verliert der Angreifer bei 3/84 statt 82/87 anfänglichen Dribblings
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 60/73 Kriterien in 4I | Ballverluste nach Annahme, Tormuster, Tor- und Eckenzahl, Ergebnisquoten, Strafraumabschlüsse, Strafstösse, vollständiger Lauf, menschliche Sichtprüfung und Nachweise auf dem Mac |
+| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4J läuft | Ballverluste nach Annahme, Tormuster, Tor- und Eckenzahl, Ergebnisquoten, Strafraumabschlüsse, Strafstösse, vollständiger Lauf, menschliche Sichtprüfung und Nachweise auf dem Mac |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

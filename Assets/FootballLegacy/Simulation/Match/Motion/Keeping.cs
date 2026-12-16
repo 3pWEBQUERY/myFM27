@@ -91,14 +91,35 @@ namespace FootballLegacy.Simulation
             keeper.TargetY = y;
         }
 
+        // Direkte Laborprobe mit einem einzelnen, vollständig durchlaufenen Abschnitt.
+        internal static SaveResult TrySave(MatchPlayer keeper, MatchBall ball, bool penalty, SimulationRandom rng) =>
+            TrySegment(keeper, ball, penalty, rng, BallPhysics.Tick, 0);
+
         internal static SaveResult TrySave(MatchPlayer keeper, MatchBall ball, bool penalty, SimulationRandom rng,
-            int remaining = 0)
+            ReadOnlySpan<BallPhysics.Segment> path)
+        {
+            // Die Geschwindigkeit nach dem Abprall gilt erst ab dem Kontakt.
+            // Eine erfolgreiche Parade beendet den Flug sofort. Ohne Parade
+            // bleibt das Ergebnis der Ballphysik einschliesslich Reibung erhalten.
+            var end = new BallPhysics.Segment(ball, 0, 0);
+            foreach (var segment in path)
+            {
+                segment.Apply(ball);
+                var save = TrySegment(keeper, ball, penalty, rng, segment.Duration, segment.Remaining);
+                if (save != SaveResult.Miss) return save;
+            }
+            end.Apply(ball);
+            return SaveResult.Miss;
+        }
+
+        private static SaveResult TrySegment(MatchPlayer keeper, MatchBall ball, bool penalty,
+            SimulationRandom rng, int duration, int remaining)
         {
             // Nächster Kontakt auf dem letzten Bewegungsabschnitt, auch wenn
             // ein schneller Schuss die Ebene des Torhüters schon gekreuzt hat.
             int dx = ball.X - keeper.X, dy = ball.Y - keeper.Y;
             int speed2 = ball.VX * ball.VX + ball.VY * ball.VY;
-            long travelled = (long)speed2 * (BallPhysics.Tick - remaining) / BallPhysics.Tick;
+            long travelled = (long)speed2 * duration / BallPhysics.Tick;
             long projection = Math.Clamp((long)dx * ball.VX + (long)dy * ball.VY, 0, travelled);
             int divisor = Math.Max(1, speed2);
             dx -= (int)(ball.VX * projection / divisor);

@@ -168,6 +168,33 @@ namespace FootballLegacy.Simulation.Tests
         }
 
         [Test]
+        public void CatchingAPenaltyAboveGroundEndsTheKickImmediately()
+        {
+            var game = Game();
+            game.BeginShootout();
+            game.Step();
+            var ball = game.Ball;
+            var keeper = game.Players[11 * (1 - ball.LastTouch / 11)];
+            keeper.Boost(PlayerAttribute.Handling, 20 - keeper.Skill(PlayerAttribute.Handling));
+            keeper.Fatigue = 0;
+            ball.X = keeper.X - 300;
+            ball.Y = keeper.Y;
+            ball.Z = 850;
+            ball.VX = 500;
+            ball.VY = ball.Spin = 0;
+            ball.VZ = 12;
+            game.Step();
+            Assert.That(ball.LastTouch, Is.EqualTo(keeper.Index));
+            Assert.That(ball.VX, Is.Zero);
+            Assert.That(ball.Z, Is.EqualTo(850));
+            Assert.That(Kicks(game), Has.Length.EqualTo(1));
+            Assert.That(Kicks(game)[0].Success, Is.False);
+            game.Step();
+            Assert.That(game.Ball.X, Is.InRange(94000, 97000));
+            Assert.That(Kicks(game), Has.Length.EqualTo(1));
+        }
+
+        [Test]
         public void KeeperCanInterceptAShotThatWouldCrossInTheSameTick()
         {
             var game = Game();

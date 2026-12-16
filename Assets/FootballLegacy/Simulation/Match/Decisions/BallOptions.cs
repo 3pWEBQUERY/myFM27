@@ -30,7 +30,7 @@ namespace FootballLegacy.Simulation
 
             int depth = Depth(p, p.X), wide = Math.Abs(p.Y - Centre);
             int distanceToGoal = MatchMath.Length(Length - depth, p.Y - Centre);
-            int pressure = Pressure(p);
+            var (pressure, runPressure) = Pressure(p, tick);
             // Die Mannschaft gibt das Risiko vor. Erst in der Schlussphase
             // nimmt ein Spieler bei Rückstand zusätzlich einen schwierigeren
             // Abschluss in Kauf. Ein freier Abschluss aus kurzer Distanz
@@ -80,7 +80,7 @@ namespace FootballLegacy.Simulation
             int obstruction = LaneRisk(p, carryX, carryY);
             int space = p.Keeper || depth < Halfway || depth > 89500 ? 0 : Math.Max(0, 12 - obstruction - pressure);
             int carry = 44 + (p.Skill(Flair) + control) / 2 + role.Carry + risk / 2 + space
-                - pressure - (plan.Tempo - 50) / 5 - obstruction / 2;
+                - runPressure - (plan.Tempo - 50) / 5 - obstruction / 2;
             Offer(Dribble, carry, carryX, carryY);
             int delay = 36 + (plan.TimeWasting - plan.Tempo) / 4 - pressure * 2 - urgency;
             if (depth > 70000 && (turn > 10 || lane > 25))
@@ -216,17 +216,32 @@ namespace FootballLegacy.Simulation
         private static int Threat(int depth, int wide) =>
             depth / 1250 + Math.Max(0, depth - 73000) / 1900 - wide / 2250 - AngleCost(depth, wide) / 3;
 
-        private static int Pressure(MatchPlayer p)
+        private static (int Now, int Running) Pressure(MatchPlayer p, int tick)
         {
             int first = (1 - p.Side) * 11;
-            int closest = 7000;
+            int closest = 7000, running = 7000;
+            bool forward = p.Vision.BallAction == Dribble && p.Direction * p.VX > 0;
+            int foresight = 3 + p.Skill(Anticipation);
             for (int i = first; i < first + 11; i++)
             {
                 ref var opponent = ref p.Vision.Contacts[i];
-                if (opponent.Known)
-                    closest = Math.Min(closest, MatchMath.Length(opponent.X - p.X, opponent.Y - p.Y));
+                if (!opponent.Known) continue;
+                int dx = opponent.X - p.X, dy = opponent.Y - p.Y;
+                int gap = MatchMath.Length(dx, dy);
+                closest = Math.Min(closest, gap);
+                // Nur beim Weiterlaufen kann der Spieler einen bereits
+                // zurückfallenden Verfolger bis zum nächsten Blick abschütteln.
+                // In Zweikampfreichweite zählt immer der aktuelle Abstand.
+                int steps = Math.Min(p.Reaction, foresight - (tick - opponent.SeenAt));
+                if (forward && steps > 0 && gap > 1750 && dx * p.VX + dy * p.VY < 0)
+                {
+                    int vx = opponent.VX - p.VX, vy = opponent.VY - p.VY;
+                    if (dx * vx + dy * vy > 0)
+                        gap = MatchMath.Length(dx + steps * vx, dy + steps * vy);
+                }
+                running = Math.Min(running, gap);
             }
-            return (7000 - closest) / 250;
+            return ((7000 - closest) / 250, (7000 - running) / 250);
         }
 
         private static int AerialRisk(MatchPlayer p, int x, int y, bool cross)

@@ -9,14 +9,36 @@ namespace FootballLegacy.Simulation
         private const int Length = 105000, Width = 68000, Radius = 110;
         // Pfosten und Latte haben 120 mm Durchmesser. Angegeben sind die Achsen.
         private const int NearPost = 30280, FarPost = 37720, Bar = 2500, FrameRadius = Radius + 60;
-        internal const int Tick = 65536;
+        internal const int Tick = 65536, MaxSegments = 5;
+
+        // Endpunkt und Geschwindigkeit vor dem nächsten Aufprall.
+        internal readonly struct Segment
+        {
+            private readonly int x, y, z, vx, vy, vz;
+            internal readonly int Duration, Remaining;
+
+            internal Segment(MatchBall ball, int duration, int remaining)
+            {
+                x = ball.X; y = ball.Y; z = ball.Z;
+                vx = ball.VX; vy = ball.VY; vz = ball.VZ;
+                Duration = duration; Remaining = remaining;
+            }
+
+            internal void Apply(MatchBall ball)
+            {
+                ball.X = x; ball.Y = y; ball.Z = z;
+                ball.VX = vx; ball.VY = vy; ball.VZ = vz;
+            }
+        }
 
         // Ein Schritt dauert 50 ms. Bei einem Aufprall bleibt der Rest des Schritts erhalten.
-        internal static BallExit Step(MatchBall ball, PitchSurface surface) => Step(ball, surface, out _);
+        internal static BallExit Step(MatchBall ball, PitchSurface surface) =>
+            Step(ball, surface, default, out _);
 
-        internal static BallExit Step(MatchBall ball, PitchSurface surface, out int remaining)
+        internal static BallExit Step(MatchBall ball, PitchSurface surface, Span<Segment> path, out int count)
         {
-            remaining = Tick;
+            count = 0;
+            int remaining = Tick;
             if (ball.X < -Radius) return BallExit.LeftEnd;
             if (ball.X > Length + Radius) return BallExit.RightEnd;
             if (ball.Y < -Radius || ball.Y > Width + Radius) return BallExit.Touchline;
@@ -25,7 +47,7 @@ namespace FootballLegacy.Simulation
             if (ball.Z == Radius && ball.VZ < 0) Bounce(ball, surface);
             // 9,81 m/s² entsprechen rund 25 mm pro Schritt im Quadrat.
             if (ball.Z > Radius || ball.VZ > 0) ball.VZ -= 12;
-            for (int contact = 0; contact < 5 && remaining > 0; contact++)
+            for (int contact = 0; contact < MaxSegments && remaining > 0; contact++)
             {
                 var hit = new Hit { Time = remaining };
                 int x = ball.X + Travel(ball.VX, remaining);
@@ -43,6 +65,10 @@ namespace FootballLegacy.Simulation
                 ball.Y += Travel(ball.VY, hit.Time);
                 ball.Z += Travel(ball.VZ, hit.Time);
                 remaining -= hit.Time;
+                // Die Parade liegt auf der soeben durchlaufenen Flugbahn.
+                // Aufprall, Luftwiderstand und Effet ändern erst den folgenden Weg.
+                if (!path.IsEmpty)
+                    path[count++] = new Segment(ball, hit.Time, remaining);
                 if (hit.Exit != BallExit.None)
                 {
                     if (hit.Exit == BallExit.Touchline || Math.Abs(ball.Y - Width / 2) >= 3660 || ball.Z >= 2440)
