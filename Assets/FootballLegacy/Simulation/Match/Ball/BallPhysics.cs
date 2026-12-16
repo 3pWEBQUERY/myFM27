@@ -9,6 +9,7 @@ namespace FootballLegacy.Simulation
         private const int Length = 105000, Width = 68000, Radius = 110;
         // Pfosten und Latte haben 120 mm Durchmesser. Angegeben sind die Achsen.
         private const int NearPost = 30280, FarPost = 37720, Bar = 2500, FrameRadius = Radius + 60;
+        private const int GravityBefore = 12, GravityAfter = 13;
         internal const int Tick = 65536, MaxSegments = 5;
 
         // Endpunkt und Geschwindigkeit vor dem nächsten Aufprall.
@@ -46,7 +47,7 @@ namespace FootballLegacy.Simulation
             ball.Z = Math.Max(ball.Z, Radius);
             if (ball.Z == Radius && ball.VZ < 0) Bounce(ball, surface);
             // 9,81 m/s² entsprechen rund 25 mm pro Schritt im Quadrat.
-            if (ball.Z > Radius || ball.VZ > 0) ball.VZ -= 12;
+            if (ball.Z > Radius || ball.VZ > 0) ball.VZ -= GravityBefore;
             for (int contact = 0; contact < MaxSegments && remaining > 0; contact++)
             {
                 var hit = new Hit { Time = remaining };
@@ -80,7 +81,7 @@ namespace FootballLegacy.Simulation
             }
 
             ApplyResistanceAndSpin(ball, surface);
-            if (ball.Z > Radius || ball.VZ > 0) ball.VZ -= 13;
+            if (ball.Z > Radius || ball.VZ > 0) ball.VZ -= GravityAfter;
             return BallExit.None;
         }
 
@@ -95,12 +96,42 @@ namespace FootballLegacy.Simulation
             ball.VY = ball.VY * slide / 100;
         }
 
+        private static int AirDrag(int speed, int vertical) =>
+            Math.Min(900, (vertical == 0 ? speed : MatchMath.Length(speed, vertical)) / 70);
+
+        // Der Vollspann soll vor der Ausführungsstreuung die anvisierte
+        // Höhe erreichen. Flug ohne Kontakte mit derselben Schwerkraft und
+        // demselben Widerstand wie beim tatsächlichen Ball vorrechnen.
+        internal static int InstepLift(int distance, int speed, int rise, int lift)
+        {
+            if (distance <= 0) throw new ArgumentOutOfRangeException(nameof(distance));
+            if (speed <= 0) throw new ArgumentOutOfRangeException(nameof(speed));
+            for (int pass = 0; pass < 2; pass++)
+            {
+                int x = distance, vx = speed, z = 0, vz = lift;
+                while (x > vx)
+                {
+                    vz -= GravityBefore;
+                    z += vz;
+                    x -= vx;
+                    int drag = AirDrag(vx, vz);
+                    vx -= vx * drag / 1000;
+                    vz -= vz * drag / 1000 + GravityAfter;
+                }
+                z += (vz - GravityBefore) * x / vx;
+                // Der Widerstand bremst beide Achsen. Die nötige
+                // Steigungsänderung ist näherungsweise der Höhenfehler
+                // geteilt durch die Entfernung. Einmal nachführen.
+                lift += (int)((long)(rise - z) * speed / distance);
+            }
+            return lift;
+        }
+
         private static void ApplyResistanceAndSpin(MatchBall ball, PitchSurface surface)
         {
             int speed = MatchMath.Length(ball.VX, ball.VY);
-            int airSpeed = ball.VZ == 0 ? speed : MatchMath.Length(speed, ball.VZ);
             // Luftwiderstand proportional zum Quadrat der Geschwindigkeit.
-            int drag = Math.Min(900, airSpeed / 70);
+            int drag = AirDrag(speed, ball.VZ);
             ball.VZ -= drag * ball.VZ / 1000;
             int spin = ball.Spin;
             ball.Spin -= Math.Sign(spin);

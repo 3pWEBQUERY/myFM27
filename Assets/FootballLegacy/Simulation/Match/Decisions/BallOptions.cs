@@ -78,7 +78,15 @@ namespace FootballLegacy.Simulation
             // Das eigene Können aus der Distanz beeinflusst schon die
             // Auswahl der Aktion. Im Nahbereich bleibt es ohne Bedeutung.
             if (distanceToGoal > 18000 && !p.Keeper)
+            {
                 shooting += Math.Clamp(p.Skill(LongShots) - 8, -5, 7) - Math.Min(4, wide / 3200);
+                // Beim Schulterblick kennt der Spieler die Position des Tors,
+                // kann aber keinen der beiden Schusswege neu überprüfen.
+                // Bei spätem Rückstand nimmt er dieses Risiko in Kauf.
+                if (urgency == 0 && !PitchVision.Visible(p, goal, Centre + corner) &&
+                    !PitchVision.Visible(p, goal, Centre - corner))
+                    shooting -= noise;
+            }
             Offer(Shoot, shooting, goal, Centre + corner);
 
             // Der Zielkorridor des Dribblings wird vom Tor und dem nächsten
@@ -88,12 +96,13 @@ namespace FootballLegacy.Simulation
             int carryX = Depth(p, Math.Min(Length - 1300, depth + 6400));
             int control = p.Skill(p.Keeper ? Footwork : Dribbling);
             int obstruction = LaneRisk(p, carryX, carryY);
-            int space = p.Keeper || depth < Halfway || depth > 89500 ? 0 : Math.Max(0, 12 - obstruction - pressure);
-            int carry = 44 + (p.Skill(Flair) + control) / 2 + role.Carry + risk / 2 + space
-                - runPressure - (plan.Tempo - 50) / 5 - obstruction / 2;
+            int gainOnRun = 0;
             if (!p.Keeper && depth > 73000 && distanceToGoal > 18000 &&
                 p.Vision.BallAction == Dribble && p.Direction * p.VX > 0)
-                carry += ApproachGain(p, tick, distanceToGoal, ownThreat);
+                gainOnRun = ApproachGain(p, tick, distanceToGoal, ownThreat, ref obstruction);
+            int space = p.Keeper || depth < Halfway || depth > 89500 ? 0 : Math.Max(0, 12 - obstruction - pressure);
+            int carry = 44 + (p.Skill(Flair) + control) / 2 + role.Carry + risk / 2 + space
+                - runPressure - (plan.Tempo - 50) / 5 - obstruction / 2 + gainOnRun;
             Offer(Dribble, carry, carryX, carryY);
             int delay = 36 + (plan.TimeWasting - plan.Tempo) / 4 - pressure * 2 - urgency;
             if (depth > 70000 && (turn > 10 || lane > 25))
@@ -230,7 +239,7 @@ namespace FootballLegacy.Simulation
 
         // Vor einem Distanzschuss auch den Raumgewinn im eigenen Lauf
         // prüfen. Wie beim Zuspiel zählt die Änderung der Torgefahr.
-        private static int ApproachGain(MatchPlayer p, int tick, int distance, int currentThreat)
+        private static int ApproachGain(MatchPlayer p, int tick, int distance, int currentThreat, ref int obstruction)
         {
             int horizon = 3 + p.Skill(Anticipation);
             int steps = Math.Min(p.Reaction, horizon);
@@ -239,7 +248,11 @@ namespace FootballLegacy.Simulation
             if (depth > Length || wide > Centre || !PitchVision.Visible(p, x, y) ||
                 MatchMath.Length(Length - depth, wide) >= distance) return 0;
             int gain = Threat(depth, wide) - currentThreat;
-            if (gain <= 0) return 0;
+            // Beim weiteren Lauf ist nur der Abschnitt bis zur nächsten
+            // Entscheidung verbindlich. Den Abstand zum Gegenspieler am
+            // selben Zeitpunkt messen, auch wenn er vor uns zurückweicht.
+            long nearest = 4500L * 4500;
+            bool contested = false;
 
             // Eine kreuzende Bewegung kann den Lauf schon vor der nächsten
             // Entscheidung stoppen. Alte Sichtungen nur bis zum Ende der
@@ -250,15 +263,21 @@ namespace FootballLegacy.Simulation
                 if (!opponent.Known) continue;
                 int remaining = Math.Max(0, horizon - (tick - opponent.SeenAt));
                 int dx = opponent.X - p.X, dy = opponent.Y - p.Y;
+                bool aheadOrLevel = dx * p.VX + dy * p.VY >= 0;
                 for (int t = 0; t <= steps; t++)
                 {
                     int lead = Math.Min(remaining, t);
                     int rx = dx + lead * opponent.VX - t * p.VX;
                     int ry = dy + lead * opponent.VY - t * p.VY;
-                    if ((long)rx * rx + (long)ry * ry <= 1750L * 1750) return 0;
+                    long gap = (long)rx * rx + (long)ry * ry;
+                    if (gap <= 1750L * 1750) contested = true;
+                    // Verfolger im Rücken sind bereits im Laufdruck enthalten.
+                    if (aheadOrLevel && gap < nearest) nearest = gap;
                 }
             }
-            return gain;
+            int risk = (4500 - (int)Math.Sqrt(nearest)) / 120;
+            obstruction = contested ? Math.Max(obstruction, risk) : risk;
+            return contested ? 0 : Math.Max(0, gain);
         }
 
         private static (int Now, int Running) Pressure(MatchPlayer p, int tick)

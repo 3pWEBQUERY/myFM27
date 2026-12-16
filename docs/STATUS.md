@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die [Korrektur 4L](Abnahme-E1/Runde-10/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4M liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -600,6 +600,28 @@ Die Heimsiegquote steigt von 35,10 auf 41,16 %, die Zahl der Tore sinkt von 991 
 
 **Separater Versuch zur 26-Meter-Grenze verworfen.** Vier neue Fälle reproduzierten den Temposprung. Die erste Änderung verletzte zwei bestehende Deckungstests. Die auf Angreifer beschränkte Variante bestand 193/193 gezielte Tests, 1 067/1 067 Tests der separaten Projektkopie und 30/30 Szenen. Sie reduzierte den Median der Tempodifferenz von 267 auf 0 mm je Schritt. Bei unveränderten 396 Ligapaarungen fielen jedoch 859 statt 924 Tore. Zehn statt fünf Team-Saisons lagen über 15 %. [Befund und Vergleich](Abnahme-E1/Runde-10/README.md) dokumentieren die Gründe gegen die Übernahme. Nächster Prüfpunkt ist die Wahl von Distanzschüssen trotz erreichbarer besserer Abschlussorte.
 
+### Korrektur 4M · Dribbling, Torsicht, Vollspann und Vorteil
+
+- **ME-03, ME-10 bis ME-13, ME-22.** Vor Distanzschüssen prüft der Ballführende den kürzesten zeitgleichen Abstand zu beobachteten Gegenspielern bis zur nächsten Entscheidung. Seitlich kreuzende Gegner auf gleicher Höhe zählen mit. In Zweikampfnähe entfällt der Bonus für Raumgewinn. Die Berechnung bleibt auf die bekannte Bewegung und die Vorausschau des Spielers beschränkt.
+- **ME-10, ME-12, ME-13.** Liegen beide Schussziele beim Schulterblick ausser Sicht, sinkt die Bewertung des Distanzschusses um eine Spanne der bestehenden Bewertungsunsicherheit. Bei spätem Rückstand nimmt der Spieler das Risiko in Kauf. Das ist eine Modellentscheidung ohne zusätzlichen Zufallszug.
+- **ME-14, ME-30, ME-32.** Für den Vollspann aus dem Spiel berücksichtigt die Höhenberechnung vor der Ausführungsstreuung die Schwerkraft und den Luftwiderstand in zwei Durchgängen. Bei 29 geraden Probeschüssen zwischen 14 und 28 m sank der Median des absoluten Höhenfehlers von 412 auf 21 mm. Das ist ein isolierter Flugtest.
+- **ME-24, ME-26, ME-52.** Beim Halten zählt der Ort des festgehaltenen Spielers. Geht der Ball sofort ins Aus und erhält der Gegner die Spielfortsetzung, zählt der bis zum Aus gewonnene Raum für die Vorteilsregel. Ein Abschluss oder eine erkämpfte Ecke bleiben bestehen.
+- **ME-04, ME-81.** 68 neue Testfälle. In den Einzelversuchen scheiterten anfangs sechs von zwölf Laufprüfungen, vier von acht Sichtprüfungen, sechs von sechs Schussprüfungen und 16 von 20 Prüfungen zu Halten und Vorteil. Acht von zwölf weiteren Grenzfällen deckten Fehler bei gleicher Höhe und beim Ausball auf. Abschliessend 561/561 gezielte Tests bestanden. Nur die bisherige Verlaufsreferenz wich im ersten Gesamtlauf des endgültigen Codes ab. Zwei unabhängige Aufrufe bestätigten den neuen Verlauf.
+- Alle 30 Szenen bestanden ab 42 mit je 100 und ab 2242 mit je 500 Versuchen. Auch die ersten 100 ab 2242 bestanden, bei Szene 9 genau an der Untergrenze von 3/100. Die Unity-CLI prüfte 233 Dateien ohne Warnung oder Fehler. Die Messung auf dem Mac bleibt offen.
+
+Ausgabe von `bash scripts/test.sh` unter Linux
+
+```text
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+Partie 42 · 110840 Schritte · 32685 Ereignisse · 2:0 · 5179B7324A48FAEC2A061352B3532477B11967D4A69E2B6920CCAA95D16B0475
+Test Run Successful.
+Total tests: 1131
+     Passed: 1131
+ Total time: 35.7058 Seconds
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -607,7 +629,7 @@ Die Heimsiegquote steigt von 35,10 auf 41,16 %, die Zahl der Tore sinkt von 991 
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 61/73 Kriterien in 4L | Laufentscheidungen bei Flanken, Torverteilung, Chancenqualität, Heimsiege, Stärkekurve, Disziplin, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
+| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4M läuft | Laufentscheidungen bei Flanken, Torverteilung, Chancenqualität, Heimsiege, Stärkekurve, Disziplin, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

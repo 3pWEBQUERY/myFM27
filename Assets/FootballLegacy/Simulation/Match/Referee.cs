@@ -102,8 +102,10 @@ namespace FootballLegacy.Simulation
         internal void Foul(MatchPlayer offender, MatchPlayer victim, DuelResult kind, bool hands)
         {
             int side = 1 - offender.Side;
-            // Bei Handspiel zählt der Ort des Ballkontakts, auch über der Strafraumlinie.
-            int x = hands ? Ball.X : offender.X, y = hands ? Ball.Y : offender.Y;
+            // Beim Halten liegt der Kontakt am festgehaltenen Gegner,
+            // beim Handspiel am Ball. Die Strafraumlinie zählt zum Strafraum.
+            var contact = kind == DuelResult.TacticalFoul ? victim : offender;
+            int x = hands ? Ball.X : contact.X, y = hands ? Ball.Y : contact.Y;
             bool penalty = InBox(side, x, y);
             if (hands && offender.Keeper && penalty) return;
             bool denied = !hands && Depth(side, x) > 78500 && Math.Abs(y - 34000) < 11000 &&
@@ -147,10 +149,14 @@ namespace FootballLegacy.Simulation
         }
 
         private void RecallAdvantage() => Stop(advantageSide, Restart.DirectFreeKick, advantageX, advantageY);
+        // Der Ball kann die Grenze für den Raumgewinn im selben
+        // Schritt wie die Auslinie überschreiten.
+        private bool AdvantagePending => Tick < advantageUntil && shotIndex < 0 &&
+            (Ball.X - advantageX) * Direction(advantageSide) <= 5000;
+
         private bool PlayAdvantage()
         {
-            if (Tick >= advantageUntil || (Ball.X - advantageX) * Direction(advantageSide) > 5000 || shotIndex >= 0)
-                advantageUntil = 0;
+            if (!AdvantagePending) advantageUntil = 0;
             else if (team != advantageSide) { RecallAdvantage(); return false; }
             return true;
         }

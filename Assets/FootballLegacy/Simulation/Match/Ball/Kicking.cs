@@ -88,6 +88,10 @@ namespace FootballLegacy.Simulation
                 spread = spread * 9 / 10;
             }
             int flight = FlightSteps(distance, speed);
+            int rise = 1180 - ball.Z;
+            int shotLift = 13 * flight + rise / flight;
+            if (shot == ShotKind.Power && restart == Restart.None)
+                shotLift = BallPhysics.InstepLift(distance, speed, rise, shotLift);
 
             // Unabhängige Streuung von Richtung und Schärfe in Promille.
             int angle = spread * rng.NextInt(-1000, 1001) / 1000;
@@ -129,7 +133,9 @@ namespace FootballLegacy.Simulation
                 ball.VX = speed * aimX / 1000;
                 ball.VY = speed * aimY / 1000;
             }
-            ball.VZ = headedClearance ? Math.Clamp(220 + vertical / 3, 110, 350) : Loft(ball.Z, action, shot, restart, primary, flight, speed, vertical);
+            ball.VZ = shot != ShotKind.None ? Math.Clamp(shotLift + vertical * speed / 1000, -440, 610)
+                : headedClearance ? Math.Clamp(220 + vertical / 3, 110, 350)
+                : Loft(ball.Z, action, restart, primary, flight, vertical);
             if (restart == Restart.DirectFreeKick && shot != ShotKind.None)
             {
                 // Hoher Bogen über die Mauer. Die zusätzliche Flugzeit
@@ -288,13 +294,11 @@ namespace FootballLegacy.Simulation
             };
         }
 
-        private static int Loft(int z, MatchAction action, ShotKind shot, Restart restart,
-            PlayerAttribute primary, int flight, int speed, int vertical)
+        private static int Loft(int z, MatchAction action, Restart restart,
+            PlayerAttribute primary, int flight, int vertical)
         {
             // Aus z(t) = z(0) + v*t - g*t²/2, mit g ≈ 25 mm/Schritt².
             int lift = 13 * flight;
-            if (shot != ShotKind.None)
-                return Math.Clamp(lift + (1180 - z) / flight + vertical * speed / 1000, -440, 610);
             if (restart == Restart.ThrowIn || primary == Throwing)
                 return Math.Clamp(lift + (600 - z) / flight + vertical / 2, 50, 500);
             if (restart == Restart.GoalKick || action == Clear)

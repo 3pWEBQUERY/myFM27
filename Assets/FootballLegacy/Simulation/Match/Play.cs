@@ -643,15 +643,22 @@ namespace FootballLegacy.Simulation
         private void Out(BallExit exit)
         {
             int last = Ball.LastTouch / 11;
+            bool goal = exit == BallExit.RightGoal || exit == BallExit.LeftGoal;
+            if (goal && lastRestart is Restart.IndirectFreeKick or Restart.ThrowIn or Restart.DropBall && lastRelease == Ball.LastTouch)
+                goal = false;
+            // Bei einem sofortigen Ausball für den Gegner ist der Vorteil
+            // verloren. Ein eigener Abschluss hat ihn bereits aufgebraucht.
+            if (!goal && AdvantagePending && last == advantageSide)
+            {
+                RecallAdvantage();
+                return;
+            }
             if (exit == BallExit.Touchline)
             {
                 Stop(1 - last, Restart.ThrowIn, Math.Clamp(Ball.X, 0, 105000), Ball.Y < 0 ? 0 : 68000);
                 return;
             }
             int attack = (Ball.X > 52500) == (Direction(0) > 0) ? 0 : 1;
-            bool goal = exit == BallExit.RightGoal || exit == BallExit.LeftGoal;
-            if (goal && lastRestart is Restart.IndirectFreeKick or Restart.ThrowIn or Restart.DropBall && lastRelease == Ball.LastTouch)
-                goal = false;
             if (goal)
             {
                 if (advantageUntil > Tick && advantageSide != attack) { RecallAdvantage(); return; }
