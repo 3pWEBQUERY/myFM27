@@ -2,6 +2,7 @@
     "name": "FootballLegacy.Tests",
     "rootNamespace": "FootballLegacy.Tests",
     "references": [
+        "FootballLegacy.Client",
         "FootballLegacy.Simulation",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",

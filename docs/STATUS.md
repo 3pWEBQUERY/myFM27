@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 2 «Simulationskern» wird geprüft.** Die eigenständige Simulation besteht alle 132 .NET-Tests unter Linux. Die Unity-Integration auf dem Mac steht aus. Paket 3 hat nicht begonnen.
+**Paket 2 «Simulationskern» wird geprüft.** Die Simulation und der asynchrone Weltstart bestehen alle 135 .NET-Tests unter Linux. Die Unity-Integration auf dem Mac steht aus. Paket 3 hat nicht begonnen.
 
 ## Erledigt
 
@@ -94,7 +94,7 @@ Die Artefakte liegen auf dem Mac des Projektinhabers und bleiben aus Git ausgesc
 
 **WELT-01 bis WELT-05, WELT-13 und WELT-15.** Die [Weltdaten](../Assets/StreamingAssets/FootballLegacy/World.txt) legen die acht Länder mit zwei Ligen und einem Pokal fest. SplitMix64 arbeitet mit ganzzahligen Schritten. Die Standardwelt nutzt den Startwert `0x464c2d45312d3031`. Eine neue Welt erhält genau einen externen 64-Bit-Startwert. Beide speichern Startart, Startwert und aktuellen Generatorzustand. Die Personen- und Vereinskennnummern der Kader sind bei 25 000, 80 000 und 200 000 Personen gleich. Die zusätzlichen Personen kommen erst nach allen Kadern hinzu.
 
-**Umsetzung von F4.** Die konkreten Ligagrössen, der Spielbeginn am 1. Juli 2026, die Verteilung des freien Personenpools sowie die Startwerte für Vereine und Verträge sind konfigurierbare bzw. technische Modellentscheide. Die Werte beschreiben eine erfundene Welt. In der mittleren Standardwelt spielen 7 200 Profis und 5 760 Reservespieler in Vereinen. 42 091 Spieler sind vereinsfrei. Hinzu kommen 8 916 Trainer, 3 811 Scouts, 2 517 Ärzte, 3 235 Berater, 4 529 Schiedsrichter und 1 941 Journalisten. Jeder Verein hat einen Stab aus acht Personen, ein Stadion, ein wechselseitiges Rivalenpaar und eine gespeicherte Auswahl für das 2D-Wappen und beide Trikots.
+**Umsetzung von F4.** Ligagrössen, Spielbeginn am 1. Juli 2026 und die Berufsanteile im freien Personenpool sind in den Weltdaten einstellbar. Die Anfangsgehälter und Vertragslaufzeiten sind technische Startwerte. Die Werte beschreiben eine erfundene Welt. In der mittleren Standardwelt spielen 7 200 Profis und 5 760 Reservespieler in Vereinen. 42 091 Spieler sind vereinsfrei. Hinzu kommen 8 916 Trainer, 3 811 Scouts, 2 517 Ärzte, 3 235 Berater, 4 529 Schiedsrichter und 1 941 Journalisten. Jeder Verein hat einen Stab aus acht Personen, ein Stadion, einen Rivalen mit wechselseitiger Zuordnung und eine gespeicherte Auswahl für das 2D-Wappen und beide Trikots.
 
 Die Wertepaare geben je Nation die erste und zweite Liga an. Stärke ist der Mittelwert der internen Profistärken (1–200), Finanzkraft ein Index (1–100) und Infrastruktur eine Stufe (1–20). Geprüft sind Streuung, höhere Erstligamittel und Überschneidung der Bereiche in allen acht Nationen der Standardwelt.
 
@@ -115,23 +115,29 @@ Die Wertepaare geben je Nation die erste und zweite Liga an. Stärke ist der Mit
 
 **KTO-06 und Kapitel 24.** Lokale Sicherungen folgen dem Spieltag, dem Wochenwechsel am Montag oder dem Monatswechsel. Die Anzahl der behaltenen Sicherungen wird pro Karriere übergeben. Das Format `FLG1` schützt Header und komprimierte Daten mit SHA-256. Es verwendet DEFLATE und eine temporäre Datei im Zielverzeichnis mit anschliessendem Austausch. Modellversion 2 speichert auch die Karriereeinträge. Ein Test lädt das interne Ausgangsformat 1 ohne Chronik. Weitere Tests prüfen Abbrüche, Beschädigungen, unbekannte Versionen und das erneute Speichern nach 111 zusätzlichen Zufallsziehungen. Die Fortsetzung wird ausserdem mit 1 000 weiteren Namen verglichen. Partien und Saisonfortschritt folgen in Paket 3 und 6. Die Datensätze für Verträge, Transfers, Spiele, Ereignisse, Nachrichten und Trainerprofil enthalten noch keine Abläufe der Vereinsführung.
 
-**Messung unter Linux x86_64.** Originalauszug aus `./scripts/test.sh` mit .NET SDK 8.0.428, Release, `Simulation_net8.0_20261216091019.trx`. Die Zeiten sind Einzelmessungen mit der mittleren Standardwelt. Die Referenzmessung auf dem MacBook Air M1 steht aus.
+**Messung unter Linux x86_64.** Originalauszug aus `./scripts/test.sh` mit .NET SDK 8.0.428, Release, `Simulation_net8.0_20261216091305.trx`. Die Zeiten sind Einzelmessungen mit der mittleren Standardwelt. Die Referenzmessung auf dem MacBook Air M1 steht aus.
 
 ```text
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:01.20
-Standardwelt inkl. Regeln und Prüfung 860 ms, speichern 387 ms, laden inkl. Prüfung 381 ms, roh 8421441 Bytes, komprimiert 3917730 Bytes.
+Time Elapsed 00:00:00.74
+Standardwelt inkl. Regeln und Prüfung 583 ms, speichern 395 ms, laden inkl. Prüfung 383 ms, roh 8421441 Bytes, komprimiert 3917730 Bytes.
 Datenprüfung: 8 Nationen, 288 Vereine, 576 vollständige Kader, 24 gültige Wettbewerbe, 80000 Personen, 17979 Sperreinträge, keine Namen beanstandet.
 SHA-256 Standardwelt 252BCFF20D88CD0F30191FA58BFB21D35287E0335E4AC9A356EA32771C33523E
 
 Test Run Successful.
-Total tests: 132
-     Passed: 132
- Total time: 11.2121 Seconds
+Total tests: 135
+     Passed: 135
+ Total time: 13.4194 Seconds
 ```
+
+**Hintergrundverarbeitung und Mac-Prüfung.** Die [WorldFactory](../Assets/FootballLegacy/Client/WorldFactory.cs) liest die Weltdaten und startet Erzeugung und Laden auf einem Hintergrundthread. Drei .NET-Tests prüfen den externen Startwert samt Reproduktion, den asynchronen Start mit Speichern und Laden sowie den Abbruch vor dem ersten Dateizugriff. Der Git-Hook berücksichtigt auch Änderungen an diesen Quellen und an den Weltdaten.
+
+Die Unity-CLI hat 137 Dateien mit `unity projects verify . --strict --expect-editor 6000.7.0f1 --format json` geprüft. Ergebnis waren null Fehler, null Warnungen und null nicht prüfbare Dateien. Bash und ShellCheck 0.10.0 haben beide Skripte und den Git-Hook geprüft.
+
+**Offen auf dem Mac.** Der Befehl `bash scripts/build-mac.command --test` im [aktuellen Projekt](../README.md) führt den vollständigen .NET-Lauf und sechs Unity-EditMode-Tests aus. Zwei davon sind neu. Sie prüfen den Abbruch sowie die eingebundenen Daten und den Vergleich mit der SHA-256-Prüfsumme der .NET-Standardwelt vor und nach dem Laden. Dieser Modus endet vor dem App-Build. Hier steht kein Unity-Editor zur Verfügung. Für Paket 2 gibt es noch keinen Mac-Testbericht. Die frühere .dmg aus Paket 1 enthält den neuen Kern nicht.
 
 ## Stand der Arbeitspakete
 

@@ -1,0 +1,6 @@
+{
+    "name": "FootballLegacy.Client",
+    "rootNamespace": "FootballLegacy.Client",
+    "references": ["FootballLegacy.Simulation"],
+    "autoReferenced": false
+}

@@ -7,8 +7,8 @@ fail() {
     printf 'Abbruch – %s\n' "$*" >&2
     exit 1
 }
-if [[ $# -gt 1 || ( $# -eq 1 && $1 != --check ) ]]; then
-    fail "Aufruf mit $0 oder $0 --check"
+if [[ $# -gt 1 || ( $# -eq 1 && $1 != --check && $1 != --test ) ]]; then
+    fail "Aufruf mit $0 [--check|--test]"
 fi
 
 [[ $(uname -s) == Darwin ]] || fail 'Für die .app und .dmg wird macOS benötigt.'
@@ -45,7 +45,13 @@ result=$(xmllint --nonet --xpath 'string(/test-run/@result)' "$out/editmode.xml"
 passed=$(xmllint --nonet --xpath 'count(//test-case[@result="Passed"])' "$out/editmode.xml")
 failed=$(xmllint --nonet --xpath 'count(//test-case[@result!="Passed"])' "$out/editmode.xml")
 printf 'Unity EditMode · %s · %s bestanden · %s nicht bestanden\n' "$result" "$passed" "$failed"
-[[ "$result" == Passed && "$passed" -ge 4 && "$failed" -eq 0 ]] || fail 'Unity-Tests unvollständig oder fehlgeschlagen.'
+[[ "$result" == Passed && "$passed" -ge 6 && "$failed" -eq 0 ]] || fail 'Unity-Tests unvollständig oder fehlgeschlagen.'
+
+grep -F 'Standardwelt Unity ·' "$out/editmode.log" || true
+if [[ ${1:-} == --test ]]; then
+    printf 'Tests abgeschlossen · Dauer %s s · Berichte in %s\n' "$SECONDS" "$out"
+    exit 0
+fi
 
 mkdir "$out/player" "$out/image"
 FL_MAC_OUTPUT="$out/player" "$editor" "${unity_args[@]}" -quit \
