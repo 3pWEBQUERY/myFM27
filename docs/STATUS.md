@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die Korrektur 4P liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die [Korrektur 4P](Abnahme-E1/Runde-14/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -715,6 +715,15 @@ Total tests: 1257
  Total time: 51.1518 Seconds
 ```
 
+### Entwicklungsmessung 4P · 16. Dezember 2026
+
+**[4P mit `700fbee`](Abnahme-E1/Runde-14/README.md) bleibt gesperrt.** 62 von 73 Kriterien erfüllt, zehn verfehlt und die Sichtprüfung offen. Gegenüber 4O liegt die Quote der Platzverweise neu im Zielbereich. Dafür liegen 28,28 % Remis und 54,9931 % Schüsse aus dem Strafraum ausserhalb der Grenzen. Im entpackten Projekt bestanden erneut 1 257 von 1 257 Tests in 1,4125 Minuten.
+
+- **Hauptmessung.** 396 Spiele je Modus ab 42 mit identischen Ereignisverläufen und zusätzlicher Nachrechnung jeder Partie. 999 statt 886 Tore, davon 145 statt 95 nach Abschlüssen ausserhalb des Strafraums. 33,47 % der Schüsse gehen aufs Tor. 39 statt 44 Partien bleiben torlos. 27 Taktiken mit je 100 Spielen, 100 Pressingpaare, 51 Attribute und neun Anweisungen bestehen. 500 weitere Spiele zählen nur für die Stärkekurve.
+- **Muster.** [Drei Kopfballtore aus zwei Partien](Abnahme-E1/Runde-14/Tore-4P.md) überschreiten in Serie 2 bei Verein 9 mit 3 von 14 Treffern die Grenze. In allen drei Fällen war der nächste gegnerische Feldspieler über einen Meter vom Ball entfernt. 5 350 Spielerpositionen, 611 Ballschritte und die zehn zugehörigen vollständigen Partien wurden überprüft.
+- **Unabhängige Gegenprobe.** Je Stand und Modus 396 weitere Spiele ab 1042, getrennt ausgewertet. In 4P fallen 1 011 Tore gegenüber 874 in 4O. Sieben statt zwölf Team-Saisons überschreiten 15 %. [Alle 29 Tore dieser Gruppen](Abnahme-E1/Runde-14/Tore-Gegenprobe.md) sind abrufbar. Nur 43 von 70 Strafstössen werden verwandelt. Diese Stichprobe umfasst keine zusätzlichen Nachweise zu Taktik, Stärke oder Sichtprüfung.
+- **Offen.** Alle 200 ausgewählten Zielschritte aus 157 Spielen technisch erreicht. 0 von 200 menschlich beurteilt. Der Lauf über mindestens 10 000 Partien je Modus, der Mac-Vergleich und die Leistungsprüfung bleiben offen. Weitere Spiele können die Überschreitung einer abgeschlossenen Saison nicht aufheben. Kein Wechsel in Paket 5.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -722,7 +731,7 @@ Total tests: 1257
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4P läuft | Treffer, torlose Spiele, Heimsiege, Ecken, Fouls, Platzverweise, Strafstösse, Musterhäufigkeit, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
+| 4 Engine-Abnahme | Gesperrt, 62/73 Kriterien in 4P | Treffer, torlose Spiele, Heimsiege, Remis, Anteil Strafraumschüsse, Ecken, Fouls, Strafstösse, Musterhäufigkeit, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
