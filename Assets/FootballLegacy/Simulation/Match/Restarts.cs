@@ -5,6 +5,7 @@ namespace FootballLegacy.Simulation
     public sealed partial class MatchEngine
     {
         private Restart pending;
+        private int detourUntil;
         private int kickerIndex, wait, stoppage, normalPreparation, preparationAtStart;
 
         private int FindKicker(int side, Restart type, int x, int y)
@@ -37,6 +38,7 @@ namespace FootballLegacy.Simulation
             Ball.X = x; Ball.Y = y; Ball.Z = 110;
             Ball.VX = Ball.VY = Ball.VZ = Ball.Spin = Ball.Age = 0;
             pending = type; stoppage++;
+            detourUntil = 0;
             if (type == Restart.Corner) totals[side].Corners++;
             // Regelmässige Rüstzeit läuft auf der Spieluhr. Nur der wirkliche
             // Zeitverlust darüber hinaus zählt zur Nachspielzeit.
@@ -63,6 +65,23 @@ namespace FootballLegacy.Simulation
             foreach (var p in Players) if (p.Active) Prepare(p, type, x, y);
         }
 
+        // Beim Zurückziehen in die eigene Hälfte dürfen ein Spielmacher
+        // und die Spitze auf derselben Spur nicht denselben Punkt belegen.
+        private int KickOffX(MatchPlayer p, int kickingSide)
+        {
+            int cap = p.Side == kickingSide ? 47500 : 43000;
+            int depth = Depth(p.Side, p.BaseX) * 4 / 5;
+            if (depth >= cap)
+            {
+                foreach (var q in Players)
+                {
+                    if (q.Side != p.Side || !q.Active || Math.Abs(p.BaseY - q.BaseY) >= 600) continue;
+                    if ((q.BaseX - p.BaseX) * p.Direction > 0) cap -= 2400;
+                }
+            }
+            return Depth(p.Side, Math.Min(cap, depth));
+        }
+
         private void Prepare(MatchPlayer p, Restart type, int x, int y)
         {
             int slot = p.Index % 11;
@@ -71,7 +90,7 @@ namespace FootballLegacy.Simulation
             if (p.Index == kickerIndex) { tx = x; ty = y; }
             else if (type == Restart.KickOff)
             {
-                tx = Depth(p.Side, Math.Min(p.Side == team ? 47500 : 43000, depth * 4 / 5)); ty = p.BaseY;
+                tx = KickOffX(p, team); ty = p.BaseY;
             }
             else if (type == Restart.Penalty)
             {
@@ -82,8 +101,12 @@ namespace FootballLegacy.Simulation
             {
                 int lane = (slot - 1) % 5;
                 bool front = p.Side == team ? slot >= 6 : slot <= 5;
-                int d = front ? 97000 - (slot % 3) * 1300 : 55000 + lane * 5500;
-                tx = Depth(team, d + (p.Side == team ? 0 : 1150)); ty = front ? 23000 + lane * 5500 : 4500 + lane * 14000;
+                // Angreifer und Bewacher beziehen dieselbe Spur. Der
+                // Verteidiger steht jeweils zwischen Gegenspieler und Tor.
+                int d = front ? 97000 - (lane % 3) * 1300 : 55000 + lane * 5500;
+                tx = Depth(team, d + (p.Side == team ? 0 : 1150));
+                int width = front ? 23000 + lane * 5500 : 4500 + lane * 14000;
+                ty = y == 0 ? width : MatchMath.WidthMm - width;
             }
             else if (type == Restart.GoalKick || type == Restart.Corner && p.Keeper)
             {
@@ -163,6 +186,38 @@ namespace FootballLegacy.Simulation
             return option;
         }
 
+        // Steht der Schütze unmittelbar vor einem anderen Spieler, läuft
+        // er erst seitlich an diesem vorbei. Er bleibt an Beschleunigung,
+        // Körperkontakt und den tatsächlichen Ort des ruhenden Balls gebunden.
+        private void ApproachRestart(MatchPlayer taker)
+        {
+            if (taker.TargetX != Ball.X || taker.TargetY != Ball.Y)
+            {
+                if (Tick < detourUntil && MatchMath.Distance(taker.TargetX, taker.TargetY, taker) > 240) return;
+                taker.TargetX = Ball.X;
+                taker.TargetY = Ball.Y;
+            }
+            if (Math.Abs(taker.VX) + Math.Abs(taker.VY) > 30) return;
+            int dx = Ball.X - taker.X, dy = Ball.Y - taker.Y;
+            int distance = MatchMath.Length(dx, dy);
+            if (distance <= 680) return;
+            foreach (var q in Players)
+            {
+                if (q == taker || !q.Active || MatchMath.Distance(q.X, q.Y, taker) > 750) continue;
+                int x = q.X - taker.X, y = q.Y - taker.Y;
+                if (x * dx + y * dy <= 0) continue;
+                int cross = dx * y - dy * x;
+                int sign = cross == 0 ? taker.Direction : -Math.Sign(cross);
+                int sx = -dy * 1400 / distance, sy = dx * 1400 / distance;
+                if (taker.X + sign * sx < 0 || taker.X + sign * sx > MatchMath.LengthMm ||
+                    taker.Y + sign * sy < 0 || taker.Y + sign * sy > MatchMath.WidthMm) sign = -sign;
+                detourUntil = Tick + MatchMath.Hertz;
+                taker.TargetX = Math.Clamp(taker.X + sign * sx, 0, MatchMath.LengthMm);
+                taker.TargetY = Math.Clamp(taker.Y + sign * sy, 0, MatchMath.WidthMm);
+                return;
+            }
+        }
+
         private void DeadBall()
         {
             var p = Players[kickerIndex];
@@ -170,6 +225,7 @@ namespace FootballLegacy.Simulation
             bool quick = wait > 0 && wait == normalPreparation && CanRestartEarly();
             if (wait > 0 && !quick || MatchMath.Distance(Ball.X, Ball.Y, p) > 680)
             {
+                ApproachRestart(p);
                 foreach (var q in Players)
                 {
                     if (!q.Active) continue;
@@ -193,6 +249,32 @@ namespace FootballLegacy.Simulation
                 owner = -1; Ball.Z = 1200; Ball.VZ = -20; Ball.Action = MatchAction.Hold;
                 return;
             }
+            if (type == Restart.Corner)
+            {
+                // Der Eckball wird in einen Raum vor dem Tor geschlagen.
+                // Das Vorzeichen des Versatzes folgt der Eckseite.
+                int x = Depth(team, random.NextInt(94700, 100000));
+                int y = 34000 + (Ball.Y == 0 ? 1 : -1) * random.NextInt(-6200, 6201);
+                int dx = x - Ball.X, dy = y - Ball.Y;
+                int distance = MatchMath.Length(dx, dy);
+                p.FacingX = dx * 1000 / distance;
+                p.FacingY = dy * 1000 / distance;
+                // Der vorgesehene Empfänger kann den Ball verfehlen.
+                // ResolveFlight erfasst später den wirklichen Kontakt.
+                p.Receiver = -1;
+                int nearest = int.MaxValue;
+                for (int i = team * 11; i < (team + 1) * 11; i++)
+                {
+                    var mate = Players[i];
+                    if (!mate.Active || mate == p || mate.Keeper) continue;
+                    int gap = MatchMath.Distance(x, y, mate);
+                    if (gap >= nearest) continue;
+                    nearest = gap;
+                    p.Receiver = i;
+                }
+                Send(p, MatchAction.Cross, x, y, type);
+                return;
+            }
             var target = RestartTarget(p, type, quick);
             int tx = target.X, ty = target.Y;
             p.Receiver = target.Index;
@@ -203,11 +285,6 @@ namespace FootballLegacy.Simulation
                 action = MatchAction.Shoot;
                 tx = Depth(team, 105000); ty = 34000 + (random.NextInt(0, 2) == 0 ? -1 : 1) * random.NextInt(1000, 3001);
                 p.Receiver = -1;
-            }
-            if (type == Restart.Corner)
-            {
-                action = MatchAction.Cross;
-                tx = Depth(team, random.NextInt(94700, 100000)); ty = 34000 + random.NextInt(-6200, 6201);
             }
             if (type == Restart.GoalKick) action = MatchAction.Switch;
             if (type == Restart.ThrowIn) Ball.Z = p.Profile.HeightCm * 10 + 200;

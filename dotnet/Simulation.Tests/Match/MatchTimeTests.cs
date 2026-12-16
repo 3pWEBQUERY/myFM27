@@ -36,8 +36,12 @@ namespace FootballLegacy.Simulation.Tests
             var match = Game(91);
             match.Step();
             match.Stop(0, Restart.KickOff, 52500, 34000);
+            // Ein Wechsel dauert 300 Schritte. Damit hängt der Versatz zur
+            // vollen Minute nicht allein von der Anzahl der Tore ab.
+            QueueFieldPlayer(match, 0);
             while (match.Period == 1 && match.Tick < 66000) match.Step();
             int halfStart = match.Tick;
+            Assert.That(match.Events.Any(e => e.Kind == EventKind.Change && e.Success), Is.True);
             Assert.That(match.Period, Is.EqualTo(2));
             Assert.That(halfStart % 1200, Is.Not.Zero);
             foreach (int minute in new[] { 55, 70, 80 })

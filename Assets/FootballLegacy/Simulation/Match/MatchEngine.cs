@@ -110,7 +110,7 @@ namespace FootballLegacy.Simulation
             for (int side = 0; side < 2; side++) SetShape(side);
             foreach (var p in Players)
             {
-                p.X = p.TargetX = Depth(p.Side, Math.Min(p.Side == (Period - 1) % 2 ? 47500 : 43000, Depth(p.Side, p.BaseX) * 4 / 5));
+                p.X = p.TargetX = KickOffX(p, (Period - 1) % 2);
                 p.Y = p.TargetY = p.BaseY;
                 p.FacingX = p.LookX = p.Direction * 1000;
                 p.VX = p.VY = p.FacingY = p.LookY = 0;
