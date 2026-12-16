@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 2 «Simulationskern» ist abgenommen.** Auf dem Mac bestanden alle 141 Tests. Unity und .NET auf dem Mac sowie .NET unter Linux erzeugten dieselbe Standardwelt. Paket 3 wartet auf «weiter».
+**Paket 3 «Match-Engine und Labor» ist in Prüfung.** Der Kandidat bleibt auf dem Zweig `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -14,6 +14,8 @@
 - **F2** ist geklärt. E1 liefert eine interne, unsignierte .dmg ohne Notarisierung. Die automatische lokale Signatur der App durch Unity ist ausdrücklich erlaubt.
 - **F4** ist geklärt. Die mittlere Welt hat 80 000 Personen und je Liga 12–24 Vereine. Jeder Verein hat 25 Profis und 20 Reservespieler. Die Wertebereiche beider Ligastufen überlappen sich. Als Grundlage für die interne Ausschlussliste sind öffentliche Fussballdaten und kuratierte Ergänzungen bestätigt. Nur die Prüfsummen der Sperreinträge kommen ins Spiel.
 - **F12** ist teilweise geklärt. Der Mac des Projektinhabers hat 16 GB RAM. Unity 6000.7.0f1 ist dort einsatzbereit. Die Testumgebung für QS-05 bleibt offen.
+
+- **F3, F5, F6 und F7** sind geklärt. Siehe [Prüfverfahren](MESSPROTOKOLL-E1.md) und [30 Ausgangslagen](SZENEN-E1.md). Auch fremde Partien benötigen den physischen Torlinienübertritt und alle Einzelereignisse.
 
 ## Nachweise aus Schritt 0
 
@@ -160,13 +162,25 @@ Standardwelt Unity · Aufbau 1116 ms · Speichern 401 ms · Laden 592 ms · 3917
 
 **Grenzen des Nachweises.** Der Modus `--test` endet vor dem App-Build. Die .dmg aus Paket 1 bleibt unverändert. Die Messwerte aus dem Unity-Editor gelten für den getesteten Mac mit 16 GB RAM. Der Referenztest auf einem MacBook Air M1 mit 8 GB gemäss QS-05 folgt in Paket 11.
 
+## Paket 3 · Match-Engine und Labor
+
+**Kandidat für ME-01 bis ME-05, ME-07, ME-10 bis ME-16, ME-20 bis ME-22, ME-24 bis ME-27, ME-29 bis ME-33, ME-40 bis ME-42, ME-50, ME-52, ME-63, ME-71 und ME-73.** Der [Kern](../Assets/FootballLegacy/Simulation/Match/) berechnet 22 Spieler und den Ball alle 50 ms in ganzzahligen Millimetern. Jedes Tor setzt den vollständigen Linienübertritt voraus. Die Wirkung der Attribute ist für [Entscheidungen](ATTRIBUTE-ENTSCHEIDUNG.md), [Bewegung](ATTRIBUTE-BEWEGUNG.md) und [Ballabgabe](ATTRIBUTE-BALL.md) dokumentiert. Die Aufzeichnung enthält Startbedingungen und Befehle. Ein Prüflauf vergleicht den wiederhergestellten Verlauf. Der Trainer erteilt seine Anweisungen über dieselben Regeln. QS-09 prüft gleiche Verläufe bis zur ersten Anweisung.
+
+**DAT-01, DAT-02 und SPI-17.** Spielereignisse, Laufwege und Einzelstatistiken einschliesslich Noten sind für beide Modi verfügbar. Die Auswertung umfasst Schussqualität, erwartete Tore, Passlängen, progressive Pässe und hohe Ballgewinne. Sperren liefern die betroffenen Personen-IDs. Saisonübergreifende Daten und die Anwendung von Sperren auf spätere Spieltage folgen im Saisonbetrieb.
+
+**ME-80, ME-81 und ME-83.** Das [Labor](../tools/MatchLab/README.md) misst Partien ohne Anzeige, prüft 30 feste Szenen, vergleicht Builds mit identischen Eingaben und erstellt Berichte in Markdown und JSON. Im Schnelllauf werden Rechenschritte gebündelt. Die Berechnung überspringt keine Physik und keine Ereignisse. Der Geschwindigkeitsgewinn im späteren Hintergrundbetrieb ist noch ungemessen.
+
+Der erste Entwicklungslauf A ergab 24 von 30 Szenen im Zielbereich, 13,33 Tore und 9,67 rote Karten je Partie. Nach Korrekturen an Ballkontakten, Zweikämpfen und Torhüterentscheidungen erreichte der Zwischenstand K alle Szenenkorridore bei je 100 Startwerten. 51 Attributtests mit +5 Punkten und neun Anweisungen zeigten bei je 100 Messpaaren die erwartete Wirkung. Der Linux-Gesamtlauf ergab 469 von 469 Tests in 20,8202 Sekunden. Bei je zwölf Partien ab Startwert 42 waren Voll- und Schnelllauf identisch. 10,75 Tore pro Spiel und 56,63 % Passquote verfehlten die Ziele deutlich.
+
+**Noch offen.** Die statistische Abnahme mit mindestens 10 000 Spielen, die Taktiksuche und 200 menschliche Sichtproben je Build gehören zu Paket 4. Für Paket 3 fehlen die Unity-EditMode-Tests auf dem Mac, der Gerätevergleich QS-02 und die Sichtprüfung des 2D-Debuggers ME-82.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
 | --- | --- | --- |
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
-| 3 Match-Engine und Labor | Wartet auf «weiter» | Vollsimulation, Rechenkern der Schnellsimulation, 30 Szenentests, 2D-Debugger, Geräte- und Build-Vergleich |
+| 3 Match-Engine und Labor | Kandidat in Prüfung | Gerätevergleich, Unity-Tests und Sichtprüfung auf dem Mac |
 | 4 Engine-Abnahme | Offen | Mindestens 10 000 Partien, Vergleich beider Simulationen, alle Grenzwerte und Sichtprüfung von 200 Szenen |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
@@ -180,8 +194,7 @@ Standardwelt Unity · Aufbau 1116 ms · Speichern 401 ms · Laden 592 ms · 3917
 
 Für die weitere Arbeit sind folgende Punkte offen.
 
-- **F3** betrifft die Prüfung der Angriffsmuster je Mannschaft und Saison vor dem Saisonbetrieb in Paket 6.
-- **F5–F11** betreffen Grenzen der E1-Funktionen, Messverfahren, Wettbewerbsregeln, Vereinsführung und Kontodienste. Der [Fragenkatalog](PLAN-E1.md#offene-fragen) nennt die ausstehenden Entscheide.
+- **F8–F11** betreffen Wettbewerbsregeln, Vereinsführung, Oberfläche und Kontodienste. Der [Fragenkatalog](PLAN-E1.md#offene-fragen) nennt die ausstehenden Entscheide.
 - **F12** betrifft die Testumgebung. Der aktuelle Arbeitsbereich läuft unter Linux x86_64 und hat keinen direkten Zugriff auf den vorgesehenen Mac. Die Unity-CLI meldet hier keinen installierten Editor. Das Mac-Werkzeug `hdiutil` fehlt. Für QS-05 fehlt weiterhin das Referenzgerät mit 8 GB RAM.
 
 Das .NET SDK 8.0.428, die NuGet-Testabhängigkeiten, ShellCheck und die Unity-CLI 1.3.0 liegen im ignorierten Verzeichnis `.local-tools/` dieses Arbeitsbereichs. In der Linux-Umgebung wurden keine Konten verwendet, keine kostenpflichtigen Ressourcen angelegt und keine Builds signiert oder veröffentlicht.

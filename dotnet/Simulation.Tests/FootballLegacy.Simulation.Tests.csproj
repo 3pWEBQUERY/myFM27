@@ -13,7 +13,9 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.7.0" />
     <PackageReference Include="NUnit" Version="3.14.0" />
     <PackageReference Include="NUnit3TestAdapter" Version="5.0.0" />
-    <None Include="../../Assets/FootballLegacy/Simulation/FootballLegacy.Simulation.asmdef"
-          Link="FootballLegacy.Simulation.asmdef" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../Assets/FootballLegacy/Simulation/FootballLegacy.Simulation.asmdef" Link="FootballLegacy.Simulation.asmdef" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\tools\MatchLab\FootballLegacy.MatchLab.csproj" />
   </ItemGroup>
 </Project>

@@ -1,0 +1,188 @@
+using System;
+using static FootballLegacy.Simulation.PlayerAttribute;
+using static FootballLegacy.Simulation.MatchAction;
+
+namespace FootballLegacy.Simulation
+{
+    internal sealed partial class DecisionEngine
+    {
+        internal static int EvaluationNoise(MatchPlayer p) => 3 + (20 - p.Skill(Decisions)) / 2 + p.Fatigue / 14;
+
+        // Alle Optionen verwenden dieselbe Skala. Pro Passart bleibt der beste
+        // sichtbare Adressat stehen, auch wenn am Ende ein Dribbling gewinnt.
+        private static void DecideOnBall(MatchPlayer p, DecisionRole role, TeamPlan plan,
+            int tick, int scoreDifference, SimulationRandom rng)
+        {
+            int noise = EvaluationNoise(p);
+            int best = int.MinValue;
+            void Offer(MatchAction action, int utility, int x, int y, int receiver = -1)
+            {
+                int score = utility + rng.NextInt(-noise, noise + 1);
+                if (score <= p.Options[(int)action]) return;
+                p.Options[(int)action] = score;
+                if (score <= best) return;
+                best = score;
+                p.Action = action;
+                p.AimX = Math.Clamp(x, 0, Length);
+                p.AimY = Math.Clamp(y, 0, 2 * Centre);
+                p.Receiver = receiver;
+            }
+
+            int depth = Depth(p, p.X), wide = Math.Abs(p.Y - Centre);
+            int distanceToGoal = MatchMath.Length(Length - depth, p.Y - Centre);
+            int pressure = Pressure(p);
+            int urgency = -Math.Sign(scoreDifference) * Math.Min(12, tick / 8500);
+            int risk = (plan.Risk + plan.Mentality - 100) / 8 + urgency;
+            int resolve = scoreDifference < 0 ? p.Skill(Determination) / 2 : 0;
+            int goal = Depth(p, Length);
+            int corner = rng.NextInt(0, 2) == 0 ? -2600 : 2600;
+            // Ausserhalb des nahen Pfostens wird der sichtbare Torwinkel
+            // zur Grundlinie hin kleiner. Ein Rückpass öffnet den Winkel.
+            int angleCost = AngleCost(depth, wide);
+            int shooting = 101 - distanceToGoal / 450 - Math.Max(0, distanceToGoal - 17000) / 415
+                - wide / 760 + role.Shoot - angleCost
+                + (p.Skill(Bravery) - 10) / 2 + risk - pressure * (24 - p.Skill(Composure)) / 42
+                - LaneRisk(p, goal, Centre + corner) / 3;
+            Offer(Shoot, shooting, goal, Centre + corner);
+
+            // Der Zielkorridor des Dribblings wird vom Tor und dem nächsten
+            // Gegenspieler bestimmt. Im Stand kostet naher Druck mehr.
+            int cut = Math.Clamp((Centre - p.Y) / 3, -4500, 4500);
+            int carryY = p.Y + cut + rng.NextInt(-1900, 1901);
+            int carryX = Depth(p, Math.Min(Length - 1300, depth + 6400));
+            int control = p.Skill(p.Keeper ? Footwork : Dribbling);
+            int obstruction = LaneRisk(p, carryX, carryY);
+            int space = p.Keeper || depth < Halfway || depth > 89500 ? 0 : Math.Max(0, 12 - obstruction - pressure);
+            int carry = 44 + (p.Skill(Flair) + control) / 2 + role.Carry + risk / 2 + space
+                - pressure - (plan.Tempo - 50) / 5 - obstruction / 2;
+            Offer(Dribble, carry, carryX, carryY);
+            int delay = 36 + (plan.TimeWasting - plan.Tempo) / 4 - pressure * 2 - urgency;
+            Offer(Hold, delay, p.X, p.Y);
+            int clear = 38 + pressure * 2 - depth / 740 - risk + (p.Keeper ? 10 : 0);
+            Offer(Clear, clear, Depth(p, Math.Min(Length, depth + 47000)), p.Y < Centre ? 4400 : 63600);
+
+            int line = ObservedLine(p);
+            int ownThreat = Threat(depth, wide);
+            int start = 11 * p.Side;
+            for (int i = start; i < start + 11; i++)
+            {
+                ref var mate = ref p.Vision.Contacts[i];
+                if (!mate.Known) continue;
+                int receiverDepth = Depth(p, mate.X);
+                int forward = receiverDepth - depth;
+                int side = Math.Abs(mate.Y - p.Y);
+                int distance = MatchMath.Length(forward, side);
+                if (distance < 1800 || distance > 58000) continue;
+                // Rückpässe neben das eigene Tor spielen. Ein zentraler
+                // Empfänger im Torraum lässt bei einem Fehler keine Reserve.
+                if (forward < 0 && receiverDepth < 6000 && Math.Abs(mate.Y - Centre) < 5500) continue;
+                int gain = Threat(receiverDepth, Math.Abs(mate.Y - Centre)) - ownThreat;
+                int offside = receiverDepth > line ? 65 : receiverDepth > line - 1800 ? 14 : 0;
+                int lengthPreference = (plan.Passing - 50) * Math.Clamp(distance / 1000 - 18, -15, 25) / 100;
+                int teamwork = (p.Skill(Teamwork) - 10) / 2;
+                // Die Wahrscheinlichkeit einer sauberen Annahme sinkt mit der
+                // Passlänge. Ein weiter Ball braucht einen echten Raumgewinn.
+                int shortSupport = Math.Clamp((18000 - distance) / 830, -24, 15);
+                // Eng benachbarte Mitspieler gewinnen durch einen Querpass
+                // kaum Raum und haben wenig Zeit für die Ballannahme.
+                shortSupport -= Math.Max(0, 4600 - distance) / 110;
+                int service = 56 + role.Pass + teamwork + Math.Clamp(gain, -12, 16)
+                    + pressure / 3 + lengthPreference + shortSupport - distance / 3500 - offside
+                    - Math.Min(18, (tick - mate.SeenAt) / 2) + (plan.Tempo - 50) / 5;
+                // Der Empfänger setzt seine Bewegung bis zur Reaktion fort.
+                // Danach braucht er einen Bremsweg von ungefähr v² / (2a).
+                int movement = MatchMath.Length(mate.VX, mate.VY);
+                int steps = Math.Clamp(distance / (400 + distance / 52), 3, 27);
+                int braking = Math.Min(steps, 5 + movement / 40);
+                int fx = mate.X + mate.VX * braking;
+                int fy = mate.Y + mate.VY * braking;
+                int block = LaneRisk(p, fx, fy, steps);
+                Offer(MatchAction.Foot, service - block, fx, fy, i);
+
+                int lx = mate.X + Math.Clamp(mate.VX * steps, -4800, 4800);
+                int ly = mate.Y + Math.Clamp(mate.VY * steps, -4800, 4800);
+                if (movement > 45)
+                {
+                    // Der Torhüter koordiniert den Abwurf in den Lauf mit einem Zuruf.
+                    int call = p.Keeper ? (p.Skill(Communication) - 10) / 2 : 0;
+                    Offer(Lead, service - 4 + movement / 38 + call - LaneRisk(p, lx, ly, steps), lx, ly, i);
+                }
+
+                if (forward > 2300 && receiverDepth < 99000)
+                {
+                    int ax = Depth(p, Math.Min(101500, receiverDepth + 4900 + Math.Max(0, mate.VX * p.Direction) * 8));
+                    int value = service - 15 + Math.Min(9, forward / 2200) + risk + resolve
+                        + Math.Max(0, mate.VX * p.Direction) / 38 - LaneRisk(p, ax, ly, steps);
+                    Offer(Through, value, ax, ly, i);
+                }
+                if (side > 21000 && (p.Y - Centre) * (mate.Y - Centre) <= 0)
+                    Offer(Switch, service + side / 3500 - 3 - block / 2, lx, ly, i);
+                if (depth > 67500 && wide > 14000 && receiverDepth > 78000 && Math.Abs(mate.Y - Centre) < 15000)
+                {
+                    int target = Math.Clamp(receiverDepth + 1700, 87800, 100000);
+                    int value = service + role.Cross + (wide - 14000) / 1300 + risk / 2 - block / 3
+                        + Math.Max(0, -shortSupport);
+                    Offer(Cross, value, Depth(p, target), ly, i);
+                }
+            }
+
+            if (p.Action == Dribble) Move(p, p.AimX, p.AimY, 150 + plan.Tempo);
+            else if (p.Action == Hold) Move(p, p.X, p.Y, 0);
+            else Move(p, p.AimX, p.AimY, p.Keeper ? 0 : 75);
+        }
+
+        private static int AngleCost(int depth, int wide) =>
+            Math.Min(64, 14 * Math.Max(0, wide - 3660) / Math.Max(750, Length - depth));
+
+        private static int Threat(int depth, int wide) =>
+            depth / 1250 + Math.Max(0, depth - 73000) / 1900 - wide / 2250 - AngleCost(depth, wide) / 3;
+
+        private static int Pressure(MatchPlayer p)
+        {
+            int first = (1 - p.Side) * 11;
+            int closest = 7000;
+            for (int i = first; i < first + 11; i++)
+            {
+                ref var opponent = ref p.Vision.Contacts[i];
+                if (opponent.Known)
+                    closest = Math.Min(closest, MatchMath.Length(opponent.X - p.X, opponent.Y - p.Y));
+            }
+            return (7000 - closest) / 250;
+        }
+
+        // Abstand zum nächsten Punkt des Passsegments. Gegner können den
+        // Empfänger decken oder vor ihm in der Flugbahn stehen.
+        private static int LaneRisk(MatchPlayer p, int x, int y, int flight = 0)
+        {
+            int dx = x - p.X, dy = y - p.Y;
+            long lengthSquared = (long)dx * dx + (long)dy * dy;
+            if (lengthSquared == 0) return 40;
+            int closest = 4500;
+            int first = (1 - p.Side) * 11;
+            for (int i = first; i < first + 11; i++)
+            {
+                ref var opponent = ref p.Vision.Contacts[i];
+                if (!opponent.Known) continue;
+                int ox = opponent.X - p.X, oy = opponent.Y - p.Y;
+                long along = (long)ox * dx + (long)oy * dy;
+                if (along <= 0) continue;
+                along = Math.Min(along, lengthSquared);
+                if (flight > 0)
+                {
+                    // Ein gerade kreuzender Gegner erreicht die Passlinie
+                    // womöglich zeitgleich mit dem Ball.
+                    int lead = Math.Min(14, (int)(flight * along / lengthSquared));
+                    ox += opponent.VX * lead;
+                    oy += opponent.VY * lead;
+                    along = Math.Clamp((long)ox * dx + (long)oy * dy, 0, lengthSquared);
+                }
+                int rx = ox - (int)(along * dx / lengthSquared);
+                int ry = oy - (int)(along * dy / lengthSquared);
+                if (Math.Abs(rx) < closest && Math.Abs(ry) < closest)
+                    closest = MatchMath.Length(rx, ry);
+            }
+            return Math.Max(0, (4500 - closest) / 120) +
+                (flight > 0 ? Math.Max(0, (1700 - closest) / 50) : 0);
+        }
+    }
+}

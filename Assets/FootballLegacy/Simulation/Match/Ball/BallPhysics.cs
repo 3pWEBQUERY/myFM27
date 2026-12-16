@@ -1,0 +1,191 @@
+using System;
+
+namespace FootballLegacy.Simulation
+{
+    internal enum BallExit : byte { None, LeftGoal, RightGoal, LeftEnd, RightEnd, Touchline }
+
+    internal static class BallPhysics
+    {
+        private const int Length = 105000, Width = 68000, Radius = 110;
+        // Pfosten und Latte haben 120 mm Durchmesser. Angegeben sind die Achsen.
+        private const int NearPost = 30280, FarPost = 37720, Bar = 2500, FrameRadius = Radius + 60;
+        private const int Tick = 65536;
+
+        // Ein Schritt dauert 50 ms. Bei einem Aufprall bleibt der Rest des Schritts erhalten.
+        internal static BallExit Step(MatchBall ball, PitchSurface surface)
+        {
+            if (ball.X < -Radius) return BallExit.LeftEnd;
+            if (ball.X > Length + Radius) return BallExit.RightEnd;
+            if (ball.Y < -Radius || ball.Y > Width + Radius) return BallExit.Touchline;
+
+            ball.Z = Math.Max(ball.Z, Radius);
+            if (ball.Z == Radius && ball.VZ < 0) Bounce(ball, surface);
+            // 9,81 m/s² entsprechen rund 25 mm pro Schritt im Quadrat.
+            if (ball.Z > Radius || ball.VZ > 0) ball.VZ -= 12;
+            int remaining = Tick;
+            for (int contact = 0; contact < 5 && remaining > 0; contact++)
+            {
+                var hit = new Hit { Time = remaining };
+                int x = ball.X + Travel(ball.VX, remaining);
+                int y = ball.Y + Travel(ball.VY, remaining);
+                int z = ball.Z + Travel(ball.VZ, remaining);
+                if (x < -Radius) hit.Line(-Radius - 1 - ball.X, ball.VX, BallExit.LeftEnd);
+                if (x > Length + Radius) hit.Line(Length + Radius + 1 - ball.X, ball.VX, BallExit.RightEnd);
+                if (y < -Radius) hit.Line(-Radius - 1 - ball.Y, ball.VY, BallExit.Touchline);
+                if (y > Width + Radius) hit.Line(Width + Radius + 1 - ball.Y, ball.VY, BallExit.Touchline);
+                if (z <= Radius && ball.VZ < 0) hit.Floor(ball);
+                if (Math.Min(x, ball.X) <= FrameRadius) hit.Frame(ball, 0);
+                if (Math.Max(x, ball.X) >= Length - FrameRadius) hit.Frame(ball, Length);
+
+                ball.X += Travel(ball.VX, hit.Time);
+                ball.Y += Travel(ball.VY, hit.Time);
+                ball.Z += Travel(ball.VZ, hit.Time);
+                remaining -= hit.Time;
+                if (hit.Exit != BallExit.None)
+                {
+                    if (hit.Exit == BallExit.Touchline || Math.Abs(ball.Y - Width / 2) >= 3660 || ball.Z >= 2440)
+                        return hit.Exit;
+                    return hit.Exit == BallExit.LeftEnd ? BallExit.LeftGoal : BallExit.RightGoal;
+                }
+                if (hit.Ground) Bounce(ball, surface);
+                else if (hit.FrameContact) Reflect(ball, hit.X, hit.Y, hit.Z, 73);
+            }
+
+            ApplyResistanceAndSpin(ball, surface);
+            if (ball.Z > Radius || ball.VZ > 0) ball.VZ -= 13;
+            return BallExit.None;
+        }
+
+        private static void Bounce(MatchBall ball, PitchSurface surface)
+        {
+            ball.Z = Radius;
+            int rebound = surface == PitchSurface.Dry ? 56 : surface == PitchSurface.Wet ? 44 : 34;
+            int slide = surface == PitchSurface.Dry ? 85 : surface == PitchSurface.Wet ? 93 : 75;
+            ball.VZ = -ball.VZ * rebound / 100;
+            if (ball.VZ < 32) ball.VZ = 0;
+            ball.VX = ball.VX * slide / 100;
+            ball.VY = ball.VY * slide / 100;
+        }
+
+        private static void ApplyResistanceAndSpin(MatchBall ball, PitchSurface surface)
+        {
+            int speed = MatchMath.Length(ball.VX, ball.VY);
+            int airSpeed = ball.VZ == 0 ? speed : MatchMath.Length(speed, ball.VZ);
+            // Luftwiderstand proportional zum Quadrat der Geschwindigkeit.
+            int drag = Math.Min(900, airSpeed / 70);
+            ball.VZ -= drag * ball.VZ / 1000;
+            int spin = ball.Spin;
+            ball.Spin -= Math.Sign(spin);
+            if (speed == 0) return;
+            int friction = 0;
+            if (ball.Z == Radius && ball.VZ == 0)
+                friction = surface == PitchSurface.Wet ? 3 : surface == PitchSurface.Dry ? 5 : 8;
+            int next = Math.Max(0, speed - speed * drag / 1000 - friction);
+            int vx = ball.VX * next / speed;
+            int vy = ball.VY * next / speed;
+            ball.VX = vx - vy * spin / 1000;
+            ball.VY = vy + vx * spin / 1000;
+        }
+
+        // Die Normale zeigt vom Körper zum Ball. Der tangentiale Anteil bleibt erhalten.
+        internal static void Deflect(MatchBall ball, int normalX, int normalY, int restitutionPercent)
+        {
+            if (restitutionPercent < 0 || restitutionPercent > 100)
+                throw new ArgumentOutOfRangeException(nameof(restitutionPercent));
+            Reflect(ball, normalX, normalY, 0, restitutionPercent);
+        }
+
+        private static void Reflect(MatchBall ball, long x, long y, long z, int restitution)
+        {
+            long approach = -(ball.VX * x + ball.VY * y + ball.VZ * z);
+            if (approach <= 0) return;
+            long numerator = approach * (100 + restitution);
+            long denominator = 100 * (x * x + y * y + z * z);
+            ball.VX += (int)(x * numerator / denominator);
+            ball.VY += (int)(y * numerator / denominator);
+            ball.VZ += (int)(z * numerator / denominator);
+        }
+
+        private static int Travel(int speed, int time) => (int)((long)speed * time / Tick);
+
+        // Nur nahe am Tor nötig. Ganzzahlige Wurzel für den ersten Berührungszeitpunkt.
+        private static long Root(long value)
+        {
+            long result = value;
+            long next = (value + 1) / 2;
+            while (next < result)
+            {
+                result = next;
+                next = (result + value / result) / 2;
+            }
+            return result;
+        }
+
+        private struct Hit
+        {
+            internal int Time, X, Y, Z;
+            internal bool Ground, FrameContact;
+            internal BallExit Exit;
+
+            internal void Line(int distance, int velocity, BallExit exit)
+            {
+                // Aufrunden, damit auch das letzte Millimeterstück die Linie verlassen hat.
+                int speed = Math.Abs(velocity);
+                int time = (int)(((long)Math.Abs(distance) * Tick + speed - 1) / speed);
+                if (time <= Time) this = new Hit { Time = time, Exit = exit };
+            }
+
+            internal void Floor(MatchBall ball)
+            {
+                int time = (int)((long)(ball.Z - Radius) * Tick / -ball.VZ);
+                if (time <= Time) this = new Hit { Time = time, Ground = true };
+            }
+
+            internal void Frame(MatchBall ball, int end)
+            {
+                // Zwei endliche Zylinder und die Latte, mit runden Verbindungen an den Ecken.
+                int x = ball.X - end;
+                int z = ball.Z - Bar;
+                int vx = ball.VX, vy = ball.VY, vz = ball.VZ;
+                if (Math.Min(z, z + vz) <= 0)
+                {
+                    Cylinder(ball, x, ball.Y - NearPost, 0, vx, vy, 0, post: true);
+                    Cylinder(ball, x, ball.Y - FarPost, 0, vx, vy, 0, post: true);
+                }
+                if (Math.Min(z, z + vz) <= FrameRadius && Math.Max(z, z + vz) >= -FrameRadius)
+                {
+                    Cylinder(ball, x, 0, z, vx, 0, vz, bar: true);
+                    Cylinder(ball, x, ball.Y - NearPost, z, vx, vy, vz);
+                    Cylinder(ball, x, ball.Y - FarPost, z, vx, vy, vz);
+                }
+            }
+
+            private void Cylinder(MatchBall ball, long x, long y, long z, long vx, long vy, long vz,
+                bool post = false, bool bar = false)
+            {
+                // Zylinder als Kreis in der Ebene quer zur Achse. An den Endpunkten
+                // gilt dieselbe Gleichung für die Kugel in allen drei Dimensionen.
+                long dot = x * vx + y * vy + z * vz;
+                if (dot >= 0) return;
+                long speed2 = vx * vx + vy * vy + vz * vz;
+                long a = x * vy - y * vx, b = x * vz - z * vx, c = y * vz - z * vy;
+                long discriminant = FrameRadius * FrameRadius * speed2 - a * a - b * b - c * c;
+                if (discriminant <= 0) return;
+                long time = Math.Max(0, (-dot - Root(discriminant)) * Tick / speed2);
+                if (time > Time) return;
+                if (post && ball.Z + Travel(ball.VZ, (int)time) > Bar) return;
+                if (bar && Math.Abs(ball.Y + Travel(ball.VY, (int)time) - Width / 2) > FarPost - Width / 2)
+                    return;
+
+                this = new Hit
+                {
+                    Time = (int)time,
+                    FrameContact = true,
+                    X = (int)(x + vx * time / Tick),
+                    Y = (int)(y + vy * time / Tick),
+                    Z = (int)(z + vz * time / Tick)
+                };
+            }
+        }
+    }
+}

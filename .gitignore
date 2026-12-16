@@ -22,6 +22,7 @@
 *.log
 *.csproj
 !dotnet/**/*.csproj
+!tools/MatchLab/*.csproj
 *.sln
 *.slnx
 !/FootballLegacy.sln

@@ -1,10 +1,10 @@
 # Football Legacy – E1 «Spielbarer Kern»
 
-**Arbeitsplan · Pakete 1 und 2 abgenommen.** Grundlage ist die [PRD vom 15. Dezember 2026](PRD.md), insbesondere Kapitel 28 und die E1-Anteile der Kapitel 5–27. Die Paketfolge stammt aus dem Auftrag. Alle Abnahmekriterien sind Sollwerte. Der [Status](STATUS.md) führt die tatsächlich erbrachten Nachweise.
+**Arbeitsplan · Pakete 1 und 2 abgenommen, Paket 3 in Prüfung.** Grundlage ist die [PRD vom 15. Dezember 2026](PRD.md), insbesondere Kapitel 28 und die E1-Anteile der Kapitel 5–27. Die Paketfolge stammt aus dem Auftrag. Alle Abnahmekriterien sind Sollwerte. Der [Status](STATUS.md) führt die tatsächlich erbrachten Nachweise.
 
 **Ziel** ist eine lokal spielbare Mac-Karriere über drei fehlerfreie Saisons am Stück in acht Nationen mit zwei Ligastufen und je einem Pokal. Konto und Cloud sind optional für den Spieler. Die Freigabe verlangt zusätzlich die abgenommene Match-Engine, die Messungen auf dem Referenzgerät und eine von Hand gespielte Saison.
 
-**Bestätigte Entscheide.** Der Rechenkern der Schnellsimulation entsteht in Paket 3 für die Abnahme in Paket 4. Paket 5 integriert ihn für fremde Partien. E1 liefert eine interne, unsignierte .dmg. Die lokale App-Signatur durch Unity ist erlaubt. [F1, F2 und F4](#bestätigte-entscheide) sind geklärt. Der Mac des Projektinhabers hat den Build für Paket 1 und alle 141 Tests für Paket 2 erfolgreich ausgeführt. Für Paket 11 bleibt der Nachweis auf dem Referenzgerät offen (F12).
+**Bestätigte Entscheide.** Der Rechenkern der Schnellsimulation entsteht in Paket 3 für die Abnahme in Paket 4. Paket 5 integriert ihn für fremde Partien. E1 liefert eine interne, unsignierte .dmg. Die lokale App-Signatur durch Unity ist erlaubt. [F1 bis F7](#bestätigte-entscheide) sind geklärt. Der Mac des Projektinhabers hat den Build für Paket 1 und alle 141 Tests für Paket 2 erfolgreich ausgeführt. Für Paket 11 bleibt der Nachweis auf dem Referenzgerät offen (F12).
 
 ## Weg durch die elf Arbeitspakete
 
@@ -80,7 +80,7 @@ Bei gestaffelten IDs gilt nur der bezeichnete E1-Anteil. Wo «Kern», «Basis» 
 | ME-01 | Ein Tor setzt einen simulierten Übertritt des Balls über die Torlinie voraus. Kein vorab gewürfeltes Resultat, Drehbuch oder versteckter Ausgleich. Zur Abgrenzung der Schnellsimulation siehe F6. |
 | ME-03 | 105 × 68 m Spielfeld, Bewegung und Ball mit 20 Schritten je Spielsekunde. Spieler entscheiden individuell nach Ablauf ihrer Reaktionszeit. |
 | ME-04 | Startwert und identische Eingaben reproduzieren jede Szene geräteübergreifend exakt. Die Matchaufzeichnung speichert Startwert und Eingaben statt Positions- oder Videodaten, Zielgrösse wenige Kilobyte je Partie. |
-| ME-05 | Jede Attributwirkung des E1-Kerns aus den 38 Feld- und 13 Torhüterattributen ist dokumentiert, einer Kennzahl zugeordnet und getestet. Den Umfang gegenüber 11.9 klärt F5. |
+| ME-05 | Jede Attributwirkung des E1-Kerns aus den 38 Feld- und 13 Torhüterattributen ist dokumentiert, einer Kennzahl zugeordnet und getestet. Der Test umfasst alle 51 Attribute (F5). |
 | ME-10 | Einfaches Sichtfeld mit Umblicken. Spieler kennen nur Gesehenes. Übersicht und Antizipation beeinflussen Häufigkeit und Einschätzung von Spielern im Rücken. |
 | ME-11 | Konzentration, Antizipation, Müdigkeit und Überraschung bestimmen die Reaktionszeit. |
 | ME-12 | Pass in den Fuss, Pass in den Lauf, Steilpass, Verlagerung, Flanke, Dribbling, Abschluss, Halten und Klären werden nach Torgefahr und Ballverlustrisiko bewertet. |
@@ -119,7 +119,7 @@ Bei gestaffelten IDs gilt nur der bezeichnete E1-Anteil. Wo «Kern», «Basis» 
 | ME-71 | Einfache Reaktionen der KI-Trainer nach eigener Handschrift bei Wechseln, Umstellung, Mentalität, Zeitspiel und Schlussoffensive. |
 | ME-73 | Für menschlich und automatisch geführte Mannschaften gelten dieselben Regeln, Attribute und Informationen. |
 | DAT-01 | Für jeden Pass, Schuss, Zweikampf, Ballgewinn und Lauf sind Ort, Zeit, Spieler und Ergebnis bis zur Szene nachvollziehbar. Umfang bei fremden Spielen siehe F6. |
-| DAT-02 | Kennzahlen aus Ereignissen ableiten. Der E1-Kern muss insbesondere erwartete Tore und Schussqualität für die Abnahme liefern. Für erwartete Vorlagen, Passlängen, progressive Pässe und Läufe, Pressingintensität, Ballgewinne je Zone, Feldvorteil und Torhüterleistung über Erwartung gilt die noch festzulegende Teilmenge (F5). |
+| DAT-02 | Kennzahlen aus Ereignissen ableiten. Der E1-Kern muss insbesondere erwartete Tore und Schussqualität für die Abnahme liefern. Hinzu kommen Passlängen, progressive Pässe und Ballgewinne im Angriffsdrittel. Alle Laufwege liegen als Ereignisse vor (F5). |
 | QS-02 | Auf verschiedenen Geräten dieselbe Partie mit gleichen Startwerten und Eingaben ausführen und den vollständigen Verlauf auf Gleichheit prüfen. |
 | QS-09 | Vergleich unter gleichen Bedingungen schliesst verdeckte KI-Vorteile aus, auch in Paket 7. Die PRD erwähnt offene Schwierigkeitsregler, START-09 weist sie E2 zu (F9). |
 
@@ -182,13 +182,13 @@ Die folgenden Tabellen sind das **Abnahmeprotokoll für mindestens 10 000 simuli
 | Angriffsmuster | Kein Muster liefert mehr als 15 % aller Tore einer Mannschaft über eine Saison. |
 | Vollsimulation gegen Schnellsimulation | Absolute Abweichung höchstens 0,05 Tore je Spiel und höchstens 1 Prozentpunkt bei der Siegquote. |
 
-**Abnahme.** Alle Zeilen müssen bestehen. Den Vergleich mit dem Rechenkern aus Paket 3 bereits hier über mindestens 10 000 Partien durchführen. Derselbe Bericht kann den Vergleich in beiden Tabellen belegen. Die Messung pro Saison und die Methodik sind in F3 und F7 offen. Die 30-Saisons-Korridore aus Kapitel 27 sind laut Kapitel 28 das Freigabekriterium von E3.
+**Abnahme.** Alle Zeilen müssen bestehen. Den Vergleich mit dem Rechenkern aus Paket 3 bereits hier über mindestens 10 000 Partien durchführen. Derselbe Bericht kann den Vergleich in beiden Tabellen belegen. F3 und F7 legen die Messung pro Saison und die Methodik fest. Die 30-Saisons-Korridore aus Kapitel 27 sind laut Kapitel 28 das Freigabekriterium von E3.
 
 ## 5 Schnellsimulation
 
 | ID | Ergebnis und Prüfung |
 | --- | --- |
-| ME-02 | Vollsimulation, 2D, Text, Highlights und Wiederholungen lesen dasselbe Matchmodell aus Paket 3. Den in Paket 4 geprüften Rechenkern auf Hintergrund-Threads für fremde Partien einbinden. Aufstellung, Tore, Karten und Noten sind gemäss Glossar enthalten. Laufend gegen die Vollsimulation abgleichen. |
+| ME-02 | Vollsimulation, 2D, Text, Highlights und Wiederholungen lesen dasselbe Matchmodell aus Paket 3. Den in Paket 4 geprüften Rechenkern auf Hintergrund-Threads für fremde Partien einbinden. Jede Partie enthält gemäss F6 den physischen Ballflug, alle Einzelereignisse, Aufstellung, Tore, Karten und Noten. Laufend gegen die Vollsimulation abgleichen. |
 
 **Abnahme.** Nach der Einbindung den Vergleich über mindestens 10 000 Partien wiederholen. Die absoluten Differenzen betragen höchstens 0,05 Tore pro Spiel und 1 Prozentpunkt Siegquote. Determinismus und Laufzeit messen. Die gemeinsame Datengrundlage der Ansichten in Paket 8 nachweisen. Der Zeitrahmen für alle Ligen wird mit dem Spielplan in Paket 6 und auf dem Zielgerät in Paket 11 geprüft. Paket 5 beginnt erst nach bestandener Abnahme in Paket 4 und dem «weiter» des Projektinhabers.
 
@@ -370,19 +370,17 @@ Dieses Paket liefert die Regeln, Befehle und Abfragen. Paket 8 prüft die sichtb
 
 **F4 · Datenbasis.** Bestätigt sind 80 000 Personen in der mittleren Welt, 12–24 Vereine je Liga nach Nation, 25 Profis und 20 Reservespieler pro Verein. Dazu kommen freie Spieler, Stab, Berater, Schiedsrichter und Journalisten. Stärke, Finanzkraft und Infrastruktur beider Stufen sollen sich überlappen. Der normalisierte Namensabgleich nutzt öffentliche Fussballdaten und kuratierte Ergänzungen. Im Spiel stehen nur die Prüfsummen der [Ausschlussliste](NAMEN.md). Die konkreten Modellwerte und Messungen stehen im [Status](STATUS.md).
 
+**F3 · Saisonprüfung.** Für die Laborserien gelten die 15 % je Mannschaft und Saison aus Kapitel 11.9. Ein Muster berücksichtigt Aufbau, Tempo und Abschluss. Bei null Toren ist der Anteil undefiniert, bei einem bis sechs Toren automatisch verfehlt. 30 Saisons nach Kapitel 27 gehören zu E3.
+
+**F5 · Umfang der Engine.** Bestätigt sind alle 51 Attribute, die 16 Rollen im Anhang, drei Formationen, vier Schussarten, Kernanweisungen, Passarten und Regeln nach [Messprotokoll](MESSPROTOKOLL-E1.md). Die Auswahl für DAT-02 ist im Abschnitt zu Paket 3 aufgeführt.
+
+**F6 · Fremde Partien.** Auch die fremden Partien benötigen einen echten Torlinienübertritt und sämtliche Ereignisse. Beide Modi führen dieselben Schritte aus. Der Schnelllauf bündelt die Berechnung ohne Anzeigetakt.
+
+**F7 · Messverfahren.** Erste Schweizer Liga, identische Startwerte und alle drei Ergebnisquoten. Der [Szenenkatalog](SZENEN-E1.md) und das [Messprotokoll](MESSPROTOKOLL-E1.md) wurden vor der Messung festgelegt. Alle PRD-Grenzen bleiben bestehen.
+
 ## Offene Fragen
 
 Die Nummern F1–F12 bezeichnen Planungsfragen, keine zusätzlichen PRD-IDs. Ein OK zum Beginn ersetzt keine Freigabe für Konten, Kosten, Signaturen oder Änderungen ausserhalb des Projekts.
-
-### Engine vor den Paketen 3 und 4
-
-**F3 · Saisonprüfung im Labor.** Kapitel 11.9 begrenzt ein Angriffsmuster auf 15 % der Tore je Mannschaft und Saison. ME-19 ist E2 und der Ligabetrieb folgt erst in Paket 6. Wie wird ein Muster abgegrenzt und darf Paket 4 diese Grenze an Saisonserien im Labor messen? Wie zählen Teams mit weniger als sieben Toren, bei denen schon ein einzelnes Tor die Grenze überschreitet, oder mit null Toren? Bestätigst du die Trennung zwischen E1-Matchzielen und den 30-Saisons-Korridoren aus Kapitel 27, die Kapitel 28 E3 zuweist?
-
-**F5 · Umfang der Engine.** Welche 16 der 45 Rollen, vier Schussarten, Passarten, Anweisungen, Laufbewegungen, Regeln und Kennzahlen bilden den E1-Kern von TAK-03 bis TAK-05, ME-13, ME-15, ME-16, ME-32, ME-33, ME-52 und DAT-02? Welche der 30 Formationsvorlagen sollen als Testeingaben dienen? Gilt der Test mit +5 Punkten für alle 51 Attribute gemäss 11.9 oder für eine definierte Teilmenge gemäss ME-05?
-
-**F6 · Detailgrad fremder Partien.** ME-01 fordert einen tatsächlichen Linienübertritt und DAT-01 jeden Pass, Schuss, Zweikampf, Ballgewinn und Lauf je Partie. Das Glossar in Kapitel 30 beschreibt fremde Partien als statistische Berechnung. Gelten Linienübertritt und vollständige Ereignisdaten nur für die Vollsimulation? Welche Daten müssen für schnelle Partien in SPI-17 erhalten bleiben?
-
-**F7 · Messverfahren.** Welche oberste Liga und welche Stichproben gelten für die Abnahme? Welche 30 Ausgangslagen, Zielverteilungen und Toleranzen gelten für ME-81? Wie sind erwartete Tore, Stärkegruppen, messbare Attribut- und Anweisungseffekte, sachfremde Effekte, Taktiksuche und die zu vergleichende Siegquote festgelegt? Darf ich hierfür vor der Umsetzung ein Messprotokoll zur Freigabe ausarbeiten?
 
 ### Saison, Verein und Oberfläche vor den Paketen 6 bis 8
 

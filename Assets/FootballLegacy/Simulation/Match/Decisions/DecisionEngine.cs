@@ -1,0 +1,294 @@
+using System;
+using static FootballLegacy.Simulation.PlayerAttribute;
+
+namespace FootballLegacy.Simulation
+{
+    internal sealed partial class DecisionEngine
+    {
+        private readonly DecisionRole[] roles;
+        private const int Centre = 34000, Halfway = 52500, Length = 105000;
+        internal DecisionEngine(string rolesData) => roles = DecisionRole.Read(rolesData);
+
+        internal void Think(MatchPlayer p, MatchPlayer[] players, MatchBall ball, int owner,
+            int attackingSide, TeamPlan plan, int tick, int scoreDifference, SimulationRandom rng)
+        {
+            p.Vision.Observe(p, players, ball, owner, attackingSide, tick);
+            int previousMark = p.Mark;
+            p.Mark = p.Receiver = -1;
+            p.Action = MatchAction.Hold;
+            Array.Fill(p.Options, -1000);
+            if (owner == p.Index)
+            {
+                DecideOnBall(p, roles[p.Role], plan, tick, scoreDifference, rng);
+                return;
+            }
+
+            var seen = p.Vision;
+            if (!seen.Ball.Known)
+            {
+                Move(p, p.BaseX, p.BaseY, 60);
+                return;
+            }
+            // Der freie Ball und der Ballführer werden aus derselben Beobachtung verfolgt.
+            int dx = seen.Ball.X - p.X, dy = seen.Ball.Y - p.Y;
+            int distance = MatchMath.Length(dx, dy);
+            bool free = seen.Owner < 0;
+            int lead = Math.Min(5, distance / 600);
+            int tx = seen.Ball.X + seen.Ball.VX * lead;
+            int ty = seen.Ball.Y + seen.Ball.VY * lead;
+            bool attacking = seen.AttackingSide == p.Side;
+            var role = roles[attacking ? p.Role : p.DefRole];
+
+            if (free || !attacking)
+            {
+                if (free && distance < 26000)
+                {
+                    Intercept(p, seen, out tx, out ty);
+                    // Höhe, Schnitt und ein langer Lauf zum Ball erschweren
+                    // die Schätzung. Kurze Zuspiele bleiben präzise lesbar.
+                    int error = 24 - p.Skill(Anticipation);
+                    int radius = seen.Height > 1700
+                        ? Math.Min(2950, (seen.Height - 1700) * error / 6)
+                        : Math.Abs(seen.Ball.VX) + Math.Abs(seen.Ball.VY) > 180
+                            ? Math.Min(2200, Math.Max(0, MatchMath.Length(tx - p.X, ty - p.Y) - 3000) * error / 115)
+                            : 0;
+                    if (radius > 0)
+                    {
+                        tx += rng.NextInt(-radius, radius + 1);
+                        ty += rng.NextInt(-radius, radius + 1);
+                    }
+                }
+                int pressRadius = role.Press + (plan.Press - 50) * 140;
+                bool closest = ClosestTo(p, players, tx, ty);
+                if (free ? closest || distance < 1450 : distance < 1800 ||
+                    closest && distance < Math.Max(5500, pressRadius))
+                {
+                    p.Mark = seen.Owner;
+                    int remaining = MatchMath.Length(tx - p.X, ty - p.Y);
+                    int pace = 4 * p.Skill(WorkRate);
+                    // Nur erreichbare Bälle rechtfertigen einen vollen Sprint.
+                    // Bei grossem Abstand schliesst der nächste Spieler ruhig auf.
+                    int sprint = free
+                        ? distance < 10000 ? 425 : remaining > 20000 ? 93 : remaining > 13000 ? 158 + pace : 355 + pace
+                        : 141 + plan.Press + pace;
+                    Move(p, tx, ty, sprint);
+                    return;
+                }
+            }
+
+            int ballDepth = Depth(p, seen.Ball.X);
+            int baseDepth = Depth(p, p.BaseX);
+            if (attacking)
+                Attack(p, role, plan, tick, baseDepth, ballDepth, seen.Ball.Y);
+            else
+                Defend(p, role, plan, previousMark, baseDepth, ballDepth, seen.Ball.Y);
+        }
+
+        // Der erste erreichbare Punkt der beobachteten Flugbahn. Die Zeit bis
+        // zum Kontakt berücksichtigt Laufgeschwindigkeit und die Ballhöhe.
+        // Mitbewegte Empfänger laufen in den Passweg statt dem Ball hinterher.
+        private static void Intercept(MatchPlayer p, PitchVision view, out int x, out int y)
+        {
+            ref var ball = ref view.Ball;
+            x = ball.X;
+            y = ball.Y;
+            int speed = MatchMath.Length(ball.VX, ball.VY);
+            if (speed < 40) return;
+            int pace = 290 + 9 * p.Skill(Pace);
+            bool air = view.Height > 280 || view.VerticalSpeed > 50;
+            int travel = 0, paceOfBall = speed;
+            for (int step = 2; step <= 46 && paceOfBall > 0; step += 2)
+            {
+                int loss = paceOfBall * paceOfBall / 70000 + (air ? 0 : 5);
+                travel += 2 * paceOfBall - loss;
+                paceOfBall -= 2 * loss;
+                x = Math.Clamp(ball.X + ball.VX * travel / speed, 0, Length);
+                y = Math.Clamp(ball.Y + ball.VY * travel / speed, 0, 2 * Centre);
+                if (air && view.Height + view.VerticalSpeed * step - 25 * step * step / 2 > 2100)
+                    continue;
+                int range = 520 + pace * step;
+                int dx = x - p.X, dy = y - p.Y;
+                if ((long)dx * dx + (long)dy * dy <= (long)range * range) break;
+            }
+        }
+
+        // Alle Tiefenangaben laufen vom eigenen zum fremden Tor. Die Transformation
+        // ist ihre eigene Umkehrung und gilt auch nach einem Seitenwechsel.
+        private static int Depth(MatchPlayer p, int x) => p.Direction > 0 ? x : Length - x;
+
+        private static void Move(MatchPlayer p, int x, int y, int speed)
+        {
+            p.TargetX = Math.Clamp(x, 200, Length - 200);
+            p.TargetY = Math.Clamp(y, 200, 2 * Centre - 200);
+            int remaining = MatchMath.Length(p.TargetX - p.X, p.TargetY - p.Y);
+            p.Speed = Math.Min(speed, remaining / 6);
+        }
+
+        private static bool ClosestTo(MatchPlayer p, MatchPlayer[] players, int x, int y)
+        {
+            long squared = (long)(p.X - x) * (p.X - x) + (long)(p.Y - y) * (p.Y - y);
+            int first = p.Side * 11;
+            for (int i = first; i < first + 11; i++)
+            {
+                ref var mate = ref p.Vision.Contacts[i];
+                // Der Torhüter sichert die Torlinie nach eigener Positionslogik.
+                // Auch wenn er näher steht, verfolgt ein Feldspieler den Ball.
+                if (!mate.Known || players[i].Keeper) continue;
+                int dx = mate.X - x, dy = mate.Y - y;
+                if ((long)dx * dx + (long)dy * dy < squared) return false;
+            }
+            return true;
+        }
+
+        // Nur die bekannte Abwehrlinie zählt. Ein zweiter Verteidiger ausserhalb
+        // des Blickfelds kann deshalb eine gute oder schlechte Entscheidung erklären.
+        private static int ObservedLine(MatchPlayer p)
+        {
+            int first = (1 - p.Side) * 11;
+            int last = -1, second = -1;
+            for (int i = first; i < first + 11; i++)
+            {
+                ref var opponent = ref p.Vision.Contacts[i];
+                if (!opponent.Known) continue;
+                int x = Depth(p, opponent.X);
+                if (x > last)
+                {
+                    second = last;
+                    last = x;
+                }
+                else if (x > second) second = x;
+            }
+            return second < 0 ? Length : Math.Max(Halfway, Math.Max(Depth(p, p.Vision.Ball.X), second));
+        }
+
+        private static void Attack(MatchPlayer p, DecisionRole role, TeamPlan plan, int tick,
+            int home, int bx, int by)
+        {
+            int width = (p.BaseY - Centre) * role.Width / 100 * (50 + plan.Width) / 100;
+            int x = home + (bx - Halfway) * 7 / 10 + role.Depth + 70 * (plan.Mentality - 50);
+            int y = Centre + width + (by - Centre) / 6;
+            int skill = p.Skill(OffTheBall);
+            // Laufstart zeitlich staffeln, damit nicht alle Anspielstationen zugleich
+            // nach vorne verschwinden. Ein tiefer Mitspieler bietet sich kurz an.
+            int phase = (tick / 10 * 7 + p.Index % 11 * 13) % 100;
+            bool run = phase < role.Runs && bx > 29000;
+            if (run)
+            {
+                x += 2300 + 270 * skill;
+                if (p.Role == 3 && Math.Abs(by - p.BaseY) < 14000)
+                {
+                    // Hinterlaufen des Flügels auf der ballnahen Seite.
+                    x = Math.Max(x, bx + 5200);
+                    y = p.BaseY < Centre ? 3600 : 64400;
+                }
+            }
+            else if (Math.Abs(x - bx) < 16000 && Math.Abs(y - by) < 13000)
+            {
+                x = bx - 6300 - skill * 60;
+                y += y < by ? -5100 : 5100;
+            }
+
+            if (p.Role == 8 && bx > 73500)
+            {
+                x = Math.Max(x, 91300 + 170 * skill);
+                y = Centre + (p.BaseY < Centre ? -5100 : 5100);
+            }
+            // Einrücken an der Strafraumgrenze. Den ballfernen Flügel nicht
+            // gleichzeitig mit dem ballnahen Aussenverteidiger breit halten.
+            if (p.Role == 6 && bx > 78000 && Math.Abs(by - p.BaseY) > 30000)
+                y = Centre + (p.BaseY < Centre ? -8200 : 8200);
+
+            // Die Innenverteidiger staffeln sich bei eigenem Angriff hinter
+            // dem Ball. Der tiefere sichert den zentralen Konterweg ab.
+            if ((p.DefRole == 10 || p.DefRole == 11) && bx > Halfway)
+            {
+                int cover = p.DefRole == 11 ? 39700 : 46400;
+                x = Math.Min(x, cover + 80 * (plan.Line - 50));
+                y = Centre + (y - Centre) * 3 / 4;
+                int first = 11 * (1 - p.Side);
+                for (int i = first; i < first + 11; i++)
+                {
+                    ref var opponent = ref p.Vision.Contacts[i];
+                    if (!opponent.Known || Math.Abs(opponent.Y - p.BaseY) > 12000) continue;
+                    int depth = Depth(p, opponent.X);
+                    if (depth < 16000 || depth > x + 2000) continue;
+                    x = depth - 2000;
+                    y = (y + opponent.Y) / 2;
+                }
+            }
+
+            int limit = ObservedLine(p);
+            if (limit < Length && x > limit - 1400)
+                x = limit - 1400 + 60 * skill;
+            x = Math.Clamp(x, 4200, 100500);
+            int range = MatchMath.Length(bx - Depth(p, p.X), by - p.Y);
+            int pace = run && range < 20000 ? 145 + 3 * skill :
+                range < 13000 ? 90 + plan.Tempo / 2 : 50 + plan.Tempo / 3;
+            Move(p, Depth(p, x), Math.Clamp(y, 2300, 65700), pace);
+        }
+
+        private static void Defend(MatchPlayer p, DecisionRole role, TeamPlan plan, int previousMark,
+            int home, int bx, int by)
+        {
+            int line = Math.Clamp(bx * 68 / 100 - 5500 + 130 * (plan.Line - 50), 6400, 49800);
+            int x = line + (home - 27000) * 58 / 100 + role.Depth;
+            int y = Centre + (p.BaseY - Centre) * role.Width / 125 + (by - Centre) / 3;
+            // Die Deckung wird an der eigenen Zone ausgerichtet. Der aktuelle
+            // Gegenspieler behält bei ähnlichem Abstand den Vorrang.
+            int best = role.Mark;
+            int first = (1 - p.Side) * 11;
+            for (int i = first; i < first + 11; i++)
+            {
+                ref var opponent = ref p.Vision.Contacts[i];
+                if (!opponent.Known || i == p.Vision.Owner) continue;
+                int distance = MatchMath.Length(Depth(p, opponent.X) - x, opponent.Y - y);
+                if (i == previousMark) distance -= 1800;
+                if (distance >= best) continue;
+                best = distance;
+                p.Mark = i;
+            }
+
+            bool tracking = false;
+            if (p.Mark >= 0)
+            {
+                ref var runner = ref p.Vision.Contacts[p.Mark];
+                int gap = 2500 - 90 * p.Skill(Marking);
+                x = Depth(p, runner.X + 4 * runner.VX) - gap;
+                y = runner.Y + 4 * runner.VY + Math.Sign(Centre - runner.Y) * (1800 - 75 * p.Skill(Positioning));
+                // Ein startender Stürmer kann die Abwehrlinie durchbrechen,
+                // während der andere Innenverteidiger den Passgeber anläuft.
+                if (p.DefRole == 10 || p.DefRole == 11)
+                {
+                    int closing = Math.Max(0, -p.Direction * runner.VX);
+                    x -= 6 * closing;
+                    tracking = closing > 90 || x < Depth(p, p.X) - 2500;
+                    if (x > line + 3100) x = line + 3100 + (x - line - 3100) / 3;
+                }
+            }
+            else if (p.DefRole == 11)
+            {
+                // Wer die Abwehr organisiert, schliesst den Raum hinter dem vom
+                // Ball angezogenen Mitspieler. Kein Blick auf dessen Laufziel.
+                int firstMate = p.Side * 11;
+                for (int i = firstMate; i < firstMate + 11; i++)
+                {
+                    ref var mate = ref p.Vision.Contacts[i];
+                    if (!mate.Known || Depth(p, mate.X) < line + 2000 ||
+                        MatchMath.Length(mate.X - p.Vision.Ball.X, mate.Y - by) > 8000) continue;
+                    y += Math.Clamp(mate.Y - y, -9000, 9000) * p.Skill(Leadership) / 40;
+                    break;
+                }
+            }
+            else if (p.DefRole == 13)
+            {
+                // Abschirmer stellt sich in den Passweg vom Ball ins Zentrum.
+                y = Centre + (int)((long)(by - Centre) * Math.Min(x, bx) / Math.Max(1000, bx));
+            }
+            int range = MatchMath.Length(bx - Depth(p, p.X), by - p.Y);
+            int pace = range > 19000 ? 54 + plan.Press / 3 :
+                p.Mark >= 0 ? 105 + plan.Press / 2 : 80 + plan.Press / 2;
+            if (tracking) pace = 198 + 4 * p.Skill(WorkRate);
+            Move(p, Depth(p, Math.Clamp(x, 1500, 92500)), Math.Clamp(y, 2000, 66000), pace);
+        }
+    }
+}

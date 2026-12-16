@@ -1,0 +1,376 @@
+using System;
+using static FootballLegacy.Simulation.MatchAction;
+
+namespace FootballLegacy.Simulation
+{
+    public sealed partial class MatchEngine
+    {
+        private bool caught;
+        private int offsideMask;
+        private readonly int[] nextTouch = new int[22];
+        private Restart lastRestart;
+        private int lastRelease = -1;
+        // Eine Abwehr ist noch kein kontrollierter Besitzwechsel.
+        private int attempt = -1, shooter = -1;
+
+        internal int OffsideLine(int side)
+        {
+            int furthest = 0, second = 0;
+            for (int i = (1 - side) * 11; i < (2 - side) * 11; i++)
+            {
+                var p = Players[i]; if (!p.Active) continue;
+                int x = Depth(side, p.X);
+                if (x > furthest) { second = furthest; furthest = x; }
+                else if (x > second) second = x;
+            }
+            return Depth(side, Math.Max(52500, Math.Max(second, Depth(side, Ball.X))));
+        }
+
+        internal void MarkOffside(MatchPlayer sender, Restart restart)
+        {
+            offsideMask = 0;
+            if (restart == Restart.ThrowIn || restart == Restart.Corner || restart == Restart.GoalKick) return;
+            int line = OffsideLine(sender.Side);
+            for (int i = sender.Side * 11; i < (sender.Side + 1) * 11; i++)
+                if (i != sender.Index && Players[i].Active && (Players[i].X - line) * sender.Direction > 0)
+                    offsideMask |= 1 << i;
+        }
+
+        private int Pressure(MatchPlayer p)
+        {
+            int nearest = 6000;
+            for (int i = (1 - p.Side) * 11; i < (2 - p.Side) * 11; i++)
+            {
+                var q = Players[i];
+                if (q.Active && Math.Abs(q.X - p.X) < nearest && Math.Abs(q.Y - p.Y) < nearest)
+                    nearest = Math.Min(nearest, MatchMath.Distance(p.X, p.Y, q));
+            }
+            int environment = setup.Neutral || p.Side == 0 ? 0 : pressureFromCrowd + (setup.Surface == PitchSurface.Dry ? 0 : 6);
+            return Math.Clamp((6000 - nearest) / 60 + environment, 0, 100);
+        }
+
+        private void Play(MatchPlayer p)
+        {
+            int gap = MatchMath.Distance(Ball.X, Ball.Y, p);
+            if (!caught && gap > 1250) { owner = -1; return; }
+            if (!caught && p.Action is MatchAction.Foot or Lead or Switch && Tick - controlSince < 16)
+            {
+                int dx = p.AimX - p.X, dy = p.AimY - p.Y;
+                int alignment = (p.FacingX * dx + p.FacingY * dy) / Math.Max(1, MatchMath.Length(dx, dy));
+                // Die Drehung und der Schritt auf das Standbein kosten Zeit,
+                // besonders wenn ein Gegner den Passgeber direkt bedrängt.
+                if (alignment < 810 && Pressure(p) > 60)
+                {
+                    int skill = p.Skill(p.Keeper ? PlayerAttribute.Footwork : PlayerAttribute.Technique);
+                    ready = Tick + Math.Clamp((1000 - alignment) / 170 + (20 - skill) / 4, 6, 10);
+                    return;
+                }
+            }
+            if (p.Action == Shoot && !Motion.OpenForShot(p))
+            {
+                p.TargetX = Depth(p.Side, 105000); p.TargetY = 34000;
+                p.Speed = 40;
+                return;
+            }
+            if (p.Action == Hold && Tick - controlSince > 60) p.Action = Clear;
+            if (caught)
+            {
+                if (p.Action == Dribble || p.Action == Hold)
+                {
+                    p.Action = Clear;
+                    p.AimX = Depth(p.Side, 57500);
+                    p.AimY = p.Y < 34000 ? 12000 : 56000;
+                }
+                Ball.X = p.X; Ball.Y = p.Y;
+                if (p.Action == Lead) Ball.Z = p.Profile.HeightCm * 10 - 200;
+                else Ball.Z = 110;
+            }
+            Send(p, p.Action, p.AimX, p.AimY, Restart.None);
+        }
+
+        private void Send(MatchPlayer p, MatchAction action, int tx, int ty, Restart restart)
+        {
+            p.Action = action; p.AimX = tx; p.AimY = ty;
+            var shot = Kicking.Kick(Ball, p, action, tx, ty, Pressure(p), setup.Surface, setup.Rain, restart, random);
+            Ball.Age = 0; Ball.LastTouch = p.Index; Ball.Action = action;
+            caught = false;
+            if (action == Dribble || action == Hold)
+            {
+                Log(p, EventKind.Touch, true);
+                ready = Tick + (action == Dribble ? 5 : 8);
+                return;
+            }
+            ResolveFlight(-1, false);
+            MarkOffside(p, restart);
+            lastRelease = p.Index;
+            lastRestart = restart;
+            int xg = 0;
+            if (action == Shoot)
+            {
+                attempt = shotIndex = events.Count; shooter = p.Index;
+                xg = ExpectedGoals(105000 - Depth(p.Side, Ball.X), Math.Abs(Ball.Y - 34000),
+                    Pressure(p), shot, restart);
+                var t = totals[p.Side];
+                t.Shots++; t.XgMilli += xg;
+                if (InBox(p.Side, Ball.X, Ball.Y)) t.BoxShots++;
+                if (restart == Restart.Penalty) t.Penalties++;
+            }
+            else
+            {
+                passIndex = events.Count;
+                totals[p.Side].Passes++;
+                attackPasses++;
+            }
+            events.Add(new MatchEvent(Tick, p, action == Shoot ? EventKind.Shot : EventKind.Pass, false,
+                Ball.X, Ball.Y, tx, ty, p.Receiver < 0 ? 0 : Players[p.Receiver].PersonId, action, shot, restart, xg));
+            owner = -1;
+        }
+
+        // xG ist eine Schätzung vor der Ausführung. Sie beeinflusst den Ballflug nie.
+        internal static int ExpectedGoals(int depth, int lateral, int pressure, ShotKind shot, Restart restart)
+        {
+            if (restart == Restart.Penalty) return 770;
+            int distance = MatchMath.Length(depth, lateral) / 100;
+            int baseRate = 6600000 / (9000 + distance * distance);
+            int angle = 1000 * Math.Max(1000, depth) / (Math.Max(1000, depth) + lateral);
+            return Math.Clamp(baseRate * angle / 1000 * (200 - pressure) / 200 * (shot == ShotKind.Header ? 70 : 100) / 100, 1, 900);
+        }
+
+        private void ResolveFlight(int receiver, bool onTarget)
+        {
+            int index = passIndex >= 0 ? passIndex : shotIndex;
+            if (index < 0) return;
+            var e = events[index]; var t = totals[e.Side];
+            bool success = passIndex >= 0 ? receiver >= 0 && receiver / 11 == e.Side && Players[receiver].PersonId != e.PlayerId : onTarget;
+            if (passIndex >= 0)
+            {
+                if (success) t.Completed++;
+                int length = MatchMath.Length(Ball.X - e.X, Ball.Y - e.Y);
+                if (length < 15000) t.ShortPasses++; else if (length < 30000) t.MediumPasses++; else t.LongPasses++;
+                if (success && Depth(e.Side, Ball.X) - Depth(e.Side, e.X) >= 10000) t.ProgressivePasses++;
+            }
+            else if (onTarget) t.OnTarget++;
+            events[index] = new MatchEvent(e.Tick, Players[lastRelease], e.Kind, success, e.X, e.Y, Ball.X, Ball.Y,
+                receiver < 0 ? 0 : Players[receiver].PersonId, e.Action, e.Shot, e.Restart, e.XgMilli);
+            passIndex = shotIndex = -1;
+        }
+
+        internal void Take(MatchPlayer p, bool hands = false, bool airborne = false)
+        {
+            if ((offsideMask & (1 << p.Index)) != 0)
+            {
+                totals[p.Side].Offsides++;
+                Log(p, EventKind.Offside, false);
+                Stop(1 - p.Side, Restart.IndirectFreeKick, p.X, p.Y);
+                return;
+            }
+            if (lastRelease == p.Index && lastRestart != Restart.None && Ball.LastTouch == p.Index)
+            {
+                Stop(1 - p.Side, Restart.IndirectFreeKick, p.X, p.Y);
+                return;
+            }
+            if (advantageUntil > Tick && p.Side != advantageSide) { RecallAdvantage(); return; }
+            ResolveFlight(p.Index, false);
+            attempt = shooter = -1;
+            offsideMask = 0; lastRestart = Restart.None; lastRelease = -1;
+            if (p.Side != team)
+            {
+                team = p.Side; attackStart = Tick; attackPasses = 0; attackZone = Ball.Y / 23000;
+                buildRestart = Restart.None;
+                if (Depth(p.Side, p.X) > 70000) totals[team].HighRecoveries++;
+                Log(p, EventKind.Recovery, true);
+            }
+            owner = p.Index; Ball.LastTouch = owner; Ball.Age = 0; Ball.Spin = 0;
+            controlSince = Tick; p.NextThink = Tick; caught = hands;
+            Motion.Receive(p, Ball);
+            if (hands) { Ball.VX = Ball.VY = Ball.VZ = 0; }
+            if (airborne && !p.Keeper)
+            {
+                int distance = 105000 - Depth(p.Side, p.X);
+                // Ohne Anlauf und bei fallenden Flanken zählt der Zeitpunkt des Absprungs.
+                int lateral = Math.Abs(p.Y - 34000);
+                int technique = p.Skill(PlayerAttribute.Heading);
+                bool header = distance < 15500 && lateral < 13000 &&
+                    random.NextInt(0, 100) < 70 + 2 * technique - Pressure(p) / 3 - lateral / 450;
+                int aimX = header ? 105000 : Math.Min(105000, Depth(p.Side, p.X) + 18000);
+                int aimY = header ? 34000 + random.NextInt(-2100, 2101) : p.Y < 34000 ? 4800 : 63200;
+                Send(p, header ? Shoot : Clear, Depth(p.Side, aimX), aimY, Restart.None);
+                return;
+            }
+            int touch = p.Skill(p.Keeper ? PlayerAttribute.Footwork : PlayerAttribute.FirstTouch);
+            int divisor = 8 + touch;
+            // Die Annahme nimmt das Tempo des Spielers mit. Der erste Kontakt
+            // führt den freien Ball in den Lauf und lässt einen Restimpuls.
+            int cushion = 10 + touch / 2;
+            Ball.VX = p.VX + (Ball.VX - p.VX) / divisor + (p.X - Ball.X) / cushion;
+            Ball.VY = p.VY + (Ball.VY - p.VY) / divisor + (p.Y - Ball.Y) / cushion;
+            // Vor der Grundlinie muss der erste Kontakt gegen die Laufrichtung
+            // bremsen, sonst läuft der Ball noch vor dem nächsten Schritt ins Aus.
+            int cushionLimit = 120 + touch * 5;
+            if (Ball.X < 4100 || Ball.X > 100900)
+            {
+                int side = Ball.X < 4100 ? -1 : 1;
+                int space = side < 0 ? Ball.X : 105000 - Ball.X;
+                int pace = side * p.VX;
+                int difficulty = (pace - 180) * 2 + Math.Max(0, MatchMath.Distance(Ball.X, Ball.Y, p) - 800) / 2;
+                if (difficulty <= 0 || random.NextInt(0, 1000) + touch * 14 >= difficulty)
+                    Ball.VX = side * Math.Min(side * Ball.VX, Math.Min(cushionLimit, space / 12));
+            }
+            Ball.VZ = 0; Ball.Z = 110; Ball.Action = Hold;
+            int waitForControl = 15 - touch / 3 + (50 - plans[p.Side].Tempo) / 8;
+            if (hands) waitForControl = 22;
+            int spaceAhead = 105000 - Depth(p.Side, p.X);
+            if (spaceAhead < 3800 && p.VX * p.Direction > 150)
+                waitForControl -= Math.Max(0, touch / 3 + random.NextInt(-4, 4));
+            ready = Tick + Math.Clamp(waitForControl, 4, 22);
+            duelAfter = Math.Max(duelAfter, Tick + 3);
+            Log(p, EventKind.Touch, true);
+        }
+
+        private void AdvanceBall()
+        {
+            if (caught && owner >= 0)
+            {
+                Ball.X = Players[owner].X; Ball.Y = Players[owner].Y; Ball.Z = 1400;
+                return;
+            }
+            Ball.Age++;
+            int fromX = Ball.X, fromY = Ball.Y, fromZ = Ball.Z;
+            var exit = BallPhysics.Step(Ball, setup.Surface);
+            if (owner >= 0 && MatchMath.Distance(Ball.X, Ball.Y, Players[owner]) > 1450) owner = -1;
+            if (owner < 0 && Ball.Z < 3350)
+            {
+                var gk = Players[(1 - team) * 11];
+                if (gk.Active && (gk.Index != Ball.LastTouch || Ball.Age >= 5) && InBox(team, Ball.X, Ball.Y) &&
+                    Math.Abs(gk.X - Ball.X) < 2500 && Math.Abs(gk.Y - Ball.Y) < 4500)
+                {
+                    var save = Keeping.TrySave(gk, Ball, PenaltyInFlight(), random);
+                    if (save != SaveResult.Miss)
+                    {
+                        if (Ball.Action == Shoot) Log(gk, EventKind.Save, true);
+                        ResolveFlight(gk.Index, true);
+                        Ball.LastTouch = gk.Index;
+                        if (save == SaveResult.Caught) Take(gk, true);
+                        else { Ball.Action = Clear; lastRestart = Restart.None; }
+                        return;
+                    }
+                }
+            }
+            int speed = MatchMath.Length(Ball.VX, Ball.VY);
+            if (owner < 0 && (speed > 930 || Ball.Action == Shoot && speed > 550) &&
+                Block(fromX, fromY, fromZ)) return;
+            if (exit != BallExit.None) { Out(exit); return; }
+            if (owner >= 0 || Ball.Z > 3250) return;
+            MatchPlayer nearest = null, opponent = null;
+            int best = 1500, other = 1500;
+            for (int i = 0; i < 22; i++)
+            {
+                var p = Players[i];
+                if (!p.Active || Tick < nextTouch[i] || i == Ball.LastTouch && Ball.Age < 5 || Math.Abs(p.X - Ball.X) > 1500 || Math.Abs(p.Y - Ball.Y) > 1500) continue;
+                int d = MatchMath.Distance(Ball.X, Ball.Y, p);
+                if (p.Side == team) { if (d < best) { best = d; nearest = p; } }
+                else if (d < other) { other = d; opponent = p; }
+            }
+            var receiver = best < other ? nearest : opponent;
+            if (receiver != null && receiver.Keeper && receiver.Side != team && Ball.Action == Shoot) return;
+            if (receiver == null) return;
+            int distance = Math.Min(best, other);
+            if (Ball.Z >= 1100)
+            {
+                if (Ball.Action == Shoot && speed > 580 && Ball.Z > receiver.Profile.HeightCm * 10 + 100) return;
+                if (distance > 980) return;
+                if (nearest != null && opponent != null && best <= 1000 && other <= 1000)
+                {
+                    var winner = Duels.Air(nearest, opponent, Ball, random);
+                    if (winner == null) return;
+                    Log(winner, EventKind.Duel, true);
+                    receiver = winner; distance = MatchMath.Distance(Ball.X, Ball.Y, receiver);
+                }
+                else if (Ball.Z > receiver.Profile.JumpReachCm * 10 + 110) return;
+                if (Ball.Z < 1700 && distance > 510 && distance < 800 && !receiver.Keeper &&
+                    Math.Abs(Ball.VX) + Math.Abs(Ball.VY) > 850 && random.NextInt(0, 80) == 0)
+                {
+                    Foul(receiver, Players[Ball.LastTouch], DuelResult.Foul, true);
+                    return;
+                }
+                bool chest = Ball.Z < 1560 && Ball.VZ <= 0 && speed < 750 &&
+                    Ball.Action != Shoot && Pressure(receiver) < 70;
+                Take(receiver, receiver.Keeper && receiver.Side != team && InBox(team, Ball.X, Ball.Y), !chest);
+                return;
+            }
+            int range = receiver.Keeper ? 850 : 750 + receiver.Skill(PlayerAttribute.FirstTouch) * 20;
+            // Sichtkontakt vor dem Anspiel ermöglicht einen Schritt zum Ball.
+            if (!receiver.Keeper && receiver.Vision.Ball.Known &&
+                receiver.Vision.Ball.SeenAt >= Tick - 14 && speed < 900)
+                range += Math.Clamp((950 - speed) / 2, 80, 390);
+            if (distance > range || speed > 1100) return;
+            if (speed > 270 && Ball.Action != Dribble && Ball.Action != Hold)
+            {
+                int control = receiver.Skill(receiver.Keeper ? PlayerAttribute.Footwork : PlayerAttribute.FirstTouch);
+                bool prepared = receiver.Vision.Ball.Known && receiver.Vision.Ball.SeenAt >= Tick - 16;
+                int sprint = Math.Max(0, MatchMath.Length(receiver.VX, receiver.VY) - 235);
+                int stress = (speed - 360) / 3 + (distance - 500) / 3 + receiver.Fatigue + sprint * 2 +
+                    (prepared ? 0 : 170) - control * 13;
+                if (stress > 0 && random.NextInt(0, 1000) < stress)
+                {
+                    nextTouch[receiver.Index] = Tick + Math.Max(4, receiver.Reaction);
+                    return;
+                }
+            }
+            bool backPass = receiver.Keeper && receiver.Side == team && InBox(1 - team, Ball.X, Ball.Y) &&
+                passIndex >= 0 && Ball.LastTouch != receiver.Index;
+            if (backPass && Pressure(receiver) > 80 && receiver.Skill(PlayerAttribute.Footwork) < random.NextInt(0, 12))
+            {
+                Stop(1 - team, Restart.IndirectFreeKick, receiver.X, receiver.Y);
+                return;
+            }
+            Take(receiver, receiver.Keeper && receiver.Side != team && InBox(team, Ball.X, Ball.Y));
+        }
+
+        private void Out(BallExit exit)
+        {
+            int last = Ball.LastTouch / 11;
+            if (exit == BallExit.Touchline)
+            {
+                Stop(1 - last, Restart.ThrowIn, Math.Clamp(Ball.X, 0, 105000), Ball.Y < 0 ? 0 : 68000);
+                return;
+            }
+            int attack = (Ball.X > 52500) == (Direction(0) > 0) ? 0 : 1;
+            bool goal = exit == BallExit.RightGoal || exit == BallExit.LeftGoal;
+            if (goal && lastRestart is Restart.IndirectFreeKick or Restart.ThrowIn or Restart.DropBall && lastRelease == Ball.LastTouch)
+                goal = false;
+            if (goal)
+            {
+                if (advantageUntil > Tick && advantageSide != attack) { RecallAdvantage(); return; }
+                var t = totals[attack];
+                bool fromShot = attempt >= 0 && events[attempt].Side == attack;
+                var shot = fromShot ? events[attempt].Shot : ShotKind.None;
+                if (fromShot && !events[attempt].Success && shotIndex < 0)
+                {
+                    var e = events[attempt];
+                    t.OnTarget++;
+                    events[attempt] = new MatchEvent(e.Tick, Players[shooter], e.Kind, true, e.X, e.Y,
+                        Ball.X, Ball.Y, 0, e.Action, e.Shot, e.Restart, e.XgMilli);
+                }
+                var restart = Tick - setAt <= 200 ? buildRestart : Restart.None;
+                t.Goals++;
+                if (Period == 2) t.SecondHalfGoals++;
+                if (shot == ShotKind.Header) t.HeaderGoals++;
+                if (IsSetPiece(restart)) t.SetPieceGoals++;
+                if (fromShot && events[attempt].Restart == Restart.Penalty) t.PenaltyGoals++;
+                t.AddPattern((Tick - attackStart) / 20, attackPasses, attackZone, shot, restart);
+                ResolveFlight(-1, true);
+                events.Add(new MatchEvent(Tick, Players[fromShot ? shooter : Ball.LastTouch], EventKind.Goal, true, Ball.X, Ball.Y,
+                    Ball.X, Ball.Y, 0, Ball.Action, shot, restart, awardedSide: attack));
+                advantageUntil = 0;
+                Stop(1 - attack, Restart.KickOff, 52500, 34000);
+            }
+            else if (last == attack) Stop(1 - attack, Restart.GoalKick, Depth(attack, 99500), 34000);
+            else Stop(attack, Restart.Corner, Depth(attack, 105000), Ball.Y < 34000 ? 0 : 68000);
+        }
+
+        private static bool IsSetPiece(Restart r) => r == Restart.Penalty || r == Restart.Corner ||
+            r == Restart.DirectFreeKick || r == Restart.IndirectFreeKick;
+        private bool PenaltyInFlight() => shotIndex >= 0 && lastRestart == Restart.Penalty;
+    }
+}
