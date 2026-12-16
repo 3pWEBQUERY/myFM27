@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die Korrektur 4T liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die [Korrektur 4T](Abnahme-E1/Runde-18/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -843,6 +843,26 @@ Total tests: 1407
  Total time: 54.7881 Seconds
 ```
 
+### Entwicklungsmessung 4T · 16. Dezember 2026
+
+**[Stand 4T mit `2089795`](Abnahme-E1/Runde-18/README.md) bleibt gesperrt.** 60 von 73 Kriterien sind erfüllt, zwölf verfehlt, die menschliche Sichtprüfung ist offen. Die Mustergrenze wurde in abgeschlossenen Saisons überschritten. Die Entwicklungsmessung zählt nicht als Freigabe über mindestens 10 000 Ligaspiele. ME-07 und ME-83 sperren die Übernahme und die spielbare Karriere.
+
+- **Hauptmessung ab 42.** 396 Spiele pro Modus, 979 Tore, 164 Heimsiege, 95 Remis und 137 Auswärtssiege. 30 torlose Spiele, 544 Treffer nach der Pause und ein maximaler Anstieg der Siegquote um 18,944 Prozentpunkte mit 500 zusätzlichen Stärkespielen liegen wieder im Zielbereich. 2,472 Tore je Spiel sind zu wenig, 22,983 % Kopfballtore sind zu viel. [41 Treffer aus 38 Spielen](Abnahme-E1/Runde-18/Tore-4T.md) betreffen neun Gruppen in neun von 36 Team-Saisons. Drei direkte Freistösse mit dem Vollspann machen 37,5 % der acht Treffer von Team 2 in Serie 3 aus.
+- **Gegenprobe ab 1042.** Separate 396 Spiele pro Modus, 1 003 Tore, davon 200 per Kopf. [40 Treffer aus 37 Spielen](Abnahme-E1/Runde-18/Tore-Gegenprobe.md) betreffen 15 Gruppen in zehn von 36 Team-Saisons. Ein Team erzielt sechs Tore aus sechs verschiedenen Mustern. Mit je 16,67 % überschreiten alle sechs die vereinbarte Grenze.
+- **Einzelversuche.** Alle 1 131 Entscheidungen zur Absicherung stimmen in 4S mit Ziel, Tempo und Zuteilung der Partien überein. Davon ändern sich 159. Von 947 isolierten Entscheidungen nach Dribbling stimmen 934 mit dem ursprünglichen Verlauf überein. Nur diese gehen in den Vergleich der Aktionswahl ein. In den 396 Partien gibt es nach Dribbling im Zentrum zwischen 11 und 20 m 98 Schüsse mehr und 14 direkt zugeordnete Tore weniger. Bei 87 von 150 Kopfballtoren nach Ecken ist kein gegnerischer Feldspieler im Umkreis von 1 m.
+- **Nachweise.** Alle Voll- und Schnellverläufe stimmen je Reihe überein. 200 technische Wiedergaben in 157 Partien geprüft, die menschliche Bewertung steht aus. 27 Taktiken zu je 100 Partien, 100 Pressingpaare, 51 Attribute und neun Anweisungen bestanden. Kein Unity-Editor- oder Mac-Lauf für 4T.
+
+Ausgabe des Archivtests und der Labormessung
+
+```text
+Test Run Successful.
+Total tests: 1407
+     Passed: 1407
+ Total time: 1.1668 Minutes
+Bericht/report.md · 396 Partien je Modus · 60/73 Kriterien erfüllt · gesperrt.
+Entwicklungsmessung · gesperrt · 506 s
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -850,7 +870,7 @@ Total tests: 1407
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4T läuft | Tore, Ecken, Strafstösse, torlose Spiele, Toranteil nach der Pause, Strafraumschüsse, Kopfballanteil, Musterhäufigkeit, Anstieg der Siegquote, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
+| 4 Engine-Abnahme | Gesperrt, 60 von 73 Kriterien in 4T erfüllt | Tore, Heim- und Auswärtssiege, Fouls, rote Karten, Ecken, Strafstösse und deren Verwertung, Strafraumschüsse, Kopfballanteil, Musterhäufigkeit, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
