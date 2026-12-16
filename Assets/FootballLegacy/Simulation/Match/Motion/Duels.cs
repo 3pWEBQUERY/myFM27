@@ -5,6 +5,18 @@ namespace FootballLegacy.Simulation
 {
     internal static class Duels
     {
+        internal static int Commitment(MatchPlayer tackler, int aggression, bool booked, out bool inArea)
+        {
+            int force = aggression + 3 * tackler.Skill(Aggression);
+            // Im eigenen Strafraum und nach einer Verwarnung setzen Spieler
+            // seltener zu langen Grätschen an. Am stärksten bremsen sie im Strafraum.
+            int ownDepth = tackler.Direction > 0 ? tackler.X : MatchMath.LengthMm - tackler.X;
+            inArea = ownDepth <= 16500 && Math.Abs(tackler.Y - 34000) <= 20160;
+            if (inArea) force = force * 3 / 4;
+            else if (booked) force = force * 9 / 10;
+            return force;
+        }
+
         internal static DuelResult Challenge(MatchPlayer tackler, MatchPlayer carrier,
             int aggression, SimulationRandom rng, bool booked = false)
         {
@@ -22,13 +34,7 @@ namespace FootballLegacy.Simulation
             int control = carrier.Skill(carrier.Keeper ? Footwork : Dribbling);
             int timing = 7 * tackler.Skill(Anticipation) - Math.Abs(distance - 760) / 8
                 - Math.Abs(closing - 90) / 4 - tackler.Fatigue;
-            int force = aggression + 3 * tackler.Skill(Aggression);
-            // Im eigenen Strafraum und nach einer Verwarnung setzen Spieler
-            // seltener zu langen Grätschen an. Am stärksten bremsen sie im Strafraum.
-            int ownDepth = tackler.Direction > 0 ? tackler.X : MatchMath.LengthMm - tackler.X;
-            bool inArea = ownDepth <= 16500 && Math.Abs(tackler.Y - 34000) <= 20160;
-            if (inArea) force = force * 3 / 4;
-            else if (booked) force = force * 9 / 10;
+            int force = Commitment(tackler, aggression, booked, out bool inArea);
             bool slide = distance > 1250 || (force > 105 && closing > 210);
             if (slide && force < 75) return DuelResult.Miss;
 

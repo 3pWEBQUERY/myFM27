@@ -17,15 +17,33 @@ namespace FootballLegacy.Simulation
             return distance <= reach && dx * p.FacingX + dy * p.FacingY >= -150 * distance;
         }
 
+        private const int StandingReach = 1120, SlideReach = 1520;
+
+        private bool NeedsSlide(MatchPlayer defender, MatchPlayer carrier, int gap, int aggression)
+        {
+            // Bei normalem Einsatz keine lange Grätsche ohne Sicht,
+            // Anlauf und Bereitschaft, das Risiko einzugehen.
+            if (gap <= 1250 || defender.Keeper || !PitchVision.Visible(defender, Ball.X, Ball.Y) ||
+                !PitchVision.Visible(defender, carrier.X, carrier.Y)) return false;
+            int dx = carrier.X - defender.X, dy = carrier.Y - defender.Y;
+            int vx = defender.VX - carrier.VX, vy = defender.VY - carrier.VY;
+            if ((vx * dx + vy * dy) / gap <= 210 ||
+                Duels.Commitment(defender, aggression, booked.Contains(defender.PersonId), out _) < 75)
+                return false;
+
+            // Reicht es, einen Schritt mitzulaufen? Ball und Gegner
+            // können sich nach einer Vorlage unterschiedlich bewegen.
+            if (MatchMath.Length(dx - vx, dy - vy) >= StandingReach) return true;
+            return !WithinTackleReach(defender, Ball.X + Ball.VX - defender.X - defender.VX,
+                Ball.Y + Ball.VY - defender.Y - defender.VY, StandingReach, out _);
+        }
+
         private bool Challenge(MatchPlayer carrier)
         {
             if (caught) return false;
             MatchPlayer tackler = null;
             int aggression = plans[1 - carrier.Side].Tackling;
-            // Die Reichweite zum Ball bleibt für alle Kandidaten gleich.
-            // Nur der beste Abstand zum Ballführenden ändert sich.
-            int reach = aggression > 68 ? 1520 : 1120;
-            int nearest = reach;
+            int nearest = SlideReach;
             for (int i = (1 - carrier.Side) * 11; i < (2 - carrier.Side) * 11; i++)
             {
                 var opponent = Players[i];
@@ -36,6 +54,12 @@ namespace FootballLegacy.Simulation
                 if (gap >= nearest || !seen.Known) continue;
                 if (Tick - seen.SeenAt > 16 && MatchMath.Distance(seen.X, seen.Y, opponent) > 1800) continue;
                 int dx = Ball.X - opponent.X, dy = Ball.Y - opponent.Y;
+                int reach = aggression > 68 ? SlideReach : StandingReach;
+                if (gap >= reach)
+                {
+                    if (!NeedsSlide(opponent, carrier, gap, aggression)) continue;
+                    reach = SlideReach;
+                }
                 if (!WithinTackleReach(opponent, dx, dy, reach, out int range)) continue;
                 if (!PitchVision.Visible(opponent, Ball.X, Ball.Y))
                 {

@@ -514,10 +514,15 @@ namespace FootballLegacy.Simulation
             int fromX = Ball.X, fromY = Ball.Y, fromZ = Ball.Z;
             var exit = BallPhysics.Step(Ball, setup.Surface, ballPath, out int count);
             if (owner >= 0 && MatchMath.Distance(Ball.X, Ball.Y, Players[owner]) > 1450) owner = -1;
+            // Beim Block wechselt die Ballkontrolle nicht. Im eigenen Strafraum
+            // darf der Torhüter den unabsichtlich abgefälschten Ball dennoch greifen.
+            bool returned = Ball.Action == Clear && reboundAt > 0 && Tick - reboundAt == Ball.Age &&
+                InBox(1 - team, Ball.X, Ball.Y);
+            int defending = returned ? team : 1 - team;
             if (owner < 0 && Ball.Z < 3350)
             {
-                var gk = Players[(1 - team) * 11];
-                if (gk.Active && (gk.Index != Ball.LastTouch || Ball.Age >= 5) && InBox(team, Ball.X, Ball.Y) &&
+                var gk = Players[defending * 11];
+                if (gk.Active && (gk.Index != Ball.LastTouch || Ball.Age >= 5) && InBox(1 - defending, Ball.X, Ball.Y) &&
                     Math.Abs(gk.X - Ball.X) < 2500 && Math.Abs(gk.Y - Ball.Y) < 4500)
                 {
                     var save = Keeping.TrySave(gk, Ball, PenaltyInFlight(), random, ballPath.AsSpan(0, count));
@@ -527,7 +532,14 @@ namespace FootballLegacy.Simulation
                         ResolveFlight(gk.Index, true);
                         Ball.LastTouch = gk.Index;
                         if (save == SaveResult.Caught) Take(gk, true);
-                        else { Ball.Action = Clear; lastRestart = Restart.None; }
+                        else
+                        {
+                            // Nach dem Abwehren beginnt die Wartezeit für den
+                            // erneuten Zugriff mit diesem Kontakt von vorn.
+                            reboundAt = Tick;
+                            Ball.Action = Clear;
+                            lastRestart = Restart.None;
+                        }
                         return;
                     }
                 }
@@ -545,7 +557,7 @@ namespace FootballLegacy.Simulation
                 if (!p.Active || Tick < nextTouch[i] || i == Ball.LastTouch && Ball.Age < 5 || Math.Abs(p.X - Ball.X) > 1500 || Math.Abs(p.Y - Ball.Y) > 1500) continue;
                 // Im eigenen Strafraum hat der Keeper den hohen Ball bereits
                 // verfehlt. Die übrigen Spieler können noch zum Kopfball kommen.
-                if (Ball.Z >= 1100 && p.Keeper && p.Side != team && InBox(team, Ball.X, Ball.Y)) continue;
+                if (Ball.Z >= 1100 && p.Keeper && p.Side == defending && InBox(1 - defending, Ball.X, Ball.Y)) continue;
                 int d = MatchMath.Distance(Ball.X, Ball.Y, p);
                 if (Ball.Action is MatchAction.Foot or Lead or Through or Clear or Switch or Cross)
                 {

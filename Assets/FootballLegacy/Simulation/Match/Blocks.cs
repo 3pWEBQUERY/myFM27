@@ -4,6 +4,7 @@ namespace FootballLegacy.Simulation
 {
     public sealed partial class MatchEngine
     {
+        private int reboundAt;
         private const int GroundBlockRadius = 270;
 
         // Schnelle Bälle können einen Oberkörper in weniger als 50 ms passieren.
@@ -40,6 +41,7 @@ namespace FootballLegacy.Simulation
             Ball.Z = z + (Ball.Z - z) * first / length;
             ResolveFlight(-1, false);
             BallPhysics.Deflect(Ball, nx, ny, 48);
+            reboundAt = Tick;
             Ball.LastTouch = blocker.Index; Ball.Age = 0; Ball.Action = MatchAction.Clear;
             lastRestart = Restart.None;
             Log(blocker, EventKind.Touch, false);

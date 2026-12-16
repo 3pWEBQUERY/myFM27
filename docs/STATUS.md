@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die [Korrektur 4M](Abnahme-E1/Runde-11/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4N liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -630,6 +630,28 @@ Die Tore stiegen von 924 auf 968, die Strafraumschüsse von 4 978 auf 5 115. Die
 
 **Zwei getrennte Versuche im Prüfarchiv.** 4M übersieht die erlaubte Handaufnahme des eigenen Torhüters nach einem Block. Die isolierte Änderung bestand 12/12 gezielte Tests und änderte vier der ersten 24 Verläufe. Beide untersuchten Tore bei 419 und 434 blieben bestehen. Die vollständige Prüfung der Torhüteränderung ist offen. Bei 9 073 Bodenduellen in 36 Partien von 4M gab es keine Grätsche. Der getrennte Versuch mit grösserer Reichweite bestand 96/96 gezielte Tests und 30/30 Szenen. Er wurde wegen 4,89 gelben Karten und nur 0,11 Strafstössen je Spiel verworfen. Beide Versuche sind vom gemessenen Projekt getrennt. Die Vorgaben bleiben unverändert.
 
+### Korrektur 4N · Grätschen, Abpraller und Deckung
+
+- **ME-26, ME-52.** Bei normaler Zweikampfhärte kann ein Feldspieler aus mehr als 1,25 m Entfernung grätschen, wenn Ball und Gegner sichtbar sind und Annäherung sowie Einsatz ausreichen. Kann er einen Schritt später beide im Stehen erreichen, läuft er mit. Dafür schreibt er die beiden Bewegungen getrennt fort. Im Strafraum und nach einer Verwarnung gelten weiterhin die bisherigen Abschläge. Die Risikoformel ist unverändert.
+- **ME-31, ME-41, ME-52.** Nach einem körperlichen Block berücksichtigt die Simulation den Torhüter des betroffenen Strafraums. Der Zeitpunkt der Abwehr und das Ballalter begrenzen die Ausnahme auf den aktuellen Ballflug. Die erste Parade startet die Frist von fünf Schritten für die zweite Parade erneut. Tests prüfen auch flache Rückpässe und beabsichtigte Klärungen.
+- **ME-10, ME-12, ME-13, ME-22.** Bei einer Ballannahme im Vorwärtslauf zählt die mögliche Verbesserung der Schussposition. Für die erste Vorlage muss der Ball im nächsten Schritt in 1,25 m Reichweite bleiben. Ein bekannter Gegner innerhalb von 3 m kann sie bedrohen. Diese Modellannahme verbindet die Reichweiten für Ballkontakt und Zweikampf. Die Kontrollen für eng gedeckte Spieler und Schüsse bei Rückstand bestanden unverändert.
+- **ME-16.** Nach einem Schuss hält der bisherige Bewacher im eigenen Strafraum die lokale Deckung eines bekannten Angreifers, sofern er den Ball nicht selbst abfängt. Die Übergabe an einen besser stehenden Mitspieler bleibt möglich. Vier gespiegelte Fälle zeigten vorher die verfrühte Rückkehr in die Grundformation.
+- **ME-04, ME-81.** 56 neue Tests. Zunächst scheiterten acht von 22 Prüfungen zu Grätschen und Handaufnahme. Die erste Torhüterkorrektur verfehlte beide Prüfungen zum Nachfassen. Beim Versuch zur Ballannahme scheiterten zunächst vier von 18 Prüfungen. Der erste Entwurf widersprach einem bestehenden Test für enge Deckung. Nach Korrektur bestanden 585/585 gezielte Prüfungen dieses Versuchs. Im kombinierten Stand bestanden 725/725 gezielte Tests. Vor der Erneuerung der Referenz wich im Gesamtlauf ausschliesslich der alte Verlauf ab. Zwei Kontrollläufe lieferten dieselbe neue Prüfsumme.
+- Je 30/30 Szenen bestanden ab 42 mit 100 und ab 2242 mit 500 Versuchen, einschliesslich der ersten 100 ab 2242. Die Unity-CLI prüfte 233 Dateien ohne Fehler oder Warnung. Die Editor- und Gerätemessungen auf dem Mac bleiben offen.
+
+Ausgabe von `bash scripts/test.sh` unter Linux
+
+```text
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+Partie 42 · 111320 Schritte · 31106 Ereignisse · 3:0 · 77487400D7B7F2FC2B8A6111B275F52F04B53320B76762EE5B198C969502771E
+Test Run Successful.
+Total tests: 1187
+     Passed: 1187
+ Total time: 36.9760 Seconds
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -637,7 +659,7 @@ Die Tore stiegen von 924 auf 968, die Strafraumschüsse von 4 978 auf 5 115. Die
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 58/73 Kriterien in 4M | Musterhäufigkeit, Torhüter nach Blocks, Chancenqualität, Heimsiege, Stärkekurve, Zweikämpfe und Disziplin, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
+| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4N läuft | Musterhäufigkeit, Torhüter nach Blocks, Chancenqualität, Heimsiege, Stärkekurve, Zweikämpfe und Disziplin, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

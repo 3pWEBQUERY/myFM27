@@ -6,6 +6,8 @@ namespace FootballLegacy.Simulation
 {
     internal sealed partial class DecisionEngine
     {
+        private const int WalkingSpeed = 45;
+
         internal static int EvaluationNoise(MatchPlayer p) => 3 + (20 - p.Skill(Decisions)) / 2 + p.Fatigue / 14;
 
         // Alle Optionen verwenden dieselbe Skala. Pro Passart bleibt der beste
@@ -97,8 +99,11 @@ namespace FootballLegacy.Simulation
             int control = p.Skill(p.Keeper ? Footwork : Dribbling);
             int obstruction = LaneRisk(p, carryX, carryY);
             int gainOnRun = 0;
-            if (!p.Keeper && depth > 73000 && distanceToGoal > 18000 &&
-                p.Vision.BallAction == Dribble && p.Direction * p.VX > 0)
+            // Auch eine Ballannahme im Lauf kann die Schussposition verbessern.
+            // Wie beim Pass in den Lauf muss der Empfänger bereits in Bewegung sein.
+            if (!p.Keeper && depth > 73000 && distanceToGoal > 18000 && p.Direction * p.VX > 0 &&
+                (p.Vision.BallAction == Dribble || p.Vision.BallAction == Hold &&
+                 MatchMath.Length(p.VX, p.VY) > WalkingSpeed))
                 gainOnRun = ApproachGain(p, tick, distanceToGoal, ownThreat, ref obstruction);
             int space = p.Keeper || depth < Halfway || depth > 89500 ? 0 : Math.Max(0, 12 - obstruction - pressure);
             int carry = 44 + (p.Skill(Flair) + control) / 2 + role.Carry + risk / 2 + space
@@ -169,7 +174,7 @@ namespace FootballLegacy.Simulation
 
                 int lx = Math.Clamp(mate.X + Math.Clamp(mate.VX * steps, -4800, 4800), 0, Length);
                 int ly = Math.Clamp(mate.Y + Math.Clamp(mate.VY * steps, -4800, 4800), 0, 2 * Centre);
-                if (movement > 45)
+                if (movement > WalkingSpeed)
                 {
                     // Der Torhüter koordiniert den Abwurf in den Lauf mit einem Zuruf.
                     int call = p.Keeper ? (p.Skill(Communication) - 10) / 2 : 0;
@@ -248,6 +253,17 @@ namespace FootballLegacy.Simulation
             if (depth > Length || wide > Centre || !PitchVision.Visible(p, x, y) ||
                 MatchMath.Length(Length - depth, wide) >= distance) return 0;
             int gain = Threat(depth, wide) - currentThreat;
+            // Ohne bessere Aussicht gilt für die erste Vorlage weiterhin
+            // das Risiko auf dem gesamten Weg zum gewählten Dribbelziel.
+            bool firstTouch = p.Vision.BallAction == Hold;
+            const int touchReach = 1250, tackleReach = 1750;
+            if (firstTouch)
+            {
+                ref var ball = ref p.Vision.Ball;
+                int dx = ball.X + ball.VX - p.X - p.VX;
+                int dy = ball.Y + ball.VY - p.Y - p.VY;
+                if (gain <= 0 || MatchMath.Length(dx, dy) > touchReach) return 0;
+            }
             // Beim weiteren Lauf ist nur der Abschnitt bis zur nächsten
             // Entscheidung verbindlich. Den Abstand zum Gegenspieler am
             // selben Zeitpunkt messen, auch wenn er vor uns zurückweicht.
@@ -263,6 +279,11 @@ namespace FootballLegacy.Simulation
                 if (!opponent.Known) continue;
                 int remaining = Math.Max(0, horizon - (tick - opponent.SeenAt));
                 int dx = opponent.X - p.X, dy = opponent.Y - p.Y;
+                // Bei der Annahme muss die erste Vorlage gesichert sein.
+                // Könnte der Gegner sie noch erreichen, zählt seine bisherige
+                // Position, auch wenn er sich gerade vom Spieler entfernt.
+                const int contact = touchReach + tackleReach;
+                if (firstTouch && (long)dx * dx + (long)dy * dy <= contact * contact) return 0;
                 bool aheadOrLevel = dx * p.VX + dy * p.VY >= 0;
                 for (int t = 0; t <= steps; t++)
                 {
@@ -270,7 +291,7 @@ namespace FootballLegacy.Simulation
                     int rx = dx + lead * opponent.VX - t * p.VX;
                     int ry = dy + lead * opponent.VY - t * p.VY;
                     long gap = (long)rx * rx + (long)ry * ry;
-                    if (gap <= 1750L * 1750) contested = true;
+                    if (gap <= tackleReach * tackleReach) contested = true;
                     // Verfolger im Rücken sind bereits im Laufdruck enthalten.
                     if (aheadOrLevel && gap < nearest) nearest = gap;
                 }

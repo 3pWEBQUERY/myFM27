@@ -116,7 +116,20 @@ namespace FootballLegacy.Simulation
             if (attacking)
                 Attack(p, role, plan, tick, Depth(p, p.BaseX), Depth(p, seen.Ball.X), seen.Ball.Y);
             else
+            {
+                // Nach einem weitergeleiteten Kopfball bleibt der zweite
+                // Angreifer für einen Abpraller gefährlich. Erst auf den
+                // erreichbaren Ball gehen, sonst die lokale Deckung halten.
+                if (free && seen.BallAction == MatchAction.Shoot && previousMark >= 0 &&
+                    Depth(p, p.X) <= 16500 && Math.Abs(p.Y - Centre) <= 20160)
+                {
+                    ref var runner = ref seen.Contacts[previousMark];
+                    covering = runner.Known && Depth(p, runner.X) <= 16500 &&
+                        Math.Abs(runner.Y - Centre) <= 20160 &&
+                        MatchMath.Distance(runner.X, runner.Y, p) < role.Mark;
+                }
                 Defend(p, role, plan, previousMark, tick, covering);
+            }
         }
 
         // Eine Flanke kann über einen Spieler hinwegfliegen und vor dem
@@ -398,7 +411,7 @@ namespace FootballLegacy.Simulation
             int line = Math.Clamp(bx * 68 / 100 - 5500 + 130 * (plan.Line - 50) + support, 6400, 49800);
             int x = line + (home - 27000) * 58 / 100 + role.Depth;
             int y = Centre + (p.BaseY - Centre) * role.Width / 125 + (by - Centre) / 3;
-            // Während der Flanke ist der Bezugspunkt der bereits bezogene
+            // Bei enger Deckung ist der Bezugspunkt der bereits bezogene
             // Raum am Tor. Sonst zieht die breite Grundformation den
             // Aussenverteidiger zurück zum Eckschützen.
             if (covering)
