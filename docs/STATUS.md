@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die Korrektur 4H liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die [Korrektur 4H](Abnahme-E1/Runde-6/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -480,6 +480,16 @@ Total tests: 892
  Total time: 56.4565 Seconds
 ```
 
+### Entwicklungsmessung 4H · ME-07, ME-80 bis ME-83
+
+**[4H mit `7d909f2`](Abnahme-E1/Runde-6/README.md) bleibt gesperrt.** 63 von 73 Prüfzeilen erfüllt, 9 verfehlt, die menschliche Sichtprüfung offen. In den 396 Ligapartien ab Startwert 42 stimmen sämtliche Ergebnisse und Verläufe zwischen Voll- und Schnelllauf überein. 994 Tore, 3 161 Ecken, 500 separate Stärkespiele. Alle 30 Szenen bestanden mit je 100 sowie separat mit je 500 Durchläufen. Das Labor bestätigte die Wirkung aller 51 Attribute und neun Anweisungen in je 100 Versuchen. Die 100 Vergleichspaare erfüllten alle drei Pressingkriterien. Im Vergleich der 27 Taktiken mit je 100 Spielen lag die höchste Siegquote bei 48 %. Die Obergrenze liegt bei 60 %.
+
+Bei der [Nachmessung der sieben Eckballtore aus 4G](Abnahme-E1/Runde-6/Flug-4G.md) lag die Höhe vor dem Kontakt zwischen 439 und 1 352 mm. In den Ligasaisons sinkt die Zahl der direkten Folgeecken nach einem Abwehrkopfball von 1 129 auf 689. Die Zahl der Ecken je Team liegt jetzt bei 3,99 und die Zahl der Tore je Partie bei 2,51. Beides ist zu wenig. Dazu verfehlen Heimsiege, Unentschieden, der Anteil der Schüsse aus dem Strafraum und beide Strafstosswerte die Zielbereiche.
+
+In sechs von 36 Team-Saisons überschreiten sieben Muster die Grenze von 15 %. Die [21 Tore aus 19 Partien](Abnahme-E1/Runde-6/Tore-4H.md) sind in ME-82 reproduzierbar. Der Höchstwert steigt von 22,58 % auf 29,41 %. Bei vier der fünf Treffer von Team 5 im häufigsten Muster gewinnt das Team den Ball nach 0,15 bis 0,80 Sekunden zurück. Die nächste Untersuchung gilt der Reaktion nach einem abgefangenen Zuspiel.
+
+Die 200 technischen Wiedergaben aus 157 verschiedenen Partien stimmen mit den Verläufen überein. Menschliche Bewertungen liegen keine vor. Für 4H entfiel der Lauf über mindestens 10 000 Partien, weil jede abgeschlossene Team-Saison die Mustergrenze einhalten muss. Der Mac-Nachweis und die Abnahme bleiben offen. Keine Übernahme, kein Beginn von Paket 5.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -487,7 +497,7 @@ Total tests: 892
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4H läuft | Abfangläufe nach Ecken, wiederkehrende Angriffe, Ergebnisquoten, Strafstösse, vollständiger Lauf, menschliche Sichtprüfung und Nachweise auf dem Mac |
+| 4 Engine-Abnahme | Gesperrt, 63/73 Kriterien in 4H | Ballverluste nach Annahme, Tormuster, Tor- und Eckenzahl, Ergebnisquoten, Strafraumabschlüsse, Strafstösse, vollständiger Lauf, menschliche Sichtprüfung und Nachweise auf dem Mac |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
