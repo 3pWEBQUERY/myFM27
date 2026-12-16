@@ -1,6 +1,7 @@
 {
     "name": "FootballLegacy.Editor",
     "rootNamespace": "FootballLegacy.Editor",
+    "references": ["FootballLegacy.Simulation"],
     "includePlatforms": ["Editor"],
     "autoReferenced": false
 }

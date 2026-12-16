@@ -1,0 +1,77 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement class="lab">
+        <ui:VisualElement class="row header">
+            <ui:VisualElement class="row grow">
+                <ui:Label name="title" class="heading" />
+                <ui:Label name="subtitle" class="muted" />
+            </ui:VisualElement>
+            <ui:VisualElement name="homeChip" class="chip" />
+            <ui:Label name="home" />
+            <ui:Label name="score" class="heading" />
+            <ui:Label name="away" />
+            <ui:VisualElement name="awayChip" class="chip" />
+            <ui:VisualElement class="row grow right">
+                <ui:Label name="state" />
+                <ui:Label name="clock" class="heading" />
+                <ui:Label name="tick" class="muted" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement class="row controls">
+            <ui:VisualElement class="input grow">
+                <ui:Label name="scenarioLabel" />
+                <ui:DropdownField name="scenario" />
+            </ui:VisualElement>
+            <ui:VisualElement class="input seed">
+                <ui:Label name="seedLabel" />
+                <ui:TextField name="seed" />
+            </ui:VisualElement>
+            <ui:VisualElement class="input club">
+                <ui:Label name="homeIdLabel" />
+                <ui:TextField name="homeId" />
+            </ui:VisualElement>
+            <ui:VisualElement class="input club">
+                <ui:Label name="awayIdLabel" />
+                <ui:TextField name="awayId" />
+            </ui:VisualElement>
+            <ui:VisualElement class="input jump">
+                <ui:Label name="startTickLabel" />
+                <ui:TextField name="startTick" />
+            </ui:VisualElement>
+            <ui:Button name="restart" class="control" />
+            <ui:Button name="play" class="control primary" />
+            <ui:Button name="step" class="control" />
+            <ui:DropdownField name="speed" />
+        </ui:VisualElement>
+        <ui:Label name="error" />
+        <ui:VisualElement class="middle">
+            <ui:VisualElement class="board">
+                <ui:VisualElement class="row layers">
+                    <ui:Toggle name="vision" value="true" />
+                    <ui:Toggle name="targets" value="true" />
+                    <ui:Toggle name="marking" value="true" />
+                    <ui:Toggle name="offside" value="true" />
+                    <ui:Toggle name="aim" value="true" />
+                </ui:VisualElement>
+                <ui:VisualElement name="field" />
+                <ui:VisualElement class="row footer">
+                    <ui:Label name="ball" />
+                    <ui:Label name="lines" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:ScrollView class="inspector">
+                <ui:VisualElement class="row">
+                    <ui:Label name="focus" class="section grow" />
+                    <ui:Label name="person" class="muted" />
+                </ui:VisualElement>
+                <ui:VisualElement class="row selection">
+                    <ui:DropdownField name="player" class="grow" />
+                    <ui:Button name="owner" class="control" />
+                </ui:VisualElement>
+                <ui:VisualElement name="data" />
+                <ui:Label name="optionTitle" class="section" />
+                <ui:Label name="chosen" />
+                <ui:VisualElement name="options" />
+            </ui:ScrollView>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

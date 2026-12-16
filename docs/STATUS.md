@@ -207,6 +207,10 @@ dotnet tools/MatchLab/bin/Release/net8.0/FootballLegacy.MatchLab.dll run Build/L
 dotnet tools/MatchLab/bin/Release/net8.0/FootballLegacy.MatchLab.dll effects Build/Labor/Serie 100
 ```
 
+**ME-82 und QS-02.** Das [Editorfenster](../Assets/FootballLegacy/Editor/MatchLab/) zeigt Sichtfeld, bewertete Optionen, Laufziele, Deckung und Abseitslinien. Es unterstützt alle 30 Szenen, die Vereinswahl und den Sprung zu einem Prüfschritt. Der separate Test der Wiedergabesteuerung ohne Unity durchlief alle 30 Szenen mit 3 380 Schritten, verglich Einzelschritt und Zeitraffer und stoppte beim Sprung auf Schritt 1 501. Die Referenzpartie endete bei Schritt 111 590 mit 3 zu 0. Sechs Rückennummern änderten sich durch Wechsel. Die statische Prüfung ergab 41 eindeutige UXML-Namen, 73 deutsche Sprachschlüssel und keine C#-Syntaxfehler. Die Unity-CLI meldete bei 233 Dateien null Fehler und null Warnungen. ShellCheck und Bash-Syntaxprüfung bestanden.
+
+Vier neue EditMode-Tests ergänzen die sechs bestehenden Mac-Tests. Der vollständige Vergleich benötigt einen echten Unity-Editor. Die [Anleitung für den Mac](../README.md) beschreibt den Aufruf von `bash scripts/build-mac.command --test` und die Sichtprüfung im Menü «Football Legacy → ME-82». Der Lauf erzeugt keine .app, .dmg oder Signatur. Die gemeinsame Prüfsumme steht in [MatchReference.txt](../Assets/StreamingAssets/FootballLegacy/MatchReference.txt). Die Simulation mischt die Positionen, Geschwindigkeiten, Ausrichtungen, Bewegungsziele, Aktionen, Ballwerte und den Generatorzustand aller Schritte in vier fortlaufende 64-Bit-Werte und bildet über diese Werte und die vollständige Ereignisliste SHA-256.
+
 **Noch offen.** Die statistische Abnahme mit mindestens 10 000 Spielen, die Taktiksuche und 200 menschliche Sichtproben je Build gehören zu Paket 4. Für Paket 3 fehlen die Unity-EditMode-Tests auf dem Mac, der Gerätevergleich QS-02 und die Sichtprüfung des 2D-Debuggers ME-82.
 
 ## Stand der Arbeitspakete
