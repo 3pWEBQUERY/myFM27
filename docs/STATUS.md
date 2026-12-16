@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die Korrektur 4S liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die [Korrektur 4S](Abnahme-E1/Runde-17/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -803,6 +803,26 @@ Total tests: 1383
  Total time: 1.0619 Minutes
 ```
 
+### Entwicklungsmessung 4S · 16. Dezember 2026
+
+**[Stand 4S mit `0d5a44e`](Abnahme-E1/Runde-17/README.md) bleibt gesperrt.** 62 von 73 Kriterien sind erfüllt, zehn verfehlt und die menschliche Sichtprüfung ist offen. In abgeschlossenen Saisons überschreiten mehrere Angriffsmuster 15 %. Zusätzliche Spiele anderer Saisons können das nicht korrigieren. Die Abnahme über mindestens 10 000 Ligaspiele steht aus. ME-07 und ME-83 sperren Paket 5 und die spielbare Karriere.
+
+- **Hauptmessung ab 42.** 396 Spiele je Modus, 939 Tore, 180 Heimsiege, 104 Remis und 112 Auswärtssiege. Die Ergebnisquoten und 71 verwandelte Strafstösse bei 91 Versuchen liegen im Ziel. 2,371 Tore pro Partie liegen unter der Vorgabe. [34 Treffer aus 28 Spielen](Abnahme-E1/Runde-17/Tore-4S.md) verteilen sich auf elf Gruppen in acht von 36 Team-Saisons über der Mustergrenze. Der grösste Anstieg der Siegquote beträgt mit 500 zusätzlichen Stärkepaarungen 28,144 Prozentpunkte.
+- **Gegenprobe ab 1042.** Separate 396 Spiele je Modus, 977 Tore, davon 202 per Kopf. [31 Treffer aus 28 Spielen](Abnahme-E1/Runde-17/Tore-Gegenprobe.md) betreffen neun Gruppen in sieben von 36 Team-Saisons. Gegenüber 4R sind in der Hauptreihe zwei Team-Saisons weniger und in der Gegenprobe zwei mehr betroffen.
+- **Abwehr und Abschlüsse.** 453 identische Stellungen mit je 1 260 Entscheidungen pro Build und Versuch. Mit den bisherigen Sichtungen stimmen in 4R alle 177 Konterentscheidungen für Ziel, Tempo und Deckung des Schützen mit der Partie überein. In zwölf der 18 auffälligen Eckballtore von 4S fehlt ein Feldspieler im Radius von 1 m. Zwischen 11 und 20 m vor dem Tor gibt es in der Mitte nach Dribblings 661 Schüsse weniger als in 4R. Diese beiden Situationen werden getrennt weiter untersucht.
+- **Nachweise.** Alle 396 Verläufe je Reihe stimmen in Voll- und Schnelllauf überein. 200 technische Wiedergaben in 157 Partien überprüft, alle menschlichen Bewertungen offen. 27 Taktiken zu je 100 Partien, 100 Pressingpaare, 51 Attribute und neun Anweisungen bestanden. Kein Unity-Editor oder Mac-Lauf für 4S.
+
+Ausgabe des Tests aus dem entpackten Quellarchiv und der Entwicklungsmessung
+
+```text
+Test Run Successful.
+Total tests: 1383
+     Passed: 1383
+ Total time: 1.1859 Minutes
+Bericht/report.md · 396 Partien je Modus · 62/73 Kriterien erfüllt · gesperrt.
+Entwicklungsmessung · gesperrt · 468 s
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -810,7 +830,7 @@ Total tests: 1383
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4S läuft | Heimsiege, Remis, Ecken, Strafstösse und deren Verwertung, Anteil Strafraumschüsse, Musterhäufigkeit, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
+| 4 Engine-Abnahme | Gesperrt, 62 von 73 Kriterien in 4S erfüllt | Tore, Ecken, Strafstösse, torlose Spiele, Toranteil nach der Pause, Strafraumschüsse, Kopfballanteil, Musterhäufigkeit, Anstieg der Siegquote, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
