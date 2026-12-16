@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die Korrektur 4R liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die [Korrektur 4R](Abnahme-E1/Runde-16/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -773,6 +773,16 @@ Total tests: 1357
  Total time: 1.0029 Minutes
 ```
 
+### Entwicklungsmessung 4R · 16. Dezember 2026
+
+**[4R mit `2ca8738`](Abnahme-E1/Runde-16/README.md) bleibt gesperrt.** 64 von 73 Kriterien erfüllt, acht verfehlt, menschliche Sichtprüfung offen. Die 15-%-Grenze wurde in abgeschlossenen Saisons überschritten. Die Messung zählt nicht als Abnahme über mindestens 10 000 Partien. Paket 5 und die spielbare Karriere bleiben gemäss ME-07 und ME-83 gesperrt.
+
+- **Hauptmessung ab 42.** 396 Ligaspiele in beiden Modi, 1 055 Tore, 2,664 je Partie, 190 Kopfballtore (18,01 %). 161 Heimsiege und 107 Remis, 4,237 Ecken je Team, 76 Strafstösse mit 54 Treffern sowie 54,617 % der Schüsse aus dem Strafraum verfehlen die Vorgaben. 119 Treffer aus 3 803 Schüssen ausserhalb des Strafraums ohne direkte Freistösse. 117 davon gehören zur Teilmenge mit separat berechnetem freien Ballflug.
+- **Muster.** [47 Treffer aus 38 Spielen](Abnahme-E1/Runde-16/Tore-4R.md) betreffen 14 Gruppen in zehn von 36 Team-Saisons gegenüber vier betroffenen Team-Saisons in 4Q. Bei Team 8 erzielt Spieler 387 vier Eckballtore ohne Luftduell. Die vier Fälle wurden anhand der Positionen und Reichweiten aller aktiven gegnerischen Feldspieler geprüft.
+- **Gegenprobe ab 1042.** Weitere 396 Spiele je Modus. 1 039 Tore, davon 205 Kopfbälle und 88 verwandelte Strafstösse bei 105 Versuchen. [32 Treffer aus 27 Spielen](Abnahme-E1/Runde-16/Tore-Gegenprobe.md) betreffen acht Gruppen in fünf von 36 Team-Saisons. Keine Zusammenlegung der Stichproben.
+- **Nachweise.** Voll- und Schnelllauf stimmen in beiden Reihen in allen Verläufen überein. 200 automatische Wiedergaben in 157 verschiedenen Partien geprüft. Die menschliche Bewertung ist bei allen offen. Die Auswertung der Tore ohne zugeordneten Schuss berücksichtigt jetzt die Reihenfolge bei Auswechslungen im Torschritt. Der Git-Test und der Test aus dem entpackten Quellarchiv bestanden mit je 1 357 Tests. Kein Unity-Editor oder Mac-Lauf für 4R.
+- **Nächste Untersuchung.** Verteidiger nach Ecken bei der Übergabe von Gegenspielern beobachten und die Ballgewinne vor wiederholten schnellen Vollspannschüssen auswerten. Szeneneingaben, Musterdefinition und Grenzwerte bleiben unverändert.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -780,7 +790,7 @@ Total tests: 1357
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4R läuft | Treffer, Heim- und Auswärtssiege, Fouls, Ecken, Strafstösse, Anteil Strafraumschüsse, Kopfballtore, Musterhäufigkeit, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
+| 4 Engine-Abnahme | Gesperrt, 64/73 Kriterien in 4R | Heimsiege, Remis, Ecken, Strafstösse und deren Verwertung, Anteil Strafraumschüsse, Musterhäufigkeit, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
