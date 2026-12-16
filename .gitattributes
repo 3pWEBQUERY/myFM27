@@ -1,0 +1,9 @@
+# Unity schreibt bei leeren YAML-Feldern ein Leerzeichen hinter den Doppelpunkt.
+*.asset text eol=lf whitespace=-blank-at-eol
+*.unity text eol=lf whitespace=-blank-at-eol
+*.meta  text eol=lf whitespace=-blank-at-eol
+*.cs text eol=lf
+*.asmdef text eol=lf
+*.sh text eol=lf
+*.command text eol=lf
+.githooks/* text eol=lf

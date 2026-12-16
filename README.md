@@ -1,0 +1,36 @@
+# Football Legacy – Schreibe Fussball Geschichte
+
+## Paket 1 auf dem Mac prüfen
+
+Das Projekt enthält das technische Gerüst. Die Startszene ist die unveränderte Szene der URP-Vorlage. Die Spieloberfläche und die Fussballsimulation folgen in späteren Paketen.
+
+**Voraussetzungen.** Apple Silicon, macOS ab 12 und ein bereits lizenzierter, einmal gestarteter Unity-Editor 6000.7.0f1 (6.7 LTS) mit macOS-Buildunterstützung. Das Projekt vor dem Build im Editor schliessen. Beim ersten Lauf benötigen Unity und NuGet Internetzugang für ihre Abhängigkeiten.
+
+1. Das Projektarchiv entpacken. Im Terminal in den entpackten Ordner mit dieser Datei wechseln.
+2. Den gesamten Prüflauf und Build mit einem Befehl starten.
+
+   ```bash
+   bash scripts/build-mac.command
+   ```
+
+3. Der Befehl meldet den neuen Ausgabeordner unter `Build/macOS.XXXXXX/`. Bei Erfolg liegen dort `image/Football Legacy.app`, die versionierte `.dmg` und `build.txt` mit Messwerten und SHA-256. Zum Nachweis hier im Chat genügen zunächst `build.txt` und `editmode.xml`. Bei Fehlern die erste Fehlermeldung und den zugehörigen Ausschnitt aus `dotnet.log`, `editmode.log` oder `player.log` ohne persönliche Angaben teilen.
+
+Mit `bash scripts/build-mac.command --check` lässt sich die Umgebung vorab prüfen. Der Standardpfad ist `/Applications/Unity/Hub/Editor/6000.7.0f1/Unity.app/Contents/MacOS/Unity`. Bei abweichendem Installationsort die Umgebungsvariable `UNITY_EDITOR` auf den vollständigen Pfad der ausführbaren Datei setzen.
+
+Der Ablauf prüft die Editorversion, kompiliert die Simulation, führt die .NET-Tests und die Unity-EditMode-Tests aus und baut mit Unity für ARM64. Er kontrolliert die Architektur der ausführbaren Datei und die Mindestversion in der Info.plist. Erst anschliessend erzeugt und prüft `hdiutil` das Disk-Image. Ein fehlender Testbericht oder ein fehlgeschlagener Test beendet den Ablauf vor dem Verpacken.
+
+**Lokale Auswirkungen.** Fehlen ein geeignetes SDK oder die .NET-8-Laufzeit, lädt das Skript auf Apple Silicon das [offizielle .NET SDK 8.0.428](https://builds.dotnet.microsoft.com/dotnet/release-metadata/8.0/releases.json) in `.local-tools/` und prüft vor dem Entpacken SHA-512. Es gibt keine systemweite SDK-Installation. Der Unity-Editor kann beim Import seine üblichen lokalen Caches und Protokolle verwenden. Unity fügt der App automatisch eine lokale Signatur hinzu. Das interne Disk-Image bleibt unsigniert. Das Skript verwendet keine Developer-ID, notarisiert nichts, meldet sich bei keinem Konto an und veröffentlicht nichts.
+
+## Simulation unabhängig von Unity
+
+Mit installiertem .NET SDK 8 im Projektordner genügt `dotnet test FootballLegacy.sln`. Der vollständige Release-Lauf mit fixierten NuGet-Abhängigkeiten und TRX-Bericht unter `Build/Tests/` erfolgt über `bash scripts/test.sh`. Für laufende Entwicklung unterstützt `dotnet watch --project dotnet/Simulation.Tests/FootballLegacy.Simulation.Tests.csproj test` die automatische Wiederholung.
+
+Das .NET-Projekt bindet die C#-Quellen direkt aus `Assets/FootballLegacy/Simulation/` ein. Unity kompiliert sie über die dortige Assembly-Definition. Die EditMode-Prüfungen unter `Assets/FootballLegacy/Tests/` benötigen Unity.
+
+Im bestehenden Git-Repository ist `.githooks/pre-commit` lokal aktiv. In einem frischen Git-Klon aktiviert `git config --local core.hooksPath .githooks` die Prüfung vor Commits. Das ZIP enthält den versionierten Quellstand ohne Git-Verwaltung.
+
+## Herkunft und Stand
+
+- [Status und Messwerte](docs/STATUS.md) · [Plan E1](docs/PLAN-E1.md) · [PRD](docs/PRD.md) · [Projektregeln](CLAUDE.md)
+- Unity 6000.7.0f1, Revision `ea2b73bb28cf`, URP 17.7.0, UI Toolkit. Die Unity-CLI 1.3.0 lieferte im Vorlagenkatalog das offizielle [URP-Projektarchiv 17.3.2](https://download.packages.unity.com/com.unity.template.urp-blank/-/com.unity.template.urp-blank-17.3.2.tgz). Die SHA-256 des Archivs lautet `c57bae0423c7b583bbd92325d5d6f05f00ba047ea377e1f1f8d6ba7c68928fe1`.
+- Die Paketdateien stammen unverändert aus der Vorlage. Paketänderungen ausschliesslich über Unity oder die Unity-CLI vornehmen. Die lokale Library, das Tutorial und die Readme-Assets der Vorlage sind ausgenommen. [Lizenz der Unity-Vorlage](docs/licenses/Unity-URP-Template.md).

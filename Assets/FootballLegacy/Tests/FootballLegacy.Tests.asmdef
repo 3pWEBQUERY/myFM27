@@ -1,0 +1,16 @@
+{
+    "name": "FootballLegacy.Tests",
+    "rootNamespace": "FootballLegacy.Tests",
+    "references": [
+        "FootballLegacy.Simulation",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false,
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

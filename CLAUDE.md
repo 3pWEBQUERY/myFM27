@@ -22,7 +22,7 @@ Fussball-Manager für macOS. Verbindliche Spezifikation ist [docs/PRD.md](docs/P
 7. **Vereinsführung** mit Kader, 16 Rollen, Taktik, Training, Medizin, Transfers, Verträgen, Finanzen, Nachwuchs, Stab, Scouting, Vorstand und Trainerstufe.
 8. **Oberfläche in Unity** mit Karrierestart, Trainer-Editor, Vereinsansichten, Spieltag, 2D, Text, Eingriffen sowie Dark und Light Mode.
 9. **Konto und Cloud-Spielstand** mit Backend-Tests, Anbindung in Unity und Konflikterkennung.
-10. **Mac-Auslieferung** mit Symbol, Menüleiste und interner, unsignierter .dmg gemäss MAC-07 und Kapitel 28. Signierung und Notarisierung gehören zu E5.
+10. **Mac-Auslieferung** mit Symbol, Menüleiste und interner, unsignierter .dmg gemäss MAC-07 und Kapitel 28. Die automatische lokale App-Signatur durch Unity auf dem Mac des Projektinhabers ist ausdrücklich freigegeben. Developer-ID-Signierung und Notarisierung gehören zu E5.
 11. **Etappenfreigabe** mit drei automatischen Saisons am Stück, einer vollen Saison von Hand, Engine-Nachweis und allen E1-Leistungsbudgets auf dem MacBook Air M1 mit 8 GB bei mittlerer Datenbank.
 
 Für Builds und Messungen ist der Mac des Projektinhabers vorgesehen. Gerätekonfiguration prüfen und dokumentieren. Bei abweichender Hardware bleibt der Referenznachweis nach QS-05 offen.

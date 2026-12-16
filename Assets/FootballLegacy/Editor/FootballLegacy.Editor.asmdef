@@ -1,0 +1,6 @@
+{
+    "name": "FootballLegacy.Editor",
+    "rootNamespace": "FootballLegacy.Editor",
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}
