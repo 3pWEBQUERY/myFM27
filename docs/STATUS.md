@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 3 «Match-Engine und Labor» ist in Prüfung.** Der Kandidat bleibt auf dem Zweig `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 3 «Match-Engine und Labor» liegt als Prüfkandidat vor.** Der Kandidat bleibt auf dem Zweig `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -223,7 +223,11 @@ Unity EditMode · Passed · 10 bestanden · 0 nicht bestanden
 Match Unity · Startwert 42 · 3:0 · 402 ms · Verlauf E7313EF7EC22443D0A368914B561A47DCB1DBBF905CA2E8342F40A4C0FA18B55
 ```
 
-**Noch offen.** Die Sichtprüfung des 2D-Debuggers ME-82 bleibt ausstehend. Der Testlauf verwendet `-batchmode -nographics`. Das sichtbare Fenster «Match-Labor» muss im Unity-Editor über «Football Legacy → ME-82» geöffnet werden. Der direkte Terminalstart in der [Anleitung](../README.md#2d-debugger-im-unity-editor) ist auf dem Mac noch ungeprüft. Die statistische Abnahme mit mindestens 10 000 Spielen, die Taktiksuche und 200 menschliche Sichtproben je Build gehören zu Paket 4.
+**Sichtprüfung auf dem Mac · ME-82.** Der Screenshot zeigt das geöffnete «Match-Labor» mit 22 Spielern, Ball, Sichtfeld, Laufzielen, Deckung und Abseitslinien. Szene 02 «Ecke von links» mit Startwert 1 endet nach 8 Sekunden bei Schritt 160 mit 0:0. Der gewählte Spieler Heim Nr. 6 (ID 18) hat in diesem Schritt keine bewerteten Ballaktionen.
+
+**Abgleich mit der Simulation.** Die Wiedergabe unter Linux bestätigt Spielstand, Schritt, Ballposition (66,5 / 37,2 m), Ballhöhe (0,11 m), Abseitslinien (97,2 und 46,0 m) sowie Position, Laufziel und Sichtwinkel (220°) von Heim Nr. 6. «Am Ball» wählt Gast Nr. 10 aus. Die Wiedergabe liefert für ihn acht bewertete Optionen, darunter «Pass in den Fuss» mit 64 und «Dribbling» mit 60 Punkten. Im Screenshot ist noch Heim Nr. 6 ausgewählt.
+
+**Noch offen.** Der direkte [Terminalstart](../README.md#2d-debugger-im-unity-editor) ist anhand des Bildes nicht überprüfbar. Die statistische Abnahme mit mindestens 10 000 Spielen, die Taktiksuche und 200 menschliche Sichtproben je Build gehören zu Paket 4. Die Sichtprüfung des Debuggerfensters zählt separat.
 
 ## Stand der Arbeitspakete
 
@@ -231,7 +235,7 @@ Match Unity · Startwert 42 · 3:0 · 402 ms · Verlauf E7313EF7EC22443D0A368914
 | --- | --- | --- |
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
-| 3 Match-Engine und Labor | Kandidat in Prüfung | Sichtprüfung des Match-Labors im Unity-Editor auf dem Mac |
+| 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
 | 4 Engine-Abnahme | Offen | Mindestens 10 000 Partien, Vergleich beider Simulationen, alle Grenzwerte und Sichtprüfung von 200 Szenen |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
