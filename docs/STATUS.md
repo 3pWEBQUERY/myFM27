@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die Korrektur 4Q liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die [Korrektur 4Q](Abnahme-E1/Runde-15/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -744,6 +744,15 @@ Total tests: 1331
  Total time: 1.1935 Minutes
 ```
 
+### Entwicklungsmessung 4Q · 16. Dezember 2026
+
+**[4Q mit `8bbee57`](Abnahme-E1/Runde-15/README.md) bleibt gesperrt.** 62 von 73 Kriterien erfüllt, zehn verfehlt und die menschliche Sichtprüfung offen. 25 % Remis und 7,58 % torlose Spiele liegen neu im Zielbereich. 35,86 % Auswärtssiege und 20,66 % Kopfballtore liegen neu darüber. Beim Commit und im entpackten Projekt bestanden nochmals je 1 331 Tests.
+
+- **Hauptmessung.** 396 Ligapartien je Modus ab 42 und 396 separat nachgespielte Verläufe ohne Abweichung. 1 026 Tore, vier zu wenig für 2,6 pro Spiel. 85 Strafstösse nach Bodenzweikämpfen und vier nach weiteren Fouls. Die Stärkekurve mit 500 Zusatzpartien, 27 Taktiken zu je 100 Partien, 100 Pressingpaare, 51 Attribute und neun Anweisungen erfüllen die jeweiligen Kriterien.
+- **Angriffsmuster.** Vier von 36 Team-Saisons über 15 %. [19 Tore aus 17 Partien](Abnahme-E1/Runde-15/Tore-4Q.md) wurden bis zur Torlinie geprüft. 196 identische Beobachtungen aus 4P führen in 4Q zu 71 statt 66 rechtzeitigen Kopfballprognosen. Bei den sechs auffälligen Eckballtoren von Team 12 stand jedes Mal ein Gegner in Kopfballreichweite. 13 498 Spielerpositionen und 1 476 Ballschritte aus 20 Partien geprüft.
+- **Gegenprobe.** 396 weitere Ligapartien je Modus ab 1042, getrennt gerechnet. 983 statt 1 011 Tore in 4P, 94 von 110 Strafstössen verwandelt. Zehn von 36 Team-Saisons über 15 %. [37 Tore aus 33 Partien](Abnahme-E1/Runde-15/Tore-Gegenprobe.md) im Debugger abrufbar. Fünf der elf Überschreitungen betreffen Strafstösse mit der Innenseite.
+- **Offen.** 200 von 200 Zielschritten aus 157 Partien technisch wiedergegeben, 0 von 200 durch Menschen beurteilt. Der nächste Versuch sollte die wiederkehrenden Kopfballtore trotz Luftduellen, die Treffsicherheit bei Strafstössen und die Ausbeute aus Distanzschüssen prüfen. Der Freigabelauf über mindestens 10 000 Partien je Modus, der Mac-Vergleich und die Leistungsmessungen stehen aus. Die bereits abgeschlossenen Saisons überschreiten die Mustergrenze. Kein Wechsel in Paket 5.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -751,7 +760,7 @@ Total tests: 1331
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4Q läuft | Treffer, torlose Spiele, Heimsiege, Remis, Anteil Strafraumschüsse, Ecken, Fouls, Strafstösse, Musterhäufigkeit, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
+| 4 Engine-Abnahme | Gesperrt, 62/73 Kriterien in 4Q | Treffer, Heim- und Auswärtssiege, Fouls, Ecken, Strafstösse, Anteil Strafraumschüsse, Kopfballtore, Musterhäufigkeit, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
