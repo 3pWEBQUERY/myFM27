@@ -316,10 +316,13 @@ namespace FootballLegacy.Simulation
                 // Bei einer Hereingabe im Rückwärtslauf kann der Verteidiger
                 // den Ball neben dem eigenen Pfosten über die Linie lenken.
                 if (distance > 88000 && lateral > 2800 && Ball.Action is Cross or Switch &&
-                    (retreating || Pressure(p) > 40))
+                    (retreating || ContestedHeader(p)))
                 {
                     aimX = 0;
-                    aimY = Math.Clamp(p.Y + Math.Sign(p.Y - 34000) * (105000 - distance), 1200, 66800);
+                    // Auch unmittelbar vor der Linie ausserhalb des
+                    // Pfostens zielen. Die Ausführung kann misslingen.
+                    int width = Math.Max(4500, lateral + 105000 - distance);
+                    aimY = Math.Clamp(34000 + Math.Sign(p.Y - 34000) * width, 1200, 66800);
                 }
                 Send(p, header ? Shoot : Clear, Depth(p.Side, aimX), aimY, Restart.None);
                 return;
@@ -367,6 +370,22 @@ namespace FootballLegacy.Simulation
             ready = Tick + Math.Clamp(waitForControl, 4, 22);
             duelAfter = Math.Max(duelAfter, Tick + 3);
             Log(p, EventKind.Touch, true);
+        }
+
+        // Ein Gegenspieler muss in Reichweite des Kopfballduells
+        // sein. Publikumslärm allein erzwingt keine Notabwehr.
+        private bool ContestedHeader(MatchPlayer p)
+        {
+            int first = (1 - p.Side) * 11;
+            for (int i = first; i < first + 11; i++)
+            {
+                ref var rival = ref p.Vision.Contacts[i];
+                int age = Tick - rival.SeenAt;
+                if (!rival.Known || age > 3 + p.Skill(PlayerAttribute.Anticipation)) continue;
+                var (dx, dy) = rival.RelativeTo(p, age);
+                if ((long)dx * dx + (long)dy * dy <= 1500L * 1500) return true;
+            }
+            return false;
         }
 
         private bool PreparedToClear(MatchPlayer defender)

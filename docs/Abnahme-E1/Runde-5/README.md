@@ -62,7 +62,7 @@ Bei der häufigsten Variante folgt auf die Ecke aus Zone 2 nach einem Pass ein I
 | 138 | 22615 | 602 | 607 | 607 | 22734 | 2,680 m |
 | 150 | 32135 | 602 | 607 | 607 | 32257 | 2,695 m |
 
-Fünf verschiedene Spieler erzielen diese sieben Treffer. Bei jeder Ausführung steht der nächste Verteidiger 1,15 m vom späteren Torschützen entfernt. Im ersten Schritt ist dem Angreifer mindestens ein Verteidiger zugeordnet. Bei der Annahme liegt der Ball jeweils am Boden. Der Abstand zum nächsten gegnerischen Feldspieler überschreitet dann bereits die 1,50 m, innerhalb derer die Engine überhaupt einen Kontakt prüft. Das erklärt, warum in diesem Schritt kein Feldspieler eingriff. Als Nächstes ist zu prüfen, wann auf dem Weg von der Ausführung zur Annahme ein Abfanglauf möglich war.
+Fünf verschiedene Spieler erzielen diese sieben Treffer. Bei jeder Ausführung steht der nächste Verteidiger 1,15 m vom späteren Torschützen entfernt. Im ersten Schritt ist dem Angreifer mindestens ein Verteidiger zugeordnet. **Berichtigung in 4H.** Unmittelbar vor dem Kontakt liegt die Höhe der sieben Bälle zwischen 439 und 1 352 mm. Alle sieben springen vorher einmal auf. Der zunächst gemessene Wert von 110 mm beschreibt den Zustand unmittelbar nach der Annahme. Der Abstand zum nächsten gegnerischen Feldspieler überschreitet dann bereits die 1,50 m, innerhalb derer die Engine überhaupt einen Kontakt prüft. Das erklärt, warum in diesem Schritt kein Feldspieler eingriff. Als Nächstes ist zu prüfen, wann auf dem Weg von der Ausführung zur Annahme ein Abfanglauf möglich war.
 
 ## Prüfstand
 

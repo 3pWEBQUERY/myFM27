@@ -34,11 +34,7 @@ namespace FootballLegacy.Simulation
             int changeX = desiredX - player.VX, changeY = desiredY - player.VY;
             int change = MatchMath.Length(changeX, changeY);
             bool slowing = changeX * player.VX + changeY * player.VY < 0;
-            int maxChange = slowing ? braking : (8 + player.Skill(Acceleration)) * 75 / player.Profile.WeightKg;
-            // Ausdauer beeinflusst den Antritt auch ohne Vollsprint.
-            // Die kurzfristige Sprintreserve begrenzt weiterhin das Tempo.
-            if (!slowing && player.Fatigue > 18)
-                maxChange -= (maxChange * (player.Fatigue - 18) + 160) / 320;
+            int maxChange = slowing ? braking : AccelerationLimit(player);
             if (change > maxChange)
             {
                 changeX = changeX * maxChange / change;
@@ -83,7 +79,16 @@ namespace FootballLegacy.Simulation
             vy += (followY - vy) * correction / 100;
         }
 
-        private static int SpeedLimit(MatchPlayer p) =>
+        internal static int AccelerationLimit(MatchPlayer player)
+        {
+            int change = (8 + player.Skill(Acceleration)) * 75 / player.Profile.WeightKg;
+            // Ausdauer beeinflusst den Antritt auch ohne Vollsprint.
+            if (player.Fatigue > 18)
+                change -= (change * (player.Fatigue - 18) + 160) / 320;
+            return change;
+        }
+
+        internal static int SpeedLimit(MatchPlayer p) =>
             Math.Min(250 + p.Sprint / 2, (290 + 9 * p.Skill(Pace)) * (400 - p.Fatigue) / 400);
 
         private static void Load(MatchPlayer p, int covered)

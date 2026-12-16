@@ -69,12 +69,16 @@ namespace FootballLegacy.Simulation
         internal static bool CanReachHeader(MatchPlayer player, MatchBall ball) =>
             AerialScore(player, ball) >= 0;
 
+        internal static int HeaderReach(MatchPlayer player, int age, out int delay)
+        {
+            delay = Math.Max(0, 12 - player.Skill(Anticipation) / 3 - age);
+            return player.Profile.JumpReachCm * 10 + 110 + 9 * (player.Skill(Jumping) - 10) - delay * 55;
+        }
+
         private static int AerialScore(MatchPlayer player, MatchBall ball)
         {
             int range = MatchMath.Distance(ball.X, ball.Y, player);
-            int jump = player.Skill(Jumping);
-            int delay = Math.Max(0, 12 - player.Skill(Anticipation) / 3 - ball.Age);
-            int reach = player.Profile.JumpReachCm * 10 + 110 + 9 * (jump - 10) - delay * 55;
+            int reach = HeaderReach(player, ball.Age, out int delay);
             if (range > 1000 || ball.Z > reach) return -1;
             // Absprung auf den Kontaktpunkt abstimmen. Bei schnellem Sinkflug
             // wiegt verspätetes Abspringen besonders schwer.

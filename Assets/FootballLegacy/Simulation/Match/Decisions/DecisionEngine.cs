@@ -7,7 +7,14 @@ namespace FootballLegacy.Simulation
     {
         private readonly DecisionRole[] roles;
         private const int Centre = 34000, Halfway = 52500, Length = 105000;
-        internal DecisionEngine(string rolesData) => roles = DecisionRole.Read(rolesData);
+        private readonly PitchSurface surface;
+        private readonly MatchBall forecast = new();
+
+        internal DecisionEngine(string rolesData, PitchSurface surface = PitchSurface.Dry)
+        {
+            roles = DecisionRole.Read(rolesData);
+            this.surface = surface;
+        }
 
         internal void Think(MatchPlayer p, MatchPlayer[] players, MatchBall ball, int owner,
             int attackingSide, TeamPlan plan, int tick, int scoreDifference, SimulationRandom rng, int tacticalTick = -1)
@@ -45,17 +52,35 @@ namespace FootballLegacy.Simulation
                 Depth(p, p.X) <= 16500 && Math.Abs(p.Y - Centre) <= 20160;
             if (free || !attacking)
             {
+                // Der Verteidiger soll die Flanke am ersten spielbaren
+                // Punkt klären. Für den Lauf des vorgesehenen Empfängers
+                // bleibt die Einschätzung des Zuspiels massgebend.
+                bool defendingCross = !attacking && seen.BallAction == MatchAction.Cross;
+                bool reachable = !covering || distance < 26000;
+                int arrival = 0;
                 if (free && distance < 26000)
                 {
-                    Intercept(p, seen, out tx, out ty);
-                    // Höhe, Schnitt und ein langer Lauf zum Ball erschweren
-                    // die Schätzung. Kurze Zuspiele bleiben präzise lesbar.
+                    if (defendingCross)
+                        reachable = FindCross(p, tick, out tx, out ty, out arrival);
+                    else
+                        Intercept(p, seen, out tx, out ty);
+                    // Die Unsicherheit der Flanke nimmt mit der verbleibenden
+                    // Flugzeit ab, auch wenn der Ball noch hoch in der Luft ist.
                     int error = 24 - p.Skill(Anticipation);
                     int radius = seen.Height > 1700
                         ? Math.Min(2950, (seen.Height - 1700) * error / 6)
                         : Math.Abs(seen.Ball.VX) + Math.Abs(seen.Ball.VY) > 180
                             ? Math.Min(2200, Math.Max(0, MatchMath.Length(tx - p.X, ty - p.Y) - 3000) * error / 115)
                             : 0;
+                    if (defendingCross)
+                    {
+                        // Bei absteigenden Flanken begrenzt der bis zum
+                        // Kontakt verbleibende Weg die Schätzunsicherheit.
+                        int speed = MatchMath.Length(seen.Ball.VX, seen.Ball.VY);
+                        if (seen.VerticalSpeed < 0)
+                            radius = Math.Min(radius, error * arrival * speed / 115);
+                        if (!reachable) radius = 0;
+                    }
                     if (radius > 0)
                     {
                         tx += rng.NextInt(-radius, radius + 1);
@@ -63,8 +88,8 @@ namespace FootballLegacy.Simulation
                     }
                 }
                 int pressRadius = role.Press + (plan.Press - 50) * 140;
-                bool closest = ClosestTo(p, players, tx, ty);
-                bool intercept = distance < 1450 || closest && (!covering || distance < 26000);
+                bool closest = reachable && ClosestTo(p, players, tx, ty, arrival, tick);
+                bool intercept = reachable && (distance < 1450 || closest);
                 if (free ? intercept : distance < 1800 || closest && distance < Math.Max(5500, pressRadius))
                 {
                     p.Mark = seen.Owner;
@@ -84,6 +109,47 @@ namespace FootballLegacy.Simulation
                 Attack(p, role, plan, tick, Depth(p, p.BaseX), Depth(p, seen.Ball.X), seen.Ball.Y);
             else
                 Defend(p, role, plan, previousMark, tick, covering);
+        }
+
+        // Eine Flanke kann über einen Spieler hinwegfliegen und vor dem
+        // nächsten Kontakt aufspringen. Nur die letzte gesichtete Flugbahn
+        // auf einer eigenen Kugel fortsetzen. Die Vorausschau kennt weder
+        // den vorgesehenen Empfänger noch verdeckte Richtungswechsel.
+        internal bool FindCross(MatchPlayer p, int tick, out int x, out int y, out int arrival)
+        {
+            var view = p.Vision;
+            int age = tick - view.Ball.SeenAt;
+            x = p.X; y = p.Y; arrival = 0;
+            if (age > 3 + p.Skill(Anticipation)) return false;
+            var (rx, ry) = view.Ball.RelativeTo(p, 0);
+            forecast.X = p.X + rx; forecast.Y = p.Y + ry;
+            forecast.Z = view.Height;
+            forecast.VX = view.Ball.VX; forecast.VY = view.Ball.VY;
+            forecast.VZ = view.VerticalSpeed;
+            forecast.Spin = 0;
+            int speed = Motion.SpeedLimit(p);
+            int acceleration = Motion.AccelerationLimit(p);
+            int braking = 14 + p.Skill(Agility) / 2;
+            for (int step = 1 - age; step <= 46; step++)
+            {
+                if (BallPhysics.Step(forecast, surface) != BallExit.None) return false;
+                if (step <= 0) continue;
+                int height = Duels.HeaderReach(p, view.BallAge + age + step, out _);
+                if (forecast.Z > height) continue;
+                int dx = forecast.X - p.X, dy = forecast.Y - p.Y;
+                int contact = forecast.Z >= 1100 ? 800 : 950;
+                int radius = speed * step + contact;
+                if ((long)dx * dx + (long)dy * dy > (long)radius * radius) continue;
+                // Auch bei hohen Pässen müssen Antritt, Trägheit und
+                // Bremsweg einen Lauf zum angenommenen Kontakt erlauben.
+                dx -= step * p.VX; dy -= step * p.VY;
+                int change = dx * p.VX + dy * p.VY < 0 ? braking : acceleration;
+                int reach = contact + change * step * (step + 1) / 2;
+                if ((long)dx * dx + (long)dy * dy > (long)reach * reach) continue;
+                x = forecast.X; y = forecast.Y; arrival = step;
+                return true;
+            }
+            return false;
         }
 
         // Der erste erreichbare Punkt der beobachteten Flugbahn. Die Zeit bis
@@ -136,7 +202,7 @@ namespace FootballLegacy.Simulation
             p.Speed = Math.Min(speed, remaining / 6);
         }
 
-        private static bool ClosestTo(MatchPlayer p, MatchPlayer[] players, int x, int y)
+        private static bool ClosestTo(MatchPlayer p, MatchPlayer[] players, int x, int y, int arrival, int tick)
         {
             long squared = (long)(p.X - x) * (p.X - x) + (long)(p.Y - y) * (p.Y - y);
             int first = p.Side * 11;
@@ -147,7 +213,20 @@ namespace FootballLegacy.Simulation
                 // Auch wenn er näher steht, verfolgt ein Feldspieler den Ball.
                 if (!mate.Known || players[i].Keeper) continue;
                 int dx = mate.X - x, dy = mate.Y - y;
-                if ((long)dx * dx + (long)dy * dy < squared) return false;
+                if ((long)dx * dx + (long)dy * dy >= squared) continue;
+                if (arrival > 0)
+                {
+                    // Ein Mitspieler, der am Ziel vorbeiläuft, kann die
+                    // Hereingabe trotz kürzerem Weg nicht übernehmen.
+                    // Nur die beobachtete Bewegung und eine mögliche
+                    // Bremsung ansetzen, nie das fremde Laufziel.
+                    if (tick - mate.SeenAt > p.Reaction) continue;
+                    int rx = dx + arrival * mate.VX, ry = dy + arrival * mate.VY;
+                    // 1 m Kopfballreichweite und maximal mögliche Bremsung.
+                    int reach = 1000 + 24 * arrival * (arrival + 1) / 2;
+                    if ((long)rx * rx + (long)ry * ry > (long)reach * reach) continue;
+                }
+                return false;
             }
             return true;
         }

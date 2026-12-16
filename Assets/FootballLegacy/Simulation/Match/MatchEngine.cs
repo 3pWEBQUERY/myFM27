@@ -45,7 +45,7 @@ namespace FootballLegacy.Simulation
             this.factory = factory;
             this.setup = setup;
             random = new SimulationRandom(setup.Seed);
-            decisions = new DecisionEngine(factory.RoleText);
+            decisions = new DecisionEngine(factory.RoleText, setup.Surface);
             plans = new[] { setup.Home.Copy(), setup.Away.Copy() };
             Events = events.AsReadOnly();
             for (int side = 0; side < 2; side++)

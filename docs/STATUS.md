@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die [Korrektur 4G](Abnahme-E1/Runde-5/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4H liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -436,9 +436,30 @@ Total tests: 814
 
 In den 66 Partien mit Team 2 pro Version blickten bei 542 von 556 Ecken in 4F und bei keiner von 575 Ecken in 4G alle verteidigenden Feldspieler gleichzeitig weg. Der Kontrollversuch mit 264 identischen Ausgangslagen bestätigt die geänderte Sicht. Die Prüfung der Flankenziele wurde berichtigt. Das abgeschlossene Passereignis enthält den tatsächlichen Kontakt. Für die ursprüngliche Absicht zählt die Aufzeichnung bei der Ausführung. Der [Bericht für Team 2 aus 4F](Abnahme-E1/Runde-4/README.md) wurde nach erneuter Messung korrigiert.
 
-**Weiterhin gesperrt.** In sieben von 36 Team-Saisons liegt mindestens ein Muster über 15 %. Das Maximum sinkt von 28,57 % auf 22,58 %. Fünf der sieben Fälle entstehen nach Ecken. Für alle [31 betroffenen Tore](Abnahme-E1/Runde-5/Tore-4G.md) liegen die Zielschritte vor. Bei Team 12 lagen alle sieben Bälle bei der Annahme am Boden, der nächste gegnerische Feldspieler war mindestens 1,655 m vom Ball entfernt. Die Entscheidung zum Abfangen während des Ballflugs ist noch zu prüfen.
+**Weiterhin gesperrt.** In sieben von 36 Team-Saisons liegt mindestens ein Muster über 15 %. Das Maximum sinkt von 28,57 % auf 22,58 %. Fünf der sieben Fälle entstehen nach Ecken. Für alle [31 betroffenen Tore](Abnahme-E1/Runde-5/Tore-4G.md) liegen die Zielschritte vor. Bei Team 12 lag die Höhe nach den sieben Annahmen jeweils bei 110 mm. Für die Höhe vor der Ballberührung gilt die Nachmessung in 4H. Der nächste gegnerische Feldspieler war mindestens 1,655 m vom Ball entfernt. Die Entscheidung zum Abfangen während des Ballflugs ist noch zu prüfen.
 
 Die Stichprobe verfehlt auch die Zielbereiche für Unentschieden, Auswärtssiege, torlose Partien, Häufigkeit und Verwertung von Strafstössen. Zusätzliche Serien können einzelne abgeschlossene Team-Saisons nicht korrigieren. Der vollständige Lauf mit mindestens 10 000 Partien je Modus und der Nachweis auf dem Mac stehen aus. Die 200 technischen Wiedergaben deckten 157 verschiedene Partien ab. Die menschliche Sichtprüfung ist noch vollständig offen.
+
+### Korrektur 4H · Abfangläufe, Pressing und Kopfballabwehr
+
+- **ME-10, ME-11, ME-16.** Die Abwehr berechnet den ersten erreichbaren Punkt einer Flanke aus der letzten Sichtung, mit Bodenaufprall, Platzbelag, Sprunghöhe, Beschleunigung und Bremsweg. Beim Abgeben der Aufgabe zählt die beobachtete Bewegung des Mitspielers. Bleibt die Suche erfolglos, gilt der letzte Punkt der Flugbahn als unerreichbar.
+- **ME-10 und ME-26.** Bei zwei möglichen Zweikämpfern hängt die Reichweite zum Ball nicht mehr vom Abstand des zuerst geprüften Spielers zum Ballführenden ab. Während eines Schulterblicks muss ein Zugriff auch nach der vorher gesehenen Ballbewegung möglich sein.
+- **ME-16, ME-50.** Bei der Kopfballabwehr nahe am eigenen Tor bestimmen die Rückwärtsbewegung und ein unmittelbar bedrohlicher, beobachteter Gegner die Wahl einer Notabwehr. Ein absichtlicher Kopfball über die eigene Torlinie zielt ausserhalb der Pfosten. Der tatsächliche Ballflug entscheidet über den Ausgang.
+- **Korrektur zu 4G.** Bei den sieben Toren in Serie 1 von Team 12 erfasste die frühere Auswertung die Höhe erst nach der Annahme. Die nachgerechnete Höhe unmittelbar davor lag zwischen 439 und 1 352 mm. Alle sieben Bälle sprangen vorher einmal auf. Kontaktpositionen und Verlaufsprüfsummen stimmen überein.
+- **QS-01 bis QS-03.** 70 zusätzliche Testfälle. Referenzspiel 42 mit 31 372 identischen Ereignissen in beiden Modi. Die strenge Unity-CLI-Prüfung umfasste 233 Dateien ohne Fehler oder Warnung. Der Editorlauf auf dem Mac bleibt offen.
+
+Ausgabe von `bash scripts/test.sh` unter Linux
+
+```text
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+Partie 42 · 111760 Schritte · 31372 Ereignisse · 3:1 · 1015885AE9469C7D47CA884002608B7565254FD1ABEEB4E5688E37D478C6FD7E
+Test Run Successful.
+Total tests: 884
+     Passed: 884
+ Total time: 39.7496 Seconds
+```
 
 ## Stand der Arbeitspakete
 
@@ -447,7 +468,7 @@ Die Stichprobe verfehlt auch die Zielbereiche für Unentschieden, Auswärtssiege
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 4G erfüllt 65 von 73 Kriterien | Abfangläufe nach Ecken, wiederkehrende Angriffe, Ergebnisquoten, Strafstösse, vollständiger Lauf, menschliche Sichtprüfung und Nachweise auf dem Mac |
+| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4H läuft | Abfangläufe nach Ecken, wiederkehrende Angriffe, Ergebnisquoten, Strafstösse, vollständiger Lauf, menschliche Sichtprüfung und Nachweise auf dem Mac |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

@@ -11,12 +11,21 @@ namespace FootballLegacy.Simulation
         private readonly List<int> suspended = new List<int>();
         public IReadOnlyList<int> Suspended => suspended.AsReadOnly();
 
+        private static bool WithinTackleReach(MatchPlayer p, int dx, int dy, int reach, out int distance)
+        {
+            distance = MatchMath.Length(dx, dy);
+            return distance <= reach && dx * p.FacingX + dy * p.FacingY >= -150 * distance;
+        }
+
         private bool Challenge(MatchPlayer carrier)
         {
             if (caught) return false;
             MatchPlayer tackler = null;
             int aggression = plans[1 - carrier.Side].Tackling;
-            int nearest = aggression > 68 ? 1520 : 1120;
+            // Die Reichweite zum Ball bleibt für alle Kandidaten gleich.
+            // Nur der beste Abstand zum Ballführenden ändert sich.
+            int reach = aggression > 68 ? 1520 : 1120;
+            int nearest = reach;
             for (int i = (1 - carrier.Side) * 11; i < (2 - carrier.Side) * 11; i++)
             {
                 var opponent = Players[i];
@@ -27,8 +36,15 @@ namespace FootballLegacy.Simulation
                 if (gap >= nearest || !seen.Known) continue;
                 if (Tick - seen.SeenAt > 16 && MatchMath.Distance(seen.X, seen.Y, opponent) > 1800) continue;
                 int dx = Ball.X - opponent.X, dy = Ball.Y - opponent.Y;
-                int range = MatchMath.Length(dx, dy);
-                if (range > nearest || dx * opponent.FacingX + dy * opponent.FacingY < -150 * range) continue;
+                if (!WithinTackleReach(opponent, dx, dy, reach, out int range)) continue;
+                if (!PitchVision.Visible(opponent, Ball.X, Ball.Y))
+                {
+                    // Während eines Schulterblicks kann der Spieler nur die
+                    // aus der letzten Sichtung erwartete Position angreifen.
+                    int steps = Math.Min(Tick - seen.SeenAt, 3 + opponent.Skill(PlayerAttribute.Anticipation));
+                    var (x, y) = seen.RelativeTo(opponent, steps);
+                    if (!WithinTackleReach(opponent, x, y, reach, out _)) continue;
+                }
                 // Kein blinder Zugriff durch den Körper des Ballführenden.
                 if (Shielded(opponent) || range > gap + 300 && aggression < 75) continue;
                 if (range > 1250 && (opponent.VX - carrier.VX) * dx + (opponent.VY - carrier.VY) * dy < 120 * range)
