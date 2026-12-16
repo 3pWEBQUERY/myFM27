@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt nach der [dritten Prüfrunde](Abnahme-E1/Runde-3/README.md) gesperrt. Die Korrektur 4D liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt nach der [Korrektur 4D](Abnahme-E1/Runde-3/Korrektur.md) gesperrt. Die Korrektur 4D liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -341,13 +341,13 @@ Total tests: 674
 
 **Abgebrochen.** [Bericht und Rohdatenvergleich](Abnahme-E1/Runde-3/README.md) zu `7a977c6`. Die beiden Modi lieferten je 28 336 Tore bei 10 032 Paarungen. Kein abweichendes Resultat und kein abweichender Verlauf. Heimsiege mit 42,255 %, Tore nach der Pause mit 53,328 % und Strafraumschüsse mit 55,766 % liegen im Zielbereich. Bei 307 von 912 Team-Saisons liegt mindestens ein Muster über 15 %. Das Maximum beträgt vier gleichartige Eckballtore aus zehn Saisontoren. Die vier Szenen wurden rekonstruiert. Vor allem schnelle zentrale Angriffe wiederholen sich zu oft.
 
-Bei Startwert 141 erreichte der Schütze in der letzten Taktikvariante den Anstoss nicht. Der Lauf wurde nach 1 773 Sekunden abgebrochen. Separate Nachmessungen mit denselben Eingaben und Assemblies bestätigten die Wirkungen der Attribute, Anweisungen und Pressingwerte. 70 von 73 Prüfzeilen erfüllt, eine verfehlt, Taktiksuche und Sichtprüfung offen. Der Abbruch bleibt im Bericht erhalten.
+Bei Startwert 141 erreichte der Schütze in der letzten Taktikvariante den Ball beim Anstoss nicht. Der Lauf wurde nach 1 773 Sekunden abgebrochen. Separate Nachmessungen mit denselben Eingaben und Assemblies bestätigten die Wirkungen der Attribute, Anweisungen und Pressingwerte. 70 von 73 Prüfzeilen erfüllt, eine verfehlt, Taktiksuche und Sichtprüfung offen. Der Abbruch bleibt im Bericht erhalten.
 
 ### Korrektur 4D · Anstoss und Eckbälle
 
-**ME-03, ME-04, ME-14, ME-16, ME-50, ME-52 und ME-81.** Zwei Spieler im Zentrum bekamen beim Anstoss im 4-2-3-1 denselben Zielpunkt. Sie halten nun getrennte Positionen. Bei einer Blockade weicht der Schütze seitlich aus, bevor er den ruhenden Ball erreicht. Die Eckballformation spiegelt sich an der Längsachse. Die Verteidiger stehen zwischen Angreifer und Tor. Der Schütze schaut zum Flankenziel. Der am nächsten stehende Mitspieler ist als Empfänger vorgesehen. Den tatsächlichen Ballkontakt entscheidet der Spielverlauf.
+**ME-03, ME-04, ME-14, ME-16, ME-50, ME-52 und ME-81.** Zwei Spieler im Zentrum bekamen beim Anstoss im 4-2-3-1 denselben Zielpunkt. Sie halten nun getrennte Positionen. Bei einer Blockade weicht der Schütze seitlich aus, bevor er den ruhenden Ball erreicht. Die Eckballformation spiegelt sich an der Längsachse. Die Verteidiger stehen zwischen Angreifer und Tor. Der Schütze schaut zum Flankenziel. Der am nächsten stehende Mitspieler ist als Empfänger vorgesehen. Der Ballflug bestimmt, wer die Flanke tatsächlich erreicht.
 
-**25 neue Tests.** Neun Fälle zum Anstoss und Zugang zum Ball sowie 16 Fälle zu Eckbällen scheiterten jeweils vor der Korrektur. Beim ersten gemeinsamen Lauf scheiterten die bisherige Verlaufsreferenz und die Testvoraussetzung einer angebrochenen Minute zur Pause. Eine erfolgreich ausgeführte Auswechslung bewirkt nun den zusätzlichen Zeitversatz im Uhrentest. Die neue Referenz wurde nach Abgleich beider Modi mit 31 415 identischen Ereignissen übernommen. Die Unity-CLI prüfte 233 Dateien ohne Fehler und Warnungen. Die Ausgabe von `bash scripts/test.sh` unter Linux x86_64 mit SDK 8.0.428 lautet auszugsweise
+**25 neue Tests.** Neun Fälle zum Anstoss und Zugang zum Ball sowie 16 Fälle zu Eckbällen scheiterten jeweils vor der Korrektur. Beim ersten gemeinsamen Lauf scheiterten die bisherige Verlaufsreferenz und die Testvoraussetzung einer angebrochenen Minute zur Pause. Eine erfolgreich ausgeführte Auswechslung bewirkt nun den zusätzlichen Zeitversatz im Uhrentest. Die neue Referenz wurde nach Abgleich beider Modi mit 31 415 identischen Ereignissen übernommen. Die Unity-CLI prüfte 233 Dateien ohne Fehler und Warnungen. Auszug aus `bash scripts/test.sh` unter Linux x86_64 mit SDK 8.0.428
 
 ```text
 Build succeeded.
@@ -363,6 +363,10 @@ Total tests: 699
 
 **Entwicklungsmessung.** Alle 30 Szenen mit jeweils 100 Durchläufen bestanden. In 396 vollständigen Partien ab Startwert 42 lagen 13 von 36 Team-Saisons über 15 %. Die Korrektur bleibt gesperrt. Die Zahlen von 4C sind kein Abnahmenachweis für 4D.
 
+**Messung mit dem korrigierten Stand.** [Bericht und vier reproduzierte Tore](Abnahme-E1/Runde-3/Korrektur.md) und [Laborwerte](Abnahme-E1/Runde-3/Entwicklung.md). Die 396 Paarungen lieferten insgesamt 1 131 Tore pro Modus. Die Verläufe stimmten in allen Partien überein. Die letzte Taktikvariante lief vollständig durch. 27 Varianten mit je 100 Versuchen, höchste Siegquote 52 %. Die Prüfungen der 51 Attribute, neun Anweisungen und aller drei Pressingwerte bestanden. Die technischen Wiedergaben erreichten alle 200 Zielschritte. Im entpackten Quellstand bestanden erneut 699 von 699 Tests.
+
+**Offen und zurückgestellt.** In Serie 3 erzielte Team 2 vier seiner 16 Tore nach demselben Muster. Das entspricht 25 % bei höchstens 15 %. Bei identischen ersten 396 Paarungen lag das Maximum in 4C bei 20,69 %. Im Kurzlauf verfehlen ausserdem rote Karten, Strafstosshäufigkeit und -verwertung, 0:0 und Kopfballtore die Vorgaben. Die 10 032 Paarungen der Vorversion gelten ausschliesslich für 4C. Eine vollständige Abnahme, die menschliche Beurteilung von 200 Szenen und der Mac-Nachweis stehen aus. Die Karriere bleibt gesperrt.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -370,7 +374,7 @@ Total tests: 699
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Korrektur 4D in Prüfung | Angriffsmuster, vollständiger erneuter Lauf, menschliche Sichtprüfung und Nachweise auf dem Mac |
+| 4 Engine-Abnahme | Gesperrt, 4D über 396 Paare gemessen | Angriffsmuster, vollständiger erneuter Lauf, menschliche Sichtprüfung und Nachweise auf dem Mac |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

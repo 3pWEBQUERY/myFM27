@@ -2,6 +2,8 @@
 
 **16. Dezember 2026 · keine Freigabe.** Der Zwischenstand 4C erfüllt 70 von 73 Prüfzeilen. Die Taktiksuche blieb beim letzten Spiel hängen. Drei zuvor verfehlte Quoten liegen wieder im Zielbereich. Ein Angriffsmuster erreicht in einer Saison 40 % der Tore eines Teams. Zulässig sind höchstens 15 %. Die persönliche Sichtprüfung steht aus. ME-07 sperrt die nachfolgenden Pakete, ME-83 die Übernahme des Kandidaten.
 
+Die [Korrektur 4D](Korrektur.md) hat einen eigenen Messbericht. Die folgenden Ergebnisse gelten für den früheren Stand 4C.
+
 ## Vergleich mit der zweiten Runde
 
 Die [Basis](Basis.md) ist der [vorherige Prüfkandidat](../Runde-2/README.md) aus `dfd1a24`. Der [neue Kandidat](Kandidat.md) stammt aus `7a977c6`. Beide Builds verwenden dieselben Daten, zwölf fiktive Mannschaften der ersten Schweizer Liga und die Startwerte 42 bis 10 073. Jede der 76 Serien umfasst 132 Partien mit Hin- und Rückrunde. Das [Messprotokoll](../../MESSPROTOKOLL-E1.md) und die Grenzwerte blieben unverändert.
