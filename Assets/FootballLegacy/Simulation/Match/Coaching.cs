@@ -10,6 +10,9 @@ namespace FootballLegacy.Simulation
         private readonly int[] changes = new int[2], windows = new int[2], lastCoachMinute = { -1, -1 };
         private readonly bool[,] used = new bool[2, 25];
         private int commandIndex;
+        internal enum Response { Original, Protect, Attack, FinalPush }
+        private readonly Response[] responses = new Response[2];
+        private readonly TeamPlan[] previousPlans = new TeamPlan[2];
 
         public void Execute(MatchCommand command) => Queue(command);
 
@@ -27,7 +30,12 @@ namespace FootballLegacy.Simulation
             while (commandIndex < inputs.Count && inputs[commandIndex].Tick == Tick)
             {
                 var c = inputs[commandIndex++];
-                if (c.Slot < 0) ChangePlan(c.Side, c.Plan.Copy());
+                if (c.Slot < 0)
+                {
+                    responses[c.Side] = Response.Original;
+                    previousPlans[c.Side] = null;
+                    ChangePlan(c.Side, c.Plan.Copy());
+                }
                 else substitutions.Add(c);
             }
             if (pending != Restart.None && substitutions.Count > 0) ProcessWindow();
@@ -51,22 +59,16 @@ namespace FootballLegacy.Simulation
 
         private void Adjust(int side, int minute)
         {
-            var plan = plans[side].Copy();
-            int margin = score(side), style = (ClubId(side) % 3) - 1;
-            if (margin < 0 && minute >= 65 - style * 5)
+            var philosophy = factory.World.Club(ClubId(side)).Philosophy;
+            int style = philosophy == Philosophy.HighPress ? 1 : philosophy == Philosophy.Defence ? -1 : 0;
+            var response = ResponseFor(score(side), minute, style);
+            if (response != responses[side])
             {
-                plan.Mentality = minute >= 80 ? 95 : 70;
-                plan.Press = Math.Min(100, 71 + style * 10);
-                plan.Risk = minute >= 80 ? 90 : 65;
-                plan.Formation = style > 0 ? 1 : 2;
-                plan.TimeWasting = 15;
-                ChangePlan(side, plan);
-            }
-            else if (margin > 0 && minute >= 75 + style * 5)
-            {
-                plan.Mentality = 34 + style * 5;
-                plan.TimeWasting = 85;
-                plan.Formation = 0;
+                // Jede Anpassung bezieht sich auf die letzte Grundordnung.
+                // Nach dem Ausgleich gilt wieder der Plan vor dem Rückstand.
+                if (responses[side] == Response.Original) previousPlans[side] = plans[side];
+                var plan = TacticalPlan(previousPlans[side], response, philosophy);
+                responses[side] = response;
                 ChangePlan(side, plan);
             }
             if (minute < 60 + style * 5 || changes[side] >= factory.MaxChanges || windows[side] >= factory.MaxWindows) return;
@@ -88,6 +90,36 @@ namespace FootballLegacy.Simulation
                 if (value > best) { best = value; choice = j; }
             }
             if (choice >= 0) substitutions.Add(new MatchCommand(Tick, side, slot, choice));
+        }
+
+        internal static Response ResponseFor(int margin, int minute, int style)
+        {
+            if (margin > 0 && minute >= 80 + 5 * style) return Response.Protect;
+            if (margin >= 0 || minute < 70 - 5 * style) return Response.Original;
+            return minute >= 80 ? Response.FinalPush : Response.Attack;
+        }
+
+        internal static TeamPlan TacticalPlan(TeamPlan original, Response response, Philosophy philosophy)
+        {
+            var plan = original.Copy();
+            if (response == Response.Original) return plan;
+            if (response == Response.Protect)
+            {
+                plan.Mentality = philosophy == Philosophy.Defence ? 37 : 44;
+                plan.TimeWasting = philosophy == Philosophy.Counter ? 58 : 70;
+                return plan;
+            }
+            // Gegen hoch stehende Gegner bleiben Anspielstationen für den
+            // Konter nötig. Die letzten Minuten erlauben grösseres Risiko.
+            bool closing = response == Response.FinalPush;
+            plan.Mentality = closing ? 77 : 61;
+            plan.Press = philosophy == Philosophy.HighPress ? 75 : closing ? 65 : 57;
+            plan.Tempo = Math.Max(plan.Tempo, closing ? 65 : 54);
+            plan.Line = Math.Max(plan.Line, closing ? 63 : 53);
+            plan.Risk = closing ? 73 : 60;
+            plan.Formation = philosophy == Philosophy.HighPress ? 1 : 2;
+            plan.TimeWasting = closing ? 15 : 35;
+            return plan;
         }
 
         private readonly int[] lastStoppage = { -1, -1 };

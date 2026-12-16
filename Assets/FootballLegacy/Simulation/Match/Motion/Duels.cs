@@ -41,7 +41,10 @@ namespace FootballLegacy.Simulation
             int roll = rng.NextInt(0, 1000);
             if (roll < risk)
             {
-                if ((slide || force > 92 || closing > 250) && roll < risk / (slide ? 4 : 8)) return DuelResult.Reckless;
+                // Eine langsame Grätsche nach einem knapp verpassten
+                // Ball gefährdet den Gegner weniger als ein Zusammenprall.
+                int divisor = !slide ? 8 : closing < 120 ? 6 : 4;
+                if ((slide || force > 92 || closing > 250) && roll < risk / divisor) return DuelResult.Reckless;
                 if (behind > 450 && force > 80 && (closing > 20 || aggression > 70) && roll < risk / 2) return DuelResult.TacticalFoul;
                 return DuelResult.Foul;
             }

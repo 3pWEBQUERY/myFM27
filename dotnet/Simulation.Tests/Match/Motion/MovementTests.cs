@@ -183,6 +183,26 @@ namespace FootballLegacy.Simulation.Tests
         }
 
         [Test]
+        public void ASlidingTackleAtHighClosingSpeedIsMoreRecklessThanASlowReach()
+        {
+            int Reckless(int speed)
+            {
+                var carrier = Player();
+                var tackler = Player(16);
+                carrier.X = 52700;
+                tackler.X = carrier.X + 1350;
+                tackler.VX = -speed;
+                tackler.FacingX = -1000;
+                var rng = new SimulationRandom(132);
+                int count = 0;
+                for (int i = 0; i < 10000; i++)
+                    if (Duels.Challenge(tackler, carrier, 85, rng) == DuelResult.Reckless) count++;
+                return count;
+            }
+            Assert.That(Reckless(170), Is.GreaterThan(Reckless(10)));
+        }
+
+        [Test]
         public void ContactFromBehindIsRiskierAndRemoteTacklesCannotWinTheBall()
         {
             var tackler = Player(16);

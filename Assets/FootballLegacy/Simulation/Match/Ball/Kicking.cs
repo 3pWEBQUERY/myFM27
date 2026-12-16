@@ -16,7 +16,7 @@ namespace FootballLegacy.Simulation
             if (dx == 0 && dy == 0) dx = actor.Direction * 1000;
             int distance = MatchMath.Length(dx, dy);
             int headingX = dx * 1000 / distance, headingY = dy * 1000 / distance;
-            var shot = action == Shoot ? Shot(actor, restart, distance, dy, ball.Z) : ShotKind.None;
+            var shot = action == Shoot ? Shot(actor, restart, distance, dx, dy, ball.Z, pressure) : ShotKind.None;
             var primary = SkillFor(actor, action, shot, restart, distance);
             bool headedClearance = action == Clear && ball.Z >= 1100;
             if (headedClearance) primary = Heading;
@@ -25,7 +25,12 @@ namespace FootballLegacy.Simulation
             int spread = Spread(actor, ball, headingX, headingY, pace, action, primary, pressure, surface, rain);
             // Bei ruhendem Ball hat der Schütze Zeit für den Anlauf. Ein
             // Distanzschuss aus dem Spiel braucht dagegen mehr Kraft und Präzision.
-            if (restart == Restart.Penalty) spread = spread * 17 / 20;
+            if (restart == Restart.Penalty)
+            {
+                // Die Platzierung profitiert vom ruhenden Ball und von
+                // Konzentration während des frei gewählten Anlaufs.
+                spread = spread * (94 - actor.Skill(Concentration)) / 100;
+            }
             else if (action == Shoot && restart == Restart.None)
             {
                 // Präzision unter Zeitdruck. Der Fehler in der Höhe und
@@ -69,7 +74,13 @@ namespace FootballLegacy.Simulation
             int angle = spread * rng.NextInt(-1000, 1001) / 1000;
             int power = spread * rng.NextInt(-1000, 1001) / 1000;
             int vertical = spread * rng.NextInt(-1000, 1001) / 1000;
-            if (shot != ShotKind.None) angle = angle * (shot == ShotKind.Placed ? 3 : 4) / 2;
+            if (shot != ShotKind.None)
+            {
+                // Ein kurzer Schlenzer mit der Innenseite lässt sich
+                // genauer führen als ein weiter Bogen aus der Distanz.
+                bool guided = shot == ShotKind.Placed || shot == ShotKind.Curled && distance <= 13500;
+                angle = angle * (guided ? 3 : 4) / 2;
+            }
             speed += speed * power / 1000;
             ball.Spin = 0;
             if (shot == ShotKind.Curled)
@@ -93,13 +104,41 @@ namespace FootballLegacy.Simulation
             return shot;
         }
 
-        private static ShotKind Shot(MatchPlayer actor, Restart restart, int range, int lateral, int height)
+        private static ShotKind Shot(MatchPlayer actor, Restart restart, int range,
+            int dx, int dy, int height, int pressure)
         {
             if (height >= 1100) return ShotKind.Header;
-            if (restart == Restart.Penalty || range <= 13500) return ShotKind.Placed;
-            if (Math.Abs(lateral) >= 2500 && actor.Skill(Technique) >= 13 && range <= 28000)
+            int lateral = Math.Abs(dy);
+            int technique = actor.Skill(Technique);
+            if (range > 13500)
+                return lateral >= 2500 && technique >= 13 && range <= 28000
+                    ? ShotKind.Curled : ShotKind.Power;
+
+            // Auf kurze Entfernung kann der Ball nur mit ausreichend
+            // Flugzeit und passendem Fuss um den Torhüter herumdrehen.
+            int bendSide = actor.Profile.StrongFoot == FootballLegacy.Simulation.Foot.Left ? 1 : -1;
+            int bend = restart == Restart.Penalty ? 1700 : Math.Max(1250, 1700 - 75 * (technique - 11));
+            if (range >= 5500 && dy * actor.Direction * bendSide > bend &&
+                technique >= 11 && lateral * 4 < range * 3)
                 return ShotKind.Curled;
-            return ShotKind.Power;
+
+            // Beim Strafstoss lässt ein zentraleres Ziel mehr Platz für
+            // den kräftigeren, aber weniger präzisen Vollspannstoss.
+            if (restart == Restart.Penalty)
+            {
+                int margin = 1650 + 35 * (actor.Skill(Strength) - actor.Skill(Composure));
+                return lateral < margin ? ShotKind.Power : ShotKind.Placed;
+            }
+
+            // Im Spiel erlaubt ein gerader Anlauf den Vollspann. Bei
+            // Zeitdruck wird früher direkt durch den Ball geschossen.
+            int approach = (actor.VX * dx + actor.VY * dy) / range;
+            int facing = (actor.FacingX * dx + actor.FacingY * dy) / range;
+            // Gute Vollstrecker kontrollieren auch bei höherem Tempo
+            // noch den gezielten Kontakt mit der Innenseite.
+            int control = 220 + 13 * (actor.Skill(Finishing) - actor.Skill(Strength));
+            return range > 4450 && facing > 865 && approach + pressure / 2 + Math.Min(55, lateral / 60) > control
+                ? ShotKind.Power : ShotKind.Placed;
         }
 
         private static PlayerAttribute SkillFor(MatchPlayer actor, MatchAction action,

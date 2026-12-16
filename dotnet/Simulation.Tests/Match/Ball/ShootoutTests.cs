@@ -78,7 +78,8 @@ namespace FootballLegacy.Simulation.Tests
             Assert.That(kicks.Length, Is.GreaterThanOrEqualTo(6));
             Assert.That(kicks.Select(k => k.Tick), Is.Ordered);
             Assert.That(kicks.All(k => k.Restart == Restart.Penalty && k.Action == MatchAction.Shoot &&
-                k.Shot == ShotKind.Placed && k.X == 94000 && k.Y == 34000), Is.True);
+                (k.Shot is ShotKind.Placed or ShotKind.Power or ShotKind.Curled) &&
+                k.X == 94000 && k.Y == 34000), Is.True);
             Assert.That(kicks.Where(k => k.Success).All(k => k.EndX > 105110 &&
                 Math.Abs(k.EndY - 34000) < 3660), Is.True);
             Assert.That(kicks.Zip(kicks.Skip(1)).All(pair => pair.First.Side != pair.Second.Side), Is.True);

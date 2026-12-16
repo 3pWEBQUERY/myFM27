@@ -198,6 +198,17 @@ namespace FootballLegacy.Simulation
                 y += y < by ? -5100 : 5100;
             }
 
+            // Vor dem eigenen Strafraum den Ballführenden mit
+            // diagonalen Anspielstationen vor dem Ball unterstützen.
+            if ((p.Role == 4 || p.Role == 5) && bx < 34000 && Math.Abs(p.BaseY - by) < 21500)
+            {
+                int side = Math.Sign(p.BaseY - Centre);
+                // Im Dreiermittelfeld sichert der zentrale Sechser die
+                // beiden etwas höher stehenden Mitspieler ab.
+                x = bx + (side == 0 ? 3400 : 6600) + 140 * skill;
+                y = by + side * (6200 + plan.Width * 32);
+            }
+
             if (p.Role == 8 && bx > 73500)
             {
                 x = Math.Max(x, 91300 + 170 * skill);
@@ -249,8 +260,10 @@ namespace FootballLegacy.Simulation
             int runnerDepth = Depth(p, p.X);
             // Ein bereits gestarteter Tiefenlauf soll die Abwehrlinie
             // durchbrechen können. Ein zu spätes Zuspiel riskiert Abseits.
+            int speed = p.VX * p.Direction;
+            int headStart = 3600 + 12 * Math.Max(0, speed);
             bool breakAway = run && limit < Length && bx > Halfway && bx < runnerDepth &&
-                runnerDepth >= limit - 3800 && runnerDepth <= limit + 1100 && p.VX * p.Direction > 55;
+                runnerDepth >= limit - headStart && runnerDepth <= limit + 1850 && speed > 55;
             if (limit < Length && x > limit - 1400)
                 x = breakAway ? limit + 4500 : limit - 1300 + 60 * skill;
             x = Math.Clamp(x, 4200, 100500);

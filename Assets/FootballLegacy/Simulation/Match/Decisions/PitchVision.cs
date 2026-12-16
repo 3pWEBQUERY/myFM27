@@ -19,6 +19,9 @@ namespace FootballLegacy.Simulation
             internal bool Known;
             private int originX, originY;
 
+            internal (int X, int Y) RelativeTo(MatchPlayer p, int steps) =>
+                (originX + steps * VX - p.X, originY + steps * VY - p.Y);
+
             internal void See(int x, int y, int vx, int vy, int tick)
             {
                 X = originX = x;
@@ -75,6 +78,16 @@ namespace FootballLegacy.Simulation
             int memory = 20 + 2 * vision + anticipation;
             int foresight = 3 + anticipation;
             bool glance = started && (tick >= NextScan || missedBall);
+            if (glance && !missedBall && Owner < 0 && Ball.Known && tick - Ball.SeenAt <= 16)
+            {
+                // Bei einem erwarteten Zuspiel bleibt der Blick bis zur
+                // Annahme beim Ball. Nur die letzte Beobachtung heranziehen.
+                int steps = tick - Ball.SeenAt;
+                var (x, y) = Ball.RelativeTo(p, steps);
+                if ((long)x * Ball.VX + (long)y * Ball.VY < 0 &&
+                    (long)x * x + (long)y * y < 8000L * 8000)
+                    glance = false;
+            }
             if (!started || glance)
                 NextScan = tick + 70 - vision * 2 - anticipation;
             // Mit dem Ball weiss der Spieler, wo sich das Spielgerät
@@ -99,13 +112,24 @@ namespace FootballLegacy.Simulation
                     seen.Predict(tick, memory, foresight);
             }
 
-            bool surprised = false;
+            int delay = 0;
             if (owner == p.Index || Visible(p, ball.X, ball.Y))
             {
                 int observedOwner = owner == p.Index || owner >= 0 && Contacts[owner].Known &&
                     Contacts[owner].SeenAt == tick ? owner : -1;
-                surprised = started && (!Ball.Known || Owner != observedOwner ||
+                bool surprised = started && (!Ball.Known || Owner != observedOwner ||
                     Math.Abs(Ball.VX - ball.VX) + Math.Abs(Ball.VY - ball.VY) > 450);
+                delay = surprised ? 4 : 0;
+                if (surprised && owner == p.Index && Ball.Known && Owner < 0 && tick - Ball.SeenAt <= 16)
+                {
+                    // Die Annahme eines beobachteten Zuspiels ist erwartbar.
+                    // Ein abgefälschter Ball kann die Reaktion trotzdem verzögern.
+                    int steps = tick - Ball.SeenAt;
+                    var (x, y) = Ball.RelativeTo(p, 0);
+                    if ((long)x * Ball.VX + (long)y * Ball.VY < 0 &&
+                        MatchMath.Length(x + steps * Ball.VX, y + steps * Ball.VY) < 600)
+                        delay = 2;
+                }
                 Ball.See(ball.X, ball.Y, ball.VX, ball.VY, tick);
                 Height = ball.Z;
                 VerticalSpeed = ball.VZ;
@@ -122,7 +146,7 @@ namespace FootballLegacy.Simulation
             }
             started = true;
             p.Reaction = Math.Clamp(14 - (p.Skill(Concentration) + anticipation) / 4 +
-                p.Fatigue / 18 + (surprised ? 4 : 0), 4, 20);
+                p.Fatigue / 18 + delay, 4, 20);
             p.NextThink = tick + p.Reaction;
         }
     }

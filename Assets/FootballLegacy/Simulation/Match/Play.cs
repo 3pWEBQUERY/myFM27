@@ -36,7 +36,7 @@ namespace FootballLegacy.Simulation
                     offsideMask |= 1 << i;
         }
 
-        private int Pressure(MatchPlayer p)
+        internal int Pressure(MatchPlayer p)
         {
             int nearest = 6000;
             for (int i = (1 - p.Side) * 11; i < (2 - p.Side) * 11; i++)
@@ -45,7 +45,11 @@ namespace FootballLegacy.Simulation
                 if (q.Active && Math.Abs(q.X - p.X) < nearest && Math.Abs(q.Y - p.Y) < nearest)
                     nearest = Math.Min(nearest, MatchMath.Distance(p.X, p.Y, q));
             }
-            int environment = setup.Neutral || p.Side == 0 ? 0 : pressureFromCrowd + (setup.Surface == PitchSurface.Dry ? 0 : 6);
+            // Das fremde Publikum stört konzentrierte und nervenstarke
+            // Spieler weniger. Auf neutralem Platz fehlt dieser Einfluss.
+            int composure = p.Skill(p.Keeper ? PlayerAttribute.Concentration : PlayerAttribute.Composure);
+            int environment = setup.Neutral || p.Side == 0 ? 0 :
+                pressureFromCrowd * (27 - composure) / 8 + (setup.Surface == PitchSurface.Dry ? 0 : 6);
             return Math.Clamp((6000 - nearest) / 60 + environment, 0, 100);
         }
 
@@ -55,6 +59,8 @@ namespace FootballLegacy.Simulation
             var plan = plans[p.Side];
             int time = 65 - plan.Tempo / 2 + (plan.TimeWasting - 50) / 2;
             if (Tick - controlSince >= time || Pressure(p) > 32) return false;
+            if (Depth(p.Side, p.X) < 35000 && p.Action is MatchAction.Foot or Lead &&
+                p.Receiver >= 0 && PressingRun(p)) return false;
             // Ohne direkten Gegner den Ball im eigenen Lauf halten. Ein
             // nahender Gegner beendet die Vorbereitung beim nächsten Kontakt.
             int dx = p.AimX - p.X, dy = p.AimY - p.Y;
@@ -73,6 +79,25 @@ namespace FootballLegacy.Simulation
             }
             ready = Tick + 5;
             return true;
+        }
+
+        // Gegen einen erkennbaren Pressinglauf früh abspielen. Bei einem
+        // bereits nahen Gegner ist die normale Druckprüfung ausreichend.
+        private bool PressingRun(MatchPlayer p)
+        {
+            for (int i = 11 * (1 - p.Side); i < 11 * (2 - p.Side); i++)
+            {
+                ref var q = ref p.Vision.Contacts[i];
+                if (!q.Known || Tick - q.SeenAt > 14) continue;
+                int dx = q.X - p.X, dy = q.Y - p.Y;
+                if (Math.Abs(dx) > 10000 || Math.Abs(dy) > 10000) continue;
+                int vx = q.VX - p.VX, vy = q.VY - p.VY;
+                if (dx * vx + dy * vy >= 0) continue;
+                // Erreicht der Gegner bis zum nächsten Blick den Ball?
+                int x = dx + 14 * vx, y = dy + 14 * vy;
+                if (x * x + y * y < 4200 * 4200) return true;
+            }
+            return false;
         }
 
         private void Play(MatchPlayer p)
@@ -113,8 +138,43 @@ namespace FootballLegacy.Simulation
                 else Ball.Z = 110;
             }
             if (p.Receiver >= 0 && p.Action is MatchAction.Foot or Lead or Through)
+            {
                 TrackReceiver(p, Players[p.Receiver]);
+                // Bei einem direkten Zuspiel den Fuss zurückziehen und
+                // neu entscheiden, wenn der Passweg gerade zugelaufen ist.
+                // Steilpässe hinter die Abwehr riskieren bewusst eine Lücke.
+                int patience = Depth(p.Side, p.X) < 30000 ? 16 : 48;
+                if (p.Action != Through && !caught && Tick - controlSince < patience && Tick < p.NextThink && BlockedPass(p))
+                {
+                    ready = p.NextThink;
+                    return;
+                }
+            }
             Send(p, p.Action, p.AimX, p.AimY, Restart.None);
+        }
+
+        internal bool BlockedPass(MatchPlayer p)
+        {
+            int dx = p.AimX - Ball.X, dy = p.AimY - Ball.Y;
+            int length = MatchMath.Length(dx, dy);
+            if (length < 2500) return false;
+            int speed = 410 + length / 52;
+            for (int i = 11 * (1 - p.Side); i < 11 * (2 - p.Side); i++)
+            {
+                var q = Players[i];
+                if (!q.Active || !PitchVision.Visible(p, q.X, q.Y)) continue;
+                int x = q.X - Ball.X, y = q.Y - Ball.Y;
+                int along = (int)(((long)x * dx + (long)y * dy) / length);
+                if (along < 100 || along > length + 1550) continue;
+                int time = Math.Min(12, along / speed);
+                x += time * q.VX;
+                y += time * q.VY;
+                long projected = (long)x * dx + (long)y * dy;
+                if (projected < 0 || projected > (long)(length + 1550) * length) continue;
+                if (Math.Abs((long)x * dy - (long)y * dx) < (1450L + time * 120) * length)
+                    return true;
+            }
+            return false;
         }
 
         // Beim letzten Schritt bleibt die Passentscheidung bestehen. Nur die
@@ -225,7 +285,7 @@ namespace FootballLegacy.Simulation
             offsideMask = 0; lastRestart = Restart.None; lastRelease = -1;
             if (p.Side != team)
             {
-                team = p.Side; attackStart = Tick; attackPasses = 0; attackZone = Ball.Y / 23000;
+                team = p.Side; attackStart = Tick; attackPasses = 0; attackZone = AttackZone(Ball.Y);
                 buildRestart = Restart.None;
                 if (Depth(p.Side, p.X) > 70000) totals[team].HighRecoveries++;
                 Log(p, EventKind.Recovery, true);
@@ -256,6 +316,18 @@ namespace FootballLegacy.Simulation
                 Send(p, header ? Shoot : Clear, Depth(p.Side, aimX), aimY, Restart.None);
                 return;
             }
+            // Bei einer flachen Hereingabe im Rückwärtslauf lässt sich
+            // der Ball vor dem nahen Pfosten direkt nach aussen ablenken.
+            // Der tatsächliche Austritt entscheidet über die Spielfortsetzung.
+            if (!hands && !p.Keeper && retreating && Depth(p.Side, p.X) < 11200 &&
+                Math.Abs(p.Y - 34000) > 3800 && Ball.VX * p.Direction < -180 &&
+                Ball.Action is Cross or Switch or Lead or Through or MatchAction.Foot && PreparedToClear(p))
+            {
+                int width = p.Y - 34000;
+                int wide = Math.Clamp(p.Y + Math.Sign(width) * (4500 + Depth(p.Side, p.X)), 1000, 67000);
+                Send(p, Clear, Depth(p.Side, 0), wide, Restart.None);
+                return;
+            }
             int touch = p.Skill(p.Keeper ? PlayerAttribute.Footwork : PlayerAttribute.FirstTouch);
             int divisor = 8 + touch;
             // Die Annahme nimmt das Tempo des Spielers mit. Der erste Kontakt
@@ -279,12 +351,34 @@ namespace FootballLegacy.Simulation
             Ball.VZ = 0; Ball.Z = 110; Ball.Action = Hold;
             int waitForControl = 15 - touch / 3 + (50 - plans[p.Side].Tempo) / 8;
             if (hands) waitForControl = 22;
+            else if (!p.Keeper && PreparedToClear(p))
+                waitForControl = Math.Min(waitForControl, 9 - touch / 4);
             int spaceAhead = 105000 - Depth(p.Side, p.X);
             if (spaceAhead < 3800 && p.VX * p.Direction > 150)
                 waitForControl -= Math.Max(0, touch / 3 + random.NextInt(-4, 4));
             ready = Tick + Math.Clamp(waitForControl, 4, 22);
             duelAfter = Math.Max(duelAfter, Tick + 3);
             Log(p, EventKind.Touch, true);
+        }
+
+        private bool PreparedToClear(MatchPlayer defender)
+        {
+            // Der zweite Kontakt darf früh erfolgen, falls Ball und Gefahr
+            // schon vor der Annahme im eigenen Strafraum erkennbar waren.
+            var sight = defender.Vision;
+            if (!InBox(1 - defender.Side, Ball.X, Ball.Y) ||
+                !sight.Ball.Known || Tick - sight.Ball.SeenAt > 12) return false;
+            for (int i = 11 * (1 - defender.Side); i < 11 * (2 - defender.Side); i++)
+            {
+                ref var opponent = ref sight.Contacts[i];
+                if (!opponent.Known || Tick - opponent.SeenAt > 12) continue;
+                int x = opponent.X - defender.X, y = opponent.Y - defender.Y;
+                if (Math.Abs(x) < 3200 && Math.Abs(y) < 3200 &&
+                    MatchMath.Length(x, y) < 3200 && (long)x * (opponent.VX - defender.VX)
+                        + (long)y * (opponent.VY - defender.VY) < 0)
+                    return true;
+            }
+            return false;
         }
 
         private void Cushion(MatchPlayer p, int touch)
@@ -303,9 +397,13 @@ namespace FootballLegacy.Simulation
             {
                 ref var q = ref p.Vision.Contacts[i];
                 if (!q.Known || Tick - q.SeenAt > 16) continue;
-                int d = MatchMath.Distance(q.X, q.Y, p);
+                // Zum zweiten Kontakt schliesst der Gegner weiter auf.
+                // Nur den beobachteten Lauf in die nächsten 0,2 s verlängern.
+                int x = p.X - q.X + 4 * (p.VX - q.VX);
+                int y = p.Y - q.Y + 4 * (p.VY - q.VY);
+                int d = MatchMath.Length(x, y);
                 if (d >= closest) continue;
-                closest = d; dx = p.X - q.X; dy = p.Y - q.Y;
+                closest = d; dx = x; dy = y;
             }
             if (closest == 0 || closest > 1600) return;
             // Ball auf die gegnerferne Seite mitnehmen, wenn er dort
@@ -381,9 +479,9 @@ namespace FootballLegacy.Simulation
                     if (Ball.Age < Math.Max(4, p.Reaction) && speed > 300 &&
                         d > 320 + Ball.Age * 42 && (Ball.Age <= 4 || !p.Vision.Ball.Known || p.Vision.Ball.SeenAt <= Tick - Ball.Age))
                         continue;
-                    // Ein neuer Pass im Rücken erreicht höchstens den
-                    // unmittelbaren Fussbereich bis der Spieler reagiert.
-                    if (d > 480 && Ball.Age < Math.Max(4, p.Reaction) &&
+                    // Solange ein zügiges Zuspiel im Rücken ungesehen bleibt,
+                    // kann der Spieler höchstens den nahen Ball berühren.
+                    if (d > 480 && speed > 140 &&
                         (Ball.X - p.X) * p.FacingX + (Ball.Y - p.Y) * p.FacingY < -400 * d &&
                         (!p.Vision.Ball.Known || p.Vision.Ball.SeenAt <= Tick - Ball.Age)) continue;
                 }
@@ -444,7 +542,7 @@ namespace FootballLegacy.Simulation
                     (prepared ? 0 : 220) - control * 18;
                 if (stress > 0 && random.NextInt(0, 1000) < stress)
                 {
-                    nextTouch[receiver.Index] = Tick + Math.Max(4, receiver.Reaction);
+                    MissedControl(receiver);
                     return;
                 }
             }
@@ -457,6 +555,11 @@ namespace FootballLegacy.Simulation
             }
             Take(receiver, receiver.Keeper && receiver.Side != team && InBox(team, Ball.X, Ball.Y));
         }
+
+        internal void MissedControl(MatchPlayer player) =>
+            nextTouch[player.Index] = Tick + Math.Max(4, player.Reaction);
+
+        internal static int AttackZone(int y) => Math.Clamp(3 * y / MatchMath.WidthMm, 0, 2);
 
         private void Out(BallExit exit)
         {

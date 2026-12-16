@@ -201,6 +201,22 @@ namespace FootballLegacy.Simulation
                 // Beim eigenen Aufbau neben dem Tor anbieten, ohne gegen
                 // den eigenen Ballführer herauszulaufen.
                 int distance = Depth(keeper.Side, sight.Ball.X);
+                if (distance < 16500)
+                {
+                    // Ein eigener Ballkontakt unter unmittelbarem Druck
+                    // reicht noch nicht für den Schritt neben das Tor.
+                    for (int i = 11 * (1 - keeper.Side); i < 11 * (2 - keeper.Side); i++)
+                    {
+                        ref var rival = ref sight.Contacts[i];
+                        if (!rival.Known || Tick - rival.SeenAt > 14) continue;
+                        int dx = rival.X - sight.Ball.X, dy = rival.Y - sight.Ball.Y;
+                        if (Math.Abs(dx) >= 2900 || Math.Abs(dy) >= 2900 || dx * dx + dy * dy >= 2900 * 2900) continue;
+                        keeper.TargetX = Depth(keeper.Side, Math.Clamp(distance / 5, 750, 2600));
+                        keeper.TargetY = 34000 + Math.Clamp((sight.Ball.Y - 34000) / 3, -2250, 2250);
+                        keeper.Speed = 185;
+                        return;
+                    }
+                }
                 keeper.TargetX = Depth(keeper.Side, Math.Clamp(distance / 6, 1700, 10500));
                 int side = sight.Ball.Y < 34000 ? 1 : -1;
                 keeper.TargetY = 34000 + side * Math.Clamp(10500 - distance / 3, 0, 6200);

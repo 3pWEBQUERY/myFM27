@@ -126,7 +126,10 @@ namespace FootballLegacy.Simulation
                 reaction += Math.Max(0, -keeper.Direction * keeper.VX) / (14 + keeper.Skill(Agility) / 2);
             int dive = Math.Max(0, ball.Age + preparation - reaction) * (158 + 4 * reflex);
             int stature = keeper.Profile.HeightCm;
-            int reach = 210 + stature + Math.Min(dive, 600 + keeper.Profile.JumpReachCm * 5);
+            // Die Reaktionszeit bestimmt den Beginn des Sprungs. Auch
+            // bei langem Anflug begrenzt die verbleibende Sprungkraft die Weite.
+            int extensionLimit = (600 + keeper.Profile.JumpReachCm * 5) * (500 - keeper.Fatigue) / 500;
+            int reach = 210 + stature + Math.Min(dive, extensionLimit);
             if (!penalty && ball.Action == MatchAction.Shoot && ball.Age > 2)
                 reach += 190 + keeper.Skill(Reflexes) * 10 + Math.Min(500, Math.Max(0, ball.Age - 9) * 70);
             if (penalty) reach += keeper.Skill(SavingPenalties) * 26;
@@ -146,6 +149,18 @@ namespace FootballLegacy.Simulation
             int speed = MatchMath.Length(ball.VX, ball.VY);
             int grip = 825 + 22 * keeper.Skill(Handling) - speed / 2 -
                 Math.Abs(dy) * 560 / reach - keeper.Fatigue;
+            // Über Schulterhöhe kann der Oberkörper die Hände nicht
+            // hinter dem Ball abstützen. Das erschwert vor allem das
+            // Festhalten harter Schüsse mit gestreckten Armen.
+            int shoulder = stature * 8;
+            bool highShot = ball.Action == MatchAction.Shoot && height > shoulder;
+            if (highShot)
+                grip -= (height - shoulder) * Math.Max(0, speed - 320) / 800;
+            // Bei tiefen seitlichen Schüssen muss der Keeper in die
+            // Flugbahn abtauchen. Gerade Bälle kann er am Körper sichern.
+            int knee = stature * 3;
+            if (ball.Action == MatchAction.Shoot && height < knee && Math.Abs(dy) > stature * 2)
+                grip -= (knee - height) * Math.Max(0, speed - 320) / 600;
             if (cross) grip += 25 * keeper.Skill(ClaimingCrosses) - 300;
             if (rng.NextInt(0, 1000) < grip)
             {
@@ -162,13 +177,33 @@ namespace FootballLegacy.Simulation
                 ball.VZ = 140 + 10 * punch;
                 return SaveResult.Punched;
             }
+            if (highShot && line > 1200 && keeper.Direction * ball.VX < -390)
+            {
+                // Handfläche von unten an den Ball. Die Ablenkung wirkt
+                // hier in der vertikalen Ebene, der seitliche Anteil bleibt.
+                // Bei einem bereits steigenden Ball die Hand aufrichten,
+                // damit der Ball die Handfläche von vorne trifft.
+                int slope = ball.VZ <= 0 ? 1380 : Math.Min(1380, -750 * keeper.Direction * ball.VX / ball.VZ);
+                (ball.VY, ball.VZ) = (ball.VZ, ball.VY);
+                BallPhysics.Deflect(ball, 1000 * keeper.Direction, slope, 50);
+                (ball.VY, ball.VZ) = (ball.VZ, ball.VY);
+                return SaveResult.Parried;
+            }
             // Je weiter der Keeper sich strecken muss, desto schräger
             // trifft der Ball die Handfläche. An den Fingerspitzen kann
             // der Ball seine Tiefe behalten und ins Toraus abprallen.
-            int tilt = ball.Action == MatchAction.Shoot ? 450 + 850 * Math.Abs(dy) / reach : 570;
-            // Auf der Linie fehlt der Raum, einen Schuss am Pfosten
-            // vorbeizulenken. Die Handflächen zeigen dort nach vorn.
-            if (ball.Action == MatchAction.Shoot) tilt = Math.Min(tilt, 230 + line * 4 / 5);
+            int tilt = 570;
+            if (ball.Action == MatchAction.Shoot)
+            {
+                // Die halbe Armspannweite trennt eine körpernahe Abwehr
+                // von der einhändigen Parade. Die Sprungweite kommt dazu.
+                int halfSpan = stature * 5;
+                int extension = Math.Min(halfSpan, Math.Abs(dy));
+                tilt = 515 + 425 * extension / halfSpan + 625 * Math.Abs(dy) / reach;
+                // Auf der Linie fehlt der Raum, einen Schuss am Pfosten
+                // vorbeizulenken. Die Handflächen zeigen dort nach vorn.
+                tilt = Math.Min(tilt, 230 + line * 4 / 5);
+            }
             BallPhysics.Deflect(ball, 1000 * keeper.Direction, tilt * side, 50);
             if (ball.Action != MatchAction.Shoot) ball.VY += side * (90 + 4 * keeper.Skill(Handling));
             ball.VZ = Math.Max(45, Math.Abs(ball.VZ) / 2);

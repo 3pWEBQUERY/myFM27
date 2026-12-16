@@ -31,8 +31,13 @@ namespace FootballLegacy.Simulation
             int depth = Depth(p, p.X), wide = Math.Abs(p.Y - Centre);
             int distanceToGoal = MatchMath.Length(Length - depth, p.Y - Centre);
             int pressure = Pressure(p);
-            int urgency = -Math.Sign(scoreDifference) * Math.Min(12, tick / 8500);
-            int risk = (plan.Risk + plan.Mentality - 100) / 8 + urgency;
+            // Die Mannschaft gibt das Risiko vor. Erst in der Schlussphase
+            // nimmt ein Spieler bei Rückstand zusätzlich einen schwierigeren
+            // Abschluss in Kauf. Ein freier Abschluss aus kurzer Distanz
+            // bietet bei jeder Spielstandslage dieselbe Chance.
+            int instruction = (plan.Risk + plan.Mentality - 100) / 8;
+            int urgency = scoreDifference < 0 ? Math.Clamp((tick - 84000) / 4200, 0, 5) : 0;
+            int risk = instruction + (distanceToGoal < 11500 ? 0 : Math.Min(urgency, 12 - instruction));
             int resolve = scoreDifference < 0 ? p.Skill(Determination) / 2 : 0;
             int goal = Depth(p, Length);
             int corner = rng.NextInt(0, 2) == 0 ? -2600 : 2600;
@@ -48,6 +53,10 @@ namespace FootballLegacy.Simulation
                 - wide / 760 + role.Shoot - angleCost
                 + (p.Skill(Bravery) - 10) / 2 + risk - pressure * (24 - p.Skill(Composure)) / 42
                 - lane / 2 - Math.Max(0, lane - 26) * 3 - turn;
+            // Das eigene Können aus der Distanz beeinflusst schon die
+            // Auswahl der Aktion. Im Nahbereich bleibt es ohne Bedeutung.
+            if (distanceToGoal > 18000 && !p.Keeper)
+                shooting += Math.Clamp(p.Skill(LongShots) - 8, -5, 7) - Math.Min(2, wide / 7500);
             Offer(Shoot, shooting, goal, Centre + corner);
 
             // Der Zielkorridor des Dribblings wird vom Tor und dem nächsten
@@ -93,7 +102,13 @@ namespace FootballLegacy.Simulation
                 // Knapp gestaffelte Läufe sind schwer zu beurteilen. Die
                 // Entscheidung kennt nur die geschätzte Linie, die Regel
                 // prüft die wirkliche Stellung erst bei der Ballabgabe.
-                int offside = Math.Clamp((receiverDepth - line + 180) / 125, 0, 65);
+                // Die erkannte Laufgeschwindigkeit ist während des Ausholens
+                // wichtig. Vorausschauende Passgeber berücksichtigen den
+                // Vorsprung früher, ohne die tatsächliche Linie zu kennen.
+                int sprint = Math.Max(0, mate.VX * p.Direction);
+                int leadRisk = Math.Min(800, sprint * p.Skill(Anticipation) / 8);
+                int uncertainty = 210 - 6 * p.Skill(Anticipation);
+                int offside = Math.Clamp((receiverDepth - line + leadRisk) / uncertainty, 0, 65);
                 int alignment = (p.FacingX * (mate.X - p.X) + p.FacingY * (mate.Y - p.Y)) / distance;
                 int turnCost = Math.Max(0, pressure - 10) * Math.Max(0, 800 - alignment) / 1800;
                 int lengthPreference = (plan.Passing - 50) * Math.Clamp(distance / 1000 - 18, -15, 25) / 100;

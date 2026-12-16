@@ -283,6 +283,29 @@ Total tests: 537
  Total time: 37.7094 Seconds
 ```
 
+### Zweite Prüfrunde · Spielverhalten und Regeltests
+
+**ME-07, ME-10 bis ME-16, ME-21, ME-24, ME-26, ME-31 bis ME-33, ME-40 bis ME-42, ME-52, ME-63 und ME-80 bis ME-83.** Für den zweiten Kandidaten gelten weiterhin alle Grenzwerte. Die Spieler berücksichtigen bei Pässen die letzte eigene Beobachtung, die Bewegung zum Ball, das Passfenster und die Absicherung. Der Torwart sichert das Tor, wenn ein Verteidiger unmittelbar bedrängt wird. Die Richtung einer Parade folgt der tatsächlichen Flugbahn. Nach misslungener Ballkontrolle gilt die Reaktionszeit auch für einen Zweikampf. Die Entscheidung zur Schlussoffensive berücksichtigt Spielstand, Zeit und Vereinsphilosophie. Ein Ausgleich stellt die Grundordnung wieder her.
+
+**F3 und F5.** Die gemessene Ausgangszone eines Angriffs teilt die gesamte Breite von 68 Metern in drei gleiche Abschnitte. Vorher waren es 23, 23 und 22 Meter. Die archivierten Ergebnisse der ersten Runde verwenden noch diese ungenaue Zuordnung. Unverändert bleiben die fünf Merkmale und die Prüfung jeder einzelnen Mannschaft und Saison gegen 15 %. Beim Strafstoss hatte ein alter Test immer die Innenseite erwartet. Er erlaubt jetzt ausschliesslich die drei in F5 festgelegten Schüsse mit dem Fuss. Neue Tests verlangen alle drei im Elfmeterschiessen und prüfen die konkrete Wahl nach Technik, Stellung, starkem Fuss und Anlauf. Die Vorgabe für verwandelte Strafstösse bleibt bei 74–80 %.
+
+**QS-01 und QS-02.** Bei der Vorprüfung scheiterte nur der Abgleich mit dem bisherigen Referenzverlauf. Anschliessend wurden für den neuen Stand beide Modi ab Startwert 42 separat berechnet und alle Ereignisse, die Schrittzahl sowie die Verlaufsprüfsummen verglichen. Erst nach Übereinstimmung wurde die gemeinsame Referenz für Unity und .NET ersetzt. Die Projektprüfung der Unity-CLI ergab 233 Dateien, keine Fehler und keine Warnungen. Der Unity-Editor ist auf diesem Linux-Rechner nicht verfügbar.
+
+Ausgabe von `bash scripts/test.sh` unter Linux x86_64, .NET SDK 8.0.428, Release
+
+```text
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+Partie 42 · 110800 Schritte · 32211 Ereignisse · 2:0 · F0C7B52039784381DA7FCAD835CF1634989E29DA09839CECD51047120E3AF83F
+Test Run Successful.
+Total tests: 627
+     Passed: 627
+ Total time: 35.9196 Seconds
+```
+
+**Entwicklungsmessung vor der Abnahme.** In 1 056 Partien ab Startwert 42 mit vier parallelen Aufgaben erreichte der einzelne Rechenmodus 2,795 Tore je Partie, 78,67 % erfolgreiche Pässe, 4,51 Ecken und 1,62 Abseits je Team. Die 30 Szenen mit je 100 Versuchen bestanden. In 45 der 96 Team-Saisons überschritt mindestens ein Angriffsmuster die Grenze. Auch die Ergebnisanteile und die Torverteilung über die Halbzeiten sind vor der vollständigen Vergleichsserie noch unsicher. Der Kurzlauf zählt nicht als Freigabe.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |

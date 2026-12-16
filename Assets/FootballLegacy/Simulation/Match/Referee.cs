@@ -20,14 +20,16 @@ namespace FootballLegacy.Simulation
             for (int i = (1 - carrier.Side) * 11; i < (2 - carrier.Side) * 11; i++)
             {
                 var opponent = Players[i];
-                if (!opponent.Active || Math.Abs(opponent.X - carrier.X) > nearest) continue;
+                if (!opponent.Active || Tick < nextTouch[i] || Math.Abs(opponent.X - carrier.X) > nearest) continue;
                 int gap = MatchMath.Distance(carrier.X, carrier.Y, opponent);
-                if (gap >= nearest || !opponent.Vision.Ball.Known) continue;
+                ref var seen = ref opponent.Vision.Ball;
+                if (gap >= nearest || !seen.Known) continue;
+                if (Tick - seen.SeenAt > 16 && MatchMath.Distance(seen.X, seen.Y, opponent) > 1800) continue;
                 int dx = Ball.X - opponent.X, dy = Ball.Y - opponent.Y;
                 int range = MatchMath.Length(dx, dy);
                 if (range > nearest || dx * opponent.FacingX + dy * opponent.FacingY < -150 * range) continue;
                 // Kein blinder Zugriff durch den Körper des Ballführenden.
-                if (range > gap + 300 && aggression < 75) continue;
+                if (Shielded(opponent) || range > gap + 300 && aggression < 75) continue;
                 if (range > 1250 && (opponent.VX - carrier.VX) * dx + (opponent.VY - carrier.VY) * dy < 120 * range)
                     continue;
                 nearest = gap; tackler = opponent;
