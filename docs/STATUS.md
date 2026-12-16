@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die Korrektur 4I liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die [Korrektur 4I](Abnahme-E1/Runde-7/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -510,6 +510,12 @@ Total tests: 953
  Total time: 38.4657 Seconds
 ```
 
+### Entwicklungsmessung 4I
+
+**[4I](Abnahme-E1/Runde-7/README.md) bleibt gesperrt.** 60/73 erfüllt, zwölf verfehlt und die Sichtprüfung offen. 396 von 396 Paarungen liefern in beiden Modi und in der Nachrechnung identische Verläufe. 500 zusätzliche Stärkespiele, 2 700 Taktikspiele, 100 Pressingpaare, 51 Attribute und neun Anweisungen wurden getrennt ausgewertet. 200 technische Wiedergaben aus 157 Partien stimmen überein. Im entpackten Projekt bestanden 953/953 Tests in 51,5964 s.
+
+In Szene 15 verliert der Angreifer bei 3/84 statt 82/87 anfänglichen Dribblings den Ball ohne Gegnernähe. In der Liga nehmen die Distanzschüsse nach Dribblings von 2 730 auf 4 078 zu. 894 Tore, 47,67 % Strafraumschüsse, 29,97 % aufs Tor. Sechs Team-Saisons überschreiten die 15-%-Grenze, maximal 25 %. Die [23 Tore](Abnahme-E1/Runde-7/Tore-4I.md) sind in ME-82 nachspielbar. Fehler bei Abprallern und bei der Einschätzung zurückfallender Verfolger sind in 4I noch offen.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -517,7 +523,7 @@ Total tests: 953
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4I läuft | Ballverluste nach Annahme, Tormuster, Tor- und Eckenzahl, Ergebnisquoten, Strafraumabschlüsse, Strafstösse, vollständiger Lauf, menschliche Sichtprüfung und Nachweise auf dem Mac |
+| 4 Engine-Abnahme | Gesperrt, 60/73 Kriterien in 4I | Ballverluste nach Annahme, Tormuster, Tor- und Eckenzahl, Ergebnisquoten, Strafraumabschlüsse, Strafstösse, vollständiger Lauf, menschliche Sichtprüfung und Nachweise auf dem Mac |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
