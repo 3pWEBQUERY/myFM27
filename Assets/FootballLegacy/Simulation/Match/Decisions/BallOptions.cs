@@ -209,6 +209,17 @@ namespace FootballLegacy.Simulation
                 }
             }
 
+            // Erst beim Zielen die kurze Querbewegung fortschreiben.
+            // Ein Spieler, der nur eine Torecke zuläuft, versperrt dem
+            // Schützen noch nicht die gesamte Abschlussmöglichkeit.
+            if (p.Action == Shoot && PitchVision.Visible(p, goal, Centre - corner))
+            {
+                int projected = LaneRisk(p, goal, Centre + corner, shotTick: tick);
+                if (projected > 26 && LaneRisk(p, goal, Centre - corner) <= 26 &&
+                    LaneRisk(p, goal, Centre - corner, shotTick: tick) + noise < projected)
+                    p.AimY = Centre - corner;
+            }
+
             // Vor dem eigenen Tor die freie Seite wählen, wenn ein sichtbarer
             // Gegner die Klärung noch auf den ersten Metern abblocken könnte.
             if (p.Action == Clear && !behind && depth < 16700 &&
@@ -341,11 +352,13 @@ namespace FootballLegacy.Simulation
 
         // Abstand zum nächsten Punkt des Passsegments. Gegner können den
         // Empfänger decken oder vor ihm in der Flugbahn stehen.
-        private static int LaneRisk(MatchPlayer p, int x, int y, int flight = 0, int landingHeight = 0)
+        private static int LaneRisk(MatchPlayer p, int x, int y, int flight = 0, int landingHeight = 0, int shotTick = -1)
         {
             int dx = x - p.X, dy = y - p.Y;
             long lengthSquared = (long)dx * dx + (long)dy * dy;
             if (lengthSquared == 0) return 40;
+            // Vor der Wahl der Schussart mit 25 m/s rechnen.
+            int shotDistance = shotTick < 0 ? 0 : Math.Max(1, MatchMath.Length(dx, dy));
             // Bei längerer Flugzeit kann ein Gegenspieler den Empfänger
             // noch vor dessen erstem Kontakt anlaufen.
             int closeDown = Math.Min(8600, 4500 + flight * 155);
@@ -359,12 +372,19 @@ namespace FootballLegacy.Simulation
                 long along = (long)ox * dx + (long)oy * dy;
                 if (along <= 0) continue;
                 along = Math.Min(along, lengthSquared);
-                if (flight > 0)
+                // Beim Schuss zählt für die Wahl der Torecke die eben
+                // beobachtete Querbewegung bis zur ersten möglichen Reaktion.
+                // Die Tiefe bleibt am sichtbaren Blockort. Bei einem Pass
+                // bewegt sich der Gegner auch in Richtung des Empfängers.
+                bool crossing = shotDistance > 0 && opponent.VY != 0 && opponent.SeenAt == shotTick;
+                if (flight > 0 || crossing)
                 {
-                    // Ein gerade kreuzender Gegner erreicht die Passlinie
-                    // womöglich zeitgleich mit dem Ball.
-                    int lead = Math.Min(14, (int)(flight * along / lengthSquared));
-                    ox += opponent.VX * lead;
+                    // Sobald der Ball in Blockreichweite ist, bleibt keine
+                    // Zeit mehr für einen zusätzlichen Schritt.
+                    int lead = crossing
+                        ? Math.Min(4, ((int)(along / shotDistance) - MatchEngine.GroundBlockRadius) / 1250)
+                        : Math.Min(14, (int)(flight * along / lengthSquared));
+                    if (!crossing) ox += opponent.VX * lead;
                     oy += opponent.VY * lead;
                     along = Math.Clamp((long)ox * dx + (long)oy * dy, 0, lengthSquared);
                 }

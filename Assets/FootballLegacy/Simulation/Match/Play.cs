@@ -590,7 +590,7 @@ namespace FootballLegacy.Simulation
             if (Ball.Z >= 1100)
             {
                 if (Ball.Action == Shoot && speed > 580 && Ball.Z > receiver.Profile.HeightCm * 10 + 100) return;
-                if (distance > 980) return;
+                if (distance > Duels.FirstHeaderRange) return;
                 // Ohne Bedrängnis kann der Empfänger eine sinkende Verlagerung
                 // zur Brust durchlassen. Bei einer Flanke zählt das Luftduell.
                 if (Ball.Action is Switch or Clear && Ball.Z >= 1560 && Ball.VZ < 0 &&

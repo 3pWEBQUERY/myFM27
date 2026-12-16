@@ -65,11 +65,14 @@ namespace FootballLegacy.Simulation
                 // und der letzten Sichtung ab, unabhängig vom Ballbesitz.
                 bool cross = seen.BallAction == MatchAction.Cross;
                 bool reachable = !covering || distance < 26000;
-                int arrival = 0;
+                int arrival = 0, contactHeight = 0;
                 if (free && distance < 26000)
                 {
                     if (cross)
+                    {
                         reachable = FindCross(p, tick, out tx, out ty, out arrival);
+                        if (reachable) contactHeight = forecast.Z;
+                    }
                     else
                         Intercept(p, seen, out tx, out ty);
                     // Die Unsicherheit der Flanke nimmt mit der verbleibenden
@@ -96,7 +99,7 @@ namespace FootballLegacy.Simulation
                     }
                 }
                 int pressRadius = role.Press + (plan.Press - 50) * 140;
-                bool closest = reachable && ClosestTo(p, players, tx, ty, arrival, tick);
+                bool closest = reachable && ClosestTo(p, players, tx, ty, arrival, contactHeight, tick);
                 bool intercept = reachable && (distance < 1450 || closest);
                 if (free ? intercept : distance < 1800 || closest && distance < Math.Max(5500, pressRadius))
                 {
@@ -158,7 +161,7 @@ namespace FootballLegacy.Simulation
                 int height = Duels.HeaderReach(p, view.BallAge + age + step, out _);
                 if (forecast.Z > height) continue;
                 int dx = forecast.X - p.X, dy = forecast.Y - p.Y;
-                int contact = forecast.Z >= 1100 ? 800 : 950;
+                int contact = forecast.Z >= 1100 ? Duels.FirstHeaderRange : 950;
                 int radius = speed * step + contact;
                 if ((long)dx * dx + (long)dy * dy > (long)radius * radius) continue;
                 // Auch bei hohen Pässen müssen Antritt, Trägheit und
@@ -223,7 +226,7 @@ namespace FootballLegacy.Simulation
             p.Speed = Math.Min(speed, remaining / 6);
         }
 
-        private static bool ClosestTo(MatchPlayer p, MatchPlayer[] players, int x, int y, int arrival, int tick)
+        private static bool ClosestTo(MatchPlayer p, MatchPlayer[] players, int x, int y, int arrival, int contactHeight, int tick)
         {
             long squared = (long)(p.X - x) * (p.X - x) + (long)(p.Y - y) * (p.Y - y);
             int first = p.Side * 11;
@@ -242,6 +245,11 @@ namespace FootballLegacy.Simulation
                     // Nur die beobachtete Bewegung und eine mögliche
                     // Bremsung ansetzen, nie das fremde Laufziel.
                     if (tick - mate.SeenAt > p.Reaction) continue;
+                    // Nur an einen Mitspieler übergeben, der zum selben
+                    // Zeitpunkt auch die beobachtete Ballhöhe erreichen kann.
+                    int age = p.Vision.BallAge + tick - p.Vision.Ball.SeenAt + arrival;
+                    if (contactHeight >= 1100 && contactHeight > Duels.HeaderReach(players[i], age, out _))
+                        continue;
                     int rx = dx + arrival * mate.VX, ry = dy + arrival * mate.VY;
                     // 1 m Kopfballreichweite und maximal mögliche Bremsung.
                     int reach = 1000 + 24 * arrival * (arrival + 1) / 2;

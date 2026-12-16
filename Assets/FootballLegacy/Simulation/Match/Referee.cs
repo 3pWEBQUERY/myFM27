@@ -17,7 +17,7 @@ namespace FootballLegacy.Simulation
             return distance <= reach && dx * p.FacingX + dy * p.FacingY >= -150 * distance;
         }
 
-        private const int StandingReach = 1120, SlideReach = 1520;
+        private const int StandingReach = 1120, SlideReach = Duels.SlideReach;
 
         private bool NeedsSlide(MatchPlayer defender, MatchPlayer carrier, int gap, int aggression)
         {

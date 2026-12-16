@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die [Korrektur 4P](Abnahme-E1/Runde-14/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4Q liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -724,6 +724,26 @@ Total tests: 1257
 - **Unabhängige Gegenprobe.** Je Stand und Modus 396 weitere Spiele ab 1042, getrennt ausgewertet. In 4P fallen 1 011 Tore gegenüber 874 in 4O. Sieben statt zwölf Team-Saisons überschreiten 15 %. [Alle 29 Tore dieser Gruppen](Abnahme-E1/Runde-14/Tore-Gegenprobe.md) sind abrufbar. Nur 43 von 70 Strafstössen werden verwandelt. Diese Stichprobe umfasst keine zusätzlichen Nachweise zu Taktik, Stärke oder Sichtprüfung.
 - **Offen.** Alle 200 ausgewählten Zielschritte aus 157 Spielen technisch erreicht. 0 von 200 menschlich beurteilt. Der Lauf über mindestens 10 000 Partien je Modus, der Mac-Vergleich und die Leistungsprüfung bleiben offen. Weitere Spiele können die Überschreitung einer abgeschlossenen Saison nicht aufheben. Kein Wechsel in Paket 5.
 
+### Korrektur 4Q · Zweikämpfe, hohe Flanken und Wahl der Torecke
+
+- **ME-24, ME-26 und ME-52.** Verteidiger werden bereits vor dem eigenen Strafraum vorsichtiger. Die Übergangszone entspricht der Reichweite einer Grätsche von 1,52 m. Eine Verwarnung senkt das Risiko auch im Strafraum. Bei hohem Tempo bleibt ein Anteil für den Zusammenprall. Bei je 10 000 gleichen Zweikämpfen ergeben sich auf der Strafraumlinie und einen Millimeter ausserhalb je 197 Fouls. Zuvor waren es 133 und 462. Für den Strafstoss zählt weiterhin der Kontaktort.
+- **ME-16 und ME-25.** Die Vorausschau für den ersten Kopfball verwendet dieselben 980 mm wie die Prüfung des Kontakts. Für eine Übergabe muss der nähere Mitspieler die Höhe des Balls zum errechneten Zeitpunkt erreichen. In den vier gespiegelten Situationen mit 84 mm fehlender Reichhöhe geht der Verteidiger selbst zum Ball.
+- **ME-10 und ME-12.** Bei einem Abschluss kann der Spieler gegen die Laufrichtung eines sichtbar kreuzenden Torhüters oder Feldspielers zielen. Die erste Fassung bezog den vermuteten Block bereits in die Wahl der Aktion ein. In Szene 8 führten nur 114 von 500 Angriffen zu einem Schuss. Nach der Trennung von Entscheidung und Zielwahl sind es 165 von 500. Die acht isolierten Prüfungen zur Querbewegung ergeben je 16 statt 8 Schüsse in die freie Ecke bei 16 Versuchen. Sie prüfen die Zielwahl vor der Ausführung.
+- **ME-04, ME-81 und QS-01.** 74 zusätzliche Testfälle, davon 30 für die zweite Szenenreihe. Vor der jeweiligen Korrektur scheiterten zwölf Prüfungen zum Zweikampf, acht zur Flanke, acht zur Querbewegung, vier zur Bewertung und eine zur Verteilung. Alle 30 Szenen bestehen 100 Versuche ab 42 und 500 ab 2242. Die ersten 100 ab 2242 bestehen auch separat. Die Grenzwerte sind unverändert. Im Gesamtlauf vor Aktualisierung der Referenz wich nur Partie 42 ab. Zwei Kontrollläufe ergaben dieselbe neue Prüfsumme. Die Unity-CLI meldete bei 233 Dateien weder Warnungen noch Fehler.
+
+Ausgabe von `bash scripts/test.sh` unter Linux
+
+```text
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+Partie 42 · 111800 Schritte · 33807 Ereignisse · 4:0 · 43FE15FBA50D3C4FF2EC3B741AE734105C9181D28EB169472D3B9A4517A06DC5
+Test Run Successful.
+Total tests: 1331
+     Passed: 1331
+ Total time: 1.1935 Minutes
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -731,7 +751,7 @@ Total tests: 1257
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 62/73 Kriterien in 4P | Treffer, torlose Spiele, Heimsiege, Remis, Anteil Strafraumschüsse, Ecken, Fouls, Strafstösse, Musterhäufigkeit, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
+| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4Q läuft | Treffer, torlose Spiele, Heimsiege, Remis, Anteil Strafraumschüsse, Ecken, Fouls, Strafstösse, Musterhäufigkeit, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

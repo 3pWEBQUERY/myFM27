@@ -5,16 +5,22 @@ namespace FootballLegacy.Simulation
 {
     internal static class Duels
     {
-        internal static int Commitment(MatchPlayer tackler, int aggression, bool booked, out bool inArea)
+        // Schon in Reichweite einer Grätsche vor der Strafraumlinie kann
+        // ein Kontakt im Strafraum liegen. Die Vorsicht steigt über diesen
+        // Weg an. Für den Schiedsrichter zählt weiterhin der Kontaktort.
+        internal const int SlideReach = 1520;
+        internal const int FirstHeaderRange = 980;
+
+        internal static int Commitment(MatchPlayer tackler, int aggression, bool booked, out int caution)
         {
-            int force = aggression + 3 * tackler.Skill(Aggression);
-            // Im eigenen Strafraum und nach einer Verwarnung setzen Spieler
-            // seltener zu langen Grätschen an. Am stärksten bremsen sie im Strafraum.
             int ownDepth = tackler.Direction > 0 ? tackler.X : MatchMath.LengthMm - tackler.X;
-            inArea = ownDepth <= 16500 && Math.Abs(tackler.Y - 34000) <= 20160;
-            if (inArea) force = force * 3 / 4;
-            else if (booked) force = force * 9 / 10;
-            return force;
+            int dx = Math.Max(0, ownDepth - 16500);
+            int dy = Math.Max(0, Math.Abs(tackler.Y - 34000) - 20160);
+            int gap = dx >= SlideReach || dy >= SlideReach ? SlideReach : MatchMath.Length(dx, dy);
+            caution = Math.Max(0, SlideReach - gap);
+            int force = aggression + 3 * tackler.Skill(Aggression);
+            force = force * (4 * SlideReach - caution) / (4 * SlideReach);
+            return booked ? force * 9 / 10 : force;
         }
 
         internal static DuelResult Challenge(MatchPlayer tackler, MatchPlayer carrier,
@@ -34,7 +40,7 @@ namespace FootballLegacy.Simulation
             int control = carrier.Skill(carrier.Keeper ? Footwork : Dribbling);
             int timing = 7 * tackler.Skill(Anticipation) - Math.Abs(distance - 760) / 8
                 - Math.Abs(closing - 90) / 4 - tackler.Fatigue;
-            int force = Commitment(tackler, aggression, booked, out bool inArea);
+            int force = Commitment(tackler, aggression, booked, out int caution);
             bool slide = distance > 1250 || (force > 105 && closing > 210);
             if (slide && force < 75) return DuelResult.Miss;
 
@@ -42,8 +48,12 @@ namespace FootballLegacy.Simulation
             // einen Treffer am Körper. Halten stoppt vor allem einen Durchbruch.
             int risk = Math.Clamp(18 + force / 2 + behind / 11 - 2 * tackle - timing / 5
                 + Math.Max(0, closing - 170) / 10 + (slide ? 85 : 0), 8, 450);
-            if (inArea) risk = risk * 2 / 5;
-            else if (booked) risk = risk / 2;
+            risk = risk * (2 * SlideReach - caution) / (2 * SlideReach);
+            if (booked) risk /= 2;
+            // Bleiben weniger als vier Schritte bis zum Zusammenprall,
+            // verhindert die Absicht, vorsichtig zu spielen, den Kontakt
+            // nicht mehr sicher. Nur die Bewegung aufeinander zu zählt.
+            risk += Math.Max(0, 4 * closing - distance) / 100;
             int roll = rng.NextInt(0, 1000);
             if (roll < risk)
             {
@@ -57,7 +67,7 @@ namespace FootballLegacy.Simulation
             int shoulder = 4 * (tackler.Skill(Strength) - carrier.Skill(Strength)) +
                 3 * (tackler.Skill(Balance) - carrier.Skill(Balance));
             int win = Math.Clamp(360 + timing + 15 * (tackle - control) + shoulder +
-                approach / 15 - behind / 5 + carrier.Fatigue - (slide ? 35 : 0) - (inArea || booked ? 30 : 0), 30, 740);
+                approach / 15 - behind / 5 + carrier.Fatigue - (slide ? 35 : 0) - (booked ? 30 : 30 * caution / SlideReach), 30, 740);
             if (roll < risk + win) return DuelResult.Won;
             if (roll < risk + win + (slide ? 180 : 110)) return DuelResult.Deflected;
             return DuelResult.Miss;

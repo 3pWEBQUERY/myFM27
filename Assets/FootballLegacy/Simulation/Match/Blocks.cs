@@ -5,7 +5,7 @@ namespace FootballLegacy.Simulation
     public sealed partial class MatchEngine
     {
         private int reboundAt;
-        private const int GroundBlockRadius = 270;
+        internal const int GroundBlockRadius = 270;
 
         // Schnelle Bälle können einen Oberkörper in weniger als 50 ms passieren.
         // Die Kugel trifft den ersten Körper auf der Strecke vor der Auslinie.
