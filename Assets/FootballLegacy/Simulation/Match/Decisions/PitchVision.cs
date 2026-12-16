@@ -66,6 +66,60 @@ namespace FootballLegacy.Simulation
             return dot * dot <= (long)p.ViewCos * p.ViewCos * distanceSquared;
         }
 
+        // Beim Lauf zur Hereingabe Ball und Gegenspieler mit einem
+        // einzigen Blick verfolgen. Nur die bisherigen Sichtungen bestimmen
+        // die Blickrichtung. Erst danach werden neue Positionen sichtbar.
+        private void WatchCross(MatchPlayer p, int tick, int foresight)
+        {
+            int depth = p.Direction > 0 ? p.X : MatchMath.LengthMm - p.X;
+            int age = tick - Ball.SeenAt;
+            if (depth > 16500 || Math.Abs(p.Y - 34000) > 20160 ||
+                age < 0 || age > foresight) return;
+            var (bx, by) = Ball.RelativeTo(p, age);
+            int distance = MatchMath.Length(bx, by);
+            if (distance <= 1450) return;
+
+            // Beim Abfanglauf kann die vorige Zuteilung bereits aufgelöst
+            // sein. Dann nur einen Gegner in unmittelbarer Deckungsnähe prüfen.
+            bool assigned = p.Mark >= 0;
+            if (!assigned && p.VX == 0 && p.VY == 0) return;
+            int first = 11 * (1 - p.Side);
+            int nearest = assigned ? int.MaxValue : 2500;
+            int rx = 0, ry = 0;
+            for (int i = first; i < first + 11; i++)
+            {
+                if (assigned && i != p.Mark) continue;
+                ref var contact = ref Contacts[i];
+                int elapsed = tick - contact.SeenAt;
+                if (!contact.Known || elapsed < 0 || elapsed > foresight) continue;
+                var (x, y) = contact.RelativeTo(p, elapsed);
+                int range = MatchMath.Length(x, y);
+                if (range == 0 || range >= nearest) continue;
+                nearest = range;
+                rx = x; ry = y;
+            }
+            if (rx == 0 && ry == 0) return;
+            if (Visible(p, p.X + bx, p.Y + by) && Visible(p, p.X + rx, p.Y + ry)) return;
+
+            // Die Winkelhalbierende gibt beiden Zielen gleich viel Platz.
+            // Bei stumpfen Winkeln ist die gedrehte Differenz der beiden
+            // Einheitsvektoren numerisch stabiler als ihre kurze Summe.
+            int ux = 1000 * bx / distance, uy = 1000 * by / distance;
+            int vx = 1000 * rx / nearest, vy = 1000 * ry / nearest;
+            int lx = ux + vx, ly = uy + vy;
+            if (ux * vx + uy * vy < 0)
+            {
+                long cross = (long)bx * ry - (long)by * rx;
+                if (cross == 0) cross = (long)bx * p.FacingY - (long)by * p.FacingX;
+                int turn = cross < 0 ? -1 : 1;
+                lx = turn * (vy - uy);
+                ly = turn * (ux - vx);
+            }
+            int length = MatchMath.Length(lx, ly);
+            p.LookX = 1000 * lx / length;
+            p.LookY = 1000 * ly / length;
+        }
+
         // Bei einer Spielfortsetzung beginnt eine neue Beobachtungsphase.
         // Ein während der Unterbrechung fälliger Schulterblick darf den
         // ersten Blick auf den ruhenden Ball nicht verdrängen.
@@ -119,6 +173,10 @@ namespace FootballLegacy.Simulation
             p.LookX = behind ? -p.FacingX : p.FacingX;
             p.LookY = behind ? -p.FacingY : p.FacingY;
             if (p.LookX == 0 && p.LookY == 0) p.LookX = 1000 * p.Direction;
+
+            if (!glance && !p.Keeper && Owner < 0 && AttackingSide == 1 - p.Side &&
+                Ball.Known && BallAction == MatchAction.Cross)
+                WatchCross(p, tick, foresight);
 
             for (int i = 0; i < players.Length; i++)
             {

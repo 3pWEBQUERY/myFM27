@@ -76,6 +76,11 @@ namespace FootballLegacy.Simulation
                 int correction = 100 - pressure * stretch / 600;
                 speed = Math.Max(25, speed - Math.Max(0, lead) * correction / (100 * DribbleTicks));
             }
+            // Beim freien Vollspann zählt zusätzlich die Bewegung des
+            // Schützen entlang der Schussachse. Ein seitlicher Lauf erhöht
+            // die Streuung, liefert aber keinen Vorwärtsimpuls.
+            if (shot == ShotKind.Power && restart == Restart.None)
+                speed += (actor.VX * headingX + actor.VY * headingY) / 1000;
             if (headedClearance) speed = 430 + 13 * skill;
             if (restart == Restart.DirectFreeKick && shot != ShotKind.None)
             {
@@ -94,6 +99,9 @@ namespace FootballLegacy.Simulation
                 // genauer führen als ein weiter Bogen aus der Distanz.
                 bool guided = shot == ShotKind.Placed || shot == ShotKind.Curled && distance <= 13500;
                 angle = angle * (guided ? 3 : 4) / 2;
+                // Ein misslungener Kontakt kann den gesamten waagrechten
+                // Impuls verlieren. Die Schärfe darf ihn nicht umkehren.
+                power = Math.Max(-1000, power);
             }
             speed += speed * power / 1000;
             ball.Spin = 0;
@@ -105,17 +113,37 @@ namespace FootballLegacy.Simulation
                 angle -= ball.Spin * Math.Min(flight, bend) / 3;
             }
 
-            ball.VX = speed * (headingX - headingY * angle / 1000) / 1000;
-            ball.VY = speed * (headingY + headingX * angle / 1000) / 1000;
+            int aimX = headingX - headingY * angle / 1000;
+            int aimY = headingY + headingX * angle / 1000;
+            if (shot != ShotKind.None)
+            {
+                // Die Querabweichung ändert die Richtung. Die Schärfe bestimmt
+                // den Betrag des horizontalen Impulses auch beim Schlenzer.
+                // Vor der ganzzahligen Längenberechnung um drei Stellen skalieren.
+                int length = MatchMath.Length(aimX * 1000, aimY * 1000);
+                ball.VX = ShotComponent(aimX, speed, length);
+                ball.VY = ShotComponent(aimY, speed, length);
+            }
+            else
+            {
+                ball.VX = speed * aimX / 1000;
+                ball.VY = speed * aimY / 1000;
+            }
             ball.VZ = headedClearance ? Math.Clamp(220 + vertical / 3, 110, 350) : Loft(ball.Z, action, shot, restart, primary, flight, speed, vertical);
             if (restart == Restart.DirectFreeKick && shot != ShotKind.None)
             {
                 // Hoher Bogen über die Mauer. Die zusätzliche Flugzeit
                 // durch Luftwiderstand wächst mit der Schussdistanz.
-                int airTicks = Math.Max(1, distance * (1000 + distance / 132) / (speed * 1000));
+                int airTicks = Math.Max(1, distance * (1000 + distance / 132) / (Math.Max(1, speed) * 1000));
                 ball.VZ = Math.Clamp(13 * airTicks + 1400 / airTicks + vertical / 2, 220, 550);
             }
             return shot;
+        }
+
+        private static int ShotComponent(int axis, int speed, int length)
+        {
+            long impulse = (long)axis * speed * 1000;
+            return (int)((impulse + Math.Sign(impulse) * (length / 2)) / length);
         }
 
         private static ShotKind Shot(MatchPlayer actor, Restart restart, int range,

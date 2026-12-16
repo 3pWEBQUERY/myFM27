@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die [Korrektur 4K](Abnahme-E1/Runde-9/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4L liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -570,6 +570,28 @@ Total tests: 1000
 
 Die Zahl der Tore stieg von 922 auf 991, der Anteil der Strafraumschüsse von 48,25 auf 50,04 %. Die Heimsiegquote sank von 43,18 auf 35,10 %. In sieben von 36 Team-Saisons liegen elf Muster über 15 %, höchstens 5/18 oder 27,78 %. [Alle 36 Tore aus 33 Partien](Abnahme-E1/Runde-9/Tore-4K.md) sind für ME-82 dokumentiert. Bei sieben der 14 auffälligen Kopfballtore nach Ecken verfolgten die ursprünglich gegenüber aufgestellten Verteidiger bis zum Schuss eine veraltete Position. Die [Gegenprobe](Abnahme-E1/Runde-9/README.md) über alle 396 Partien umfasst 725 direkte Kopfballversuche nach Ecken, davon 617 ohne Tor. Bei Zuordnung im Kopfballschritt und letzter Sichtung im ersten Schritt lag der Positionsfehler im Median bei 5,401 m, bei neuerer Sichtung bei 0,701 m. Die beobachteten Torquoten differierten um weniger als einen Prozentpunkt. Als Nächstes ist die Blickentscheidung beim Decken zu prüfen. Keine Änderung der Zielwerte. Der Freigabelauf über mindestens 10 000 Partien, die menschliche Sichtprüfung und die Messungen auf dem Mac bleiben offen.
 
+### Korrektur 4L · Flanken, Pässe, Schusstempo und Strafstoss
+
+- **ME-03, ME-10, ME-16, ME-50.** Bei einer gegnerischen Flanke kann der Verteidiger Ball und Gegenspieler im selben Sichtfeld behalten. Dafür schätzt er aus den letzten Beobachtungen beide Richtungen. Ballkontakt und ein fälliger Kontrollblick haben Vorrang. Eine neue Sichtung setzt weiterhin den normalen Sichttest voraus.
+- **ME-12, ME-33.** Die fünf Passarten bewerten den Raum am geplanten Ziel. Das Risiko beim Abfangen bezieht sich auf denselben Punkt innerhalb des Spielfelds.
+- **ME-14, ME-30, ME-32.** Ein Winkelfehler erhöht die Schussgeschwindigkeit nicht mehr. Beim Vollspann aus dem Spiel zählt der Anteil des Anlaufs in Schussrichtung. Das ist eine Modellentscheidung. Übersteigt der Verlust beim Ballkontakt die Schärfe, bleibt der horizontale Impuls bei null.
+- **ME-52.** Mitspieler einschliesslich des eigenen Torhüters müssen vor dem Strafstoss hinter dem Punkt, ausserhalb des Strafraums und mindestens 9,15 m vom Ball entfernt stehen. Korrekte Positionen bleiben bestehen.
+- **ME-04, ME-81.** 63 neue Testfälle. Vor der letzten Korrektur scheiterten vier von acht Randfällen. Danach bestanden 473 gezielte Tests. Der kombinierte Zwischenstand änderte den Referenzverlauf. Zwei Kontrollläufe für Startwert 42, Teams 1 und 2, bestätigten im endgültigen Stand je 111 760 Schritte und 32 632 identische Ereignisse in beiden Modi.
+- Alle 30 Szenen bestanden ab 42 mit je 100 Versuchen und ab 2242 mit je 500 Versuchen, auch die Teilmenge der ersten 100 ab 2242. Szene 4 erreichte 14/100 und 86/500, Szene 9 erreichte 5/100 und 33/500. Die Unity-CLI prüfte 233 Dateien ohne Warnung oder Fehler. Der Editorlauf auf dem Mac steht aus.
+
+Ausgabe von `bash scripts/test.sh` unter Linux
+
+```text
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+Partie 42 · 111760 Schritte · 32632 Ereignisse · 4:0 · 81783D4BB7C408F3552F8D16524AFE8E7BE0C1FE981066EC136A96AF1EE6CCE6
+Test Run Successful.
+Total tests: 1063
+     Passed: 1063
+ Total time: 1.1185 Minutes
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -577,7 +599,7 @@ Die Zahl der Tore stieg von 922 auf 991, der Anteil der Strafraumschüsse von 48
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 56/73 Kriterien in 4K | Deckung bei Ecken, Freistösse, Chancenqualität, Heim- und Auswärtsquoten, Tore, Disziplin, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
+| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4L läuft | Deckung bei Ecken, Freistösse, Chancenqualität, Heim- und Auswärtsquoten, Tore, Disziplin, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

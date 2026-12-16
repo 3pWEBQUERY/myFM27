@@ -95,7 +95,19 @@ namespace FootballLegacy.Simulation
             else if (type == Restart.Penalty)
             {
                 if (p.Keeper && p.Side != team) { tx = Depth(team, 105000); ty = 34000; }
-                else if (!p.Keeper) { tx = Depth(team, 86000 - slot % 3 * 2300); ty = 5000 + slot * 5500 + (p.Side == team ? 0 : 1200); }
+                else
+                {
+                    if (!p.Keeper)
+                    {
+                        tx = Depth(team, 86000 - slot % 3 * 2300);
+                        ty = 5000 + slot * 5500 + (p.Side == team ? 0 : 1200);
+                    }
+                    // Auch der eigene Torhüter wartet ausserhalb des
+                    // Strafraums hinter dem Punkt. Legale Plätze bleiben erhalten.
+                    if (InBox(team, tx, ty) || Depth(team, tx) >= Depth(team, x) ||
+                        MatchMath.Length(tx - x, ty - y) < 9150)
+                        tx = x - Direction(team) * 9250;
+                }
             }
             else if (type == Restart.Corner && !p.Keeper)
             {

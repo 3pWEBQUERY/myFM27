@@ -13,22 +13,32 @@ namespace FootballLegacy.Simulation
         private static void DecideOnBall(MatchPlayer p, DecisionRole role, TeamPlan plan,
             int tick, int scoreDifference, SimulationRandom rng, int tacticalTick)
         {
+            int depth = Depth(p, p.X), wide = Math.Abs(p.Y - Centre);
+            int ownThreat = Threat(depth, wide);
             int noise = EvaluationNoise(p);
             int best = int.MinValue;
             void Offer(MatchAction action, int utility, int x, int y, int receiver = -1)
             {
+                x = Math.Clamp(x, 0, Length);
+                y = Math.Clamp(y, 0, 2 * Centre);
+                if (receiver >= 0)
+                {
+                    // Die Torgefahr entsteht am vorgesehenen Annahmeort.
+                    // Die Abseitsgefahr zählt weiterhin beim Abspiel.
+                    int gain = Threat(Depth(p, x), Math.Abs(y - Centre)) - ownThreat;
+                    utility += Math.Clamp(gain, -12, 16);
+                }
                 int score = utility + rng.NextInt(-noise, noise + 1);
                 if (score <= p.Options[(int)action]) return;
                 p.Options[(int)action] = score;
                 if (score <= best) return;
                 best = score;
                 p.Action = action;
-                p.AimX = Math.Clamp(x, 0, Length);
-                p.AimY = Math.Clamp(y, 0, 2 * Centre);
+                p.AimX = x;
+                p.AimY = y;
                 p.Receiver = receiver;
             }
 
-            int depth = Depth(p, p.X), wide = Math.Abs(p.Y - Centre);
             int distanceToGoal = MatchMath.Length(Length - depth, p.Y - Centre);
             var (pressure, runPressure) = Pressure(p, tick);
             // Die Mannschaft gibt das Risiko vor. Erst in der Schlussphase
@@ -81,7 +91,6 @@ namespace FootballLegacy.Simulation
             int space = p.Keeper || depth < Halfway || depth > 89500 ? 0 : Math.Max(0, 12 - obstruction - pressure);
             int carry = 44 + (p.Skill(Flair) + control) / 2 + role.Carry + risk / 2 + space
                 - runPressure - (plan.Tempo - 50) / 5 - obstruction / 2;
-            int ownThreat = Threat(depth, wide);
             if (!p.Keeper && depth > 73000 && distanceToGoal > 18000 &&
                 p.Vision.BallAction == Dribble && p.Direction * p.VX > 0)
                 carry += ApproachGain(p, tick, distanceToGoal, ownThreat);
@@ -109,7 +118,6 @@ namespace FootballLegacy.Simulation
                 // Rückpässe neben das eigene Tor spielen. Ein zentraler
                 // Empfänger im Torraum lässt bei einem Fehler keine Reserve.
                 if (forward < 0 && receiverDepth < 12000 && Math.Abs(mate.Y - Centre) < 5500) continue;
-                int gain = Threat(receiverDepth, Math.Abs(mate.Y - Centre)) - ownThreat;
                 // Bei Ballverlust im Zentrum wäre der gegnerische Weg zum
                 // eigenen Tor sehr kurz. Seitliche Auswege bevorzugen.
                 int danger = receiverDepth < 27500 && Math.Abs(mate.Y - Centre) < 15000
@@ -136,7 +144,7 @@ namespace FootballLegacy.Simulation
                 shortSupport -= Math.Max(0, 5000 - distance) / 65;
                 // Ein Querpass bei freiem Weg zum Tor verschenkt Raum.
                 int sideways = forward < 2000 ? space : 0;
-                int service = 68 - sideways + role.Pass + teamwork + Math.Clamp(gain, -12, 16)
+                int service = 68 - sideways + role.Pass + teamwork
                     + pressure / 3 + lengthPreference + shortSupport - distance / 3500 - offside - turnCost - danger
                     - Math.Min(33, 2 * (tick - mate.SeenAt)) + (plan.Tempo - 50) / 5;
                 // Der Empfänger setzt seine Bewegung bis zur Reaktion fort.
@@ -144,13 +152,14 @@ namespace FootballLegacy.Simulation
                 int movement = MatchMath.Length(mate.VX, mate.VY);
                 int steps = Math.Clamp(distance / (400 + distance / 52), 3, 27);
                 int braking = Math.Min(steps, 9 + movement / 40);
-                int fx = mate.X + mate.VX * braking;
-                int fy = mate.Y + mate.VY * braking;
+                // Das Passrisiko bezieht sich auf dasselbe erreichbare Ziel wie die Ausführung.
+                int fx = Math.Clamp(mate.X + mate.VX * braking, 0, Length);
+                int fy = Math.Clamp(mate.Y + mate.VY * braking, 0, 2 * Centre);
                 int block = LaneRisk(p, fx, fy, steps);
                 Offer(MatchAction.Foot, service - block, fx, fy, i);
 
-                int lx = mate.X + Math.Clamp(mate.VX * steps, -4800, 4800);
-                int ly = mate.Y + Math.Clamp(mate.VY * steps, -4800, 4800);
+                int lx = Math.Clamp(mate.X + Math.Clamp(mate.VX * steps, -4800, 4800), 0, Length);
+                int ly = Math.Clamp(mate.Y + Math.Clamp(mate.VY * steps, -4800, 4800), 0, 2 * Centre);
                 if (movement > 45)
                 {
                     // Der Torhüter koordiniert den Abwurf in den Lauf mit einem Zuruf.
