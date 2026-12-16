@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die [Korrektur 4S](Abnahme-E1/Runde-17/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4T liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -823,6 +823,26 @@ Bericht/report.md · 396 Partien je Modus · 62/73 Kriterien erfüllt · gesperr
 Entwicklungsmessung · gesperrt · 468 s
 ```
 
+### Korrektur 4T · Schuss nach einer Vorlage, Blick zur Flanke und Absicherung
+
+- **ME-10 und ME-12.** Beim Dribbling in den letzten 32 m bewertet ein Spieler eine enge Schussbahn vom beobachteten Ballort. Der Ball muss vor oder neben dem Spieler in höchstens 1,25 m liegen. Beide anvisierten Torecken müssen sichtbar sein. Der Spieler berücksichtigt die frische Querbewegung des Gegners. In den vier gespiegelten Versuchen schiesst er nach einer seitlichen Vorlage von 96 cm in die freie Ecke. Zuvor hielt er in allen vier Fällen den Ball.
+- **ME-10, ME-16 und ME-25.** Bei der Hereingabe behält ein laufender Verteidiger einen kürzlich in Deckungsnähe gesehenen Gegner im Blick, auch wenn dessen erwarteter Lauf knapp aus dem Nahbereich führt. Bei der nachgestellten Ecke aus 4S, Startwert 267, sieht der Verteidiger den Ball in Schritt 13 des Tests wieder. Vorher stammte die letzte Beobachtung noch aus Schritt 1. Eine verdeckte Ablenkung bleibt unbekannt.
+- **ME-16 und ME-20.** Der absichernde Spieler prüft, ob er die Schussbahn mit seinem Antritt, Tempo und Bremsweg noch rechtzeitig erreichen kann. Wenn der erste Verfolger den Ballführenden voraussichtlich bis zur nächsten Vorlage stellen kann, bleibt der zweite Verteidiger bei seiner normalen Aufgabe. Bei 4 m seitlichem Abstand und zehn Schritten Zeit übernimmt der bereits einlaufende Spieler. Wer zunächst umkehren muss, bleibt in seiner Position.
+- **ME-04, ME-81 und QS-01.** 24 neue Fälle. Vor der jeweiligen Korrektur scheiterten sechs Tests zum Abschluss, sechs zur Ballsichtung und zehn zur Absicherung. Für die Richtungswechsel wurde die Stellung des ersten Verfolgers im Test präzisiert, damit der zweite Verteidiger tatsächlich absichert. Die Endfassung der zehn Tests scheiterte am vorherigen Zwischenstand. Alle 30 Szenenreihen bestanden mit je 100 Startwerten ab 42, 500 ab 2242 und separat den ersten 100 ab 2242. Im vollständigen Vorlauf wich nur die Referenz für Partie 42 ab. Zwei übereinstimmende Läufe belegen die neue Prüfsumme. Die strikte Unity-Projektprüfung meldete bei 233 Dateien keine Fehler oder Warnungen.
+
+Ausgabe von `bash scripts/test.sh` unter Linux
+
+```text
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+Partie 42 · 111800 Schritte · 32680 Ereignisse · 4:0 · 983F0042039D5D04FB24ECB75C4EDE80427B1D8588A86E1B5A9BA303D7282668
+Test Run Successful.
+Total tests: 1407
+     Passed: 1407
+ Total time: 54.7881 Seconds
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -830,7 +850,7 @@ Entwicklungsmessung · gesperrt · 468 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 62 von 73 Kriterien in 4S erfüllt | Tore, Ecken, Strafstösse, torlose Spiele, Toranteil nach der Pause, Strafraumschüsse, Kopfballanteil, Musterhäufigkeit, Anstieg der Siegquote, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
+| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4T läuft | Tore, Ecken, Strafstösse, torlose Spiele, Toranteil nach der Pause, Strafraumschüsse, Kopfballanteil, Musterhäufigkeit, Anstieg der Siegquote, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

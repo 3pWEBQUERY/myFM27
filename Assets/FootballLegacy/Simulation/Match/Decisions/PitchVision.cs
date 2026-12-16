@@ -84,7 +84,7 @@ namespace FootballLegacy.Simulation
             bool assigned = p.Mark >= 0;
             if (!assigned && p.VX == 0 && p.VY == 0) return;
             int first = 11 * (1 - p.Side);
-            int nearest = assigned ? int.MaxValue : 2500;
+            int nearest = int.MaxValue;
             int rx = 0, ry = 0;
             for (int i = first; i < first + 11; i++)
             {
@@ -95,6 +95,14 @@ namespace FootballLegacy.Simulation
                 var (x, y) = contact.RelativeTo(p, elapsed);
                 int range = MatchMath.Length(x, y);
                 if (range == 0 || range >= nearest) continue;
+                // Beim Antritt kann der Läufer den Nahbereich gerade
+                // verlassen. War seine letzte Sichtung noch in Reichweite,
+                // den Ball und den erwarteten Lauf zusammen im Blick halten.
+                if (!assigned && range >= 2500)
+                {
+                    var (lastX, lastY) = contact.RelativeTo(p, 0);
+                    if (MatchMath.Length(lastX, lastY) >= 2500) continue;
+                }
                 nearest = range;
                 rx = x; ry = y;
             }

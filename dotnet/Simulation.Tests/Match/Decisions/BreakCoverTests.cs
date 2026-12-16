@@ -7,7 +7,8 @@ namespace FootballLegacy.Simulation.Tests
     {
         private (MatchPlayer cover, MatchPlayer runner) FastBreak(int side, int wing,
             int mateDepth = 26000, int mateWidth = 0, int speed = 195, int lane = 0, bool blind = false,
-            int ballDepth = 20000, bool keeper = false, int marker = -1)
+            int ballDepth = 20000, bool keeper = false, int marker = -1,
+            int coverLead = 8500, int coverWidth = 5800, int lateral = 0, int mateSpeed = 220)
         {
             var game = Game();
             foreach (var player in game.Players) player.Active = false;
@@ -23,13 +24,14 @@ namespace FootballLegacy.Simulation.Tests
                 p.FacingY = 0;
                 return p;
             }
-            var cover = Place(side * 11 + 3, ballDepth - 8500, 5800);
+            var cover = Place(side * 11 + 3, ballDepth - coverLead, coverWidth);
+            cover.VY = wing * lateral;
             cover.DefRole = 11;
             if (blind) cover.FacingX *= -1;
             var runner = Place((1 - side) * 11 + 9, ballDepth, 0);
             runner.VX = -dir * speed;
             var mate = Place(side * 11 + (keeper ? 0 : 4), mateDepth, mateWidth);
-            mate.VX = -dir * 220;
+            mate.VX = -dir * mateSpeed;
             if (marker >= 0)
             {
                 var second = Place((1 - side) * 11 + 8, ballDepth - marker, 4300);
@@ -44,6 +46,48 @@ namespace FootballLegacy.Simulation.Tests
             engine.Think(cover, game.Players, ball, runner.Index, runner.Side, new TeamPlan(),
                 1, 0, new SimulationRandom(104));
             return (cover, runner);
+        }
+
+        [TestCase(0, 1)]
+        [TestCase(0, -1)]
+        [TestCase(1, 1)]
+        [TestCase(1, -1)]
+        public void ADefenderCannotCloseAnUnreachableShootingLaneBeforeTheRunner(int side, int wing)
+        {
+            // Zehn Schritte bis zur Schussbahn. Selbst mit Höchsttempo
+            // bleiben aus 9 m mehr als 1,75 m Abstand.
+            var (p, r) = FastBreak(side, wing, speed: 200, coverLead: 2000, coverWidth: 9000);
+            Assert.That(p.Vision.Contacts[r.Index].SeenAt, Is.EqualTo(1));
+            Assert.That(10 * Motion.SpeedLimit(p) + 1750, Is.LessThan(9000));
+            Assert.That(p.Mark, Is.Not.EqualTo(r.Index));
+        }
+
+        [TestCase(0, 1)]
+        [TestCase(0, -1)]
+        [TestCase(1, 1)]
+        [TestCase(1, -1)]
+        public void ADefenderAlreadyRunningToTheLaneCanReachItBeforeOneWhoMustTurn(int side, int wing)
+        {
+            (MatchPlayer cover, MatchPlayer runner) Check(int speed) =>
+                FastBreak(side, wing, mateDepth: 22100, speed: 200, coverLead: 2000, coverWidth: 4000, lateral: speed);
+            var (towards, runner) = Check(-260);
+            var (away, _) = Check(260);
+            TestContext.Progress.WriteLine($"Schussweg {side}/{wing} · Antritt {towards.Mark}, Umkehr {away.Mark}, Läufer {runner.Index}");
+            Assert.That(towards.TargetX, Is.EqualTo(runner.X - 2000 * towards.Direction));
+            Assert.That(towards.Mark, Is.EqualTo(runner.Index));
+            Assert.That(away.Mark, Is.Not.EqualTo(runner.Index));
+        }
+
+        [TestCase(0)]
+        [TestCase(1)]
+        public void DoNotDoubleUpIfTheFirstDefenderCanChallengeByTheNextTouch(int side)
+        {
+            // Der erste Verteidiger ist noch 2,4 m entfernt. Bei gleichem
+            // Abstand zum Ball entscheidet die beobachtete Laufrichtung.
+            var (inward, r) = FastBreak(side, 1, mateDepth: 22400, speed: 120, mateSpeed: 290);
+            var (outward, _) = FastBreak(side, 1, mateDepth: 22400, speed: 120, mateSpeed: 40);
+            Assert.That(inward.Mark, Is.Not.EqualTo(r.Index));
+            Assert.That(outward.Mark, Is.EqualTo(r.Index));
         }
 
         [TestCase(0, 1)]

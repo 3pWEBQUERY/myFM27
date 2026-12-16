@@ -169,8 +169,10 @@ namespace FootballLegacy.Simulation
         // Für den eigenen Lauf und die Übergabe gilt dieselbe Reichweite.
         // Beim Mitspieler stammen Ort und Bewegung aus der letzten Sichtung.
         private static bool CanMeetCross(MatchPlayer player, int dx, int dy, int vx, int vy, int height, int steps)
+            => CanReach(player, dx, dy, vx, vy, height >= 1100 ? Duels.FirstHeaderRange : 950, steps);
+
+        private static bool CanReach(MatchPlayer player, int dx, int dy, int vx, int vy, int contact, int steps)
         {
-            int contact = height >= 1100 ? Duels.FirstHeaderRange : 950;
             int radius = Motion.SpeedLimit(player) * steps + contact;
             if ((long)dx * dx + (long)dy * dy > (long)radius * radius) return false;
             dx -= steps * vx; dy -= steps * vy;
@@ -434,13 +436,26 @@ namespace FootballLegacy.Simulation
             int gap = Math.Clamp(lead, 2000, 6000);
             int x = Depth(p, depth - gap);
             int y = runner.Y + (Centre - runner.Y) * gap / depth;
+            // Die Absicherung muss vor dem durchlaufenden Angreifer in
+            // Zweikampfweite sein. Auch für die Umkehr gilt der Bremsweg.
+            int steps = gap / (-p.Direction * runner.VX);
+            if (!CanReach(p, x - p.X, y - p.Y, p.VX, p.VY, Duels.ChallengeReach, steps)) return false;
             int distance = MatchMath.Distance(x, y, p);
             int first = p.Side * 11;
             for (int i = first + 1; i < first + 11; i++)
             {
                 ref var mate = ref view.Contacts[i];
                 if (!mate.Known || mate.SeenAt != tick) continue;
-                if (MatchMath.Length(mate.X - runner.X, mate.Y - runner.Y) <= 1750) return false;
+                // Der erste Verfolger kann den Läufer noch bis zur
+                // nächsten Vorlage stellen. Nur frische Sichtungen verwenden.
+                int dx = mate.X - runner.X, dy = mate.Y - runner.Y;
+                int window = Math.Min(steps, Math.Max(0, Kicking.DribbleTicks - view.BallAge));
+                for (int t = 0; t <= window; t++)
+                {
+                    if ((long)dx * dx + (long)dy * dy <= Duels.ChallengeReach * Duels.ChallengeReach) return false;
+                    dx += mate.VX - runner.VX;
+                    dy += mate.VY - runner.VY;
+                }
                 if (Depth(p, mate.X) >= depth) continue;
                 int other = MatchMath.Length(mate.X - x, mate.Y - y);
                 if (other < distance || other == distance && i < p.Index) return false;

@@ -69,6 +69,24 @@ namespace FootballLegacy.Simulation
                     lane = alternate;
                 }
             }
+            // Bei einer engen Schussbahn beginnt der Weg am vorgelegten
+            // Ball. Eine seitliche Vorlage kann einen Block umgehen. Beide
+            // Ecken vom selben Ort mit derselben Querbewegung beurteilen.
+            bool fromBall = lane > 25 && !p.Keeper && depth > 73000 &&
+                p.Vision.BallAction == Dribble && p.Vision.Ball.SeenAt == tick &&
+                (p.Vision.Ball.X - p.X) * p.Direction >= 0 &&
+                MatchMath.Distance(p.Vision.Ball.X, p.Vision.Ball.Y, p) <= 1250 &&
+                PitchVision.Visible(p, goal, Centre + corner) && PitchVision.Visible(p, goal, Centre - corner);
+            if (fromBall)
+            {
+                lane = LaneRisk(p, goal, Centre + corner, shotTick: tick, fromBall: true);
+                int other = LaneRisk(p, goal, Centre - corner, shotTick: tick, fromBall: true);
+                if (other + noise < lane)
+                {
+                    corner = -corner;
+                    lane = other;
+                }
+            }
             int face = p.Direction * p.FacingX;
             // Eine Drehung im Strafraum oder ein Gegner direkt vorm
             // Schussbein kostet die Zeit für einen sauberen Abschluss.
@@ -212,7 +230,7 @@ namespace FootballLegacy.Simulation
             // Erst beim Zielen die kurze Querbewegung fortschreiben.
             // Ein Spieler, der nur eine Torecke zuläuft, versperrt dem
             // Schützen noch nicht die gesamte Abschlussmöglichkeit.
-            if (p.Action == Shoot && PitchVision.Visible(p, goal, Centre - corner))
+            if (p.Action == Shoot && !fromBall && PitchVision.Visible(p, goal, Centre - corner))
             {
                 int projected = LaneRisk(p, goal, Centre + corner, shotTick: tick);
                 if (projected > 26 && LaneRisk(p, goal, Centre - corner) <= 26 &&
@@ -352,9 +370,11 @@ namespace FootballLegacy.Simulation
 
         // Abstand zum nächsten Punkt des Passsegments. Gegner können den
         // Empfänger decken oder vor ihm in der Flugbahn stehen.
-        private static int LaneRisk(MatchPlayer p, int x, int y, int flight = 0, int landingHeight = 0, int shotTick = -1)
+        private static int LaneRisk(MatchPlayer p, int x, int y, int flight = 0, int landingHeight = 0,
+            int shotTick = -1, bool fromBall = false)
         {
-            int dx = x - p.X, dy = y - p.Y;
+            int originX = fromBall ? p.Vision.Ball.X : p.X, originY = fromBall ? p.Vision.Ball.Y : p.Y;
+            int dx = x - originX, dy = y - originY;
             long lengthSquared = (long)dx * dx + (long)dy * dy;
             if (lengthSquared == 0) return 40;
             // Vor der Wahl der Schussart mit 25 m/s rechnen.
@@ -368,7 +388,7 @@ namespace FootballLegacy.Simulation
             {
                 ref var opponent = ref p.Vision.Contacts[i];
                 if (!opponent.Known) continue;
-                int ox = opponent.X - p.X, oy = opponent.Y - p.Y;
+                int ox = opponent.X - originX, oy = opponent.Y - originY;
                 long along = (long)ox * dx + (long)oy * dy;
                 if (along <= 0) continue;
                 along = Math.Min(along, lengthSquared);

@@ -9,6 +9,7 @@ namespace FootballLegacy.Simulation
         // ein Kontakt im Strafraum liegen. Die Vorsicht steigt über diesen
         // Weg an. Für den Schiedsrichter zählt weiterhin der Kontaktort.
         internal const int SlideReach = 1520;
+        internal const int ChallengeReach = 1750;
         internal const int FirstHeaderRange = 980;
 
         internal static int Commitment(MatchPlayer tackler, int aggression, bool booked, out int caution)
@@ -28,7 +29,7 @@ namespace FootballLegacy.Simulation
         {
             int dx = carrier.X - tackler.X, dy = carrier.Y - tackler.Y;
             int distance = MatchMath.Length(dx, dy);
-            if (distance > 1750) return DuelResult.Miss;
+            if (distance > ChallengeReach) return DuelResult.Miss;
 
             // Die Rückseite des Ballführenden deckt den Ball ab. Wer schon
             // am Gegner vorbeiläuft, hat ein schlechteres Zeitfenster.
