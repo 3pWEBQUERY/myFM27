@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die Korrektur 4N liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die [Korrektur 4N](Abnahme-E1/Runde-12/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -652,6 +652,16 @@ Total tests: 1187
  Total time: 36.9760 Seconds
 ```
 
+### Entwicklungsmessung 4N · 16. Dezember 2026
+
+**[4N mit `e58f265`](Abnahme-E1/Runde-12/README.md) bleibt gesperrt.** 59/73 Kriterien erfüllt, 13 verfehlt und die menschliche Sichtprüfung offen. Im frisch entpackten Projekt bestanden erneut 1 187/1 187 Tests in 1,3911 Minuten. Die drei Serien der ersten Schweizer Liga stimmen in allen 396 Verläufen zwischen beiden Modi und der separaten Nachrechnung überein. 500 zusätzliche Stärkespiele, 27 Taktiken mit je 100 Spielen, 100 Pressingpaare und je 100 Versuche für alle 51 Attribute und neun Anweisungen sind ausgewertet.
+
+Die Strafraumschüsse erreichen 55,13 % und die Verwarnungen 3,79 je Partie. 6 896 Grätschen wurden in 101 867 räumlich auswertbaren Bodenduellen beobachtet, keine im Strafraum. Bei normaler Härte blieb dort der Einsatzwert unter der Grätschschwelle. Die Zahl der Tore sank von 968 auf 890. In elf von 36 Team-Saisons gab es 18 Überschreitungen der Mustergrenze, höchstens 3/12 oder 25 %. Alle [63 betroffenen Tore aus 50 Partien](Abnahme-E1/Runde-12/Tore-4N.md) sind mit Zielschritten für den Debugger dokumentiert.
+
+**Getrennter Versuch zu ME-30 und ME-25.** Die Eckbälle von Verein 1 erreichen die Höhe von 1,68 m im freien Sinkflug bei 301 von 301 Hereingaben vor dem Ziel. In der isolierten Korrektur bestanden nach acht anfänglichen Fehlern 71 gezielte Tests, 1 701 Rasterpunkte und 30 Szenen. In 396 Paarungen je Modus stieg der Kopfballanteil an den Toren auf 27,27 % und der höchste Musteranteil auf 30 %. Die Variante gehört nur zum Prüfarchiv. Vor einer Übernahme sind die Abschlüsse am langen Pfosten, die Luftduelle und die Reaktion des Torhüters zu prüfen.
+
+Die 200 technischen Wiedergaben aus 157 Partien stimmen mit der Simulation überein. Alle 200 menschlichen Bewertungen, der Freigabelauf mit mindestens 10 000 Ligapartien je Modus und der Nachweis auf dem Mac stehen aus. Zusätzliche Spiele beheben keine Verletzung der Mustergrenze in einer bereits abgeschlossenen Saison. ME-07 und ME-83 bleiben verbindlich.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -659,7 +669,7 @@ Total tests: 1187
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4N läuft | Musterhäufigkeit, Torhüter nach Blocks, Chancenqualität, Heimsiege, Stärkekurve, Zweikämpfe und Disziplin, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
+| 4 Engine-Abnahme | Gesperrt, 59/73 Kriterien in 4N | Eckbälle, Luftduelle, Musterhäufigkeit, Trefferquote, Heim- und Auswärtssiege, Stärkekurve, Zweikämpfe und Disziplin, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
