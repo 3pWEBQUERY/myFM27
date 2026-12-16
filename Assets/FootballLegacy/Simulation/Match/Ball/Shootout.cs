@@ -47,12 +47,12 @@ namespace FootballLegacy.Simulation
             if (shootoutShot == ShotKind.None) LaunchPenalty(taker, keeper);
 
             Ball.Age++;
-            var exit = BallPhysics.Step(Ball, setup.Surface);
+            var exit = BallPhysics.Step(Ball, setup.Surface, out int remaining);
             // Der Torhüter prüft auch den Flugabschnitt bis zum Linienübertritt.
             // Ein Abpraller bleibt live, der Schütze darf nicht nachschiessen.
             if (Ball.LastTouch == taker.Index && Ball.X >= 104460 && Ball.VX > 0)
             {
-                var save = Keeping.TrySave(keeper, Ball, true, random);
+                var save = Keeping.TrySave(keeper, Ball, true, random, remaining);
                 if (save != SaveResult.Miss)
                 {
                     Ball.LastTouch = keeper.Index;

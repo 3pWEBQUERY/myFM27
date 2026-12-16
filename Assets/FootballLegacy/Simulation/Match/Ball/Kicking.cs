@@ -6,6 +6,8 @@ namespace FootballLegacy.Simulation
 {
     internal static class Kicking
     {
+        internal const int DribbleTicks = 5;
+
         // Der Kontakt bestimmt ausschliesslich den neuen Impuls. Ab hier bewegt
         // sich der Ball frei, auch beim Dribbling und beim Abschirmen.
         internal static ShotKind Kick(MatchBall ball, MatchPlayer actor, MatchAction action,
@@ -62,6 +64,18 @@ namespace FootballLegacy.Simulation
                 spread = (spread + guide / 2) / guide + pressure / 16 + rushed;
             }
             int speed = Speed(actor, action, shot, restart, skill, distance, pace, surface);
+            if (action == Dribble)
+            {
+                // Die Vorlage gilt bis zur nächsten Berührung. Der Ball kann
+                // beim Kontakt bereits einen Teil davon vor dem Spieler liegen.
+                int lead = ((ball.X - actor.X) * headingX + (ball.Y - actor.Y) * headingY) / 1000;
+                // Unter Druck kann der Spieler einen gestreckten Kontakt
+                // weniger gut dosieren. Direkt am Fuss bleibt die volle
+                // Korrektur möglich, die Ausführungsstreuung gilt weiterhin.
+                int stretch = Math.Clamp(lead - 320, 0, 600);
+                int correction = 100 - pressure * stretch / 600;
+                speed = Math.Max(25, speed - Math.Max(0, lead) * correction / (100 * DribbleTicks));
+            }
             if (headedClearance) speed = 430 + 13 * skill;
             if (restart == Restart.DirectFreeKick && shot != ShotKind.None)
             {

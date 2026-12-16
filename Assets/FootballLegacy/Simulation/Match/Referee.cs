@@ -41,9 +41,14 @@ namespace FootballLegacy.Simulation
                 {
                     // Während eines Schulterblicks kann der Spieler nur die
                     // aus der letzten Sichtung erwartete Position angreifen.
-                    int steps = Math.Min(Tick - seen.SeenAt, 3 + opponent.Skill(PlayerAttribute.Anticipation));
+                    int steps = Tick - seen.SeenAt;
+                    if (steps > 3 + opponent.Skill(PlayerAttribute.Anticipation)) continue;
                     var (x, y) = seen.RelativeTo(opponent, steps);
                     if (!WithinTackleReach(opponent, x, y, reach, out _)) continue;
+                    // Der Fuss ist am erwarteten Ort. Zwei getrennt
+                    // erreichbare Punkte sind nicht derselbe Kontakt.
+                    int ex = dx - x, ey = dy - y;
+                    if (ex * ex + ey * ey > CloseContact * CloseContact) continue;
                 }
                 // Kein blinder Zugriff durch den Körper des Ballführenden.
                 if (Shielded(opponent) || range > gap + 300 && aggression < 75) continue;

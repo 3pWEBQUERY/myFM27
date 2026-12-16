@@ -259,15 +259,18 @@ namespace FootballLegacy.Simulation
         {
             if (advantageUntil > 0 && !PlayAdvantage()) return;
             int lastOwner = owner;
+            // Alle fälligen Entscheidungen beruhen auf demselben Zeitpunkt.
+            // Erst danach bewegen sich die Spieler um einen Rechenschritt.
+            foreach (var p in Players)
+            {
+                if (!p.Active || Tick < p.NextThink) continue;
+                if (p.Keeper && p.Index != owner)
+                    WatchPlay(p);
+                else decisions.Think(p, Players, Ball, owner, team, plans[p.Side], Tick, score(p.Side), random, TacticalTick);
+            }
             foreach (var p in Players)
             {
                 if (!p.Active) continue;
-                if (Tick >= p.NextThink)
-                {
-                    if (p.Keeper && p.Index != owner)
-                        WatchPlay(p);
-                    else decisions.Think(p, Players, Ball, owner, team, plans[p.Side], Tick, score(p.Side), random, TacticalTick);
-                }
                 bool receiving = p.Index == owner && !caught && Tick <= ready &&
                     Tick - controlSince <= 22 && Ball.Action == MatchAction.Hold;
                 Motion.Step(p, receiving ? Ball : null);

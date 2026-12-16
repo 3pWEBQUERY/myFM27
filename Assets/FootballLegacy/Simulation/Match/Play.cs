@@ -5,6 +5,8 @@ namespace FootballLegacy.Simulation
 {
     public sealed partial class MatchEngine
     {
+        // Körpernaher Fusskontakt ohne zusätzlichen Ausfallschritt, in mm.
+        private const int CloseContact = 320;
         private bool caught;
         private int offsideMask;
         private readonly int[] nextTouch = new int[22];
@@ -132,6 +134,7 @@ namespace FootballLegacy.Simulation
                 p.Speed = 40;
                 return;
             }
+            if (!caught && p.Action == Shoot && PrepareShootingLeg(p)) return;
             if (p.Action == Hold && Tick - controlSince > 60) p.Action = Clear;
             if (caught)
             {
@@ -145,20 +148,55 @@ namespace FootballLegacy.Simulation
                 if (p.Action == Lead) Ball.Z = p.Profile.HeightCm * 10 - 200;
                 else Ball.Z = 110;
             }
-            if (p.Receiver >= 0 && p.Action is MatchAction.Foot or Lead or Through)
+            if (p.Receiver >= 0 && p.Action is MatchAction.Foot or Lead or Through or Switch)
             {
                 TrackReceiver(p, Players[p.Receiver]);
                 // Bei einem direkten Zuspiel den Fuss zurückziehen und
                 // neu entscheiden, wenn der Passweg gerade zugelaufen ist.
+                // Hohe Verlagerungen können die Linie überspielen.
                 // Steilpässe hinter die Abwehr riskieren bewusst eine Lücke.
                 int patience = Depth(p.Side, p.X) < 30000 ? 16 : 48;
-                if (p.Action != Through && !caught && Tick - controlSince < patience && Tick < p.NextThink && BlockedPass(p))
+                if (p.Action is MatchAction.Foot or Lead && !caught && Tick - controlSince < patience &&
+                    Tick < p.NextThink && BlockedPass(p))
                 {
                     ready = p.NextThink;
                     return;
                 }
             }
             Send(p, p.Action, p.AimX, p.AimY, Restart.None);
+        }
+
+        // Ein flacher Schuss von hinter dem Standbein würde durch den
+        // eigenen Körper laufen. Den Ball seitlich vorlegen und die Lage
+        // beim nächsten Kontakt neu prüfen. Der Ball bleibt angreifbar.
+        private bool PrepareShootingLeg(MatchPlayer p)
+        {
+            int dx = p.AimX - Ball.X, dy = p.AimY - Ball.Y;
+            int length = MatchMath.Length(dx, dy);
+            if (length == 0 || Ball.Z >= 490) return false;
+            int x = Ball.X - p.X, y = Ball.Y - p.Y;
+            // Innerhalb der eigenen Standfläche genügt das Umsetzen
+            // des Standbeins. Es gibt keine vorgelagerte Flugstrecke.
+            if (x * x + y * y < GroundBlockRadius * GroundBlockRadius) return false;
+            int behind = -(x * dx + y * dy) / length;
+            int across = (dx * y - dy * x) / length;
+            if (behind <= 110 || Math.Abs(across) >= GroundBlockRadius) return false;
+
+            int side = across == 0
+                ? (p.Profile.StrongFoot == FootballLegacy.Simulation.Foot.Left ? -1 : 1)
+                : Math.Sign(across);
+            int steps = 7 - p.Skill(PlayerAttribute.FirstTouch) / 6;
+            int roll = side * ((510 - Math.Abs(across)) / steps + 10);
+            // Die seitliche Bewegung allein liesse einen weit hinter
+            // dem Schützen rollenden Ball auch beim nächsten Schritt zurück.
+            int forward = Math.Max(0, behind - 110) / steps;
+            Ball.VX = p.VX + (dx * forward - dy * roll) / length;
+            Ball.VY = p.VY + (dy * forward + dx * roll) / length;
+            Ball.Spin = Ball.Age = 0;
+            Ball.Action = Hold;
+            ready = Tick + steps;
+            Log(p, EventKind.Touch, true);
+            return true;
         }
 
         internal bool BlockedPass(MatchPlayer p)
@@ -215,7 +253,7 @@ namespace FootballLegacy.Simulation
             if (action == Dribble || action == Hold)
             {
                 Log(p, EventKind.Touch, true);
-                ready = Tick + (action == Dribble ? 5 : 8);
+                ready = Tick + (action == Dribble ? Kicking.DribbleTicks : 8);
                 return;
             }
             ResolveFlight(-1, false);
@@ -472,7 +510,7 @@ namespace FootballLegacy.Simulation
             }
             Ball.Age++;
             int fromX = Ball.X, fromY = Ball.Y, fromZ = Ball.Z;
-            var exit = BallPhysics.Step(Ball, setup.Surface);
+            var exit = BallPhysics.Step(Ball, setup.Surface, out int remaining);
             if (owner >= 0 && MatchMath.Distance(Ball.X, Ball.Y, Players[owner]) > 1450) owner = -1;
             if (owner < 0 && Ball.Z < 3350)
             {
@@ -480,7 +518,7 @@ namespace FootballLegacy.Simulation
                 if (gk.Active && (gk.Index != Ball.LastTouch || Ball.Age >= 5) && InBox(team, Ball.X, Ball.Y) &&
                     Math.Abs(gk.X - Ball.X) < 2500 && Math.Abs(gk.Y - Ball.Y) < 4500)
                 {
-                    var save = Keeping.TrySave(gk, Ball, PenaltyInFlight(), random);
+                    var save = Keeping.TrySave(gk, Ball, PenaltyInFlight(), random, remaining);
                     if (save != SaveResult.Miss)
                     {
                         if (Ball.Action == Shoot) Log(gk, EventKind.Save, true);
@@ -514,7 +552,7 @@ namespace FootballLegacy.Simulation
                     // Ausfallschritt noch für einen weiten Sprung zum Kopfball.
                     // Ein körpernaher Kontakt bleibt in beiden Höhen möglich.
                     if (Ball.Age < Math.Max(4, p.Reaction) && speed > 300 &&
-                        d > 320 + Ball.Age * 42 && (Ball.Age <= 4 || !p.Vision.Ball.Known || p.Vision.Ball.SeenAt <= Tick - Ball.Age))
+                        d > CloseContact + Ball.Age * 42 && (Ball.Age <= 4 || !p.Vision.Ball.Known || p.Vision.Ball.SeenAt <= Tick - Ball.Age))
                         continue;
                     // Solange ein zügiges Zuspiel im Rücken ungesehen bleibt,
                     // kann der Spieler höchstens den nahen Ball berühren.

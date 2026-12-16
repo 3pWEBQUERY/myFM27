@@ -91,13 +91,15 @@ namespace FootballLegacy.Simulation
             keeper.TargetY = y;
         }
 
-        internal static SaveResult TrySave(MatchPlayer keeper, MatchBall ball, bool penalty, SimulationRandom rng)
+        internal static SaveResult TrySave(MatchPlayer keeper, MatchBall ball, bool penalty, SimulationRandom rng,
+            int remaining = 0)
         {
             // Nächster Kontakt auf dem letzten Bewegungsabschnitt, auch wenn
             // ein schneller Schuss die Ebene des Torhüters schon gekreuzt hat.
             int dx = ball.X - keeper.X, dy = ball.Y - keeper.Y;
             int speed2 = ball.VX * ball.VX + ball.VY * ball.VY;
-            long projection = Math.Clamp((long)dx * ball.VX + (long)dy * ball.VY, 0, speed2);
+            long travelled = (long)speed2 * (BallPhysics.Tick - remaining) / BallPhysics.Tick;
+            long projection = Math.Clamp((long)dx * ball.VX + (long)dy * ball.VY, 0, travelled);
             int divisor = Math.Max(1, speed2);
             dx -= (int)(ball.VX * projection / divisor);
             dy -= (int)(ball.VY * projection / divisor);
@@ -127,7 +129,12 @@ namespace FootballLegacy.Simulation
             // sich der Keeper seitlich vom Boden abstossen kann.
             if (ball.Action == MatchAction.Shoot && !penalty)
                 reaction += Math.Max(0, -keeper.Direction * keeper.VX) / (14 + keeper.Skill(Agility) / 2);
-            int dive = Math.Max(0, ball.Age + preparation - reaction) * (158 + 4 * reflex);
+            // Der Sprung endet beim Kontakt. Nach einem Linienübertritt
+            // fehlt zusätzlich der nicht mehr gespielte Rest des Schritts.
+            long afterContact = remaining + projection * BallPhysics.Tick / divisor;
+            int diveSpeed = 158 + 4 * reflex;
+            int dive = Math.Max(0, (ball.Age + preparation - reaction) * diveSpeed
+                - (int)(afterContact * diveSpeed / BallPhysics.Tick));
             int stature = keeper.Profile.HeightCm;
             // Die Reaktionszeit bestimmt den Beginn des Sprungs. Auch
             // bei langem Anflug begrenzt die verbleibende Sprungkraft die Weite.

@@ -9,11 +9,14 @@ namespace FootballLegacy.Simulation
         private const int Length = 105000, Width = 68000, Radius = 110;
         // Pfosten und Latte haben 120 mm Durchmesser. Angegeben sind die Achsen.
         private const int NearPost = 30280, FarPost = 37720, Bar = 2500, FrameRadius = Radius + 60;
-        private const int Tick = 65536;
+        internal const int Tick = 65536;
 
         // Ein Schritt dauert 50 ms. Bei einem Aufprall bleibt der Rest des Schritts erhalten.
-        internal static BallExit Step(MatchBall ball, PitchSurface surface)
+        internal static BallExit Step(MatchBall ball, PitchSurface surface) => Step(ball, surface, out _);
+
+        internal static BallExit Step(MatchBall ball, PitchSurface surface, out int remaining)
         {
+            remaining = Tick;
             if (ball.X < -Radius) return BallExit.LeftEnd;
             if (ball.X > Length + Radius) return BallExit.RightEnd;
             if (ball.Y < -Radius || ball.Y > Width + Radius) return BallExit.Touchline;
@@ -22,7 +25,6 @@ namespace FootballLegacy.Simulation
             if (ball.Z == Radius && ball.VZ < 0) Bounce(ball, surface);
             // 9,81 m/s² entsprechen rund 25 mm pro Schritt im Quadrat.
             if (ball.Z > Radius || ball.VZ > 0) ball.VZ -= 12;
-            int remaining = Tick;
             for (int contact = 0; contact < 5 && remaining > 0; contact++)
             {
                 var hit = new Hit { Time = remaining };

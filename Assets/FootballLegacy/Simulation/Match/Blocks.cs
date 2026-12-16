@@ -4,6 +4,8 @@ namespace FootballLegacy.Simulation
 {
     public sealed partial class MatchEngine
     {
+        private const int GroundBlockRadius = 270;
+
         // Schnelle Bälle können einen Oberkörper in weniger als 50 ms passieren.
         // Die Kugel trifft den ersten Körper auf der Strecke vor der Auslinie.
         private bool Block(int x, int y, int z)
@@ -23,7 +25,7 @@ namespace FootballLegacy.Simulation
                 if (along <= 0 || along > length + 410) continue;
                 int height = z + (Ball.Z - z) * Math.Min(length, along) / length;
                 if (height > q.Profile.HeightCm * 10 + 110) continue;
-                int radius = height < 490 ? 270 : height < 1450 ? 390 : 250;
+                int radius = height < 490 ? GroundBlockRadius : height < 1450 ? 390 : 250;
                 int across = (rx * dy - ry * dx) / length;
                 if (Math.Abs(across) >= radius) continue;
                 int contact = Math.Max(0, along - (int)Math.Sqrt(radius * radius - across * across));

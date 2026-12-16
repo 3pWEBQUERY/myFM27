@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die [Korrektur 4H](Abnahme-E1/Runde-6/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4I liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -490,6 +490,26 @@ In sechs von 36 Team-Saisons überschreiten sieben Muster die Grenze von 15 %. D
 
 Die 200 technischen Wiedergaben aus 157 verschiedenen Partien stimmen mit den Verläufen überein. Menschliche Bewertungen liegen keine vor. Für 4H entfiel der Lauf über mindestens 10 000 Partien, weil jede abgeschlossene Team-Saison die Mustergrenze einhalten muss. Der Mac-Nachweis und die Abnahme bleiben offen. Keine Übernahme, kein Beginn von Paket 5.
 
+### Korrektur 4I · Wahrnehmung, Ballführung, Schuss und Parade
+
+- **ME-03, ME-10, ME-11, ME-26.** Alle fälligen Entscheidungen sehen den Zustand zu Beginn desselben 50-ms-Schritts. Anschliessend bewegen sich die Spieler. Beim verdeckten Zweikampf gilt die aus der Antizipation abgeleitete Dauer der Vorhersage. Ein nur vermuteter Kontakt muss innerhalb von 320 mm zum tatsächlichen Ball liegen. Die 320 mm stammen aus der bestehenden Regel für körpernahe Fusskontakte.
+- **ME-14, ME-21, ME-22.** Beim Vorlegen zählen der Vorsprung des Balls und der Druck bei einem gestreckten Kontakt. Eine hohe Verlagerung berücksichtigt den Lauf eines noch sichtbaren Empfängers bis zum Abspiel. Ein flacher Abschluss aus dem Spiel, dessen geplanter Weg von hinten durch das Standbein führen würde, braucht einen seitlichen Kontakt. Innerhalb der eigenen Standfläche ist direktes Schiessen möglich.
+- **ME-30, ME-32, ME-50.** Die Torwartreichweite nutzt nur die Zeit bis zum Kontakt. Bei einem Linienübertritt fällt die verbleibende Zeit des Schritts weg. Der Vergleich von 2 640 gepaarten Strafstössen mit sonst unverändertem Stand ergab 1 848 gegenüber 2 040 Treffern bei identischen Schussarten und Anfangsimpulsen.
+- **ME-04, ME-81.** 61 zusätzliche Testfälle. In der Vorprüfung wich ausschliesslich der bisherige Referenzverlauf ab. Die Einzel- und die Schnellberechnung des Startwerts 42 stimmten in allen 31 824 Ereignissen überein. Alle 30 Szenen bestanden mit jeweils 100 Durchläufen und separat mit 500 Durchläufen. Unity-CLI mit 233 Dateien ohne Fehler oder Warnungen, Editorprüfung auf dem Mac ausstehend.
+
+Ausgabe von `bash scripts/test.sh` unter Linux
+
+```text
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+Partie 42 · 110840 Schritte · 31824 Ereignisse · 0:1 · E2733063CABAD0393D1D44DDE16F0DE3B413665CC1DD5FB8B0D82AEFA170AE4D
+Test Run Successful.
+Total tests: 953
+     Passed: 953
+ Total time: 38.4657 Seconds
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -497,7 +517,7 @@ Die 200 technischen Wiedergaben aus 157 verschiedenen Partien stimmen mit den Ve
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 63/73 Kriterien in 4H | Ballverluste nach Annahme, Tormuster, Tor- und Eckenzahl, Ergebnisquoten, Strafraumabschlüsse, Strafstösse, vollständiger Lauf, menschliche Sichtprüfung und Nachweise auf dem Mac |
+| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4I läuft | Ballverluste nach Annahme, Tormuster, Tor- und Eckenzahl, Ergebnisquoten, Strafraumabschlüsse, Strafstösse, vollständiger Lauf, menschliche Sichtprüfung und Nachweise auf dem Mac |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
