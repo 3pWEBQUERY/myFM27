@@ -1,10 +1,10 @@
 # Football Legacy – E1 «Spielbarer Kern»
 
-**Arbeitsplan · Paket 1 freigegeben.** Grundlage ist die [PRD vom 15. Dezember 2026](PRD.md), insbesondere Kapitel 28 und die E1-Anteile der Kapitel 5–27. Die Paketfolge stammt aus dem Auftrag. Alle Abnahmekriterien sind Sollwerte. Der [Status](STATUS.md) führt die tatsächlich erbrachten Nachweise.
+**Arbeitsplan · Paket 1 abgenommen.** Grundlage ist die [PRD vom 15. Dezember 2026](PRD.md), insbesondere Kapitel 28 und die E1-Anteile der Kapitel 5–27. Die Paketfolge stammt aus dem Auftrag. Alle Abnahmekriterien sind Sollwerte. Der [Status](STATUS.md) führt die tatsächlich erbrachten Nachweise.
 
 **Ziel** ist eine lokal spielbare Mac-Karriere über drei fehlerfreie Saisons am Stück in acht Nationen mit zwei Ligastufen und je einem Pokal. Konto und Cloud sind optional für den Spieler. Die Freigabe verlangt zusätzlich die abgenommene Match-Engine, die Messungen auf dem Referenzgerät und eine von Hand gespielte Saison.
 
-**Bestätigte Entscheide.** Der Rechenkern der Schnellsimulation entsteht in Paket 3 für die Abnahme in Paket 4. Paket 5 integriert ihn für fremde Partien. E1 liefert eine interne, unsignierte .dmg. Die lokale App-Signatur durch Unity ist erlaubt. Für Builds und Messungen ist der Mac des Projektinhabers mit einsatzbereitem Unity 6.7 vorgesehen. [F1 und F2](#bestätigte-entscheide) sind geklärt, der Gerätenachweis steht aus (F12).
+**Bestätigte Entscheide.** Der Rechenkern der Schnellsimulation entsteht in Paket 3 für die Abnahme in Paket 4. Paket 5 integriert ihn für fremde Partien. E1 liefert eine interne, unsignierte .dmg. Die lokale App-Signatur durch Unity ist erlaubt. [F1 und F2](#bestätigte-entscheide) sind geklärt. Der Mac des Projektinhabers hat den Build für Paket 1 erfolgreich ausgeführt. Die Eignung als Referenzgerät für Paket 11 bleibt offen (F12).
 
 ## Weg durch die elf Arbeitspakete
 
@@ -396,6 +396,6 @@ Die Nummern F1–F12 bezeichnen Planungsfragen, keine zusätzlichen PRD-IDs. Fü
 
 **F11 · Dienste und Grenzwerte.** Welcher Transaktions-E-Mail-Dienst soll Bestätigung und Passwortreset übernehmen (Kapitel 29)? Welche EU-Standorte, Tokenlaufzeiten, Anfragelimits und Uploadgrenzen gelten? Das Leistungsbudget von 60 MB beschreibt die komprimierte Datei und legt die Servergrenze nicht ausdrücklich fest.
 
-**F12 · Testumgebung.** Der Projektinhaber bestätigt, dass Unity 6.7 auf seinem Mac installiert, lizenziert und einsatzbereit ist. Der [lokale Build](../README.md) liefert die ausstehenden Nachweise für Paket 1. Falls das Gerät vom MacBook Air M1 mit 8 GB abweicht, bleibt der Referenznachweis nach QS-05 offen. Welche zweite Umgebung dient dem Gerätevergleich nach QS-02 und wer übernimmt die volle manuelle Saison nach Kapitel 28?
+**F12 · Testumgebung.** Der [lokale Build](../README.md) auf dem Mac des Projektinhabers mit Unity 6000.7.0f1 ist für Paket 1 nachgewiesen. Entspricht das Gerät dem MacBook Air M1 mit 8 GB für QS-05? Welche zweite Umgebung dient dem Gerätevergleich nach QS-02 und wer übernimmt die volle manuelle Saison nach Kapitel 28?
 
 Verkaufspreis und Nutzungsrechte am Audiopaket bleiben gemäss Kapitel 29 offen. Sie betreffen keine E1-Abnahme.

@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 1 · Alle 11 Tests auf dem Mac bestanden.** Der Nachweis für die ARM64-App und die geprüfte .dmg steht noch aus. Paket 2 hat nicht begonnen.
+**Paket 1 «Projektgerüst» ist abgenommen.** Alle 11 Tests auf dem Mac sind bestanden. Der Build für Apple Silicon und die Prüfung der .dmg waren erfolgreich. Paket 2 wartet auf «weiter».
 
 ## Erledigt
 
@@ -73,14 +73,28 @@ Gesamtzahl Tests: 7
 Unity EditMode · Passed · 4 bestanden · 0 nicht bestanden
 ```
 
-**Noch ausstehend.** Das [Build-Skript](../scripts/build-mac.command) beginnt nach der letzten übermittelten Zeile mit dem Player-Build. Für MAC-01 und MAC-07 fehlt noch die abschliessende Ausgabe aus `Build/macOS.*/build.txt` desselben Laufs. Sie enthält nach erfolgreicher Prüfung die Mindestversion, die Architektur, die Gesamtdauer, den App-Pfad und die SHA-256-Prüfsumme der .dmg. Bei einem Abbruch sind die Fehlermeldung und gegebenenfalls `player.log` im selben Ordner massgebend.
+**Abnahme auf dem Mac · MAC-01, MAC-07 und QS-01.** Die abschliessende Terminalausgabe des Projektinhabers bestätigt den erfolgreichen Lauf von `bash scripts/build-mac.command`. Die 118 Sekunden umfassen den gesamten Skriptlauf bis zur Verifikation des Disk-Images. Die Zeit der vier Unity-Tests ist darin enthalten.
 
-## Offen
+```text
+Unity 6000.7.0f1 · macOS ab 12.0 · Mach-O 64-bit executable arm64
+Unity-Tests bestanden 4 · Dauer 118 s
+```
+
+| Nachweis | Ergebnis laut Mac-Ausgabe |
+| --- | --- |
+| App | `Build/macOS.zNtAsK/image/Football Legacy.app` |
+| Disk-Image | `Build/macOS.zNtAsK/Football-Legacy-0.1.0-arm64.dmg` |
+| Prüfung mit `hdiutil verify` | `VALID`, CRC32 `DAAE1914` |
+| SHA-256 der .dmg | `fdf11310229a32e6adac420412def3fa4d37ba3d11bd3e42de5f800291d01d34` |
+
+Die Artefakte liegen auf dem Mac des Projektinhabers und bleiben aus Git ausgeschlossen. Die Prüfsumme wurde aus dessen Ausgabe übernommen. Installation und Start der fertigen App werden in Paket 10 geprüft.
+
+## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
 | --- | --- | --- |
-| 1 Projektgerüst | 7/7 .NET und 4/4 Unity bestanden | ARM64-App für macOS ab 12 und erfolgreiche Prüfung der .dmg |
-| 2 Simulationskern | Offen | Reproduzierbare Welt, Datenprüfung, Speichern und Laden |
+| 1 Projektgerüst | Abgenommen | Keiner |
+| 2 Simulationskern | Wartet auf «weiter» | Reproduzierbare Welt, Datenprüfung, Speichern und Laden |
 | 3 Match-Engine und Labor | Offen | Vollsimulation, Rechenkern der Schnellsimulation, 30 Szenentests, 2D-Debugger, Geräte- und Build-Vergleich |
 | 4 Engine-Abnahme | Offen | Mindestens 10 000 Partien, Vergleich beider Simulationen, alle Grenzwerte und Sichtprüfung von 200 Szenen |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
