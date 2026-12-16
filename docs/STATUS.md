@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die Korrektur 4G liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die [Korrektur 4G](Abnahme-E1/Runde-5/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -432,6 +432,14 @@ Total tests: 814
  Total time: 1.0013 Minutes
 ```
 
+**Entwicklungsmessung 4G mit `94283fc` · ME-80 bis ME-83.** 65 von 73 Kriterien erfüllt, sieben verfehlt, eines offen. In den [396 Paarungen](Abnahme-E1/Runde-5/Vergleich.md) ergaben Voll- und Schnelllauf dieselben 1 074 Tore und dieselben Verläufe. Alle 30 Szenen mit je 100 Versuchen, 51 Attribute, neun Anweisungen und drei Pressingwerte bestanden. Die erfolgreichste Taktik gewann 45 von 100 Partien. Im entpackten Projekt bestanden erneut 814 von 814 Tests.
+
+In den 66 Partien mit Team 2 pro Version blickten bei 542 von 556 Ecken in 4F und bei keiner von 575 Ecken in 4G alle verteidigenden Feldspieler gleichzeitig weg. Der Kontrollversuch mit 264 identischen Ausgangslagen bestätigt die geänderte Sicht. Die Prüfung der Flankenziele wurde berichtigt. Das abgeschlossene Passereignis enthält den tatsächlichen Kontakt. Für die ursprüngliche Absicht zählt die Aufzeichnung bei der Ausführung. Der [Bericht für Team 2 aus 4F](Abnahme-E1/Runde-4/README.md) wurde nach erneuter Messung korrigiert.
+
+**Weiterhin gesperrt.** In sieben von 36 Team-Saisons liegt mindestens ein Muster über 15 %. Das Maximum sinkt von 28,57 % auf 22,58 %. Fünf der sieben Fälle entstehen nach Ecken. Für alle [31 betroffenen Tore](Abnahme-E1/Runde-5/Tore-4G.md) liegen die Zielschritte vor. Bei Team 12 lagen alle sieben Bälle bei der Annahme am Boden, der nächste gegnerische Feldspieler war mindestens 1,655 m vom Ball entfernt. Die Entscheidung zum Abfangen während des Ballflugs ist noch zu prüfen.
+
+Die Stichprobe verfehlt auch die Zielbereiche für Unentschieden, Auswärtssiege, torlose Partien, Häufigkeit und Verwertung von Strafstössen. Zusätzliche Serien können einzelne abgeschlossene Team-Saisons nicht korrigieren. Der vollständige Lauf mit mindestens 10 000 Partien je Modus und der Nachweis auf dem Mac stehen aus. Die 200 technischen Wiedergaben deckten 157 verschiedene Partien ab. Die menschliche Sichtprüfung ist noch vollständig offen.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -439,7 +447,7 @@ Total tests: 814
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4G läuft | Angriffsmuster, Siegquoten, vollständiger erneuter Lauf, menschliche Sichtprüfung und Nachweise auf dem Mac |
+| 4 Engine-Abnahme | Gesperrt, 4G erfüllt 65 von 73 Kriterien | Abfangläufe nach Ecken, wiederkehrende Angriffe, Ergebnisquoten, Strafstösse, vollständiger Lauf, menschliche Sichtprüfung und Nachweise auf dem Mac |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

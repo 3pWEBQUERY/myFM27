@@ -48,16 +48,16 @@ Die [24 Tore aus 4E](Tore-4E.md) und die [35 Tore aus 4F](Tore-4F.md) zu sämtli
 
 ## Die vier Eckballtore von Team 2
 
-In Serie 1 erzielte Team 2 vier von 14 Toren nach einer Ecke aus Zone 2 mit einem Pass und Abschluss per Innenseite innerhalb von sieben Sekunden. Trotz unterschiedlicher Spieler und Schussorte zählen die vier Treffer zum selben Muster. Der ursprüngliche Eckenschütze, der vorgesehene Empfänger und der tatsächliche Schütze sind aus den Einzelereignissen rekonstruierbar. Die letzte Spalte misst den Abstand vom Ball beim Schuss zum nächsten gegnerischen Feldspieler.
+In Serie 1 erzielte Team 2 vier von 14 Toren nach einer Ecke aus Zone 2 mit einem Pass und Abschluss per Innenseite innerhalb von sieben Sekunden. Trotz unterschiedlicher Spieler und Schussorte zählen die vier Treffer zum selben Muster. **Korrektur aus [Runde 5](../Runde-5/README.md).** In der ursprünglichen Auswertung wurde der tatsächliche Ballkontakt als geplantes Passziel gelesen. Die erneute Messung protokolliert das Ziel beim Ausführen der Ecke und den Empfänger bei der Annahme getrennt. Die letzte Spalte misst den Abstand vom Ball beim Schuss zum nächsten gegnerischen Feldspieler.
 
-| Startwert | Zielschritt | Ecke durch ID | Zielspieler und Schütze | Tor | Abstand beim Schuss |
+| Startwert | Zielschritt | Ecke durch ID | Empfänger und Schütze | Tor | Abstand beim Schuss |
 | ---: | ---: | ---: | ---: | ---: | ---: |
 | 76 | 7 079 | 77 | 78 | 7 222 | 1,148 m |
 | 94 | 75 550 | 78 | 77 | 75 699 | 5,320 m |
 | 104 | 98 901 | 69 | 76 | 99 051 | 4,811 m |
 | 155 | 31 222 | 72 | 78 | 31 366 | 1,007 m |
 
-In den 66 Spielen der drei Serien erhielt Team 2 insgesamt 201 Ecken und führte 200 aus. In Partie 48 endete die Halbzeit bei Schritt 54 000, bevor die bei 53 910 zugesprochene Ecke ausgeführt werden konnte. Aus 28 der 200 Ecken entstand im gezählten Angriff mindestens ein Schuss. In 26 dieser 28 Angriffe kam der letzte Schuss vom vorgesehenen Zielspieler. Neun Tore fielen nach Ecken. Bei drei der 28 Abschlüsse war der nächste gegnerische Feldspieler über vier Meter vom Ball entfernt. Zwei davon führten zu den Treffern in den Partien 94 und 104.
+In den 66 Spielen der drei Serien erhielt Team 2 insgesamt 201 Ecken und führte 200 aus. In Partie 48 endete die Halbzeit bei Schritt 54 000, bevor die bei 53 910 zugesprochene Ecke ausgeführt werden konnte. Aus 28 der 200 Ecken entstand im gezählten Angriff mindestens ein Schuss. In 26 dieser 28 Angriffe kam der letzte Schuss vom tatsächlichen Empfänger. In elf Angriffen war der Schütze zugleich der vorgesehene Zielspieler. Für die vier Tore in der Tabelle waren die Spieler 69, 72, 76 und 69 vorgesehen. Nur bei Startwert 104 traf der ursprünglich anvisierte Spieler. Neun Tore fielen nach Ecken. Bei drei der 28 Abschlüsse war der nächste gegnerische Feldspieler über vier Meter vom Ball entfernt. Zwei davon führten zu den Treffern in den Partien 94 und 104.
 
 **Nächster Prüfpunkt für ME-16.** Bei Startwert 104 stand Verteidiger 434 bei der Ausführung 1,15 m von Angreifer 76 entfernt. In den Schritten 99 001 und 99 041 war ihm Eckenschütze 69 als Gegenspieler zugeordnet. Beim Abschluss in Schritt 99 047 betrug sein Abstand zu 76 gut 6,36 m. Ein anderer Verteidiger war dem Schützen zu diesem Zeitpunkt näher. Zu prüfen ist, ob bei der Übergabe die letzte Sichtung und die Bedrohung im Strafraum ausreichend berücksichtigt werden. Der Verlauf allein belegt die Ursache noch nicht.
 
