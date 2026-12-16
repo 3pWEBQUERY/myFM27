@@ -1,0 +1,81 @@
+# WELT-03. Pro Sprachraum getrennte Auswahllisten, jede Alternative hat dasselbe Gewicht.
+# Vorname + Familienwortstamm und Endung. Ortsstamm + Ortsendung. {place} steht für den generierten Ort.
+# first und second benennen die beiden nationalen Ligastufen. cup benennt den nationalen Pokal.
+
+[de]
+given=Adrin|Alrik|Andrin|Arnis|Bendrik|Bennet|Bjarin|Branon|Cajus|Caslin|Cedran|Clarin|Corvin|Damrin|Davin|Dierik|Eldin|Emrik|Enno|Everin|Falko|Fendrik|Finnian|Florin|Fredrik|Gero|Gianel|Hagen|Hanno|Helwin|Hendrin|Holmar|Iljan|Ingmar|Ivran|Jannick|Jeldrik|Jorin|Jurik|Kaius|Kilian|Kjellin|Korbin|Lennart|Leodin|Levin|Linus|Lorik|Luan|Malte|Marwin|Matthis|Mikael|Miran|Nando|Nelis|Niklas|Nivin|Olewin|Oskar|Pasquin|Quirin|Raban|Raik|Reto|Rilan|Ruben|Sandro|Sevin|Simeon|Tevin|Thilo|Tjark|Tobin|Valtin|Veit|Vinzent|Wendlin|Yorin|Zeno
+familyRoot=Alven|Arlens|Aurbach|Baldens|Bärlin|Bergis|Brannert|Brenzen|Buchlis|Dahlis|Dornes|Dürrlens|Eichelts|Elmen|Enzlen|Falkens|Felden|Flieder|Frohnen|Garns|Geising|Goldner|Grünel|Hagels|Hains|Hartens|Hecklin|Hirschlen|Holzen|Hütten|Kaltens|Kastel|Kirschen|Kronen|Lanzel|Lindens|Löwens|Mattens|Morgens|Mühlis|Nessel|Neuen|Obert|Rabens|Regen|Riedlen|Rosen|Schönel|Sonnens|Spiegels|Steinlen|Tannert|Tiefen|Vogels|Walding|Wassern|Weidens|Wieslen|Windels|Wintern|Wolken|Zeilen|Zirben
+familyEnd=auer|bacher|bauer|beck|berger|bichler|binder|bühl|dorfer|egger|eisen|felder|gartner|gruber|hager|hauer|heimer|hofer|horst|huber|kamp|kircher|korn|mann|meier|müller|ner|reiter|richter|roth|schmid|stetter|thaler|walder|weber|wirth|wieser|zeller
+placeRoot=Alben|Alpen|Arven|Auen|Bären|Binsen|Birken|Dachsen|Dorn|Eiben|Eichen|Erlis|Falken|Felsen|Flieder|Glocken|Hirsch|Hohen|Kiesel|Klingen|Krähen|Linden|Morgen|Nebel|Nieder|Ober|Quellen|Reben|Ried|Salz|Schwanen|Silber|Sonnen|Spatzen|Tannen|Ulmen|Vorder|Weiden|Wiesen|Zirben
+placeEnd=au|bach|bad|berg|bühl|brunn|brück|burg|dorf|egg|feld|furt|grund|hagen|halde|hausen|heim|hofen|kirch|ried|see|stadt|stein|tal|wald|weid|wil|zell
+club=Sportfreunde {place}|Ballverein {place}|{place} Vorwärts|Spielkreis {place}|{place} Morgenrot|Fussballbund {place}|Elf von {place}|Stadtelf {place}|{place} Höhenblick|{place} Wellenritt|Torfreunde {place}|Rasenelf {place}
+stadium=Stadion am Silberhang in {place}|Stadtarena {place}|Birkenrunde {place}|{place} am Flussbogen|Wiesengrund {place}|Sportbogen {place}|Windparkstadion {place}|Nordkurve {place}|Steilhangstadion {place}|Lichterfeld {place}
+cup=Silberbogenpokal|Eichenblattpokal|Kronenschild|Sternenbecher|Gipfelkelch|Sonnenradpokal|Kristallschild|Flügelkelch
+first=Kronenliga|Gipfelstaffel|Sternenliga|Meisterhöhe|Goldstaffel|Höhenrunde|Spitzenring|Siegerliga
+second=Aufwindsrunde|Silberstaffel|Sprungliga|Verfolgerstaffel|Aufstiegsring|Brückenliga|Morgenliga|Schwungstaffel
+nickname=Die Steinadler|Die Wellenreiter|Die Gipfelstürmer|Die Flusswölfe|Die Turmfalken|Die Sturmfüchse|Die Nachtbären|Die Nordlichter|Die Bergluchse|Die Silberreiher|Die Waldhüter|Die Sturmkronen|Die Wildpferde|Die Himmelsstürmer|Die Eisenherzen|Die Morgensterne
+
+[fr]
+given=Adrien|Aimery|Albin|Alexin|Amélien|Andréas|Anselin|Armandin|Arnaud|Aubin|Aurèle|Bastian|Benoît|Béran|Brice|Camil|Cédrian|Clément|Corentin|Damien|Dorian|Éloi|Émeric|Émilien|Enzo|Estévan|Étienne|Fabien|Félien|Florian|Gaël|Gaspard|Gatien|Gérald|Grégoire|Hadrien|Hilaire|Hugo|Isidore|Jérôme|Joël|Jolan|Jules|Julien|Léandre|Léonel|Loïc|Lucien|Lysandre|Maël|Marcien|Mathéo|Maxence|Nathanaël|Nolan|Olivier|Pascal|Paulien|Philémon|Quentin|Rémi|Renaud|Robin|Sébastien|Sylvain|Thélin|Théo|Thibaut|Timéo|Tristan|Valère|Victorin|Yannick|Yvan
+familyRoot=Ardel|Aubriv|Barbel|Baudrel|Belvan|Berram|Blanvel|Boncel|Bordiv|Bourmel|Brévill|Brunel|Castriv|Chantel|Chardel|Chauver|Chevril|Clairv|Clémenv|Corbel|Courbel|Daumel|Delvar|Deschampel|Druvel|Durel|Fauvel|Férel|Folm|Fontel|Fournel|Frémel|Garnel|Gautrel|Gervel|Girvel|Grenel|Guéram|Jouvel|Laurel|Laver|Lemel|Lorvel|Marchal|Marvel|Michel|Montrav|Morelin|Navrel|Perrel|Petiv|Renvel|Rochel|Roussel|Savel|Solard|Tassel|Valron|Verrel|Vignel|Vilm|Vincel
+familyEnd=ain|ais|and|ant|ard|at|aud|aut|eau|eaux|el|elle|enay|ent|eron|et|ette|eux|ez|iau|ier|in|inet|ion|ois|ol|on|ot|ou|oux|uin|y
+placeRoot=Arche|Aube|Beau|Belle|Bois|Bonne|Brie|Chante|Château|Clair|Clos|Cour|Fleur|Font|Fresne|Grand|Haute|Joli|Lac|Lune|Maison|Mont|Neuve|Pierre|Pont|Roche|Rose|Saule|Soleil|Val|Vallon|Verne|Vieille|Ville
+placeEnd=bois|bourg|court|champ|chêne|col|doré|font|fort|lac|lieu|mont|moulin|neige|pierre|plaine|pont|port|pré|roche|rose|rouge|sable|val|ville
+club=Étoile de {place}|Avenir de {place}|Sporting des Rives de {place}|Union des Prés de {place}|{place} Horizon|Élan de {place}|{place} Lumière|Les Onze de {place}|Cercle du Ballon de {place}|{place} Grand Air
+stadium=Stade des Alouettes de {place}|Grand Parc de {place}|Stade de la Brume à {place}|Arène des Pins de {place}|Stade du Belvédère de {place}|Parc du Vent de {place}|Stade des Saules de {place}|Parc des Cimes de {place}
+cup=Coupe du Zénith|Trophée des Rives|Coupe des Reflets|Bouclier des Brumes|Coupe du Grand Chêne|Coupe des Cimes
+first=Ligue des Sommets|Ligue du Soleil|Ligue des Couronnes|Division du Zénith|Ligue des Hauteurs|Cercle des Cimes
+second=Division du Tremplin|Ligue du Renouveau|Ligue du Levant|Ligue des Horizons|Division des Espoirs|Ligue du Sillage
+nickname=Les Faucons du Vent|Les Chevaux de Brume|Les Éclairs|Les Pins Verts|Les Gardes du Pont|Les Coeurs de Fer|Les Loups des Bois|Les Chênes|Les Aigles des Cimes|Les Ombres|Les Cerfs du Nord|Les Flèches de Feu
+
+[it]
+given=Adelmo|Adriano|Alessio|Alvise|Amadeo|Angelo|Antonio|Aurelio|Bastiano|Benedetto|Brando|Carlo|Cesare|Claudio|Cosimo|Cristiano|Daniele|Dario|Domenico|Edoardo|Elio|Emiliano|Enrico|Ettore|Fabio|Fabrizio|Fausto|Federico|Fiorenzo|Francesco|Giacomo|Gianluca|Giorgio|Giulio|Graziano|Guido|Iacopo|Igino|Leandro|Lino|Lorenzo|Luca|Marcello|Marco|Mariano|Massimo|Matteo|Michele|Mirco|Nicola|Orlando|Ottavio|Paolo|Pietro|Raffaele|Renato|Riccardo|Roberto|Romeo|Rosario|Sandro|Sergio|Silvio|Stefano|Taddeo|Tiziano|Tommaso|Valerio|Vincenzo|Vittorio|Zeno
+familyRoot=Altav|Ambrin|Angelv|Ardal|Balzin|Bellar|Bertin|Bianch|Bonal|Brunel|Calver|Campin|Cantal|Caprin|Carv|Castal|Caval|Cervin|Colar|Contav|Costal|Cremal|Donar|Falcian|Ferrar|Fiorin|Fontal|Fortin|Franch|Gallin|Gentil|Giulv|Gravell|Lantern|Leonv|Lombin|Lorent|Lucav|Magnel|Mantel|Marcel|Marinv|Mazzel|Montav|Morell|Nerav|Novar|Orsel|Padrel|Palmar|Perlin|Petral|Ricard|Rivel|Romel|Rossin|Salver|Santel|Serrel|Torrin|Ventel|Vittor
+familyEnd=aldi|ani|ano|anti|ardi|aro|ati|ato|azzi|azzo|elli|ello|erdi|eri|ero|ese|esi|etti|etto|iani|iano|ieri|ini|ino|izzi|oli|olli|one|oni|osi|otti|otto|ucci|uzzi
+placeRoot=Alta|Arco|Bel|Bosco|Borgo|Campo|Castel|Cava|Cima|Colle|Costa|Ferro|Fiume|Fonte|Lago|Marina|Monte|Piana|Pietra|Poggio|Ponte|Porto|Prato|Riva|Rocca|Sasso|Sole|Torre|Valle|Villa
+placeEnd=alto|bella|bello|bianco|bosco|chiaro|doro|faro|fiore|fonte|forte|lago|luna|mare|monte|novo|piano|ponte|prato|riva|rocca|rosa|rosso|sole|verde
+club=Alba {place}|Unione del Borgo {place}|Stella di {place}|{place} Aurora|Vento di {place}|Giovani di {place}|{place} Onda|Orizzonte {place}|{place} Traguardo|Cerchio di {place}
+stadium=Stadio del Vento di {place}|Arena del Sole di {place}|Stadio delle Vele di {place}|Campo dei Tigli di {place}|Stadio della Luna di {place}|Arena del Faro di {place}|Parco del Sogno di {place}|Stadio delle Rose di {place}
+cup=Coppa delle Tre Vele|Calice del Vento|Coppa del Faro|Coppa dei Ponti|Coppa della Rocca|Scudo del Sole
+first=Lega della Corona|Lega delle Vette|Girone delle Stelle|Lega del Faro|Lega del Trionfo|Lega della Cima
+second=Lega della Scala|Lega del Domani|Lega del Balzo|Lega dei Venti|Lega della Salita|Lega dei Ponti
+nickname=I Falchi del Sole|I Lupi del Ponte|Le Vele|I Passeri|I Gabbiani Rossi|Le Torri|Le Tigri del Vento|I Cavalieri|I Sognatori|I Draghi del Mare|Le Frecce|I Fulmini
+
+[en]
+given=Alden|Arlen|Asher|Baylen|Bevan|Brennan|Cadell|Callum|Calvin|Cameron|Carter|Casper|Cian|Colin|Conrad|Corin|Dale|Damon|Darren|Dean|Dylan|Elliot|Elwin|Evan|Faron|Finlay|Flynn|Freddie|Gareth|Glenn|Grayson|Harvey|Hayden|Henry|Hugh|Isaac|Jack|Jamie|Jasper|Jayden|Joel|Jonah|Keaton|Kieran|Lance|Landon|Leo|Liam|Logan|Lucas|Marcus|Mason|Maxwell|Miles|Nathan|Niall|Noah|Oliver|Oscar|Owen|Parker|Quinn|Reece|Reuben|Rhys|Riley|Rowan|Ryan|Sean|Silas|Tate|Theo|Thomas|Tristan|Tyler|Warren|Wesley|Zane
+familyRoot=Alderley|Ashpen|Barlen|Baycot|Belven|Birren|Blacken|Blakem|Brier|Brins|Burlen|Calver|Carrow|Chestle|Clays|Clifford|Colter|Cormel|Croslin|Darnel|Dens|Doveley|Dunver|Easton|Ellers|Fairlen|Feldon|Fenner|Fletch|Foxen|Garven|Grevs|Hallam|Harver|Hazle|Hedger|Higham|Hurley|Kenley|Kirklen|Langley|Linden|Locken|Madden|Marsham|Merrow|Milner|Nether|Norven|Oakley|Over|Pember|Redden|Ridley|Roseby|Selver|Shalden|Stanley|Sudden|Thornley|Trenner|Welden|Westen|Wrenley
+familyEnd=bank|beck|bell|berry|borough|bourne|bridge|brook|bury|by|croft|dale|den|dell|field|ford|gate|hall|ham|hart|hill|house|land|leigh|low|man|marsh|mere|mill|more|ridge|shaw|smith|son|stone|ton|ward|water|well|wick|wood|worth
+placeRoot=Amber|Ash|Barley|Beech|Birch|Black|Bramble|Briar|Bright|Castle|Cedar|Chalk|Cliff|Copper|Crow|Deep|Elm|Fox|Green|Hare|Hazel|Heather|Holly|Kings|Lark|Maple|Oak|Pine|Raven|Red|River|Rose|Snow|Star|Swift|Thorn|West|White|Willow|Winter
+placeEnd=bank|bay|beck|borough|bourne|bridge|brook|bury|chester|cliff|combe|croft|dale|down|field|ford|gate|haven|heath|hill|hurst|lake|leigh|mere|moor|mouth|port|ridge|stead|stone|ton|vale|water|wick|wood|worth
+club={place} Lanterns|{place} North End Rovers|{place} Wayfarers|{place} Forge|{place} River Eleven|{place} Bridge Athletic|{place} Hilltown|{place} Townfolk|{place} Parkside|{place} Ironwings|{place} Ridge Wanderers|{place} Old Mill
+stadium={place} Beacon Park|The Green at {place}|{place} Mill Lane|{place} Clocktower Ground|{place} Windmill Road|{place} Orchard End|{place} Willow Bank|{place} Crossfield|{place} Crest Park|{place} Foundry Gate
+cup=The Willow Shield|The Three Towers Cup|The Summit Bowl|The Gatehouse Trophy|The Lantern Cup|The Crest Shield
+first=Summit Crown League|Highwater League|Crest Division|Goldwing League|Beacon League|Crownfield League
+second=Silver Gate League|Bridgefield Division|Rising Star League|Stepping Stone League|Silver Arch Division|Second Summit League
+nickname=The Iron Owls|The Bell Keepers|The Woodfoxes|The River Hawks|The Amber Knights|The Crowns|The Sailmakers|The Storm Birds|The Blue Oaks|The Coal Kings|The Steeplejacks|The Orchard Boys|The Blacksmiths|The Hill Runners|The Red Lanterns|The Wind Riders
+
+[es]
+given=Adrián|Alejo|Alonso|Álvaro|Andrés|Ángel|Antonio|Ariel|Bastián|Benicio|Bruno|Camilo|Carlos|César|Claudio|Cristóbal|Darío|Diego|Domingo|Eduardo|Elías|Emilio|Enrique|Esteban|Fabián|Felipe|Fernando|Fidel|Francisco|Gabriel|Gael|Gonzalo|Guillermo|Gustavo|Héctor|Hugo|Ignacio|Iker|Ismael|Iván|Jacobo|Jaime|Javier|Jesús|Joaquín|Jorge|José|Juan|Julián|Lázaro|Leonel|Lucas|Luis|Manuel|Marcos|Mario|Martín|Mateo|Miguel|Nicolás|Óscar|Pablo|Pedro|Rafael|Ramiro|Raúl|Rodrigo|Rubén|Samuel|Sergio|Simón|Teodoro|Vicente|Víctor
+familyRoot=Alberv|Albren|Alcend|Almedr|Altav|Arbel|Arenz|Avell|Balmer|Balcir|Barral|Belmar|Bravell|Calder|Calmend|Candal|Cardev|Carrav|Casalv|Castell|Cervell|Cortav|Costal|Delm|Domar|Durand|Esterv|Fernal|Fermont|Florent|Galm|Garral|Giralv|Gravell|Herranz|Lagun|Linar|Llorent|Lobell|Marcel|Mendral|Miralt|Molend|Monterv|Morand|Nabr|Olmedr|Orval|Palmar|Peñal|Puerd|Ramell|Riber|Rodrel|Salmer|Serrad|Solm|Talver|Torrand|Vald|Vallent|Villar
+familyEnd=a|ado|al|ales|án|ano|ante|ar|ares|as|az|eda|edo|el|eles|ena|eno|era|ero|eros|es|és|ete|ez|ido|illo|ín|ino|o|ón|ora|oro|osa|os|oso|uela
+placeRoot=Alba|Altos|Arroyo|Bosque|Buen|Campo|Canto|Casa|Castel|Cerro|Costa|Fuente|Gran|Huerta|Lago|Lomas|Mar|Miral|Monte|Peña|Piedra|Pinar|Ponte|Prado|Puerto|Puente|Río|Roble|Sierra|Sol|Torre|Val|Valle|Vega|Villa
+placeEnd=alta|alto|arena|azul|bella|blanca|bosque|campo|clara|claro|dorado|flor|fría|fuente|loma|luna|mar|monte|nueva|nuevo|piedra|puente|río|roja|rosa|sierra|sol|torre|valle|verde|viento
+club=Deportiva Brisa de {place}|Once de {place}|{place} Horizonte|Aurora de {place}|Unión del Sol de {place}|Juventud de {place}|{place} Estrella|Círculo de {place}|{place} Viento|Peña del Río de {place}
+stadium=Estadio del Alba de {place}|Arena del Faro de {place}|Campo del Sol de {place}|Estadio del Olivar de {place}|Parque del Puente de {place}|Estadio de las Nubes de {place}|Campo del Viento de {place}|Estadio de las Flores de {place}
+cup=Copa de las Brisas|Trofeo de las Siete Puertas|Copa del Lucero|Copa del Sendero|Escudo del Alba|Copa de los Valles
+first=Liga de las Cumbres|Liga del Horizonte|División del Lucero|Liga de las Alturas|Liga del Vértice|División del Sol
+second=Liga de los Vientos|División del Amanecer|Liga del Escalón|Liga del Mañana|Liga del Impulso|División del Puente
+nickname=Los Halcones de Bronce|Los Lobos del Sol|Los Navegantes|Los Gatos del Río|Los Centinelas|Los Ciervos de Plata|Los Toros del Alba|Las Flechas|Las Águilas del Monte|Los Leones del Puerto|Los Rayos de Oro|Los Faroles
+
+[nl]
+given=Aart|Arjen|Bas|Bastiaan|Bram|Brent|Cas|Cees|Daan|Daniël|Diederik|Dion|Dirk|Douwe|Eelco|Elias|Emiel|Erik|Faas|Fedde|Finn|Floris|Freek|Gerrit|Gijs|Guus|Harm|Hein|Hendrik|Hidde|Hugo|Ivo|Jacco|Jan|Jasper|Jelle|Jens|Jip|Joep|Joost|Joris|Jurre|Kees|Koen|Lars|Leendert|Luuk|Maarten|Martijn|Mees|Merijn|Milan|Niels|Niek|Olivier|Otis|Pepijn|Pieter|Pim|Quinten|Rens|Rik|Roel|Ruben|Sander|Sem|Siem|Stijn|Teun|Ties|Timo|Tobias|Wessel|Willem|Wouter|Yorick
+familyRoot=Aarden|Alder|Ammer|Baken|Beuken|Blaar|Boeien|Bollen|Boven|Brinken|Brouwer|Dalen|Damster|Dennen|Dijker|Duinen|Eiken|Elzen|Even|Floren|Geesten|Gelder|Gouden|Graan|Groenen|Haanen|Hagen|Haver|Heem|Heide|Hoogen|Houtsen|Kampen|Kersen|Kleinen|Koren|Langen|Linden|Maasder|Meeren|Molen|Noorder|Ossen|Ouder|Polder|Rietsen|Rozen|Schapen|Schoon|Sluisen|Sterren|Veenen|Velden|Vijver|Water|Weide|Wester|Wijden|Wijzen|Wilgen|Wouden|Zomer|Zuider
+familyEnd=aar|beek|berg|boer|boom|bosch|broek|burg|daal|dam|dijk|donk|dorp|gaart|graaf|hage|heide|hof|hout|huis|kamp|kerk|laan|man|meer|molen|sen|sma|steen|stra|veld|veen|voort|waard|werf|wijk|winkel|woud|zand
+placeRoot=Achter|Berg|Berken|Boven|Buiten|Den|Drie|Duin|Eiken|Elzen|Goud|Groen|Heide|Hoog|Klein|Koren|Laag|Linde|Maas|Meer|Molen|Nieuw|Noord|Oost|Oud|Riet|Rozen|Sint|Spiegel|Steen|Toren|Veen|Veld|Water|West|Witte|Wolken|Zand|Zee|Zuid
+placeEnd=aan|beek|berg|bosch|broek|brug|burg|dam|dijk|donk|dorp|duin|gaarde|gracht|haven|heide|hoek|hout|huizen|kerk|meer|oord|poort|stad|veen|veld|waard|water|wijk|woude|zee
+club={place} Vooruit|De Elf van {place}|{place} Stormvogels|{place} Noordwind|Sportkring {place}|{place} Waterkant|{place} Vrije Vogels|Veldvrienden {place}|{place} Morgenlicht|{place} Parkzicht
+stadium=De Waterboog in {place}|Het Molenveld in {place}|{place} Dijkpark|Het Havenlicht van {place}|De Meidoorn in {place}|{place} Duinstadion|Het Elzenpark in {place}|De Windroos van {place}
+cup=De Zilveren Brug|De Windroosbeker|De Polderkroon|De Gouden Boog|De Morgensterbeker|De Zonnebeker
+first=Kroonklasse|Topkring|Wolkendivisie|Piekklasse|Sterrenkring|Gouden Klasse
+second=Groeiklasse|Zilveren Klasse|Klimdivisie|Opstapklasse|Brugdivisie|Springplankklasse
+nickname=De Rivierwolven|De Nachtuilen|De Windhonden|De Zilverreigers|De Dijkwachters|De Brugbouwers|De Gouden Valken|De Lantaarns|De Stormlopers|De Havenleeuwen|De Veldmuizen|De Strandsprinters

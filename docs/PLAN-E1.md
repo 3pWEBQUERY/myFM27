@@ -1,10 +1,10 @@
 # Football Legacy – E1 «Spielbarer Kern»
 
-**Arbeitsplan · Paket 1 abgenommen.** Grundlage ist die [PRD vom 15. Dezember 2026](PRD.md), insbesondere Kapitel 28 und die E1-Anteile der Kapitel 5–27. Die Paketfolge stammt aus dem Auftrag. Alle Abnahmekriterien sind Sollwerte. Der [Status](STATUS.md) führt die tatsächlich erbrachten Nachweise.
+**Arbeitsplan · Paket 2 in Prüfung.** Grundlage ist die [PRD vom 15. Dezember 2026](PRD.md), insbesondere Kapitel 28 und die E1-Anteile der Kapitel 5–27. Die Paketfolge stammt aus dem Auftrag. Alle Abnahmekriterien sind Sollwerte. Der [Status](STATUS.md) führt die tatsächlich erbrachten Nachweise.
 
 **Ziel** ist eine lokal spielbare Mac-Karriere über drei fehlerfreie Saisons am Stück in acht Nationen mit zwei Ligastufen und je einem Pokal. Konto und Cloud sind optional für den Spieler. Die Freigabe verlangt zusätzlich die abgenommene Match-Engine, die Messungen auf dem Referenzgerät und eine von Hand gespielte Saison.
 
-**Bestätigte Entscheide.** Der Rechenkern der Schnellsimulation entsteht in Paket 3 für die Abnahme in Paket 4. Paket 5 integriert ihn für fremde Partien. E1 liefert eine interne, unsignierte .dmg. Die lokale App-Signatur durch Unity ist erlaubt. [F1 und F2](#bestätigte-entscheide) sind geklärt. Der Mac des Projektinhabers hat den Build für Paket 1 erfolgreich ausgeführt. Die Eignung als Referenzgerät für Paket 11 bleibt offen (F12).
+**Bestätigte Entscheide.** Der Rechenkern der Schnellsimulation entsteht in Paket 3 für die Abnahme in Paket 4. Paket 5 integriert ihn für fremde Partien. E1 liefert eine interne, unsignierte .dmg. Die lokale App-Signatur durch Unity ist erlaubt. [F1, F2 und F4](#bestätigte-entscheide) sind geklärt. Der Mac des Projektinhabers hat den Build für Paket 1 erfolgreich ausgeführt. Die Eignung als Referenzgerät für Paket 11 bleibt offen (F12).
 
 ## Weg durch die elf Arbeitspakete
 
@@ -63,7 +63,7 @@ Bei gestaffelten IDs gilt nur der bezeichnete E1-Anteil. Wo «Kern», «Basis» 
 | KTO-06 | Lokal stehen tägliche, wöchentliche und monatliche Autosaves nach Spielzeit mit rollierenden Sicherungen zur Verfügung. Kalenderanbindung in Paket 6, Auswahl in Paket 8 und Cloud-Anbindung in Paket 9. |
 | QS-06 | Der Inhaltscheck prüft die Ausschlussliste, vollständige Kader und gültige Wettbewerbsformate. Negativtests belegen, dass er jede dieser Fehlerklassen erkennt und die Daten zurückweist. |
 
-**Weltumfang.** Schweiz, Deutschland, Österreich, England, Spanien, Italien, Frankreich und Niederlande ergeben 16 Ligastufen und acht nationale Pokale. Die mittlere Datenbank umfasst nach Kapitel 5 ungefähr 80 000 Personen. Die konkrete Verteilung ist offen (F4).
+**Weltumfang.** Schweiz, Deutschland, Österreich, England, Spanien, Italien, Frankreich und Niederlande ergeben 16 Ligastufen und acht nationale Pokale. Die mittlere Datenbank umfasst nach Kapitel 5 ungefähr 80 000 Personen. Gemäss F4 haben die Vereine je 25 Profis und 20 Reservespieler. Die [Weltdaten](../Assets/StreamingAssets/FootballLegacy/World.txt) verteilen 288 Vereine auf 16 Ligen mit je 12–24 Teilnehmern.
 
 **Technik ohne eigene ID.** Eigener Zufallsgenerator mit Startwert und speicherbarem Zustand, feste Rechenschritte, keine Systemzeit und kein `System.Random`. Kompakte Daten im Speicher, Zugriff über Kennnummern. Das E1-Modell umfasst Nation, Wettbewerb, Saison, Verein, Mannschaft, Person, Vertrag, Transfer, Partie, Spielereignis, Nachricht, Trainerprofil und die für E1 erforderlichen historischen Daten. Personen- und Vereinskennnummern bleiben dauerhaft stabil. Der Weltgenerator läuft auf Hintergrund-Threads. Generierungsregeln und Inhalte liegen als Daten vor.
 
@@ -368,15 +368,15 @@ Dieses Paket liefert die Regeln, Befehle und Abfragen. Paket 8 prüft die sichtb
 
 **F2 · Signierung.** Für die Pakete 1 und 10 gilt die interne, unsignierte .dmg nach MAC-07 und Kapitel 28. Der Projektinhaber hat [Unitys automatische lokale Signatur der .app](https://docs.unity.com/en-us/engine/6000.7/manual/platform-specific/apple-mac/macos-delivery/macos-building-notarization/macoscodesigning) ausdrücklich erlaubt. Developer-ID, Apple-Kontozugriff und Notarisierung bleiben ausgeschlossen.
 
+**F4 · Datenbasis.** Bestätigt sind 80 000 Personen in der mittleren Welt, 12–24 Vereine je Liga nach Nation, 25 Profis und 20 Reservespieler pro Verein. Dazu kommen freie Spieler, Stab, Berater, Schiedsrichter und Journalisten. Stärke, Finanzkraft und Infrastruktur beider Stufen sollen sich überlappen. Der normalisierte Namensabgleich nutzt öffentliche Fussballdaten und kuratierte Ergänzungen. Im Spiel stehen nur die Prüfsummen der [Ausschlussliste](NAMEN.md). Die konkreten Modellwerte und Messungen stehen im [Status](STATUS.md).
+
 ## Offene Fragen
 
 Die Nummern F1–F12 bezeichnen Planungsfragen, keine zusätzlichen PRD-IDs. Für den Bau und die Prüfung der .dmg ist bereits in Paket 1 die Testumgebung aus F12 wichtig. Ein OK zum Beginn ersetzt keine Freigabe für Konten, Kosten, Signaturen oder Änderungen ausserhalb des Projekts.
 
-### Welt und Engine vor den Paketen 2 bis 4
+### Engine vor den Paketen 3 und 4
 
 **F3 · Saisonprüfung im Labor.** Kapitel 11.9 begrenzt ein Angriffsmuster auf 15 % der Tore je Mannschaft und Saison. ME-19 ist E2 und der Ligabetrieb folgt erst in Paket 6. Wie wird ein Muster abgegrenzt und darf Paket 4 diese Grenze an Saisonserien im Labor messen? Wie zählen Teams mit weniger als sieben Toren, bei denen schon ein einzelnes Tor die Grenze überschreitet, oder mit null Toren? Bestätigst du die Trennung zwischen E1-Matchzielen und den 30-Saisons-Korridoren aus Kapitel 27, die Kapitel 28 E3 zuweist?
-
-**F4 · Datenbasis.** Wie verteilen sich Vereine je Liga, Kadergrössen und rund 80 000 Personen der mittleren Datenbank auf die acht Nationen? Welche Verteilungen gelten für WELT-05 und welche Quelle soll die interne Ausschlussliste nach WELT-03 und WELT-15 abdecken?
 
 **F5 · Umfang der Engine.** Welche 16 der 45 Rollen, vier Schussarten, Passarten, Anweisungen, Laufbewegungen, Regeln und Kennzahlen bilden den E1-Kern von TAK-03 bis TAK-05, ME-13, ME-15, ME-16, ME-32, ME-33, ME-52 und DAT-02? Welche der 30 Formationsvorlagen sollen als Testeingaben dienen? Gilt der Test mit +5 Punkten für alle 51 Attribute gemäss 11.9 oder für eine definierte Teilmenge gemäss ME-05?
 

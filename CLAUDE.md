@@ -58,21 +58,23 @@ Ein Zeitplan ersetzt keine bestandene Abnahme. Kein automatischer Wechsel zum n�
 
 ## Ordnerstruktur
 
-In Schritt 0 bestehen nur diese Projektregeln, die drei Dateien in `docs/` und die lokale Git-Verwaltung. Die folgenden übrigen Pfade sind die geplante Aufteilung. Sie werden erst im zugehörigen Paket mit echten Inhalten angelegt.
+Die Struktur enthält bestehende und geplante Ordner. Lege einen Pfad erst im zugehörigen Paket mit echten Inhalten an.
 
 ```text
 Football-Legacy/
 ├── CLAUDE.md
 ├── docs/
 │   ├── PRD.md                  Verbindliche Spezifikation
+│   ├── NAMEN.md               Herkunft und Prüfung der Sperrliste
 │   ├── PLAN-E1.md              Pakete, IDs, Abnahme und Fragen
 │   └── STATUS.md               Stand und Nachweise
 ├── Assets/
+│   ├── StreamingAssets/FootballLegacy/  Weltdaten, Namen und Positionen
 │   └── FootballLegacy/
 │       ├── Simulation/         Reines C# mit eigener .asmdef
 │       ├── Client/             Unity-Anbindung, Befehle, Abfragen und Cloud
 │       ├── UI/                 UI Toolkit und Matchdarstellung
-│       ├── Data/               Welt, Regeln, Rollen und Trainingsdaten
+│       ├── Data/               Weitere Regeln, Rollen und Trainingsdaten
 │       ├── Localization/       Sprachdateien und Textvorlagen
 │       ├── Editor/             Unity-Build und Laborwerkzeuge
 │       └── Tests/              Unity-spezifische Prüfungen

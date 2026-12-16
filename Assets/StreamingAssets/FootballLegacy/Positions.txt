@@ -1,0 +1,18 @@
+# Erzeugung der Spielerprofile
+# Hauptposition|Grösse in cm|Linksfüsser in %|gute Alternative|bedingt geeignet|Schwerpunkt 1|Schwerpunkt 2|Schwerpunkt 3
+# Für Torhüter bleibt die Hauptposition in allen drei Positionsfeldern gesetzt.
+Goalkeeper|191|25|Goalkeeper|Goalkeeper|Handling|Reflexes|GoalPositioning
+LeftBack|179|78|LeftWingBack|LeftMidfield|Tackling|Pace|Stamina
+CentreBack|188|27|DefensiveMidfield|RightBack|Tackling|Heading|Marking
+RightBack|179|8|RightWingBack|RightMidfield|Tackling|Pace|Stamina
+LeftWingBack|179|75|LeftBack|LeftMidfield|Crossing|Pace|Stamina
+RightWingBack|179|10|RightBack|RightMidfield|Crossing|Pace|Stamina
+DefensiveMidfield|184|25|CentralMidfield|CentreBack|Tackling|Positioning|Passing
+CentralMidfield|181|25|DefensiveMidfield|AttackingMidfield|Passing|Vision|Stamina
+LeftMidfield|179|65|LeftWing|LeftWingBack|Crossing|Passing|Stamina
+RightMidfield|179|15|RightWing|RightWingBack|Crossing|Passing|Stamina
+AttackingMidfield|178|26|CentralMidfield|SecondStriker|Vision|Passing|Technique
+LeftWing|177|42|LeftMidfield|RightWing|Dribbling|Pace|Crossing
+RightWing|177|35|RightMidfield|LeftWing|Dribbling|Pace|Crossing
+SecondStriker|180|27|AttackingMidfield|Striker|Finishing|OffTheBall|Technique
+Striker|185|25|SecondStriker|AttackingMidfield|Finishing|Heading|OffTheBall

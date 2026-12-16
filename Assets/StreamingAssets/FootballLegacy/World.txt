@@ -1,0 +1,23 @@
+# E1. Erster Kalendertag, Personenzahlen klein/mittel/gross und Wettbewerbsformate.
+start|2026-07-01
+persons|25000|80000|200000
+format|DoubleRoundRobin|Knockout
+# Positionen der beiden Kader in stabiler Erzeugungsreihenfolge
+first|Goalkeeper|Goalkeeper|Goalkeeper|LeftBack|LeftBack|CentreBack|CentreBack|CentreBack|CentreBack|RightBack|RightBack|LeftWingBack|RightWingBack|DefensiveMidfield|DefensiveMidfield|CentralMidfield|CentralMidfield|LeftMidfield|RightMidfield|AttackingMidfield|LeftWing|RightWing|SecondStriker|Striker|Striker
+reserve|Goalkeeper|Goalkeeper|LeftBack|CentreBack|CentreBack|CentreBack|RightBack|LeftWingBack|RightWingBack|DefensiveMidfield|CentralMidfield|CentralMidfield|LeftMidfield|RightMidfield|AttackingMidfield|LeftWing|RightWing|SecondStriker|Striker|Striker
+staff|Coach|Coach|Coach|Coach|Scout|Scout|Doctor|Doctor
+# Relative Anteile im freien Personenpool in Prozent
+pool|Player=65|Coach=12|Scout=5|Doctor=3|Agent=5|Referee=7|Journalist=3
+# Streubreite Vereinsstärke, individuelle Stärke, Reserveabstand, Abstand freie Spieler,
+# Streubreiten Finanzkraft und Infrastruktur
+spread|20|16|24|35|18|4
+# Land, gewichtete Sprachräume, anschliessend je Liga Vereine, Stärke (1–200),
+# Finanzkraft (1–100) und Infrastruktur (1–20). Modellwerte für fiktive Vereine.
+CH|de,de,de,fr,it|12|112|38|12|12|91|23|9
+DE|de|18|144|72|16|18|121|49|13
+AT|de|12|111|36|12|16|88|20|9
+EN|en|20|155|82|17|24|130|58|14
+ES|es|20|148|71|16|22|124|46|13
+IT|it|20|143|68|15|20|119|44|12
+FR|fr|18|137|62|15|18|115|39|12
+NL|nl|18|126|52|14|20|102|30|11

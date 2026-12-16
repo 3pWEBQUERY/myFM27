@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 1 «Projektgerüst» ist abgenommen.** Alle 11 Tests auf dem Mac sind bestanden. Der Build für Apple Silicon und die Prüfung der .dmg waren erfolgreich. Paket 2 wartet auf «weiter».
+**Paket 2 «Simulationskern» wird geprüft.** Die eigenständige Simulation besteht alle 132 .NET-Tests unter Linux. Die Unity-Integration auf dem Mac steht aus. Paket 3 hat nicht begonnen.
 
 ## Erledigt
 
@@ -12,6 +12,7 @@
 
 - **F1** ist geklärt. Der Rechenkern der Schnellsimulation entsteht in Paket 3 für den vollständigen Vergleich in Paket 4. Paket 5 integriert ihn für fremde Partien. ME-07 gilt weiterhin.
 - **F2** ist geklärt. E1 liefert eine interne, unsignierte .dmg ohne Notarisierung. Die automatische lokale Signatur der App durch Unity ist ausdrücklich erlaubt.
+- **F4** ist geklärt. Die mittlere Welt hat 80 000 Personen und je Liga 12–24 Vereine. Jeder Verein hat 25 Profis und 20 Reservespieler. Die Wertebereiche beider Ligastufen überlappen sich. Als Grundlage für die interne Ausschlussliste sind öffentliche Fussballdaten und kuratierte Ergänzungen bestätigt. Nur die Prüfsummen der Sperreinträge kommen ins Spiel.
 - **F12** ist teilweise geklärt. Der Projektinhaber bestätigt, dass Unity 6.7 auf seinem Mac installiert, lizenziert und einsatzbereit ist. Aus diesem Arbeitsbereich besteht kein direkter Zugriff auf das Gerät.
 
 ## Nachweise aus Schritt 0
@@ -89,12 +90,55 @@ Unity-Tests bestanden 4 · Dauer 118 s
 
 Die Artefakte liegen auf dem Mac des Projektinhabers und bleiben aus Git ausgeschlossen. Die Prüfsumme wurde aus dessen Ausgabe übernommen. Installation und Start der fertigen App werden in Paket 10 geprüft.
 
+## Paket 2 · Simulationskern
+
+**WELT-01 bis WELT-05, WELT-13 und WELT-15.** Die [Weltdaten](../Assets/StreamingAssets/FootballLegacy/World.txt) legen die acht Länder mit zwei Ligen und einem Pokal fest. SplitMix64 arbeitet mit ganzzahligen Schritten. Die Standardwelt nutzt den Startwert `0x464c2d45312d3031`. Eine neue Welt erhält genau einen externen 64-Bit-Startwert. Beide speichern Startart, Startwert und aktuellen Generatorzustand. Die Personen- und Vereinskennnummern der Kader sind bei 25 000, 80 000 und 200 000 Personen gleich. Die zusätzlichen Personen kommen erst nach allen Kadern hinzu.
+
+**Umsetzung von F4.** Die konkreten Ligagrössen, der Spielbeginn am 1. Juli 2026, die Verteilung des freien Personenpools sowie die Startwerte für Vereine und Verträge sind konfigurierbare bzw. technische Modellentscheide. Die Werte beschreiben eine erfundene Welt. In der mittleren Standardwelt spielen 7 200 Profis und 5 760 Reservespieler in Vereinen. 42 091 Spieler sind vereinsfrei. Hinzu kommen 8 916 Trainer, 3 811 Scouts, 2 517 Ärzte, 3 235 Berater, 4 529 Schiedsrichter und 1 941 Journalisten. Jeder Verein hat einen Stab aus acht Personen, ein Stadion, ein wechselseitiges Rivalenpaar und eine gespeicherte Auswahl für das 2D-Wappen und beide Trikots.
+
+Die Wertepaare geben je Nation die erste und zweite Liga an. Stärke ist der Mittelwert der internen Profistärken (1–200), Finanzkraft ein Index (1–100) und Infrastruktur eine Stufe (1–20). Geprüft sind Streuung, höhere Erstligamittel und Überschneidung der Bereiche in allen acht Nationen der Standardwelt.
+
+| Nation | Vereine | Stärke | Finanzkraft | Infrastruktur |
+| --- | ---: | ---: | ---: | ---: |
+| Schweiz | 12 / 12 | 112,5 / 90,3 | 37,2 / 23,4 | 12,6 / 9,2 |
+| Deutschland | 18 / 18 | 143,6 / 120,3 | 72,3 / 48,5 | 16,2 / 12,7 |
+| Österreich | 12 / 16 | 110,4 / 88,6 | 35,2 / 19,9 | 11,9 / 8,9 |
+| England | 20 / 24 | 154,6 / 128,8 | 82,1 / 58,5 | 16,9 / 13,7 |
+| Spanien | 20 / 22 | 147,6 / 123,2 | 70,5 / 45,8 | 16,1 / 13,0 |
+| Italien | 20 / 20 | 142,7 / 118,8 | 67,0 / 44,1 | 14,9 / 11,8 |
+| Frankreich | 18 / 18 | 136,8 / 115,2 | 61,9 / 40,5 | 14,9 / 12,3 |
+| Niederlande | 18 / 20 | 126,4 / 102,0 | 52,0 / 30,6 | 14,1 / 11,2 |
+
+**SPI-01 bis SPI-04, SPI-06 und SPI-09.** Die Spielerprofile umfassen die Attributgruppen, zwölf verborgene Merkmale, Stabsschätzungen, 15 Positionen, körperliche Daten und den Zustand mit bis zu zehn Spielnoten. Die Tests prüfen alle 81 000 Kombinationen aus 27 Altersstufen, 200 Stärken und 15 Positionen sowie die binäre Wiederherstellung. Die laufende Entwicklung, Umschulung und Veränderungen durch Spiele und Training folgen mit den zugehörigen Paketen.
+
+**QS-06.** Der Generator verwendet sechs Sprachräume. Die [Ausschlussliste](NAMEN.md) umfasst 17 671 öffentliche und 308 ergänzende Prüfsummen. Beim Generieren und Laden laufen die Inhaltsprüfungen. Tests verändern unter anderem Vereinsnamen, Kader, Wettbewerbe, Kennnummern und gesperrte Bezeichnungen. Reale Übereinstimmungen ausserhalb des Listenbestands bleiben möglich.
+
+**KTO-06 und Kapitel 24.** Lokale Sicherungen folgen dem Spieltag, dem Wochenwechsel am Montag oder dem Monatswechsel. Die Anzahl der behaltenen Sicherungen wird pro Karriere übergeben. Das Format `FLG1` schützt Header und komprimierte Daten mit SHA-256. Es verwendet DEFLATE und eine temporäre Datei im Zielverzeichnis mit anschliessendem Austausch. Modellversion 2 speichert auch die Karriereeinträge. Ein Test lädt das interne Ausgangsformat 1 ohne Chronik. Weitere Tests prüfen Abbrüche, Beschädigungen, unbekannte Versionen und das erneute Speichern nach 111 zusätzlichen Zufallsziehungen. Die Fortsetzung wird ausserdem mit 1 000 weiteren Namen verglichen. Partien und Saisonfortschritt folgen in Paket 3 und 6. Die Datensätze für Verträge, Transfers, Spiele, Ereignisse, Nachrichten und Trainerprofil enthalten noch keine Abläufe der Vereinsführung.
+
+**Messung unter Linux x86_64.** Originalauszug aus `./scripts/test.sh` mit .NET SDK 8.0.428, Release, `Simulation_net8.0_20261216091019.trx`. Die Zeiten sind Einzelmessungen mit der mittleren Standardwelt. Die Referenzmessung auf dem MacBook Air M1 steht aus.
+
+```text
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.20
+Standardwelt inkl. Regeln und Prüfung 860 ms, speichern 387 ms, laden inkl. Prüfung 381 ms, roh 8421441 Bytes, komprimiert 3917730 Bytes.
+Datenprüfung: 8 Nationen, 288 Vereine, 576 vollständige Kader, 24 gültige Wettbewerbe, 80000 Personen, 17979 Sperreinträge, keine Namen beanstandet.
+SHA-256 Standardwelt 252BCFF20D88CD0F30191FA58BFB21D35287E0335E4AC9A356EA32771C33523E
+
+Test Run Successful.
+Total tests: 132
+     Passed: 132
+ Total time: 11.2121 Seconds
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
 | --- | --- | --- |
 | 1 Projektgerüst | Abgenommen | Keiner |
-| 2 Simulationskern | Wartet auf «weiter» | Reproduzierbare Welt, Datenprüfung, Speichern und Laden |
+| 2 Simulationskern | .NET geprüft | Unity-Integration auf dem Mac |
 | 3 Match-Engine und Labor | Offen | Vollsimulation, Rechenkern der Schnellsimulation, 30 Szenentests, 2D-Debugger, Geräte- und Build-Vergleich |
 | 4 Engine-Abnahme | Offen | Mindestens 10 000 Partien, Vergleich beider Simulationen, alle Grenzwerte und Sichtprüfung von 200 Szenen |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
@@ -110,7 +154,7 @@ Die Artefakte liegen auf dem Mac des Projektinhabers und bleiben aus Git ausgesc
 Für die weitere Arbeit sind folgende Punkte offen.
 
 - **F3** betrifft die Prüfung der Angriffsmuster je Mannschaft und Saison vor dem Saisonbetrieb in Paket 6.
-- **F4–F11** betreffen Datenbasis, Grenzen der E1-Funktionen, Messverfahren, Wettbewerbsregeln, Vereinsführung und Kontodienste. Der [Fragenkatalog](PLAN-E1.md#offene-fragen) nennt die ausstehenden Entscheide.
+- **F5–F11** betreffen Grenzen der E1-Funktionen, Messverfahren, Wettbewerbsregeln, Vereinsführung und Kontodienste. Der [Fragenkatalog](PLAN-E1.md#offene-fragen) nennt die ausstehenden Entscheide.
 - **F12** betrifft die Testumgebung. Der aktuelle Arbeitsbereich läuft unter Linux x86_64 und hat keinen direkten Zugriff auf den vorgesehenen Mac. Die Unity-CLI meldet hier keinen installierten Editor. Das Mac-Werkzeug `hdiutil` fehlt. Ob der Mac dem Referenzgerät für QS-05 entspricht, ist noch ungeprüft.
 
 Das .NET SDK 8.0.428, die NuGet-Testabhängigkeiten, ShellCheck und die Unity-CLI 1.3.0 liegen im ignorierten Verzeichnis `.local-tools/` dieses Arbeitsbereichs. In der Linux-Umgebung wurden keine Konten verwendet, keine kostenpflichtigen Ressourcen angelegt und keine Builds signiert oder veröffentlicht.
