@@ -52,9 +52,24 @@ namespace FootballLegacy.Simulation
             {
                 // Schnittpunkt mit dem herabsinkenden Ball über dem Strafraum.
                 int flight = 0;
-                while (flight < 14 && ball.Z + ball.VZ * flight - 12 * flight * flight > 2050) flight++;
-                int step = forward + keeper.Direction * ball.VX * flight;
-                int intercept = ball.Y + ball.VY * flight;
+                int step = forward, intercept = ball.Y;
+                const int horizon = 14;
+                if (ball.Z > 2050)
+                {
+                    // Bei langen Hereingaben liegt der Ball nach 14 Schritten
+                    // oft noch über Kopfhöhe. Bis zum Sinkflug verfolgt der
+                    // Keeper nur den Winkel zum erwarteten Kontaktpunkt.
+                    var projected = new MatchBall
+                    {
+                        X = ball.X, Y = ball.Y, Z = ball.Z, Spin = ball.Spin,
+                        VX = ball.VX, VY = ball.VY, VZ = ball.VZ
+                    };
+                    while (projected.Z > 2050 &&
+                           BallPhysics.Step(projected, PitchSurface.Dry) == BallExit.None)
+                        flight++;
+                    step = (projected.X - goal) * keeper.Direction;
+                    intercept = projected.Y;
+                }
                 // Eine bereits tiefe Flanke fliegt weiter. Droht sie zwischen
                 // die Pfosten zu laufen, die eigene Ebene sichern, statt
                 // den momentanen Ballort für den Fangpunkt zu halten.
@@ -76,7 +91,14 @@ namespace FootballLegacy.Simulation
                 {
                     int path = MatchMath.Distance(goal + keeper.Direction * step, intercept, keeper);
                     keeper.Speed = 260 + command * 10;
-                    if (path <= 1600 + flight * keeper.Speed)
+                    // Ein Start gegen die Laufrichtung kostet Zeit. Auch bei
+                    // idealem Antritt begrenzt die Beschleunigung den Weg
+                    // relativ zur gleichförmig fortgesetzten Bewegung.
+                    int change = Math.Max(Motion.AccelerationLimit(keeper), 14 + keeper.Skill(Agility) / 2);
+                    int gap = MatchMath.Length(goal + keeper.Direction * step - keeper.X - flight * keeper.VX,
+                        intercept - keeper.Y - flight * keeper.VY);
+                    if (flight <= horizon && path <= 1600 + flight * keeper.Speed &&
+                        (ball.Z <= 2050 || gap <= 1600 + change * flight * (flight + 1) / 2))
                     {
                         depth = Math.Max(250, step);
                         y = intercept;

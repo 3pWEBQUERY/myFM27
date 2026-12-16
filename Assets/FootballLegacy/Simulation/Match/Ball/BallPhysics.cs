@@ -127,6 +127,46 @@ namespace FootballLegacy.Simulation
             return lift;
         }
 
+        // Die Eckflanke fliegt diagonal. Beide gerundeten Komponenten und
+        // den Widerstand des freien Flugs bis zur Zielebene vorrechnen.
+        // Unterhalb des Bodens weiterrechnen, damit ein zu kurzer Versuch
+        // den Höhenfehler liefert und kein Abpraller die Messung verfälscht.
+        internal static int CornerLift(int dx, int dy, int speed, int rise, int lift)
+        {
+            int distance = MatchMath.Length(dx, dy);
+            if (distance == 0 || speed <= 0) throw new ArgumentOutOfRangeException();
+            int vx = dx * 1000 / distance * speed / 1000;
+            int vy = dy * 1000 / distance * speed / 1000;
+            var flight = new MatchBall { Z = Radius + 1 };
+            // Bei den längsten Eckwegen (41,5 m) braucht die Näherung
+            // mehr Iterationen als beim schnelleren Vollspann.
+            for (int pass = 0; pass < 5; pass++)
+            {
+                flight.VX = vx; flight.VY = vy; flight.VZ = lift;
+                long remaining = (long)dx * dx + (long)dy * dy;
+                int z = 0;
+                while (true)
+                {
+                    long progress = (long)flight.VX * dx + (long)flight.VY * dy;
+                    if (progress <= 0) throw new InvalidOperationException("Eckziel ausser Reichweite.");
+                    flight.VZ -= GravityBefore;
+                    if (remaining <= progress)
+                    {
+                        z += (int)(flight.VZ * remaining / progress);
+                        break;
+                    }
+                    remaining -= progress;
+                    z += flight.VZ;
+                    ApplyResistanceAndSpin(flight, PitchSurface.Dry);
+                    flight.VZ -= GravityAfter;
+                }
+                int correction = (int)((long)(rise - z) * speed / distance);
+                if (correction == 0) break;
+                lift += correction;
+            }
+            return lift;
+        }
+
         private static void ApplyResistanceAndSpin(MatchBall ball, PitchSurface surface)
         {
             int speed = MatchMath.Length(ball.VX, ball.VY);

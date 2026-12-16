@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die [Korrektur 4N](Abnahme-E1/Runde-12/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4O liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -662,6 +662,27 @@ Die Strafraumschüsse erreichen 55,13 % und die Verwarnungen 3,79 je Partie. 6 8
 
 Die 200 technischen Wiedergaben aus 157 Partien stimmen mit der Simulation überein. Alle 200 menschlichen Bewertungen, der Freigabelauf mit mindestens 10 000 Ligapartien je Modus und der Nachweis auf dem Mac stehen aus. Zusätzliche Spiele beheben keine Verletzung der Mustergrenze in einer bereits abgeschlossenen Saison. ME-07 und ME-83 bleiben verbindlich.
 
+### Korrektur 4O · Hohe Ecken und Kopfballspiel
+
+- **ME-30 und ME-33.** Die Eckballflanke wird vor der Streuung mit der Schwerkraft und dem Luftwiderstand der Simulation bis zur Zielebene vorausberechnet. Die waagrechte Richtung und Stärke bleiben erhalten. Nur für Ecken entfällt die gemeinsame Obergrenze für den senkrechten Impuls von 590 mm je Schritt. Bei 1 701 ungestreuten Flügen erreichte der Ball die Zielebene vor dem ersten Aufprall in 1,634 bis 1,715 m Höhe. Das Ziel von 1,68 m lag jeweils innerhalb des Ballradius von 11 cm.
+- **ME-25.** Vor der Auswahl des nächsten Spielers je Team wird geprüft, wer die Ballhöhe tatsächlich erreichen kann. Ein zu kleiner Verteidiger blockiert keinen sprungstärkeren Mitspieler mehr. Im isolierten Eckversuch aus 4N fehlte bei neun von 24 protokollierten Luftduellen nach Ecken von Verein 1 ein erreichbarer Gegner. Die neun Szenen wurden anhand beider Verlaufshashes überprüft.
+- **ME-40 bis ME-42.** Ein Torhüter verfolgt hohe Hereingaben mit der Flugphysik bis auf Fanghöhe. Bei mehr als 14 Schritten Restflug oder unzureichender Antrittsstrecke sichert er den Winkel. Im früheren Eckversuch verwechselte er das Ende des Vorhersagefensters mit dem Fangpunkt. Bei Startwert 49 war der Ball dort noch 6,708 m hoch.
+- **ME-32.** Bei einem gestreckten Kopfabschluss bleibt ein Teil der relativen Querbewegung und der senkrechten Ballbewegung erhalten. Die Wirkung setzt jenseits von 45 cm horizontalem Abstand ein und hängt von Abstand und Kopfballtechnik ab. Ein körpernaher Abschluss behält den bisherigen Impuls. Die Abstufung ist eine Modellannahme. Sie ändert weder Zahl noch Reihenfolge der Zufallsziehungen.
+- **ME-04 und ME-81.** 36 neue Tests. Zuerst scheiterten 8 von 8 Eckballtests, 6 von 8 zur Auswahl im Luftduell, 8 von 8 zur Torwartposition und 10 von 12 zum Kopfballkontakt. Zusammen bestanden 799 gezielte Prüfungen. Im ersten Gesamtlauf wich allein die alte Referenz ab. Zwei unabhängige Durchläufe lieferten dieselbe neue Prüfsumme. Je 30 Szenen bestanden 100 Versuche ab 42 und 500 ab 2242, einschliesslich der ersten 100 der zweiten Reihe. Die Unity-CLI prüfte 233 Dateien ohne Fehler oder Warnungen.
+
+Ausgabe von `bash scripts/test.sh` unter Linux
+
+```text
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+Partie 42 · 110920 Schritte · 32411 Ereignisse · 2:0 · C819AB66C493423EDE0D01F27317C3818F45317DAFE8887E24340600F5B833E7
+Test Run Successful.
+Total tests: 1223
+     Passed: 1223
+ Total time: 38.0114 Seconds
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -669,7 +690,7 @@ Die 200 technischen Wiedergaben aus 157 Partien stimmen mit der Simulation über
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 59/73 Kriterien in 4N | Eckbälle, Luftduelle, Musterhäufigkeit, Trefferquote, Heim- und Auswärtssiege, Stärkekurve, Zweikämpfe und Disziplin, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
+| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4O läuft | Eckbälle, Luftduelle, Musterhäufigkeit, Trefferquote, Heim- und Auswärtssiege, Stärkekurve, Zweikämpfe und Disziplin, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

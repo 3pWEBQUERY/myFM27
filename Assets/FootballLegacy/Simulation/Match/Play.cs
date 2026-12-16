@@ -574,6 +574,10 @@ namespace FootballLegacy.Simulation
                         (Ball.X - p.X) * p.FacingX + (Ball.Y - p.Y) * p.FacingY < -400 * d &&
                         (!p.Vision.Ball.Known || p.Vision.Ball.SeenAt <= Tick - Ball.Age)) continue;
                 }
+                // Erst prüfen, wer die Ballhöhe erreicht. Sonst verdrängt
+                // ein näherer Spieler ohne ausreichende Sprunghöhe den
+                // möglichen Kopfball eines Mitspielers und zählt als Gegner.
+                if (Ball.Z >= 1100 && Ball.Z > Duels.HeaderReach(p, Ball.Age, out _)) continue;
                 if (p.Side == team) { if (d < best) { best = d; nearest = p; } }
                 else if (d < other) { other = d; opponent = p; }
             }
@@ -598,7 +602,6 @@ namespace FootballLegacy.Simulation
                     Log(winner, EventKind.Duel, true);
                     receiver = winner; distance = MatchMath.Distance(Ball.X, Ball.Y, receiver);
                 }
-                else if (!Duels.CanReachHeader(receiver, Ball)) return;
                 if (Ball.Z < 1700 && distance > 510 && distance < 800 && !receiver.Keeper &&
                     Math.Abs(Ball.VX) + Math.Abs(Ball.VY) > 850 && random.NextInt(0, 80) == 0)
                 {

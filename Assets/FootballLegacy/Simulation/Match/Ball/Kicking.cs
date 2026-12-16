@@ -81,6 +81,22 @@ namespace FootballLegacy.Simulation
             // die Streuung, liefert aber keinen Vorwärtsimpuls.
             if (shot == ShotKind.Power && restart == Restart.None)
                 speed += (actor.VX * headingX + actor.VY * headingY) / 1000;
+            // Ein gestreckter Kopfball lenkt die Flanke nur zum Teil um.
+            // Bis 45 cm kann der Spieler hinter den Ball kommen. Bis zum
+            // Rand der Kopfballreichweite nimmt der unkontrollierte Anteil
+            // mit dem Abstand zu, bei guter Kopfballtechnik langsamer.
+            int drift = 0, drop = 0;
+            if (shot == ShotKind.Header)
+            {
+                int reach = Math.Clamp(MatchMath.Distance(ball.X, ball.Y, actor) - 450, 0, 550);
+                int retained = reach * (40 - skill) / 40;
+                int across = ((ball.VY - actor.VY) * headingX - (ball.VX - actor.VX) * headingY) / 1000;
+                // Querimpuls in die Zielrichtung drehen, ohne dadurch
+                // zusätzliche Energie in den Schuss zu bringen.
+                drift = across * retained / speed;
+                drop = ball.VZ * retained / 1000;
+                speed -= speed * retained / 2000;
+            }
             if (headedClearance) speed = 430 + 13 * skill;
             if (restart == Restart.DirectFreeKick && shot != ShotKind.None)
             {
@@ -93,6 +109,15 @@ namespace FootballLegacy.Simulation
             if (shot == ShotKind.Power && restart == Restart.None)
                 shotLift = BallPhysics.InstepLift(distance, speed, rise, shotLift);
 
+            // Die Ecke wird vor der Ausführungsstreuung auf die gewählte
+            // Zielebene geschlagen. Richtung und Schärfe bleiben unverändert.
+            int cornerLift = 0;
+            if (restart == Restart.Corner)
+            {
+                int height = 1680 - ball.Z;
+                cornerLift = BallPhysics.CornerLift(dx, dy, speed, height, 13 * flight + height / flight);
+            }
+
             // Unabhängige Streuung von Richtung und Schärfe in Promille.
             int angle = spread * rng.NextInt(-1000, 1001) / 1000;
             int power = spread * rng.NextInt(-1000, 1001) / 1000;
@@ -102,7 +127,7 @@ namespace FootballLegacy.Simulation
                 // Ein kurzer Schlenzer mit der Innenseite lässt sich
                 // genauer führen als ein weiter Bogen aus der Distanz.
                 bool guided = shot == ShotKind.Placed || shot == ShotKind.Curled && distance <= 13500;
-                angle = angle * (guided ? 3 : 4) / 2;
+                angle = angle * (guided ? 3 : 4) / 2 + drift;
                 // Ein misslungener Kontakt kann den gesamten waagrechten
                 // Impuls verlieren. Die Schärfe darf ihn nicht umkehren.
                 power = Math.Max(-1000, power);
@@ -133,8 +158,9 @@ namespace FootballLegacy.Simulation
                 ball.VX = speed * aimX / 1000;
                 ball.VY = speed * aimY / 1000;
             }
-            ball.VZ = shot != ShotKind.None ? Math.Clamp(shotLift + vertical * speed / 1000, -440, 610)
+            ball.VZ = shot != ShotKind.None ? Math.Clamp(shotLift + vertical * speed / 1000 + drop, -440, 610)
                 : headedClearance ? Math.Clamp(220 + vertical / 3, 110, 350)
+                : restart == Restart.Corner ? cornerLift + vertical / 2
                 : Loft(ball.Z, action, restart, primary, flight, vertical);
             if (restart == Restart.DirectFreeKick && shot != ShotKind.None)
             {
@@ -303,7 +329,7 @@ namespace FootballLegacy.Simulation
                 return Math.Clamp(lift + (600 - z) / flight + vertical / 2, 50, 500);
             if (restart == Restart.GoalKick || action == Clear)
                 return Math.Clamp(lift + vertical / 2, 440, 760);
-            if (action == Cross || restart == Restart.Corner)
+            if (action == Cross)
                 return Math.Clamp(lift + (1680 - z) / flight + vertical / 2, 145, 590);
             if (action == Switch) return Math.Clamp(lift + vertical / 2, 175, 650);
             return 0;
