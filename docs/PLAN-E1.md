@@ -4,7 +4,7 @@
 
 **Ziel** ist eine lokal spielbare Mac-Karriere über drei fehlerfreie Saisons am Stück in acht Nationen mit zwei Ligastufen und je einem Pokal. Konto und Cloud sind optional für den Spieler. Die Freigabe verlangt zusätzlich die abgenommene Match-Engine, die Messungen auf dem Referenzgerät und eine von Hand gespielte Saison.
 
-**Zwei Entscheide betreffen die Reihenfolge und die Auslieferung.** Paket 4 benötigt bereits Ergebnisse aus Paket 5. Für Paket 10 fordert der Auftrag eine Signierung, die Kapitel 25 und 28 erst für E5 vorsehen. Siehe [Fragen F1 und F2](#offene-fragen). Bis zur Entscheidung bleiben diese Punkte offen. Ein fehlender Nachweis gilt nie als bestanden.
+**Bestätigte Entscheide.** Der Rechenkern der Schnellsimulation entsteht in Paket 3 für die Abnahme in Paket 4. Paket 5 integriert ihn für fremde Partien. E1 liefert eine interne, unsignierte .dmg. Für Builds und Messungen ist der Mac des Projektinhabers vorgesehen. [F1 und F2](#bestätigte-entscheide) sind geklärt, der Zugriff auf den Mac und die Prüfung der Gerätekonfiguration stehen aus (F12).
 
 ## Weg durch die elf Arbeitspakete
 
@@ -12,14 +12,14 @@
 | --- | ---: | --- |
 | [1 Projektgerüst](#1-projektgerüst) | 3 | Unity und eigenständige .NET-Tests laufen, der Mac-Build ist automatisiert. |
 | [2 Simulationskern](#2-simulationskern) | 15 | Reproduzierbare Welt, geprüfte Daten, sicherer lokaler Spielstand. |
-| [3 Match-Engine und Labor](#3-match-engine-und-labor) | 39 | Gleiche Partie auf verschiedenen Geräten, 30 Szenentests und Build-Vergleich. |
-| [4 Abnahme der Match-Engine](#4-abnahme-der-match-engine) | 2 | Alle Kriterien aus 11.9 und alle Match-Ziele aus 27 sind belegt. |
-| [5 Schnellsimulation](#5-schnellsimulation) | 1 | Beide Abweichungsgrenzen sind eingehalten. |
+| [3 Match-Engine und Labor](#3-match-engine-und-labor) | 39 | Voll- und Schnellsimulation im Labor, Gerätevergleich, 30 Szenentests und Build-Vergleich. |
+| [4 Abnahme der Match-Engine](#4-abnahme-der-match-engine) | 2 | Alle Ziele aus 11.9 und 27 einschliesslich des Vergleichs beider Simulationen sind belegt. |
+| [5 Schnellsimulation](#5-schnellsimulation) | 1 | Die Einbindung für fremde Partien hält beide Abweichungsgrenzen ein. |
 | [6 Saisonbetrieb](#6-saisonbetrieb) | 4 | Ein vollständiger Saisonwechsel mit Liga und Pokal pro Nation gelingt. |
 | [7 Vereinsführung](#7-vereinsführung) | 36 | Entscheidungen wirken über die Saison auf Kader, Verein und Trainer. |
 | [8 Oberfläche in Unity](#8-oberfläche-in-unity) | 22 | Eine Karriere lässt sich über die deutsche Oberfläche spielen. |
 | [9 Konto und Cloud-Spielstand](#9-konto-und-cloud-spielstand) | 6 | Offlinebetrieb, Kontofunktionen, Versionsabruf und Konfliktwahl funktionieren. |
-| [10 Mac-Auslieferung](#10-mac-auslieferung) | 5 | Die versionierte .dmg lässt sich auf Apple Silicon installieren und prüfen. |
+| [10 Mac-Auslieferung](#10-mac-auslieferung) | 5 | Die unsignierte, versionierte .dmg lässt sich auf Apple Silicon installieren und prüfen. |
 | [11 Etappenfreigabe](#11-etappenfreigabe) | 1 | Drei Saisons automatisch, eine volle von Hand, neun Leistungsbudgets. |
 | **Total** | **134** | **Je ID eine Hauptzeile. Querverweise zeigen Folgeprüfungen.** |
 
@@ -36,7 +36,7 @@ Bei gestaffelten IDs gilt nur der bezeichnete E1-Anteil. Wo «Kern», «Basis» 
 | ID | Ergebnis und Prüfung |
 | --- | --- |
 | MAC-01 | Unity 6.7 (LTS), URP, C# und UI Toolkit für macOS ab 12 Monterey. Die Architektur des App-Bundles ist Apple Silicon. |
-| MAC-07 | Ein Befehl baut die .app und daraus die versionierte .dmg. Kapitel 25 nennt für E1 einen internen Build ohne Signatur. Den fertigen Lieferumfang prüft Paket 10. Siehe F2. |
+| MAC-07 | Ein Befehl baut auf dem Mac des Projektinhabers die .app und daraus die versionierte .dmg ohne Signierung oder Notarisierung (F2). Den fertigen Lieferumfang prüft Paket 10. |
 | QS-01 | Bei jeder Simulationsänderung läuft `dotnet test` ausserhalb von Unity. Ab dem jeweiligen Paket umfasst die Suite Spielregeln, Spielpläne, Tabellen, Verträge, Transfers sowie Speichern und Laden. |
 
 **Abnahme.** Das Unity-Projekt kompiliert. Dieselbe Simulationsquelle kompiliert und läuft in einem eigenständigen .NET-Testprojekt. Die eigene `.asmdef` setzt `noEngineReferences` und die Simulation hat keinerlei Referenzen auf UnityEngine, UI oder Backend. Der Abhängigkeitstest, die echten Testausgaben sowie der Mac-Build mit nachvollziehbaren Artefakten und Laufzeiten liegen vor. Ein fehlender Mac-Build bleibt offen.
@@ -125,6 +125,8 @@ Bei gestaffelten IDs gilt nur der bezeichnete E1-Anteil. Wo «Kern», «Basis» 
 
 ### Labor
 
+**Rechenkern der Schnellsimulation (ME-02, F1).** Bereits in Paket 3 den deterministischen Rechenkern mit Tests entwickeln und im Labor zusammen mit der Vollsimulation ausführen. Für vergleichbare Eingaben Tore je Spiel und Siegquote beider Verfahren sowie ihre absoluten Abweichungen ausweisen. Die Hauptzeile für ME-02 steht bei der Einbindung in [Paket 5](#5-schnellsimulation).
+
 | ID | Ergebnis und Prüfung |
 | --- | --- |
 | ME-80 | Massensimulation ohne Darstellung mit automatischem Bericht über Soll, Ist und Abweichung für alle Zielwerte. Sichtprüfung gesondert nachweisen. |
@@ -180,15 +182,15 @@ Die folgenden Tabellen sind das **Abnahmeprotokoll für mindestens 10 000 simuli
 | Angriffsmuster | Kein Muster liefert mehr als 15 % aller Tore einer Mannschaft über eine Saison. |
 | Vollsimulation gegen Schnellsimulation | Absolute Abweichung höchstens 0,05 Tore je Spiel und höchstens 1 Prozentpunkt bei der Siegquote. |
 
-**Abnahme.** Alle Zeilen müssen bestehen. Die Vergleichsprüfung zählt in beiden Tabellen und lässt sich mit demselben Nachweis belegen. Der Schnellvergleich vor Paket 5, die Messung pro Saison vor Paket 6 und die Methodik sind in F1, F3 und F7 offen. Die 30-Saisons-Korridore aus Kapitel 27 sind laut Kapitel 28 das Freigabekriterium von E3.
+**Abnahme.** Alle Zeilen müssen bestehen. Den Vergleich mit dem Rechenkern aus Paket 3 bereits hier über mindestens 10 000 Partien durchführen. Derselbe Bericht kann den Vergleich in beiden Tabellen belegen. Die Messung pro Saison und die Methodik sind in F3 und F7 offen. Die 30-Saisons-Korridore aus Kapitel 27 sind laut Kapitel 28 das Freigabekriterium von E3.
 
 ## 5 Schnellsimulation
 
 | ID | Ergebnis und Prüfung |
 | --- | --- |
-| ME-02 | Vollsimulation, 2D, Text, Highlights und Wiederholungen lesen dasselbe Matchmodell aus Paket 3. Für fremde Partien läuft die schnelle statistische Berechnung auf Hintergrund-Threads. Aufstellung, Tore, Karten und Noten sind gemäss Glossar enthalten. Laufend gegen die Vollsimulation abgleichen. |
+| ME-02 | Vollsimulation, 2D, Text, Highlights und Wiederholungen lesen dasselbe Matchmodell aus Paket 3. Den in Paket 4 geprüften Rechenkern auf Hintergrund-Threads für fremde Partien einbinden. Aufstellung, Tore, Karten und Noten sind gemäss Glossar enthalten. Laufend gegen die Vollsimulation abgleichen. |
 
-**Abnahme.** Bei vergleichbaren Eingaben über mindestens 10 000 Partien liegen die absoluten Differenzen bei höchstens 0,05 Toren pro Spiel und 1 Prozentpunkt Siegquote. Determinismus und Laufzeit messen. Die gemeinsame Datengrundlage der Ansichten in Paket 8 nachweisen. Der Zeitrahmen für alle Ligen wird mit dem Spielplan in Paket 6 und auf dem Zielgerät in Paket 11 geprüft. Paket 5 bleibt bis zur Klärung von F1 und zur bestandenen Abnahme gesperrt.
+**Abnahme.** Nach der Einbindung den Vergleich über mindestens 10 000 Partien wiederholen. Die absoluten Differenzen betragen höchstens 0,05 Tore pro Spiel und 1 Prozentpunkt Siegquote. Determinismus und Laufzeit messen. Die gemeinsame Datengrundlage der Ansichten in Paket 8 nachweisen. Der Zeitrahmen für alle Ligen wird mit dem Spielplan in Paket 6 und auf dem Zielgerät in Paket 11 geprüft. Paket 5 beginnt erst nach bestandener Abnahme in Paket 4 und dem «weiter» des Projektinhabers.
 
 ## 6 Saisonbetrieb
 
@@ -332,7 +334,7 @@ Dieses Paket liefert die Regeln, Befehle und Abfragen. Paket 8 prüft die sichtb
 
 **Abnahme nach Kapiteln 24, 25 und 28.** Mit MAC-01 und MAC-07 per Einzelbefehl die .app und die versionierte .dmg erzeugen. Auf Apple Silicon ab macOS 12 das Öffnen, Kopieren in den Programme-Ordner, Starten nach lokaler Freigabe, Menüverhalten, Ruhezustand und den Erhalt der Daten bei Deinstallation prüfen. Mindestziele sind M1, 8 GB RAM, 6 GB Speicherplatz und 1280 × 800. Für Zugriffe mit Änderungen ausserhalb des Projektordners sowie Löschvorgänge zuvor die Erlaubnis einholen.
 
-**Entscheid F2.** MAC-02 gehört zu E5. MAC-07 und Kapitel 28 sehen intern eine unsignierte E1-.dmg vor. Signierung und Notarisierung sind wegen der abweichenden Anweisung in Paket 10 ungeklärt. Kein Apple-Kontozugriff, keine Signierung, Notarisierung, externe Weitergabe oder Veröffentlichung ohne gesonderte Zustimmung.
+**Entscheid F2.** Die E1-.dmg bleibt intern und unsigniert. Signierung und Notarisierung gehören gemäss MAC-02 zu E5. Die E1-Abnahme erfolgt auf dem eigenen Mac nach lokaler Freigabe. Eine externe Weitergabe oder Veröffentlichung ist nicht freigegeben.
 
 ## 11 Etappenfreigabe
 
@@ -360,15 +362,15 @@ Dieses Paket liefert die Regeln, Befehle und Abfragen. Paket 8 prüft die sichtb
 4. Alle neun Budgets auf dem Referenzgerät nachweisen. Messungen auf anderen Geräten als solche kennzeichnen.
 5. Freigabe nur mit spielbarer .dmg, bestandener Engine-Abnahme, fehlerfreiem Saisonlauf, manueller Prüfung und eingehaltenen Budgets. Fehlende Nachweise in [STATUS.md](STATUS.md) offenlassen. Mit E1 endet dieser Auftrag.
 
+## Bestätigte Entscheide
+
+**F1 · Reihenfolge der Abnahme.** Nach den technischen Vorarbeiten in Paket 1 und 2 entsteht der Rechenkern der Schnellsimulation in Paket 3. Die vollständige Abnahme in Paket 4 umfasst den Vergleich mit der Vollsimulation. ME-07 bleibt verbindlich. Paket 5 übernimmt die Einbindung und laufende Angleichung.
+
+**F2 · Signierung.** Für die Pakete 1 und 10 gilt die interne, unsignierte .dmg nach MAC-07 und Kapitel 28. Die Signierung und Notarisierung nach MAC-02 bleiben E5 vorbehalten.
+
 ## Offene Fragen
 
-Die Nummern F1–F12 bezeichnen Planungsfragen, keine zusätzlichen PRD-IDs. F1 und F2 betreffen die Paketplanung. Für den Bau und die Prüfung der .dmg ist bereits in Paket 1 die Testumgebung aus F12 wichtig. Ein OK zum Beginn ersetzt keine Freigabe für Konten, Kosten, Signaturen oder Änderungen ausserhalb des Projekts.
-
-### Ablauf und Auslieferung vor Paket 1
-
-**F1 · Reihenfolge der Abnahme.** Kapitel 28 und ME-07 verlangen die Engine zuerst. Dürfen die Pakete 1 und 2 wie im Auftrag als technische Vorarbeiten vorausgehen? Paket 5 ist bis zur bestandenen Abnahme gesperrt. Kapitel 11.9 und 27 verlangen dafür bereits die Schnellsimulation aus Paket 5. Darf der vergleichsfähige Rechenkern als Teil von ME-02 in Paket 3 entstehen, sodass Paket 4 vollständig prüfen kann und Paket 5 die Einbindung und fortlaufende Angleichung übernimmt? Ohne Entscheid bleibt die Sperre bestehen.
-
-**F2 · Signierung.** Soll für die Pakete 1 und 10 die interne, unsignierte .dmg nach MAC-07 und Kapitel 28 gelten? Der Auftrag nennt Signierung und Notarisierung für Paket 10, MAC-02 verschiebt beides nach E5. Auch bei abweichendem Umfang wäre die tatsächliche Signierung separat freizugeben.
+Die Nummern F1–F12 bezeichnen Planungsfragen, keine zusätzlichen PRD-IDs. Für den Bau und die Prüfung der .dmg ist bereits in Paket 1 die Testumgebung aus F12 wichtig. Ein OK zum Beginn ersetzt keine Freigabe für Konten, Kosten, Signaturen oder Änderungen ausserhalb des Projekts.
 
 ### Welt und Engine vor den Paketen 2 bis 4
 
@@ -394,6 +396,6 @@ Die Nummern F1–F12 bezeichnen Planungsfragen, keine zusätzlichen PRD-IDs. F1 
 
 **F11 · Dienste und Grenzwerte.** Welcher Transaktions-E-Mail-Dienst soll Bestätigung und Passwortreset übernehmen (Kapitel 29)? Welche EU-Standorte, Tokenlaufzeiten, Anfragelimits und Uploadgrenzen gelten? Das Leistungsbudget von 60 MB beschreibt die komprimierte Datei und legt die Servergrenze nicht ausdrücklich fest.
 
-**F12 · Testumgebung.** Welcher Mac mit Unity 6.7 und .NET steht für den Build ab Paket 1 zur Verfügung, welche zweite Umgebung für den Gerätevergleich nach QS-02 und welches MacBook Air M1 mit 8 GB für QS-05? Wer übernimmt die volle manuelle Saison nach Kapitel 28? Der Plan liest «einmal von Hand» als eine volle Saison zusätzlich zu drei automatischen Saisons.
+**F12 · Testumgebung.** Der Projektinhaber stellt seinen eigenen Mac für Builds und Messungen bereit. Wie kann das Projekt dort lokal ausgeführt werden? Modell, Arbeitsspeicher, macOS, Unity 6.7 und .NET sind noch zu prüfen. Falls das Gerät vom MacBook Air M1 mit 8 GB abweicht, bleibt der Referenznachweis nach QS-05 offen. Welche zweite Umgebung dient dem Gerätevergleich nach QS-02 und wer übernimmt die volle manuelle Saison nach Kapitel 28?
 
 Verkaufspreis und Nutzungsrechte am Audiopaket bleiben gemäss Kapitel 29 offen. Sie betreffen keine E1-Abnahme.

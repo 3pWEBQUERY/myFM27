@@ -15,15 +15,17 @@ Fussball-Manager für macOS. Verbindliche Spezifikation ist [docs/PRD.md](docs/P
 
 1. **Projektgerüst** mit Unity, Assemblies, Testprojekten, Git und Build-Skript für .app und .dmg.
 2. **Simulationskern** mit Zufallsgenerator, Datenmodell, Welt- und Namensgenerator, Ausschlussliste sowie Speichern und Laden.
-3. **Match-Engine und Labor** mit allen E1-Regeln aus Kapitel 11, Massensimulation, 30 Szenentests, 2D-Debugger und Build-Vergleich.
-4. **Abnahme der Match-Engine** nach Kapitel 11.9 und 27 über mindestens 10 000 Partien. ME-07 sperrt den weiteren Ausbau bis zum vollständigen Bestehen. Den Konflikt zum Schnellvergleich vorab klären.
-5. **Schnellsimulation** für fremde Partien, laufend statistisch an die Vollsimulation angeglichen.
+3. **Match-Engine und Labor** mit allen E1-Regeln aus Kapitel 11, Massensimulation, 30 Szenentests, 2D-Debugger und Build-Vergleich. Den Rechenkern der Schnellsimulation gemäss ME-02 bereits hier entwickeln und testen.
+4. **Abnahme der Match-Engine** nach Kapitel 11.9 und 27 über mindestens 10 000 Partien einschliesslich Vergleich von Voll- und Schnellsimulation. ME-07 sperrt den weiteren Ausbau bis zum vollständigen Bestehen.
+5. **Schnellsimulation** mit dem abgenommenen Rechenkern für fremde Partien einbinden und laufend statistisch an die Vollsimulation angleichen.
 6. **Saisonbetrieb** mit Spielplan, Liga, Pokal, Tabelle, Kalender, Tagesfortschritt, Auf- und Abstieg sowie Saisonwechsel.
 7. **Vereinsführung** mit Kader, 16 Rollen, Taktik, Training, Medizin, Transfers, Verträgen, Finanzen, Nachwuchs, Stab, Scouting, Vorstand und Trainerstufe.
 8. **Oberfläche in Unity** mit Karrierestart, Trainer-Editor, Vereinsansichten, Spieltag, 2D, Text, Eingriffen sowie Dark und Light Mode.
 9. **Konto und Cloud-Spielstand** mit Backend-Tests, Anbindung in Unity und Konflikterkennung.
-10. **Mac-Auslieferung** mit Symbol, Menüleiste und .dmg. E1 ist laut MAC-07 und Kapitel 28 intern unsigniert. Der abweichende Auftrag zur Signierung und Notarisierung bleibt bis zur Klärung offen.
+10. **Mac-Auslieferung** mit Symbol, Menüleiste und interner, unsignierter .dmg gemäss MAC-07 und Kapitel 28. Signierung und Notarisierung gehören zu E5.
 11. **Etappenfreigabe** mit drei automatischen Saisons am Stück, einer vollen Saison von Hand, Engine-Nachweis und allen E1-Leistungsbudgets auf dem MacBook Air M1 mit 8 GB bei mittlerer Datenbank.
+
+Für Builds und Messungen ist der Mac des Projektinhabers vorgesehen. Gerätekonfiguration prüfen und dokumentieren. Bei abweichender Hardware bleibt der Referenznachweis nach QS-05 offen.
 
 Ein Zeitplan ersetzt keine bestandene Abnahme. Kein automatischer Wechsel zum nächsten Paket oder in eine spätere Etappe.
 
