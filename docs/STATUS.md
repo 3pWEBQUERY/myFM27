@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die Korrektur 4J liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die [Korrektur 4J](Abnahme-E1/Runde-8/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -537,6 +537,12 @@ Total tests: 965
  Total time: 1.1153 Minutes
 ```
 
+### Entwicklungsmessung 4J
+
+**[4J mit `82704d5`](Abnahme-E1/Runde-8/README.md) bleibt gesperrt.** 57/73 erfüllt, 15 verfehlt, menschliche Sichtprüfung offen. Aus dem entpackten Projekt bestanden 965/965 Tests in 50,4231 s. Bei 396 Ligapaarungen stimmen die Verläufe in beiden Modi und der Nachrechnung überein. 922 Tore, 48,25 % der Schüsse aus dem Strafraum und 30,24 % aufs Tor. Die Auswertung umfasst zusätzlich 500 Stärkespiele, 2 700 Taktikspiele und 100 Pressingpaare. 200 Zeitpunkte aus 157 Partien wurden technisch geprüft.
+
+Zehn von 36 Team-Saisons überschreiten 15 %, maximal 3/11 oder 27,27 %. Bei acht von zwölf Überschreitungen sind direkte Freistösse oder Ecken beteiligt. Die [39 Tore aus 36 Partien](Abnahme-E1/Runde-8/Tore-4J.md) können in ME-82 verfolgt werden. Zwei Tore ohne zugeordneten Schuss und ein Kopfball unmittelbar vor dem Seitenwechsel führten zu Korrekturen der separaten Auswertung. Der Freigabelauf über mindestens 10 000 Partien bleibt ausstehend. Weitere Serien ändern die bereits feststehenden Überschreitungen nicht.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -544,7 +550,7 @@ Total tests: 965
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4J läuft | Ballverluste nach Annahme, Tormuster, Tor- und Eckenzahl, Ergebnisquoten, Strafraumabschlüsse, Strafstösse, vollständiger Lauf, menschliche Sichtprüfung und Nachweise auf dem Mac |
+| 4 Engine-Abnahme | Gesperrt, 57/73 Kriterien in 4J | Muster nach Freistössen und Ecken, Chancenqualität, Tore, Disziplin, Stärkeverteilung, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
