@@ -180,6 +180,7 @@ public static class Criteria
         yield return Effects("attributes", "Attributwirkungen bei +5 ohne sachfremde Änderung", evidence?.Attributes,
             Enum.GetNames<PlayerAttribute>(), true);
         yield return Effects("instructions", "Anweisungen mit messbarer Wirkung", evidence?.Instructions, instructions, false);
+        foreach (var row in PressingProbe.Checks(evidence?.Pressing)) yield return row;
 
         int[] levels = { 25, 50, 75 };
         var names = from formation in Enumerable.Range(0, 3)

@@ -88,7 +88,8 @@ public static class RunFiles
         {
             Attributes = evaluation.Evidence?.Attributes,
             Instructions = evaluation.Evidence?.Instructions,
-            Tactics = evaluation.Evidence?.Tactics
+            Tactics = evaluation.Evidence?.Tactics,
+            Pressing = evaluation.Evidence?.Pressing
         };
         return Update(directory, evaluation, merged, true);
     }

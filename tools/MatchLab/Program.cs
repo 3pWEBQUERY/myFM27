@@ -12,6 +12,7 @@ public static class Program
         report <Laufordner>
         probes [Durchgänge]
         effects <Laufordner> [Durchgänge]
+        pressing <Laufordner> [Paare] [Threads]
         experiments <Laufordner> [Durchgänge] [Threads]
         review <Laufordner>
         compare <Basisordner> <Kandidatordner> <Ausgabeordner>
@@ -36,8 +37,9 @@ public static class Program
             {
                 ["run", var directory, ..] => Measure(directory, args),
                 ["report", var directory] => Reports.Write(directory, RunFiles.Load(directory)),
-                ["review", var directory] => Reports.Write(directory, RunFiles.AddReview(directory, RunFiles.Load(directory))),
+                ["review", var directory] => Reports.Write(directory, RunFiles.AddReview(directory, LoadForEvidence(directory))),
                 ["effects", var directory, ..] when args.Length <= 3 => Additional(directory, args, true),
+                ["pressing", var directory, ..] when args.Length <= 4 => PressingOnly(directory, args),
                 ["experiments", var directory, ..] when args.Length <= 4 => Additional(directory, args, false),
                 ["compare", var baseline, var candidate, var directory] =>
                     Reports.Compare(directory, RunFiles.Load(baseline), RunFiles.Load(candidate)),
@@ -83,13 +85,30 @@ public static class Program
         return Reports.Write(directory, RunFiles.Create(directory, run));
     }
 
+    private static Evaluation LoadForEvidence(string directory)
+    {
+        var current = RunFiles.Load(directory);
+        if (current.Run.BuildSha256 != LabRunner.BuildDigest() || current.Run.DataSha256 != LabRunner.DataDigest())
+            throw new InvalidDataException("Zusatznachweise erfordern denselben Build und dieselben Daten wie der Messlauf.");
+        return current;
+    }
+
+    private static bool PressingOnly(string directory, string[] args)
+    {
+        int trials = ExperimentTrials(args, 2);
+        int threads = Positive(args, 3, Environment.ProcessorCount);
+        var current = LoadForEvidence(directory);
+        var factory = MatchFactory.LoadDirectory(LabRunner.DirectoryName);
+        var previous = current.Evidence ?? new Evidence(current.Report.RunSha256);
+        var combined = previous with { Pressing = PressingProbe.Measure(factory, current.Run.Seed, trials, threads) };
+        return Reports.Write(directory, RunFiles.Update(directory, current, combined));
+    }
+
     private static bool Additional(string directory, string[] args, bool effectsOnly)
     {
         int trials = ExperimentTrials(args, 2);
         int threads = Positive(args, 3, Environment.ProcessorCount);
-        var current = RunFiles.Load(directory);
-        if (current.Run.BuildSha256 != LabRunner.BuildDigest() || current.Run.DataSha256 != LabRunner.DataDigest())
-            throw new InvalidDataException("Zusatzmessungen müssen mit demselben Build und denselben Daten erfolgen.");
+        var current = LoadForEvidence(directory);
         var factory = MatchFactory.LoadDirectory(LabRunner.DirectoryName);
         var previous = current.Evidence ?? new Evidence(current.Report.RunSha256);
         var combined = effectsOnly

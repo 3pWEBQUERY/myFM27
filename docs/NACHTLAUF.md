@@ -18,7 +18,7 @@ Jeder Messlauf beginnt mit `scripts/test.sh`. Nach erfolgreichem Release-Build u
 
 - 10 032 Partien der ersten Schweizer Liga in jedem Modus, entsprechend 76 vollständigen Serien. Zusätzliche Spiele für die Stärkekurve zählen separat.
 - 30 Szenen zu je 100 Durchgängen und je 100 Messpaare für 51 Attribute und neun Anweisungen.
-- 27 Taktiken zu je 100 Partien gegen gleich starke Gegner.
+- 27 Taktiken zu je 100 Partien gegen gleich starke Gegner. Weitere 100 Spielpaare für den Pressingvergleich.
 
 ## Bericht lesen
 

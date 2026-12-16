@@ -6,7 +6,7 @@ namespace FootballLegacy.Simulation
     internal static class Duels
     {
         internal static DuelResult Challenge(MatchPlayer tackler, MatchPlayer carrier,
-            int aggression, SimulationRandom rng)
+            int aggression, SimulationRandom rng, bool booked = false)
         {
             int dx = carrier.X - tackler.X, dy = carrier.Y - tackler.Y;
             int distance = MatchMath.Length(dx, dy);
@@ -23,24 +23,32 @@ namespace FootballLegacy.Simulation
             int timing = 7 * tackler.Skill(Anticipation) - Math.Abs(distance - 760) / 8
                 - Math.Abs(closing - 90) / 4 - tackler.Fatigue;
             int force = aggression + 3 * tackler.Skill(Aggression);
+            // Im eigenen Strafraum und nach einer Verwarnung setzen Spieler
+            // seltener zu langen Grätschen an. Am stärksten bremsen sie im Strafraum.
+            int ownDepth = tackler.Direction > 0 ? tackler.X : MatchMath.LengthMm - tackler.X;
+            bool inArea = ownDepth <= 16500 && Math.Abs(tackler.Y - 34000) <= 20160;
+            if (inArea) force = force * 3 / 4;
+            else if (booked) force = force * 9 / 10;
             bool slide = distance > 1250 || (force > 105 && closing > 210);
             if (slide && force < 75) return DuelResult.Miss;
 
             // Grätschen aus vollem Lauf und Eingriffe von hinten riskieren
             // einen Treffer am Körper. Halten stoppt vor allem einen Durchbruch.
-            int risk = Math.Clamp(10 + force / 2 + behind / 11 - 2 * tackle - timing / 5
-                + (slide ? 85 : 0), 8, 450);
+            int risk = Math.Clamp(18 + force / 2 + behind / 11 - 2 * tackle - timing / 5
+                + Math.Max(0, closing - 170) / 10 + (slide ? 85 : 0), 8, 450);
+            if (inArea) risk = risk * 2 / 5;
+            else if (booked) risk = risk / 2;
             int roll = rng.NextInt(0, 1000);
             if (roll < risk)
             {
-                if ((slide || force > 95) && roll < risk / (slide ? 4 : 12)) return DuelResult.Reckless;
-                if (behind > 450 && force > 80 && (closing > 20 || aggression > 70) && roll < risk / 3) return DuelResult.TacticalFoul;
+                if ((slide || force > 92 || closing > 250) && roll < risk / (slide ? 4 : 8)) return DuelResult.Reckless;
+                if (behind > 450 && force > 80 && (closing > 20 || aggression > 70) && roll < risk / 2) return DuelResult.TacticalFoul;
                 return DuelResult.Foul;
             }
             int shoulder = 4 * (tackler.Skill(Strength) - carrier.Skill(Strength)) +
                 3 * (tackler.Skill(Balance) - carrier.Skill(Balance));
             int win = Math.Clamp(360 + timing + 15 * (tackle - control) + shoulder +
-                approach / 15 - behind / 5 + carrier.Fatigue - (slide ? 35 : 0), 30, 740);
+                approach / 15 - behind / 5 + carrier.Fatigue - (slide ? 35 : 0) - (inArea || booked ? 30 : 0), 30, 740);
             if (roll < risk + win) return DuelResult.Won;
             if (roll < risk + win + (slide ? 180 : 110)) return DuelResult.Deflected;
             return DuelResult.Miss;

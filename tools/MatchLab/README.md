@@ -27,9 +27,9 @@ dotnet run --no-build -c Release --project tools/MatchLab -- experiments Build/L
 ```
 
 1. `run.json` enthält Paarungen, Startwerte, Verläufe als SHA-256-Werte, Zähler beider Teams, Szenenverteilungen, zusätzliche Stärkespiele und Zeiten. Die SHA-256-Werte der Simulationsassembly und der Eingabedateien kennzeichnen den Build und die Daten. Die Referenzprüfsumme und die Übersetzungen des Debuggers sind keine Eingaben der Simulation.
-2. `experiments` prüft den aktuellen Build und die Daten gegen den Lauf. Es erfasst die Wirkungen von 51 Attributen und neun Anweisungen sowie die Siege für 27 Taktiken. Die Ergebnisse in `evidence.json` sind über `runSha256` an die unveränderte Datei `run.json` gebunden.
+2. `experiments` prüft den aktuellen Build und die Daten gegen den Lauf. Es erfasst die Wirkungen von 51 Attributen und neun Anweisungen sowie die Siege für 27 Taktiken. Daneben misst es den Einfluss des Pressings auf Ballgewinnhöhe, gegnerisches Abseits und den Raum hinter der Abwehr in 100 weiteren Paaren. Bei älteren Läufen ergänzt `pressing <Laufordner> 100 4` ausschliesslich diese Prüfung. Es gelten die [vorab festgelegten Messverfahren](../../docs/MESSPROTOKOLL-E1.md). Die Ergebnisse in `evidence.json` sind über `runSha256` an die unveränderte Datei `run.json` gebunden.
 3. `review.md` nennt 200 zufällig gezogene Spielstellen mit Startwert, Heim- und Gastverein sowie Tick. Die Stellen einzeln im Debugger prüfen. Jeweils im zugehörigen Eintrag in `review.json` nur `plausible` setzen. Für plausibles Verhalten `true`, für unplausibles `false` und bei fehlender Beobachtung weiterhin `null` verwenden. Der Import verlangt die vollständige Stichprobe. Pro Build sind höchstens vier unplausible Stellen erlaubt.
-4. `review` übernimmt die Beobachtungen in `evidence.json`. `report` erstellt aus den Rohdaten und den verfügbaren Nachweisen jederzeit erneut `report.md` und `report.json`.
+4. `review` prüft die lokale Simulationsassembly und die Eingabedaten gegen den Lauf und übernimmt die Beobachtungen in `evidence.json`. `report` erstellt aus den Rohdaten und den verfügbaren Nachweisen jederzeit erneut `report.md` und `report.json`.
 
 ```sh
 dotnet run --no-build -c Release --project tools/MatchLab -- review Build/Labor/A
@@ -42,7 +42,7 @@ Für Build B alle Schritte unter `Build/Labor/B` mit der zweiten Simulationsasse
 dotnet run --no-build -c Release --project tools/MatchLab -- compare Build/Labor/A Build/Labor/B Build/Labor/Vergleich
 ```
 
-`comparison.md` und `comparison.json` enthalten Differenzen des Kandidaten zur Basis. Eingabedaten, Paarungen, Startwerte und Szenenvorgaben müssen übereinstimmen. Für ME-83 müssen beide Builds die Kriterien separat erfüllen. Für QS-02 denselben Build auf zwei Geräten mit identischen Eingaben ausführen und mit `compare` die Zahl abweichender Verläufe prüfen. Für diesen Gerätevergleich sind null Abweichungen erforderlich. Zwei Läufe derselben Assembly bleiben für ME-83 gesperrt. Die Dokumentation der Geräte und die Entscheidung über ME-07 erfolgen separat.
+`comparison.md` und `comparison.json` enthalten Differenzen des Kandidaten zur Basis. Eingabedaten, Paarungen, Startwerte und Szenenvorgaben müssen übereinstimmen. Gemeinsame Attribut-, Anweisungs-, Taktik- und Pressingreihen müssen dieselben Versuchszahlen aufweisen. Für ME-83 müssen beide Builds die Kriterien separat erfüllen. Für QS-02 denselben Build auf zwei Geräten mit identischen Eingaben ausführen und mit `compare` die Zahl abweichender Verläufe prüfen. Für diesen Gerätevergleich sind null Abweichungen erforderlich. Zwei Läufe derselben Assembly bleiben für ME-83 gesperrt. Die Dokumentation der Geräte und die Entscheidung über ME-07 erfolgen separat.
 
 ## Messverfahren
 

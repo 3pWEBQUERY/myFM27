@@ -31,12 +31,22 @@ namespace FootballLegacy.Simulation
                      ball.Action is MatchAction.Lead or MatchAction.Foot or MatchAction.Through)
             {
                 int rush = keeper.Skill(RushingOut);
-                int lead = Math.Clamp(forward / 1050, 1, 15);
+                int speed = 290 + 6 * rush;
+                int closing = speed + Math.Max(0, -ball.VX * keeper.Direction);
+                int lead = Math.Clamp(forward / closing, 1, 24);
                 // Schnittpunkt mit Pass oder Rückpass. Im Fünfmeterraum
                 // sichern die Füsse die Linie auch bei verbotener Handaufnahme.
-                depth = Math.Clamp(forward + lead * ball.VX * keeper.Direction, 300, 6000 + 220 * rush);
-                y = Math.Clamp(ball.Y + ball.VY * lead, 24000, 44000);
-                keeper.Speed = 290 + 6 * rush;
+                int step = forward + lead * ball.VX * keeper.Direction;
+                int intercept = ball.Y + ball.VY * lead;
+                // Ein unerreichbares Querzuspiel nicht bis neben den Pfosten
+                // verfolgen. Die Winkelposition bleibt der Ausgangspunkt.
+                if (step >= 0 && step <= 6000 + 220 * rush &&
+                    MatchMath.Distance(goal + keeper.Direction * step, intercept, keeper) <= 1200 + lead * speed)
+                {
+                    depth = Math.Max(300, step);
+                    y = intercept;
+                    keeper.Speed = speed;
+                }
             }
             else if (ball.Action == MatchAction.Cross && forward < 16500 && Math.Abs(lateral) < 20500)
             {
@@ -69,7 +79,7 @@ namespace FootballLegacy.Simulation
             {
                 int rush = keeper.Skill(RushingOut);
                 depth = Math.Max(250, forward * (45 + 2 * rush) / 100);
-                y = Centre + lateral * (45 + 2 * rush) / 100;
+                y = Centre + Math.Clamp(lateral * (45 + 2 * rush) / 100, -3550, 3550);
                 if (forward > 10500 || Math.Abs(lateral) > 6500)
                 {
                     depth = Math.Min(depth, 3200 + 60 * rush);
@@ -110,6 +120,10 @@ namespace FootballLegacy.Simulation
                 // abgebremst werden, bevor der Absprung möglich ist.
                 if (keeper.VY * dy < 0) reaction += Math.Abs(keeper.VY) / 35;
             }
+            // Beim Rückwärtslaufen muss ein Fuss zuerst bremsen, damit
+            // sich der Keeper seitlich vom Boden abstossen kann.
+            if (ball.Action == MatchAction.Shoot && !penalty)
+                reaction += Math.Max(0, -keeper.Direction * keeper.VX) / (14 + keeper.Skill(Agility) / 2);
             int dive = Math.Max(0, ball.Age + preparation - reaction) * (158 + 4 * reflex);
             int stature = keeper.Profile.HeightCm;
             int reach = 210 + stature + Math.Min(dive, 600 + keeper.Profile.JumpReachCm * 5);
@@ -148,8 +162,15 @@ namespace FootballLegacy.Simulation
                 ball.VZ = 140 + 10 * punch;
                 return SaveResult.Punched;
             }
-            BallPhysics.Deflect(ball, 1000 * keeper.Direction, 570 * side, 50);
-            ball.VY += side * (90 + 4 * keeper.Skill(Handling));
+            // Je weiter der Keeper sich strecken muss, desto schräger
+            // trifft der Ball die Handfläche. An den Fingerspitzen kann
+            // der Ball seine Tiefe behalten und ins Toraus abprallen.
+            int tilt = ball.Action == MatchAction.Shoot ? 450 + 850 * Math.Abs(dy) / reach : 570;
+            // Auf der Linie fehlt der Raum, einen Schuss am Pfosten
+            // vorbeizulenken. Die Handflächen zeigen dort nach vorn.
+            if (ball.Action == MatchAction.Shoot) tilt = Math.Min(tilt, 230 + line * 4 / 5);
+            BallPhysics.Deflect(ball, 1000 * keeper.Direction, tilt * side, 50);
+            if (ball.Action != MatchAction.Shoot) ball.VY += side * (90 + 4 * keeper.Skill(Handling));
             ball.VZ = Math.Max(45, Math.Abs(ball.VZ) / 2);
             return SaveResult.Parried;
         }

@@ -244,6 +244,27 @@ Build succeeded.
 Diagnose · Prüfsummen gültig, Wirkungstests vorhanden, 200 Sichtproben offen, Exit 2
 ```
 
+### Neuer Prüfkandidat · noch ohne Freigabe
+
+**ME-10 bis ME-16, ME-21, ME-22, ME-24 bis ME-26, ME-31 bis ME-33, ME-40 bis ME-42 und ME-52.** Die Spieler beachten beim Anspiel Sichtkontakt, den Bremsweg des Empfängers, den Zeitpunkt des Abspiels und die Stellung von Gegnern im Passweg. Die Ballannahme berücksichtigt den Anlauf, den Druck und die Zeit für das Ausstrecken des Beins. Schusswinkel, Körperdrehung und Reichweite wirken auf die Ausführung. Der Torhüter lenkt Abpraller von der Linie weg. Die Zweikampfentscheidung berücksichtigt unter anderem das Kontakttempo, den eigenen Strafraum und frühere Verwarnungen. Torergebnisse bleiben von der Ballbewegung abhängig. Der Stand liegt ausschliesslich auf dem Prüfzweig.
+
+**ME-80 und ME-83.** Das Labor lehnt abweichende Stichprobengrössen im Vergleich ab und prüft vor dem Import der Sichtprüfung den Build und die Daten. Die [zusätzliche Pressingprüfung](MESSPROTOKOLL-E1.md#ergänzende-pressingprüfung-in-paket-4) misst die Höhe der Ballgewinne, das gegnerische Abseits und den Raum hinter der Abwehr. Alle bisherigen Kriterien bleiben erhalten.
+
+**QS-01 und QS-02.** Die Vorprüfung mit festem Zeitabstand für den Schulterblick scheiterte bei `PlusFiveChangesTheRelatedDecisionMetric(Vision)`. Der Zeitpunkt hängt wieder von der Übersicht ab. Für den neuen Verlauf wurden zwei frische Partien im Einzel- und Schnelllauf mit Startwert 42 verglichen. Sie lieferten 111 390 identische Schritte gemäss Verlaufshash und 31 644 einzeln verglichene, identische Ereignisse. Erst danach wurde die Referenz für Unity aktualisiert. Der Nachweis auf dem Mac aus Paket 3 gilt nur für die bisherige Engine. Die Unity-CLI prüfte 233 Projektdateien mit null Fehlern und null Warnungen. Der Unity-Editor und sein Testlauf bleiben für die neue Engine auf dem Mac offen.
+
+Linux x86_64, .NET SDK 8.0.428, Release, Ausgabe des Prüfskripts vor der Massensimulation
+
+```text
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+Partie 42 · 111390 Schritte · 31644 Ereignisse · 2:0 · 1C749FEC3FC2ECEF844B776D946707554EAC569DFAD0AD6DED4F25419884F745
+Test Run Successful.
+Total tests: 537
+     Passed: 537
+ Total time: 37.7094 Seconds
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |

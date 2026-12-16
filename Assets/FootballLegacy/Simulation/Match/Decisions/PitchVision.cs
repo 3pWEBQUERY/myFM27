@@ -51,7 +51,7 @@ namespace FootballLegacy.Simulation
         private int direction;
 
         // Der Skalarprodukttest vermeidet Winkel, Wurzel und Gleitkomma.
-        private static bool Visible(MatchPlayer p, int x, int y)
+        internal static bool Visible(MatchPlayer p, int x, int y)
         {
             int dx = x - p.X, dy = y - p.Y;
             long dot = (long)dx * p.LookX + (long)dy * p.LookY;
@@ -77,6 +77,11 @@ namespace FootballLegacy.Simulation
             bool glance = started && (tick >= NextScan || missedBall);
             if (!started || glance)
                 NextScan = tick + 70 - vision * 2 - anticipation;
+            // Mit dem Ball weiss der Spieler, wo sich das Spielgerät
+            // befindet. Er kann sich früher nach einer freien Anspielstation
+            // umsehen, auch wenn der letzte Rundblick vor der Annahme lag.
+            if (owner == p.Index && (!started || Owner != p.Index || glance))
+                NextScan = Math.Min(NextScan, tick + 26 - (vision + 2) / 4);
             p.ViewCos = -260 - 9 * vision;
             p.LookX = glance ? -p.FacingX : p.FacingX;
             p.LookY = glance ? -p.FacingY : p.FacingY;

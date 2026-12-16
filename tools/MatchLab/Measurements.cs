@@ -60,7 +60,7 @@ public sealed record Observation(
 public sealed record Evidence(
     [property: JsonRequired] string RunSha256,
     Effect[]? Attributes = null, Effect[]? Instructions = null,
-    Strategy[]? Tactics = null, Observation[]? Observations = null)
+    Strategy[]? Tactics = null, Observation[]? Observations = null, Pressing? Pressing = null)
 {
     public Evidence WithEffects((Effect[] Attributes, Effect[] Instructions) effects) =>
         this with { Attributes = effects.Attributes, Instructions = effects.Instructions };

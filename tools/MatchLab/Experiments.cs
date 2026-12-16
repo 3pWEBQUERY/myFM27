@@ -71,6 +71,7 @@ public static class Experiments
                 Console.WriteLine($"Taktik {name} · {wins}/{trials} Siege");
             }
         }
-        return new Evidence(runSha256,effects.Attributes,effects.Instructions,strategies.ToArray());
+        return new Evidence(runSha256,effects.Attributes,effects.Instructions,strategies.ToArray(),
+            Pressing: PressingProbe.Measure(factory, seed, trials, threads));
     }
 }

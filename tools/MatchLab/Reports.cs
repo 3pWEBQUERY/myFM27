@@ -24,6 +24,22 @@ public sealed record Comparison(
             !a.StrengthProbes.Select(p => p.Input).SequenceEqual(b.StrengthProbes.Select(p => p.Input)) ||
             !a.Scenes.Select(SceneParameters).SequenceEqual(b.Scenes.Select(SceneParameters)))
             throw new InvalidDataException("Vergleich erfordert identische Daten, Startwerte, Paarungen und Szenenreihen.");
+        // Fehlende Reihen bleiben im Einzelbericht offen. Bei vorhandenen
+        // Reihen gehört auch die Länge der Startwertfolge zu den Eingaben.
+        static void CheckTrials<T>(T[]? left, T[]? right, Func<T, string> name, Func<T, int> trials)
+        {
+            if (left == null || right == null) return;
+            foreach (var pair in left.Join(right, name, name, (x, y) => (x, y)))
+                if (trials(pair.x) != trials(pair.y))
+                    throw new InvalidDataException($"Abweichende Versuchszahlen für «{name(pair.x)}» im Build-Vergleich.");
+        }
+        CheckTrials(baseline.Evidence?.Attributes, candidate.Evidence?.Attributes, e => e.Name, e => e.Trials);
+        CheckTrials(baseline.Evidence?.Instructions, candidate.Evidence?.Instructions, e => e.Name, e => e.Trials);
+        CheckTrials(baseline.Evidence?.Tactics, candidate.Evidence?.Tactics, s => s.Name, s => s.Trials);
+        if (baseline.Evidence?.Pressing is { } first && candidate.Evidence?.Pressing is { } second &&
+            first.Low.Games != second.Low.Games)
+            throw new InvalidDataException("Abweichende Zahl an Pressingpaaren im Build-Vergleich.");
+
         var changed = a.Games.Zip(b.Games).Where(pair => pair.First.TraceHash != pair.Second.TraceHash)
             .Select(pair => pair.First.Input.Seed).ToArray();
         int changedFast = a.Games.Zip(b.Games).Count(pair => pair.First.FastTraceHash != pair.Second.FastTraceHash);

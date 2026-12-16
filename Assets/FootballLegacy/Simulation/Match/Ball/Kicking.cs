@@ -25,12 +25,23 @@ namespace FootballLegacy.Simulation
             int spread = Spread(actor, ball, headingX, headingY, pace, action, primary, pressure, surface, rain);
             // Bei ruhendem Ball hat der Schütze Zeit für den Anlauf. Ein
             // Distanzschuss aus dem Spiel braucht dagegen mehr Kraft und Präzision.
-            if (restart == Restart.Penalty) spread = spread * 3 / 5;
+            if (restart == Restart.Penalty) spread = spread * 17 / 20;
             else if (action == Shoot && restart == Restart.None)
             {
                 // Präzision unter Zeitdruck. Der Fehler in der Höhe und
                 // der im Schusswinkel werden unabhängig voneinander gezogen.
-                spread += (20 - skill) * 5 + pressure / 2;
+                spread += (20 - skill) * (shot == ShotKind.Header ? 5 : 9) + pressure;
+                // Beim Abschluss quer zur Laufrichtung muss das Standbein
+                // den seitlichen Impuls auffangen. Die Komponente entlang
+                // des Schusses liefert dagegen einen kontrollierten Anlauf.
+                if (shot != ShotKind.Header)
+                {
+                    int across = Math.Abs(actor.VX * headingY - actor.VY * headingX) / 1000;
+                    spread += Math.Max(0, across - 65) * (28 - actor.Skill(Technique)) / 20;
+                    // Ein weit vorgelegter Ball erzwingt einen gestreckten Kontakt.
+                    int reach = Math.Clamp(MatchMath.Distance(ball.X, ball.Y, actor) - 450, 0, 800);
+                    spread += reach * (25 - skill) / 58;
+                }
                 if (primary == LongShots) spread += Math.Min(150, (distance - 15000) * (30 - skill) / 2400);
             }
             else if (primary == LongShots) spread += Math.Min(150, (distance - 15000) * (30 - skill) / 2400);
@@ -39,8 +50,11 @@ namespace FootballLegacy.Simulation
                 // Bei enger Deckung bleibt für einen Pass gegen die
                 // Körperrichtung keine Zeit, das Standbein neu zu setzen.
                 int facing = (actor.FacingX * headingX + actor.FacingY * headingY) / 1000;
-                int rushed = Math.Max(0, pressure - 50) * (1800 - facing) / 410;
-                spread = (spread + 2) / 4 + pressure / 8 + rushed;
+                int rushed = Math.Max(0, pressure - 58) * (1100 - facing) / 1000;
+                // Über den kurzen Innenseitenpass kann der Fuss den Ball
+                // länger führen als bei einem harten Pass in den freien Raum.
+                int guide = action == MatchAction.Foot ? 8 : action == Lead ? 6 : 4;
+                spread = (spread + guide / 2) / guide + pressure / 16 + rushed;
             }
             int speed = Speed(actor, action, shot, restart, skill, distance, pace, surface);
             if (headedClearance) speed = 430 + 13 * skill;

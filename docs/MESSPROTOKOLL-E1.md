@@ -17,3 +17,13 @@ F3, F5, F6 und F7 wurden vor den Messungen geklärt. Grundlage sind die Kapitel 
 - Für alle 51 Attribute je mindestens 100 gepaarte Versuche mit einer Erhöhung um genau fünf Punkte und gleichem Zufallsstrom. Die gerichtete mittlere Änderung muss positiv sein, die mittlere absolute Änderung der sachfremden Kontrolle null. Die Kontrolle deckt die ausgewählte Vergleichsgrösse ab. Die Wirkung aller neun Anweisungen wird mit 25 gegen 75 geprüft. Sie ändern Mentalität, Tempo, Breite, Passlänge, Risiko, Pressing, Linie, Härte oder Zeitspiel.
 - Für die automatische Suche werden die drei Formationen mit Mentalität und Pressing je 25, 50 oder 75 kombiniert. Gegen gleich starke ausgeglichene Gegner werden die Seiten gewechselt. Pro Variante mindestens 100 Spiele auf neutralem Platz mit festgehaltenen Anweisungen. Keine Variante darf mehr als 60 % gewinnen.
 - 200 zufällige Sichtproben je Build sind im 2D-Debugger durch einen Menschen zu beurteilen. Bei mehr als vier unplausiblen Szenen ist der Build gesperrt. Automatisch erzeugte Stichproben sind keine erfolgten Sichtprüfungen.
+
+## Ergänzende Pressingprüfung in Paket 4
+
+Vor dem ersten Lauf dieser Zusatzprüfung festgelegt. Die bestehende Messung des Anlauftempos bei 25 und 75 bleibt erhalten. Hinzu kommen mindestens 100 Paare vollständiger Partien der ersten Schweizer Liga ab demselben Startwert wie die Massensimulation. Innerhalb eines Paars bleiben Kader, Heimrecht, Startwert und Gegner identisch. Auf neutralem Platz ohne Traineränderungen spielt die untersuchte Seite abwechselnd als Heim- und Gastmannschaft im 4-4-2. Nur ihr Pressing wechselt von 25 auf 75. Die Partien zählen separat.
+
+- Lage der Ballgewinne als Mittel der Längskoordinate aller kontrollierten Rückeroberungen ab der eigenen Torlinie. Nach der Pause kehrt sich die Angriffsrichtung um.
+- Abseits des Gegners je Partie aus den tatsächlichen Abseitspfiffen.
+- Raum hinter der Abwehr als mittlerer Abstand des zweitletzten aktiven Spielers zur eigenen Torlinie bei gegnerischen Pässen aus dem Spiel. Standards und Befreiungsschläge entfallen. Die Ballposition und die Mittellinie begrenzen diese Distanz nicht.
+
+Jeder der drei Mittelwerte muss bei höherem Pressing strikt steigen. Ohne Daten bleibt die jeweilige Zeile offen. Gleichstand oder Rückgang verfehlt das Kriterium. Diese Zusatzprüfung ersetzt keine der festgelegten Reihen.

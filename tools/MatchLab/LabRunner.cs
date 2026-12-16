@@ -41,6 +41,7 @@ public static class LabRunner
         var suite = SceneSuite.LoadDirectory(DirectoryName);
         var parallel = new ParallelOptions { MaxDegreeOfParallelism = threads };
         var games = new Game[count];
+        int completed = 0;
         var timer = Stopwatch.StartNew();
         Parallel.For(0, games.Length, parallel, i =>
         {
@@ -49,6 +50,12 @@ public static class LabRunner
             var fast = factory.Create(input.Seed, input.Home, input.Away).Run(true);
             games[i] = new Game(input, Snapshot(full.Home), Snapshot(full.Away), fast.Home.Goals,
                 fast.Away.Goals, full.TraceHash, fast.TraceHash);
+            if (count >= Criteria.MinimumGames)
+            {
+                int pairs = Interlocked.Increment(ref completed);
+                if (pairs % 500 == 0 || pairs == count)
+                    Console.WriteLine($"Ligaspiele je Modus · {pairs}/{count} in {timer.ElapsedMilliseconds} ms");
+            }
         });
         long matchTime = timer.ElapsedMilliseconds;
         timer.Restart();

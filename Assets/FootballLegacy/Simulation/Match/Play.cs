@@ -112,7 +112,30 @@ namespace FootballLegacy.Simulation
                 if (p.Action == Lead) Ball.Z = p.Profile.HeightCm * 10 - 200;
                 else Ball.Z = 110;
             }
+            if (p.Receiver >= 0 && p.Action is MatchAction.Foot or Lead or Through)
+                TrackReceiver(p, Players[p.Receiver]);
             Send(p, p.Action, p.AimX, p.AimY, Restart.None);
+        }
+
+        // Beim letzten Schritt bleibt die Passentscheidung bestehen. Nur die
+        // Bewegung des noch sichtbaren Adressaten kann die Richtung korrigieren.
+        private static void TrackReceiver(MatchPlayer passer, MatchPlayer runner)
+        {
+            if (!runner.Active || !passer.Vision.Contacts[runner.Index].Known ||
+                !PitchVision.Visible(passer, runner.X, runner.Y)) return;
+            int distance = MatchMath.Distance(passer.X, passer.Y, runner);
+            int steps = Math.Clamp(distance / (460 + distance / 52), 2, 17);
+            // Wie bei der Entscheidung zuerst die Reaktionszeit, danach
+            // den Bremsweg bis zur Ballannahme berücksichtigen.
+            if (passer.Action == MatchAction.Foot)
+                steps = Math.Min(9 + MatchMath.Length(runner.VX, runner.VY) / 40, steps);
+            int x = runner.X + runner.VX * steps, y = runner.Y + runner.VY * steps;
+            if (passer.Action == Through)
+                x += passer.Direction * 3800;
+            // Mit gesetztem Standbein ist keine beliebige Richtungsänderung möglich.
+            int limit = Math.Min(4200, distance / 3);
+            passer.AimX = Math.Clamp(passer.AimX + Math.Clamp(x - passer.AimX, -limit, limit), 0, 105000);
+            passer.AimY = Math.Clamp(passer.AimY + Math.Clamp(y - passer.AimY, -limit, limit), 0, 68000);
         }
 
         private void Send(MatchPlayer p, MatchAction action, int tx, int ty, Restart restart)
@@ -209,6 +232,7 @@ namespace FootballLegacy.Simulation
             }
             owner = p.Index; Ball.LastTouch = owner; Ball.Age = 0; Ball.Spin = 0;
             controlSince = Tick; p.NextThink = Tick; caught = hands;
+            bool retreating = p.FacingX * p.Direction < -220 || p.VX * p.Direction < -90;
             Motion.Receive(p, Ball);
             if (hands) { Ball.VX = Ball.VY = Ball.VZ = 0; }
             if (airborne && !p.Keeper)
@@ -218,9 +242,17 @@ namespace FootballLegacy.Simulation
                 int lateral = Math.Abs(p.Y - 34000);
                 int technique = p.Skill(PlayerAttribute.Heading);
                 bool header = distance < 15500 && lateral < 13000 &&
-                    random.NextInt(0, 100) < 70 + 2 * technique - Pressure(p) / 3 - lateral / 450;
+                    random.NextInt(0, 100) < 77 + 2 * technique - Pressure(p) / 4 - lateral / 500;
                 int aimX = header ? 105000 : Math.Min(105000, Depth(p.Side, p.X) + 18000);
                 int aimY = header ? 34000 + random.NextInt(-2100, 2101) : p.Y < 34000 ? 4800 : 63200;
+                // Bei einer Hereingabe im Rückwärtslauf kann der Verteidiger
+                // den Ball neben dem eigenen Pfosten über die Linie lenken.
+                if (distance > 88000 && lateral > 2800 && Ball.Action is Cross or Switch &&
+                    (retreating || Pressure(p) > 40))
+                {
+                    aimX = 0;
+                    aimY = Math.Clamp(p.Y + Math.Sign(p.Y - 34000) * (105000 - distance), 1200, 66800);
+                }
                 Send(p, header ? Shoot : Clear, Depth(p.Side, aimX), aimY, Restart.None);
                 return;
             }
@@ -231,6 +263,7 @@ namespace FootballLegacy.Simulation
             int cushion = 10 + touch / 2;
             Ball.VX = p.VX + (Ball.VX - p.VX) / divisor + (p.X - Ball.X) / cushion;
             Ball.VY = p.VY + (Ball.VY - p.VY) / divisor + (p.Y - Ball.Y) / cushion;
+            if (!hands) Cushion(p, touch);
             // Vor der Grundlinie muss der erste Kontakt gegen die Laufrichtung
             // bremsen, sonst läuft der Ball noch vor dem nächsten Schritt ins Aus.
             int cushionLimit = 120 + touch * 5;
@@ -252,6 +285,50 @@ namespace FootballLegacy.Simulation
             ready = Tick + Math.Clamp(waitForControl, 4, 22);
             duelAfter = Math.Max(duelAfter, Tick + 3);
             Log(p, EventKind.Touch, true);
+        }
+
+        private void Cushion(MatchPlayer p, int touch)
+        {
+            int pace = MatchMath.Length(p.VX, p.VY);
+            if (pace > 230 && MatchMath.Distance(p.TargetX, p.TargetY, p) < 1300)
+            {
+                // Nach einem Sprint fällt das Tempo bis zum zweiten Kontakt.
+                // Den Bremsweg des Spielers schon in der ersten Berührung beachten.
+                int brake = Math.Min(60 + 3 * touch, (pace - 150) / 2);
+                Ball.VX -= p.VX * brake / pace;
+                Ball.VY -= p.VY * brake / pace;
+            }
+            int closest = 3000, dx = 0, dy = 0;
+            for (int i = 11 * (1 - p.Side); i < 11 * (2 - p.Side); i++)
+            {
+                ref var q = ref p.Vision.Contacts[i];
+                if (!q.Known || Tick - q.SeenAt > 16) continue;
+                int d = MatchMath.Distance(q.X, q.Y, p);
+                if (d >= closest) continue;
+                closest = d; dx = p.X - q.X; dy = p.Y - q.Y;
+            }
+            if (closest == 0 || closest > 1600) return;
+            // Ball auf die gegnerferne Seite mitnehmen, wenn er dort
+            // noch nicht liegt. Die Beobachtung kann bereits veraltet sein.
+            int gap = ((Ball.X - p.X) * dx + (Ball.Y - p.Y) * dy) / closest;
+            int push = Math.Clamp((420 - gap) / 17, 0, 25 + 2 * touch) * (1650 - closest) / 1100;
+            Ball.VX += push * dx / closest;
+            Ball.VY += push * dy / closest;
+        }
+
+        // Beim Abspiel kann ein Verfolger den Ball nicht durch den
+        // abschirmenden Körper hindurch annehmen. Abstand zur Strecke
+        // vom Spielerzentrum bis zum Ball, begrenzt auf das Innere.
+        private bool Shielded(MatchPlayer p)
+        {
+            var passer = Players[Ball.LastTouch];
+            int dx = Ball.X - p.X, dy = Ball.Y - p.Y;
+            int px = passer.X - p.X, py = passer.Y - p.Y;
+            if (Math.Abs(px) > 1500 || Math.Abs(py) > 1500) return false;
+            int dot = dx * px + dy * py, square = dx * dx + dy * dy;
+            if (dot <= 0 || dot >= square) return false;
+            long cross = dx * py - dy * px;
+            return cross * cross < 300L * 300 * square;
         }
 
         private void AdvanceBall()
@@ -284,7 +361,7 @@ namespace FootballLegacy.Simulation
                 }
             }
             int speed = MatchMath.Length(Ball.VX, Ball.VY);
-            if (owner < 0 && (speed > 930 || Ball.Action == Shoot && speed > 550) &&
+            if (owner < 0 && (speed > 930 || Ball.Action is Shoot or Cross && speed > 550) &&
                 Block(fromX, fromY, fromZ)) return;
             if (exit != BallExit.None) { Out(exit); return; }
             if (owner >= 0 || Ball.Z > 3250) return;
@@ -295,6 +372,21 @@ namespace FootballLegacy.Simulation
                 var p = Players[i];
                 if (!p.Active || Tick < nextTouch[i] || i == Ball.LastTouch && Ball.Age < 5 || Math.Abs(p.X - Ball.X) > 1500 || Math.Abs(p.Y - Ball.Y) > 1500) continue;
                 int d = MatchMath.Distance(Ball.X, Ball.Y, p);
+                if (Ball.Z < 1100 && Ball.Action is MatchAction.Foot or Lead or Through)
+                {
+                    if (Ball.Age <= 4 && Shielded(p)) continue;
+                    // Vor der ersten Reaktion trifft ein schneller Pass nur
+                    // den bereits gestellten Fuss oder den Körper. Für das
+                    // Ausstrecken des Beins ist noch keine Zeit vergangen.
+                    if (Ball.Age < Math.Max(4, p.Reaction) && speed > 300 &&
+                        d > 320 + Ball.Age * 42 && (Ball.Age <= 4 || !p.Vision.Ball.Known || p.Vision.Ball.SeenAt <= Tick - Ball.Age))
+                        continue;
+                    // Ein neuer Pass im Rücken erreicht höchstens den
+                    // unmittelbaren Fussbereich bis der Spieler reagiert.
+                    if (d > 480 && Ball.Age < Math.Max(4, p.Reaction) &&
+                        (Ball.X - p.X) * p.FacingX + (Ball.Y - p.Y) * p.FacingY < -400 * d &&
+                        (!p.Vision.Ball.Known || p.Vision.Ball.SeenAt <= Tick - Ball.Age)) continue;
+                }
                 if (p.Side == team) { if (d < best) { best = d; nearest = p; } }
                 else if (d < other) { other = d; opponent = p; }
             }
@@ -306,6 +398,12 @@ namespace FootballLegacy.Simulation
             {
                 if (Ball.Action == Shoot && speed > 580 && Ball.Z > receiver.Profile.HeightCm * 10 + 100) return;
                 if (distance > 980) return;
+                // Ohne Bedrängnis kann der Empfänger eine sinkende Verlagerung
+                // zur Brust durchlassen. Bei einer Flanke zählt das Luftduell.
+                if (Ball.Action is Switch or Clear && Ball.Z >= 1560 && Ball.VZ < 0 &&
+                    Ball.Z + Ball.VZ >= 1100 && speed < 750 && Pressure(receiver) < 60 &&
+                    MatchMath.Distance(Ball.X + Ball.VX - receiver.VX, Ball.Y + Ball.VY - receiver.VY, receiver) < 800)
+                    return;
                 if (nearest != null && opponent != null && best <= 1000 && other <= 1000)
                 {
                     var winner = Duels.Air(nearest, opponent, Ball, random);
@@ -335,9 +433,15 @@ namespace FootballLegacy.Simulation
             {
                 int control = receiver.Skill(receiver.Keeper ? PlayerAttribute.Footwork : PlayerAttribute.FirstTouch);
                 bool prepared = receiver.Vision.Ball.Known && receiver.Vision.Ball.SeenAt >= Tick - 16;
-                int sprint = Math.Max(0, MatchMath.Length(receiver.VX, receiver.VY) - 235);
-                int stress = (speed - 360) / 3 + (distance - 500) / 3 + receiver.Fatigue + sprint * 2 +
-                    (prepared ? 0 : 170) - control * 13;
+                // Den geraden Pass ohne Gegner im Rücken auf den sicheren
+                // Kontakt zulaufen lassen. Bei einem Querball sofort strecken.
+                if (prepared && Ball.Action is MatchAction.Foot or Lead or Through && distance > 740 &&
+                    Math.Max(best, other) == 1500 &&
+                    MatchMath.Distance(Ball.X + Ball.VX - receiver.VX, Ball.Y + Ball.VY - receiver.VY, receiver) < 620)
+                    return;
+                int sprint = Math.Max(0, MatchMath.Length(receiver.VX, receiver.VY) - 260);
+                int stress = (speed - 430) / 4 + (distance - 630) / 4 + receiver.Fatigue + sprint * 2 +
+                    (prepared ? 0 : 220) - control * 18;
                 if (stress > 0 && random.NextInt(0, 1000) < stress)
                 {
                     nextTouch[receiver.Index] = Tick + Math.Max(4, receiver.Reaction);

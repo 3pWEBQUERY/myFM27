@@ -39,10 +39,15 @@ namespace FootballLegacy.Simulation
             // Ausserhalb des nahen Pfostens wird der sichtbare Torwinkel
             // zur Grundlinie hin kleiner. Ein Rückpass öffnet den Winkel.
             int angleCost = AngleCost(depth, wide);
-            int shooting = 101 - distanceToGoal / 450 - Math.Max(0, distanceToGoal - 17000) / 415
+            int lane = LaneRisk(p, goal, Centre + corner);
+            int face = p.Direction * p.FacingX;
+            // Eine Drehung im Strafraum oder ein Gegner direkt vorm
+            // Schussbein kostet die Zeit für einen sauberen Abschluss.
+            int turn = Math.Max(0, 770 - face) / 64;
+            int shooting = 90 - distanceToGoal / 590 - Math.Max(0, distanceToGoal - 17000) / 900
                 - wide / 760 + role.Shoot - angleCost
                 + (p.Skill(Bravery) - 10) / 2 + risk - pressure * (24 - p.Skill(Composure)) / 42
-                - LaneRisk(p, goal, Centre + corner) / 3;
+                - lane / 2 - Math.Max(0, lane - 26) * 3 - turn;
             Offer(Shoot, shooting, goal, Centre + corner);
 
             // Der Zielkorridor des Dribblings wird vom Tor und dem nächsten
@@ -57,9 +62,13 @@ namespace FootballLegacy.Simulation
                 - pressure - (plan.Tempo - 50) / 5 - obstruction / 2;
             Offer(Dribble, carry, carryX, carryY);
             int delay = 36 + (plan.TimeWasting - plan.Tempo) / 4 - pressure * 2 - urgency;
+            if (depth > 70000 && (turn > 10 || lane > 25))
+                delay += pressure * 2 + p.Skill(Balance);
             Offer(Hold, delay, p.X, p.Y);
-            int clear = 38 + pressure * 2 - depth / 740 - risk + (p.Keeper ? 10 : 0);
-            Offer(Clear, clear, Depth(p, Math.Min(Length, depth + 47000)), p.Y < Centre ? 4400 : 63600);
+            int clear = 16 + pressure * 2 - depth / 750 - risk + (p.Keeper ? 10 : 0);
+            bool behind = depth < 16700 && wide > 3900 && wide < 22500 && face < 600 && pressure > 6;
+            if (behind) clear += pressure;
+            Offer(Clear, clear, Depth(p, behind ? 0 : Math.Min(Length, depth + 47000)), p.Y < Centre ? 4400 : 63600);
 
             int line = ObservedLine(p);
             int ownThreat = Threat(depth, wide);
@@ -77,23 +86,34 @@ namespace FootballLegacy.Simulation
                 // Empfänger im Torraum lässt bei einem Fehler keine Reserve.
                 if (forward < 0 && receiverDepth < 12000 && Math.Abs(mate.Y - Centre) < 5500) continue;
                 int gain = Threat(receiverDepth, Math.Abs(mate.Y - Centre)) - ownThreat;
-                int offside = receiverDepth > line ? 65 : receiverDepth > line - 1800 ? 14 : 0;
+                // Bei Ballverlust im Zentrum wäre der gegnerische Weg zum
+                // eigenen Tor sehr kurz. Seitliche Auswege bevorzugen.
+                int danger = receiverDepth < 27500 && Math.Abs(mate.Y - Centre) < 15000
+                    ? Math.Min(36, (27500 - receiverDepth) / 455) : 0;
+                // Knapp gestaffelte Läufe sind schwer zu beurteilen. Die
+                // Entscheidung kennt nur die geschätzte Linie, die Regel
+                // prüft die wirkliche Stellung erst bei der Ballabgabe.
+                int offside = Math.Clamp((receiverDepth - line + 180) / 125, 0, 65);
+                int alignment = (p.FacingX * (mate.X - p.X) + p.FacingY * (mate.Y - p.Y)) / distance;
+                int turnCost = Math.Max(0, pressure - 10) * Math.Max(0, 800 - alignment) / 1800;
                 int lengthPreference = (plan.Passing - 50) * Math.Clamp(distance / 1000 - 18, -15, 25) / 100;
                 int teamwork = (p.Skill(Teamwork) - 10) / 2;
                 // Die Wahrscheinlichkeit einer sauberen Annahme sinkt mit der
                 // Passlänge. Ein weiter Ball braucht einen echten Raumgewinn.
-                int shortSupport = Math.Clamp((18000 - distance) / 830, -24, 15);
+                int shortSupport = Math.Clamp((18000 - distance) / 410, -38, 17);
                 // Eng benachbarte Mitspieler gewinnen durch einen Querpass
                 // kaum Raum und haben wenig Zeit für die Ballannahme.
-                shortSupport -= Math.Max(0, 4600 - distance) / 110;
-                int service = 56 + role.Pass + teamwork + Math.Clamp(gain, -12, 16)
-                    + pressure / 3 + lengthPreference + shortSupport - distance / 3500 - offside
-                    - Math.Min(18, (tick - mate.SeenAt) / 2) + (plan.Tempo - 50) / 5;
+                shortSupport -= Math.Max(0, 5000 - distance) / 65;
+                // Ein Querpass bei freiem Weg zum Tor verschenkt Raum.
+                int sideways = forward < 2000 ? space : 0;
+                int service = 68 - sideways + role.Pass + teamwork + Math.Clamp(gain, -12, 16)
+                    + pressure / 3 + lengthPreference + shortSupport - distance / 3500 - offside - turnCost - danger
+                    - Math.Min(33, 2 * (tick - mate.SeenAt)) + (plan.Tempo - 50) / 5;
                 // Der Empfänger setzt seine Bewegung bis zur Reaktion fort.
                 // Danach braucht er einen Bremsweg von ungefähr v² / (2a).
                 int movement = MatchMath.Length(mate.VX, mate.VY);
                 int steps = Math.Clamp(distance / (400 + distance / 52), 3, 27);
-                int braking = Math.Min(steps, 5 + movement / 40);
+                int braking = Math.Min(steps, 9 + movement / 40);
                 int fx = mate.X + mate.VX * braking;
                 int fy = mate.Y + mate.VY * braking;
                 int block = LaneRisk(p, fx, fy, steps);
@@ -105,18 +125,21 @@ namespace FootballLegacy.Simulation
                 {
                     // Der Torhüter koordiniert den Abwurf in den Lauf mit einem Zuruf.
                     int call = p.Keeper ? (p.Skill(Communication) - 10) / 2 : 0;
-                    Offer(Lead, service - 4 + movement / 38 + call - LaneRisk(p, lx, ly, steps), lx, ly, i);
+                    Offer(Lead, service + movement / 36 + call - LaneRisk(p, lx, ly, steps), lx, ly, i);
                 }
 
                 if (forward > 2300 && receiverDepth < 99000)
                 {
-                    int ax = Depth(p, Math.Min(101500, receiverDepth + 4900 + Math.Max(0, mate.VX * p.Direction) * 8));
-                    int value = service - 15 + Math.Min(9, forward / 2200) + risk + resolve
-                        + Math.Max(0, mate.VX * p.Direction) / 38 - LaneRisk(p, ax, ly, steps);
+                    // Ein entgegenkommender Spieler muss zuerst abbremsen und
+                    // drehen, bevor er einen Steilpass erlaufen kann.
+                    int run = mate.VX * p.Direction;
+                    int ax = Depth(p, Math.Min(101500, receiverDepth + 2800 + Math.Max(0, run) * 12));
+                    int value = service - 23 + Math.Min(9, forward / 2200) + risk + resolve
+                        + Math.Clamp(run / 14, -15, 15) - LaneRisk(p, ax, ly, steps);
                     Offer(Through, value, ax, ly, i);
                 }
                 if (side > 21000 && (p.Y - Centre) * (mate.Y - Centre) <= 0)
-                    Offer(Switch, service + side / 3500 - 3 - block / 2, lx, ly, i);
+                    Offer(Switch, service + side / 3500 + 1 - block / 2, lx, ly, i);
                 if (depth > 67500 && wide > 14000 && receiverDepth > 78000 && Math.Abs(mate.Y - Centre) < 15000)
                 {
                     int target = Math.Clamp(receiverDepth + 1700, 87800, 100000);
@@ -157,7 +180,10 @@ namespace FootballLegacy.Simulation
             int dx = x - p.X, dy = y - p.Y;
             long lengthSquared = (long)dx * dx + (long)dy * dy;
             if (lengthSquared == 0) return 40;
-            int closest = 4500;
+            // Bei längerer Flugzeit kann ein Gegenspieler den Empfänger
+            // noch vor dessen erstem Kontakt anlaufen.
+            int closeDown = Math.Min(8600, 4500 + flight * 155);
+            int closest = closeDown;
             int first = (1 - p.Side) * 11;
             for (int i = first; i < first + 11; i++)
             {
@@ -179,10 +205,12 @@ namespace FootballLegacy.Simulation
                 int rx = ox - (int)(along * dx / lengthSquared);
                 int ry = oy - (int)(along * dy / lengthSquared);
                 if (Math.Abs(rx) < closest && Math.Abs(ry) < closest)
-                    closest = MatchMath.Length(rx, ry);
+                    closest = Math.Min(closest, MatchMath.Length(rx, ry));
             }
-            return Math.Max(0, (4500 - closest) / 120) +
-                (flight > 0 ? Math.Max(0, (1700 - closest) / 50) : 0);
+            if (flight == 0) return (4500 - closest) / 120;
+            return (closeDown - closest) / 205 +
+                Math.Max(0, (4500 - closest) / 240) +
+                Math.Max(0, (1700 - closest) / 50);
         }
     }
 }

@@ -7,6 +7,7 @@ namespace FootballLegacy.Simulation
     {
         private int advantageSide, advantageUntil, advantageX, advantageY;
         private readonly HashSet<int> booked = new HashSet<int>();
+        private readonly Dictionary<int, int> infringements = new Dictionary<int, int>();
         private readonly List<int> suspended = new List<int>();
         public IReadOnlyList<int> Suspended => suspended.AsReadOnly();
 
@@ -33,7 +34,7 @@ namespace FootballLegacy.Simulation
             }
             if (tackler == null) return false;
             duelAfter = Tick + Math.Max(16, tackler.Reaction + 8);
-            var action = Duels.Challenge(tackler, carrier, aggression, random);
+            var action = Duels.Challenge(tackler, carrier, aggression, random, booked.Contains(tackler.PersonId));
             Log(tackler, EventKind.Duel, action == DuelResult.Won, target: carrier.PersonId);
             switch (action)
             {
@@ -58,6 +59,7 @@ namespace FootballLegacy.Simulation
         {
             if (!straightRed)
             {
+                infringements.Remove(p.PersonId);
                 totals[p.Side].Yellow++;
                 Log(p, EventKind.Yellow, false);
                 if (booked.Add(p.PersonId)) return;
@@ -73,8 +75,10 @@ namespace FootballLegacy.Simulation
         internal void Foul(MatchPlayer offender, MatchPlayer victim, DuelResult kind, bool hands)
         {
             int side = 1 - offender.Side;
-            int x = offender.X, y = offender.Y;
+            // Bei Handspiel zählt der Ort des Ballkontakts, auch über der Strafraumlinie.
+            int x = hands ? Ball.X : offender.X, y = hands ? Ball.Y : offender.Y;
             bool penalty = InBox(side, x, y);
+            if (hands && offender.Keeper && penalty) return;
             bool denied = !hands && Depth(side, x) > 78500 && Math.Abs(y - 34000) < 11000 &&
                 victim.VX * Direction(side) > 100 && Math.Abs(victim.VY) < Math.Abs(victim.VX) &&
                 MatchMath.Distance(Ball.X, Ball.Y, victim) < 1100;
@@ -87,10 +91,24 @@ namespace FootballLegacy.Simulation
             totals[offender.Side].Fouls++;
             Log(offender, EventKind.Foul, false, target: victim.PersonId);
             int scrutiny = offender.Side == 1 ? pressureFromCrowd : 0;
-            if (denied && !penalty || kind == DuelResult.Reckless && random.NextInt(0, 100) < 5 + scrutiny / 3)
-                Card(offender, true);
-            else if (kind != DuelResult.Foul || denied || random.NextInt(0, 100) < 5 + scrutiny)
-                Card(offender, false);
+            infringements.TryGetValue(offender.PersonId, out int prior);
+            infringements[offender.PersonId] = prior + 1;
+            // Erst die Wiederholung macht ein gewöhnliches Foul verwarnungswürdig.
+            // Der Publikumsdruck beeinflusst beim zweiten Vergehen die Auslegung.
+            bool persistent = prior >= 2 || prior == 1 && random.NextInt(0, 100) < 5 + scrutiny;
+            // Halten oder Ziehen ist kein Versuch, den Ball zu spielen. Dafür
+            // entfällt auch im Strafraum die Milderung bei einer Notbremse.
+            bool sendOff = denied && (!penalty || kind == DuelResult.TacticalFoul);
+            if (kind == DuelResult.Reckless)
+            {
+                int dx = victim.X - offender.X, dy = victim.Y - offender.Y;
+                int approach = (offender.VX - victim.VX) * dx + (offender.VY - victim.VY) * dy;
+                // Ausschlaggebend ist das Tempo auf den Gegner zu, nicht der
+                // Betrag der Laufgeschwindigkeit zweier paralleler Läufe.
+                if (approach > 540 * MatchMath.Length(dx, dy)) sendOff = true;
+            }
+            if (sendOff) Card(offender, true);
+            else if (kind != DuelResult.Foul || denied || persistent) Card(offender, false);
             if (Finished) return;
             if (!penalty && !hands && offender.Active && owner == victim.Index && victim.VX * Direction(side) > 80)
             {

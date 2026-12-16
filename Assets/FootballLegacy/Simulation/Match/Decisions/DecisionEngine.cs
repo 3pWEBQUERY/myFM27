@@ -95,6 +95,8 @@ namespace FootballLegacy.Simulation
             int speed = MatchMath.Length(ball.VX, ball.VY);
             if (speed < 40) return;
             int pace = 290 + 9 * p.Skill(Pace);
+            int acceleration = 8 + p.Skill(Acceleration);
+            int braking = 14 + p.Skill(Agility) / 2;
             bool air = view.Height > 280 || view.VerticalSpeed > 50;
             int travel = 0, paceOfBall = speed;
             for (int step = 2; step <= 46 && paceOfBall > 0; step += 2)
@@ -108,7 +110,15 @@ namespace FootballLegacy.Simulation
                     continue;
                 int range = 520 + pace * step;
                 int dx = x - p.X, dy = y - p.Y;
-                if ((long)dx * dx + (long)dy * dy <= (long)range * range) break;
+                if ((long)dx * dx + (long)dy * dy > (long)range * range) continue;
+                if (air) break;
+                // Der Spieler kann seine bisherige Laufrichtung nicht sofort
+                // ändern. Für kurze Wege begrenzt die Beschleunigung den
+                // Abstand vom fortgeschriebenen Lauf.
+                int rx = dx - step * p.VX, ry = dy - step * p.VY;
+                int change = (long)rx * p.VX + (long)ry * p.VY < 0 ? braking : acceleration;
+                int reach = 990 + change * step * (step + 1) / 2;
+                if ((long)rx * rx + (long)ry * ry <= (long)reach * reach) break;
             }
         }
 
@@ -217,22 +227,48 @@ namespace FootballLegacy.Simulation
                 }
             }
 
+            // Wenn ein Gegenspieler die kurze Anspielstation deckt,
+            // seitlich aus dem Deckungsschatten lösen.
+            if (!run && p.Role >= 3 && p.Role <= 7 && Math.Abs(p.X - p.Vision.Ball.X) < 20000 &&
+                Math.Abs(p.Y - by) < 17000)
+            {
+                int first = 11 * (1 - p.Side), nearest = 5500;
+                int away = 0;
+                for (int i = first; i < first + 11; i++)
+                {
+                    ref var marker = ref p.Vision.Contacts[i];
+                    if (!marker.Known) continue;
+                    int gap = MatchMath.Distance(marker.X, marker.Y, p);
+                    if (gap >= nearest) continue;
+                    nearest = gap;
+                    away = p.Y < marker.Y ? -1 : 1;
+                }
+                y += away * (5500 - nearest);
+            }
             int limit = ObservedLine(p);
+            int runnerDepth = Depth(p, p.X);
+            // Ein bereits gestarteter Tiefenlauf soll die Abwehrlinie
+            // durchbrechen können. Ein zu spätes Zuspiel riskiert Abseits.
+            bool breakAway = run && limit < Length && bx > Halfway && bx < runnerDepth &&
+                runnerDepth >= limit - 3800 && runnerDepth <= limit + 1100 && p.VX * p.Direction > 55;
             if (limit < Length && x > limit - 1400)
-                x = limit - 1400 + 60 * skill;
+                x = breakAway ? limit + 4500 : limit - 1300 + 60 * skill;
             x = Math.Clamp(x, 4200, 100500);
             int range = MatchMath.Length(bx - Depth(p, p.X), by - p.Y);
             // Wer sich als kurze Anspielstation anbietet, muss noch zum Ball
             // aufdrehen können. Abseits des Balls zügig in die Ordnung rücken.
-            int pace = run && range < 20000 ? 150 + 3 * skill :
-                range < 16000 ? 70 + plan.Tempo / 2 : 100 + plan.Tempo / 3;
+            int pace = breakAway ? 255 + 4 * skill : run && range < 20000 ? 150 + 3 * skill :
+                range < 16000 ? 82 + plan.Tempo / 2 : 104 + plan.Tempo / 3;
             Move(p, Depth(p, x), Math.Clamp(y, 2300, 65700), pace);
         }
 
         private static void Defend(MatchPlayer p, DecisionRole role, TeamPlan plan, int previousMark,
             int home, int bx, int by)
         {
-            int line = Math.Clamp(bx * 68 / 100 - 5500 + 130 * (plan.Line - 50), 6400, 49800);
+            // Beim Anlaufen rückt der Block mit dem ersten Verteidiger auf.
+            // Nahe am eigenen Tor gibt es dafür weniger Platz.
+            int support = (plan.Press - 50) * Math.Clamp((bx - 9000) / 240, 0, 155);
+            int line = Math.Clamp(bx * 68 / 100 - 5500 + 130 * (plan.Line - 50) + support, 6400, 49800);
             int x = line + (home - 27000) * 58 / 100 + role.Depth;
             int y = Centre + (p.BaseY - Centre) * role.Width / 125 + (by - Centre) / 3;
             // Die Deckung wird an der eigenen Zone ausgerichtet. Der aktuelle
