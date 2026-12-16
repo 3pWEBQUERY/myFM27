@@ -160,6 +160,7 @@ namespace FootballLegacy.Simulation
                     Tick < p.NextThink && BlockedPass(p))
                 {
                     ready = p.NextThink;
+                    blockedPassUntil = Math.Min(ready, controlSince + patience);
                     return;
                 }
             }
@@ -337,6 +338,7 @@ namespace FootballLegacy.Simulation
                 Log(p, EventKind.Recovery, true);
             }
             owner = p.Index; Ball.LastTouch = owner; Ball.Age = 0; Ball.Spin = 0;
+            blockedPassUntil = 0;
             controlSince = Tick; p.NextThink = Tick; caught = hands;
             bool retreating = p.FacingX * p.Direction < -220 || p.VX * p.Direction < -90;
             Motion.Receive(p, Ball);

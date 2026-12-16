@@ -216,8 +216,15 @@ namespace FootballLegacy.Simulation
                 height <= stature * 3 && speed2 <= 230 * 230)
                 depth += Math.Min(stature, 65 + 6 * keeper.Skill(OneOnOnes));
             if (Math.Abs(dx) > depth || height > vertical) return SaveResult.Miss;
-            // Kein gleichzeitiges Ausschöpfen der maximalen Tiefe und Breite.
-            if ((long)dx * dx * 1000 / (depth * depth) + (long)dy * dy * 1000 / (reach * reach) > 1000)
+            // Über Schulterhöhe teilen sich Höhe, Tiefe und Breite die
+            // Streckung. Ein voller seitlicher Sprung kann nicht zugleich
+            // die maximale Höhe erreichen. Darunter gilt die Bodenellipse.
+            int shoulder = stature * 8;
+            int lift = Math.Max(0, height - shoulder);
+            int overhead = vertical - shoulder;
+            long horizontal = (long)dx * dx * 1000 / (depth * depth)
+                + (long)dy * dy * 1000 / (reach * reach);
+            if (horizontal > 1000 || (long)lift * lift * 1000 > (1000 - horizontal) * overhead * overhead)
                 return SaveResult.Miss;
 
             ball.X = keeper.X + dx;
@@ -231,7 +238,6 @@ namespace FootballLegacy.Simulation
             // Über Schulterhöhe kann der Oberkörper die Hände nicht
             // hinter dem Ball abstützen. Das erschwert vor allem das
             // Festhalten harter Schüsse mit gestreckten Armen.
-            int shoulder = stature * 8;
             bool highShot = ball.Action == MatchAction.Shoot && height > shoulder;
             if (highShot)
                 grip -= (height - shoulder) * Math.Max(0, speed - 320) / 800;

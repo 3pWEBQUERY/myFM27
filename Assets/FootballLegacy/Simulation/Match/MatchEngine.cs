@@ -31,6 +31,7 @@ namespace FootballLegacy.Simulation
         private MatchResult result;
         private int fieldTicks, periodOffset;
         private int owner = -1, team, periodTicks, lostTicks, ready, duelAfter, pressureFromCrowd;
+        private int blockedPassUntil;
         private int controlSince, passIndex = -1, shotIndex = -1, attackStart, attackPasses, attackZone;
         private int setAt = -1000;
         private Restart buildRestart;
@@ -272,8 +273,13 @@ namespace FootballLegacy.Simulation
             foreach (var p in Players)
             {
                 if (!p.Active) continue;
+                // Bei einem zurückgezogenen Pass bleibt der erste Kontakt
+                // bis zum nächsten Entscheid relevant. Das Laufziel des
+                // Passgebers liegt sonst bereits beim Empfänger.
                 bool receiving = p.Index == owner && !caught && Tick <= ready &&
-                    Tick - controlSince <= 22 && Ball.Action == MatchAction.Hold;
+                    Ball.Action == MatchAction.Hold && (Tick - controlSince <= 22 ||
+                    Tick <= blockedPassUntil && p.Receiver >= 0 &&
+                    p.Action is MatchAction.Foot or MatchAction.Lead);
                 Motion.Step(p, receiving ? Ball : null);
                 TrackRun(p);
             }

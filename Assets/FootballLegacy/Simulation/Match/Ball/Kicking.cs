@@ -24,7 +24,12 @@ namespace FootballLegacy.Simulation
             if (headedClearance) primary = Heading;
             int skill = actor.Skill(primary);
             int pace = MatchMath.Length(actor.VX, actor.VY);
+            int control = 0;
+            bool openFootShot = restart == Restart.None && action == Shoot && shot != ShotKind.Header && !actor.Keeper;
             int spread = Spread(actor, ball, headingX, headingY, pace, action, primary, pressure, surface, rain);
+            // Beim freien Schuss eines Feldspielers wird der Grundfehler
+            // zusammen mit dem gestreckten Kontakt nach Entfernung gewichtet.
+            if (!openFootShot) spread += BasicError(skill);
             // Bei ruhendem Ball hat der Schütze Zeit für den Anlauf. Ein
             // Distanzschuss aus dem Spiel braucht dagegen mehr Kraft und Präzision.
             if (restart == Restart.Penalty)
@@ -37,19 +42,27 @@ namespace FootballLegacy.Simulation
             {
                 // Präzision unter Zeitdruck. Der Fehler in der Höhe und
                 // der im Schusswinkel werden unabhängig voneinander gezogen.
-                spread += (20 - skill) * (shot == ShotKind.Header ? 5 : 9) + pressure;
-                // Beim Abschluss quer zur Laufrichtung muss das Standbein
-                // den seitlichen Impuls auffangen. Die Komponente entlang
-                // des Schusses liefert dagegen einen kontrollierten Anlauf.
-                if (shot != ShotKind.Header)
+                spread += pressure;
+                if (shot == ShotKind.Header) spread += BasicError(skill);
+                else
                 {
+                    // Bei einem Abschluss quer zur Laufrichtung muss das
+                    // Standbein den seitlichen Impuls auffangen.
                     int across = Math.Abs(actor.VX * headingY - actor.VY * headingX) / 1000;
                     spread += Math.Max(0, across - 65) * (28 - actor.Skill(Technique)) / 20;
                     // Ein weit vorgelegter Ball erzwingt einen gestreckten Kontakt.
                     int reach = Math.Clamp(MatchMath.Distance(ball.X, ball.Y, actor) - 450, 0, 800);
-                    spread += reach * (25 - skill) / 58;
+                    spread += openFootShot ? RangeError(actor, distance, reach) : StrikeError(skill, reach);
+                    // Beim Anlauf in Schussrichtung stabilisiert das
+                    // Standbein die Richtung des harten Schusses. Seitliche
+                    // Bewegung und Druck nehmen diesen Vorteil wieder weg.
+                    if (openFootShot && shot is (ShotKind.Power or ShotKind.Curled))
+                    {
+                        int along = (actor.VX * headingX + actor.VY * headingY) / 1000;
+                        int stride = Math.Clamp(along - across, 0, 160);
+                        control = stride * (20 + actor.Skill(Technique)) * (100 - pressure) / 16000;
+                    }
                 }
-                if (primary == LongShots) spread += Math.Min(150, (distance - 15000) * (30 - skill) / 2400);
             }
             else if (primary == LongShots) spread += Math.Min(150, (distance - 15000) * (30 - skill) / 2400);
             else if (action is MatchAction.Foot or Lead or Through or Switch)
@@ -109,6 +122,27 @@ namespace FootballLegacy.Simulation
             if (shot == ShotKind.Power && restart == Restart.None)
                 shotLift = BallPhysics.InstepLift(distance, speed, rise, shotLift);
 
+            int spin = 0, curve = 0;
+            if (shot == ShotKind.Curled)
+            {
+                int bend = 10 + actor.Skill(Technique) / 2;
+                spin = Math.Sign(dy) * actor.Direction * bend;
+                curve = -spin * Math.Min(flight, bend) / 3;
+                if (restart == Restart.None)
+                {
+                    // Die Drehung nimmt bei jedem Schritt ab. Höhe und
+                    // Vorhalt vor der Streuung mit dem freien Flug abstimmen.
+                    var probe = new MatchBall();
+                    for (int pass = 0; pass < 3; pass++)
+                    {
+                        var (vx, vy) = ShotVelocity(headingX, headingY, curve, speed);
+                        var (across, z) = BallPhysics.FreeFlight(probe, vx, vy, shotLift, spin, dx, dy);
+                        curve -= across;
+                        shotLift += (rise - z) * speed / distance;
+                    }
+                }
+            }
+
             // Die Ecke wird vor der Ausführungsstreuung auf die gewählte
             // Zielebene geschlagen. Richtung und Schärfe bleiben unverändert.
             int cornerLift = 0;
@@ -124,6 +158,8 @@ namespace FootballLegacy.Simulation
             int vertical = spread * rng.NextInt(-1000, 1001) / 1000;
             if (shot != ShotKind.None)
             {
+                angle = angle * (100 - control) / 100;
+                vertical = vertical * (100 - control) / 100;
                 // Ein kurzer Schlenzer mit der Innenseite lässt sich
                 // genauer führen als ein weiter Bogen aus der Distanz.
                 bool guided = shot == ShotKind.Placed || shot == ShotKind.Curled && distance <= 13500;
@@ -133,30 +169,13 @@ namespace FootballLegacy.Simulation
                 power = Math.Max(-1000, power);
             }
             speed += speed * power / 1000;
-            ball.Spin = 0;
-            if (shot == ShotKind.Curled)
-            {
-                int bend = 10 + actor.Skill(Technique) / 2;
-                ball.Spin = Math.Sign(dy) * actor.Direction * bend;
-                // Der Schütze zielt am Ziel vorbei und rechnet mit der Kurve.
-                angle -= ball.Spin * Math.Min(flight, bend) / 3;
-            }
-
-            int aimX = headingX - headingY * angle / 1000;
-            int aimY = headingY + headingX * angle / 1000;
+            ball.Spin = spin;
             if (shot != ShotKind.None)
-            {
-                // Die Querabweichung ändert die Richtung. Die Schärfe bestimmt
-                // den Betrag des horizontalen Impulses auch beim Schlenzer.
-                // Vor der ganzzahligen Längenberechnung um drei Stellen skalieren.
-                int length = MatchMath.Length(aimX * 1000, aimY * 1000);
-                ball.VX = ShotComponent(aimX, speed, length);
-                ball.VY = ShotComponent(aimY, speed, length);
-            }
+                (ball.VX, ball.VY) = ShotVelocity(headingX, headingY, angle + curve, speed);
             else
             {
-                ball.VX = speed * aimX / 1000;
-                ball.VY = speed * aimY / 1000;
+                ball.VX = speed * (headingX - headingY * angle / 1000) / 1000;
+                ball.VY = speed * (headingY + headingX * angle / 1000) / 1000;
             }
             ball.VZ = shot != ShotKind.None ? Math.Clamp(shotLift + vertical * speed / 1000 + drop, -440, 610)
                 : headedClearance ? Math.Clamp(220 + vertical / 3, 110, 350)
@@ -170,6 +189,32 @@ namespace FootballLegacy.Simulation
                 ball.VZ = Math.Clamp(13 * airTicks + 1400 / airTicks + vertical / 2, 220, 550);
             }
             return shot;
+        }
+
+        private static int BasicError(int skill) => 5 * (20 - skill);
+
+        private static int StrikeError(int skill, int reach) =>
+            9 * (20 - skill) + reach * (25 - skill) / 58;
+
+        private static int RangeError(MatchPlayer actor, int distance, int reach)
+        {
+            // Rund um 18 m ändert sich der Anteil der beiden Fähigkeiten
+            // stetig. Erst darüber wächst der zusätzliche Distanzfehler.
+            int finish = actor.Skill(Finishing), far = actor.Skill(LongShots);
+            int nearError = BasicError(finish) + StrikeError(finish, reach);
+            int farError = BasicError(far) + StrikeError(far, reach);
+            int weight = Math.Clamp(distance - 16000, 0, 4000);
+            int extra = Math.Clamp((distance - 18000) * (30 - far) / 2400, 0, 150);
+            return (nearError * (4000 - weight) + farError * weight + 2000) / 4000 + extra;
+        }
+
+        // Richtungsfehler und Effet dürfen den horizontalen Impuls nicht verstärken.
+        private static (int X, int Y) ShotVelocity(int headingX, int headingY, int angle, int speed)
+        {
+            int aimX = headingX - headingY * angle / 1000;
+            int aimY = headingY + headingX * angle / 1000;
+            int length = MatchMath.Length(aimX * 1000, aimY * 1000);
+            return (ShotComponent(aimX, speed, length), ShotComponent(aimY, speed, length));
         }
 
         private static int ShotComponent(int axis, int speed, int length)
@@ -255,7 +300,7 @@ namespace FootballLegacy.Simulation
         private static int Spread(MatchPlayer actor, MatchBall ball, int headingX, int headingY,
             int pace, MatchAction action, PlayerAttribute primary, int pressure, PitchSurface surface, bool rain)
         {
-            int error = 8 + 5 * (20 - actor.Skill(primary));
+            int error = 8;
             if (!actor.Keeper && primary is not (LongThrows or Heading))
             {
                 int control = actor.Skill(action is Dribble or Hold ? FirstTouch : Technique);

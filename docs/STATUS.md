@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die [Korrektur 4O](Abnahme-E1/Runde-13/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4P liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -693,6 +693,28 @@ Die [50 betroffenen Tore aus 43 Spielen](Abnahme-E1/Runde-13/Tore-4O.md) verteil
 
 **Getrennte Versuche.** Mit gemeinsam begrenzter seitlicher und senkrechter Torwartreichweite fallen in den gleichen 396 Paarungen 971 Tore bei 26 torlosen Spielen. Die Schüsse aufs Tor sinken auf 31,49 %, die Ecken auf 4,06 je Team und Spiel. In einer getrennten Wiederholung mit Startwert 393 behält Spieler 327 bei einem aufgeschobenen Pass den Ball und spielt ab. In 4O verliert er die Kontrolle. Die Ligawirkung dieser zweiten Änderung ist offen. Beide Änderungen sind ausschliesslich im Prüfarchiv dokumentiert.
 
+### Korrektur 4P · Diagonale Paraden, Distanzschüsse und Ballmitnahme
+
+- **ME-41 und ME-42.** Über Schulterhöhe verbrauchen seitliche, senkrechte und vorwärts gerichtete Streckung dieselbe Sprungreichweite. Bei einem 2,25 m hohen Ball nach 24 Schritten erreicht der Torhüter des Prüfaufbaus seitlich 2,83 statt 3,32 m. Auf Schulterhöhe bleiben es 3,32 m. Die Grenzwerte gelten für diesen Torhüter unter den Bedingungen des Versuchs.
+- **ME-14 und ME-32.** Für Fussschüsse aus dem Spiel gehen Abschluss und Weitschüsse zwischen 16 und 20 m gleitend in die Ausführungsstreuung ein. Der Zuschlag für die Distanz beginnt bei 18 m mit null. Bei einer Verschiebung des Schussorts von 18 auf 18,001 m änderte sich der horizontale Impuls zuvor um bis zu 752 mm je Schritt. In sechs Testreihen mit je 64 Startwerten bleiben nun beide Komponenten gleich.
+- **ME-30 und ME-32.** Vor dem Schlenzer aus dem Spiel berechnet der Schütze Höhe und Vorhalt mit Schwerkraft, Widerstand und abnehmender Drehung. Derselbe freie Flug dient der Höhenberechnung von Eckbällen. In acht kontrollierten Schüssen sank der maximale Abstand zum Ziel bei vollständigem Linienübertritt von 945 auf 71 mm.
+- **ME-14.** Der Anteil des Anlaufs in Schussrichtung verringert beim Vollspann und Schlenzer den Richtungs- und Höhenfehler. Querbewegung und Druck vermindern den Vorteil. Der Kontakt bestimmt weiterhin den Impuls. Die Gewichtung und das Intervall von 16 bis 20 m sind Modellannahmen.
+- **ME-22.** Verschiebt der Spieler einen zugelaufenen Pass in den Fuss oder in den Lauf, verfolgt er den rollenden Ball weiter. Die vorhandene Frist zur Entscheidung begrenzt die Bewegung. Ein zu schneller Ball bleibt unerreichbar.
+- **ME-04, ME-81 und QS-01.** 34 zusätzliche Tests. Vor der jeweiligen Korrektur scheiterten sechs Prüfungen zur Parade, vierzehn zum Schuss, zwei zur Ballmitnahme und vier zum Anlauf. Danach bestanden 494 gezielte Prüfungen. Im ersten Gesamtlauf wich nur die Referenz der Partie 42 ab. Zwei getrennte Durchläufe ergaben dieselbe neue Prüfsumme. Alle 30 Szenen bestanden 100 Versuche ab 42 und 500 ab 2242 sowie die ersten 100 Versuche der zweiten Reihe separat. Die Unity-CLI prüfte 233 Dateien ohne Warnung oder Fehler.
+
+Ausgabe von `bash scripts/test.sh` unter Linux
+
+```text
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+Partie 42 · 110280 Schritte · 31451 Ereignisse · 1:0 · 5FAC6CD2E31A90B535B33D9A44D1C1201ADBFC19E49487745459397F7DB54B90
+Test Run Successful.
+Total tests: 1257
+     Passed: 1257
+ Total time: 51.1518 Seconds
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -700,7 +722,7 @@ Die [50 betroffenen Tore aus 43 Spielen](Abnahme-E1/Runde-13/Tore-4O.md) verteil
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 63/73 Kriterien in 4O | Treffer, torlose Spiele, Heimsiege, Ecken, Fouls, Platzverweise, Strafstösse, Musterhäufigkeit, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
+| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4P läuft | Treffer, torlose Spiele, Heimsiege, Ecken, Fouls, Platzverweise, Strafstösse, Musterhäufigkeit, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
