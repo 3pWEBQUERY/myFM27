@@ -6,7 +6,7 @@ Der Simulationskern erzeugt eine Standardwelt mit 80 000 Personen und 288 Verein
 
 **Voraussetzungen.** Apple Silicon, macOS ab 12 und ein bereits lizenzierter, einmal gestarteter Unity-Editor 6000.7.0f1 (6.7 LTS) mit macOS-Buildunterstützung. Das Projekt vor dem Build im Editor schliessen. Beim ersten Lauf benötigen Unity und NuGet Internetzugang für ihre Abhängigkeiten.
 
-Das ZIP in einen eigenen Ordner entpacken, damit die bisherige Projektkopie erhalten bleibt. Im Terminal in den neuen Ordner mit dieser Datei wechseln. Für den Kandidaten von Paket 3 genügt der reine Testlauf.
+Das ZIP in einen eigenen Ordner entpacken, damit die bisherige Projektkopie erhalten bleibt. Im Terminal in den neuen Ordner mit dieser Datei wechseln. Der folgende Testlauf startet Unity ohne Fenster und beendet den Editor wieder. Für das sichtbare Spielfeld direkt zum Abschnitt [2D-Debugger](#2d-debugger-im-unity-editor) gehen.
 
 ```bash
 bash scripts/build-mac.command --test
@@ -16,9 +16,21 @@ Das Skript kompiliert, führt die .NET-Tests und zehn Unity-EditMode-Tests aus u
 
 ## 2D-Debugger im Unity-Editor
 
-1. Nach dem Test das entpackte Projekt mit Unity 6000.7.0f1 öffnen. Im Menü «Football Legacy → ME-82» wählen. Das Fenster lädt die Standardwelt. Der Play-Modus ist dafür nicht erforderlich.
-2. Den Konter zwei gegen eins auswählen, mit Startwert 42 neu starten und einzeln weiterschalten. Den ballführenden Spieler auswählen und die Optionswerte am Ball, Sichtfeld, Laufziele, Deckung und Abseitslinie kontrollieren. Diese Sichtprüfung erfordert den Editor.
+Der Debugger heisst **Match-Labor** und gehört zum Projekt. Es ist keine weitere Installation nötig.
+
+1. In Unity Hub unter «Projects» den entpackten Ordner `Football-Legacy-E1-Paket-3` hinzufügen und öffnen. Der richtige Ordner enthält `Assets`, `Packages` und `ProjectSettings`. Nach dem Laden in das Editorfenster klicken. Ganz oben am Mac in der Menüleiste **Football Legacy → ME-82** wählen. Das Fenster «Match-Labor» öffnet sich. Der Play-Modus ist dafür nicht erforderlich.
+2. Unter «Ausgangslage» die erste Szene «Konter zwei gegen eins» wählen. Startwert 42 und Zielschritt 0 verwenden. Auf «Neu starten», «Einzelschritt» und «Am Ball» klicken. Optionswerte, Sichtfeld, Laufziele, Deckung und Abseitslinien kontrollieren. «Abspielen» im Match-Labor startet die Bewegung.
 3. Für eine ganze Partie die Heim-ID und Gast-ID einstellen. Für eine Sichtprobe aus dem [Labor](tools/MatchLab/README.md) dieselben Vereins-IDs und denselben Startwert übernehmen. Den Zielschritt einstellen, neu starten und bis zur gewünschten Stelle laufen lassen. Das Fenster muss dort pausieren. Das [Messprotokoll](docs/MESSPROTOKOLL-E1.md) beschreibt die getrennte Abnahme in Paket 4.
+
+**Direkter Start aus dem Terminal.** Wenn das Projekt geschlossen ist, im entpackten Projektordner den folgenden Befehl ausführen. Bei einer abweichenden Editorinstallation den Pfad zur Unity.app anpassen.
+
+```bash
+open -n -a "/Applications/Unity/Hub/Editor/6000.7.0f1/Unity.app" --args \
+  -projectPath "$PWD" \
+  -executeMethod FootballLegacy.Editor.MatchLab.MatchDebuggerWindow.Open
+```
+
+Wenn das Fenster fehlt, im aktiven Editor oben unter «Hilfe» nach `ME-82` suchen. Falls auch der Menüeintrag fehlt, im Projektfenster nach `MatchDebuggerWindow` suchen und die erste rote Meldung unter «Window → General → Console» prüfen.
 
 Die aktuelle Freigabe, Messwerte und offene Nachweise stehen im [Status](docs/STATUS.md). Der macOS-Build unten wird für die Prüfung von Paket 3 nicht benötigt.
 

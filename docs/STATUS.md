@@ -209,9 +209,21 @@ dotnet tools/MatchLab/bin/Release/net8.0/FootballLegacy.MatchLab.dll effects Bui
 
 **ME-82 und QS-02.** Das [Editorfenster](../Assets/FootballLegacy/Editor/MatchLab/) zeigt Sichtfeld, bewertete Optionen, Laufziele, Deckung und Abseitslinien. Es unterstützt alle 30 Szenen, die Vereinswahl und den Sprung zu einem Prüfschritt. Der separate Test der Wiedergabesteuerung ohne Unity durchlief alle 30 Szenen mit 3 380 Schritten, verglich Einzelschritt und Zeitraffer und stoppte beim Sprung auf Schritt 1 501. Die Referenzpartie endete bei Schritt 111 590 mit 3 zu 0. Sechs Rückennummern änderten sich durch Wechsel. Die statische Prüfung ergab 41 eindeutige UXML-Namen, 73 deutsche Sprachschlüssel und keine C#-Syntaxfehler. Die Unity-CLI meldete bei 233 Dateien null Fehler und null Warnungen. ShellCheck und Bash-Syntaxprüfung bestanden.
 
-Vier neue EditMode-Tests ergänzen die sechs bestehenden Mac-Tests. Der vollständige Vergleich benötigt einen echten Unity-Editor. Die [Anleitung für den Mac](../README.md) beschreibt den Aufruf von `bash scripts/build-mac.command --test` und die Sichtprüfung im Menü «Football Legacy → ME-82». Der Lauf erzeugt keine .app, .dmg oder Signatur. Die gemeinsame Prüfsumme steht in [MatchReference.txt](../Assets/StreamingAssets/FootballLegacy/MatchReference.txt). Die Simulation mischt die Positionen, Geschwindigkeiten, Ausrichtungen, Bewegungsziele, Aktionen, Ballwerte und den Generatorzustand aller Schritte in vier fortlaufende 64-Bit-Werte und bildet über diese Werte und die vollständige Ereignisliste SHA-256.
+Vier neue EditMode-Tests ergänzen die sechs bestehenden Mac-Tests. Die [Anleitung für den Mac](../README.md) beschreibt den Aufruf von `bash scripts/build-mac.command --test` und die Sichtprüfung im Menü «Football Legacy → ME-82». Der Lauf erzeugt keine .app, .dmg oder Signatur. Die gemeinsame Prüfsumme steht in [MatchReference.txt](../Assets/StreamingAssets/FootballLegacy/MatchReference.txt). Die Simulation mischt die Positionen, Geschwindigkeiten, Ausrichtungen, Bewegungsziele, Aktionen, Ballwerte und den Generatorzustand aller Schritte in vier fortlaufende 64-Bit-Werte und bildet über diese Werte und die vollständige Ereignisliste SHA-256.
 
-**Noch offen.** Die statistische Abnahme mit mindestens 10 000 Spielen, die Taktiksuche und 200 menschliche Sichtproben je Build gehören zu Paket 4. Für Paket 3 fehlen die Unity-EditMode-Tests auf dem Mac, der Gerätevergleich QS-02 und die Sichtprüfung des 2D-Debuggers ME-82.
+**Mac-Prüflauf für Paket 3.** Die übermittelte Ausgabe zu `Simulation_net8.0_20261216100634.trx` bestätigt auf Apple Silicon mit macOS 26.6.2 und Unity 6000.7.0f1 alle 478 .NET- und zehn EditMode-Tests. Zusammen mit der Einrichtung dauerte der Lauf 66 Sekunden. Die 478 Testnamen einschliesslich aller 30 Szenen stimmen mit dem Linux-Lauf überein. QS-02 ist für die Referenzpartie belegt. Linux .NET, Mac .NET und Unity auf dem Mac lieferten denselben Verlauf und dieselbe Standardwelt.
+
+```text
+Partie 42 · 111590 Schritte · 28210 Ereignisse · 3:0 · E7313EF7EC22443D0A368914B561A47DCB1DBBF905CA2E8342F40A4C0FA18B55
+Der Testlauf war erfolgreich.
+Gesamtzahl Tests: 478
+     Bestanden: 478
+ Gesamtzeit: 8.8332 Sekunden
+Unity EditMode · Passed · 10 bestanden · 0 nicht bestanden
+Match Unity · Startwert 42 · 3:0 · 402 ms · Verlauf E7313EF7EC22443D0A368914B561A47DCB1DBBF905CA2E8342F40A4C0FA18B55
+```
+
+**Noch offen.** Die Sichtprüfung des 2D-Debuggers ME-82 bleibt ausstehend. Der Testlauf verwendet `-batchmode -nographics`. Das sichtbare Fenster «Match-Labor» muss im Unity-Editor über «Football Legacy → ME-82» geöffnet werden. Der direkte Terminalstart in der [Anleitung](../README.md#2d-debugger-im-unity-editor) ist auf dem Mac noch ungeprüft. Die statistische Abnahme mit mindestens 10 000 Spielen, die Taktiksuche und 200 menschliche Sichtproben je Build gehören zu Paket 4.
 
 ## Stand der Arbeitspakete
 
@@ -219,7 +231,7 @@ Vier neue EditMode-Tests ergänzen die sechs bestehenden Mac-Tests. Der vollstä
 | --- | --- | --- |
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
-| 3 Match-Engine und Labor | Kandidat in Prüfung | Gerätevergleich, Unity-Tests und Sichtprüfung auf dem Mac |
+| 3 Match-Engine und Labor | Kandidat in Prüfung | Sichtprüfung des Match-Labors im Unity-Editor auf dem Mac |
 | 4 Engine-Abnahme | Offen | Mindestens 10 000 Partien, Vergleich beider Simulationen, alle Grenzwerte und Sichtprüfung von 200 Szenen |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |

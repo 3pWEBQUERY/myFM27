@@ -394,6 +394,6 @@ Die Nummern F1–F12 bezeichnen Planungsfragen, keine zusätzlichen PRD-IDs. Ein
 
 **F11 · Dienste und Grenzwerte.** Welcher Transaktions-E-Mail-Dienst soll Bestätigung und Passwortreset übernehmen (Kapitel 29)? Welche EU-Standorte, Tokenlaufzeiten, Anfragelimits und Uploadgrenzen gelten? Das Leistungsbudget von 60 MB beschreibt die komprimierte Datei und legt die Servergrenze nicht ausdrücklich fest.
 
-**F12 · Testumgebung.** Der [Mac-Prüflauf](STATUS.md) für Paket 2 bestätigt Apple Silicon und 16 GB RAM. Das genaue Chipmodell geht aus der Ausgabe nicht hervor. Welches MacBook Air M1 mit 8 GB steht für QS-05 in Paket 11 zur Verfügung? Welche zweite Umgebung dient dem Gerätevergleich nach QS-02 und wer übernimmt die volle manuelle Saison nach Kapitel 28?
+**F12 · Testumgebung.** Der [Mac-Prüflauf](STATUS.md) für Paket 2 bestätigt Apple Silicon und 16 GB RAM. Das genaue Chipmodell geht aus der Ausgabe nicht hervor. Welches MacBook Air M1 mit 8 GB steht für QS-05 in Paket 11 zur Verfügung? Der Gerätevergleich nach QS-02 ist für die Referenzpartie aus Paket 3 unter Linux x86_64 und auf dem Mac mit Apple Silicon belegt. Wer übernimmt die volle manuelle Saison nach Kapitel 28?
 
 Verkaufspreis und Nutzungsrechte am Audiopaket bleiben gemäss Kapitel 29 offen. Sie betreffen keine E1-Abnahme.
