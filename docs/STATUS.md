@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt nach der [Korrektur 4D](Abnahme-E1/Runde-3/Korrektur.md) gesperrt. Die Korrektur 4D liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4E liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -367,6 +367,25 @@ Total tests: 699
 
 **Offen und zurückgestellt.** In Serie 3 erzielte Team 2 vier seiner 16 Tore nach demselben Muster. Das entspricht 25 % bei höchstens 15 %. Bei identischen ersten 396 Paarungen lag das Maximum in 4C bei 20,69 %. Im Kurzlauf verfehlen ausserdem rote Karten, Strafstosshäufigkeit und -verwertung, 0:0 und Kopfballtore die Vorgaben. Die 10 032 Paarungen der Vorversion gelten ausschliesslich für 4C. Eine vollständige Abnahme, die menschliche Beurteilung von 200 Szenen und der Mac-Nachweis stehen aus. Die Karriere bleibt gesperrt.
 
+### Korrektur 4E · Ballannahme, zweite Bälle und Torwart
+
+- **ME-10 bis ME-12, ME-14 bis ME-16, ME-20 bis ME-22.** In Partie 424 der [Version 4D](Abnahme-E1/Runde-3/Korrektur.md) verlor Spieler 221 nach einer kontrollierbaren Annahme den Anschluss an den Ball. Neue Tests stellen die Bewegungen beim Dribbling und vor dem Pass in den Lauf auch spiegelverkehrt nach. Beim Aufdrehen folgt der Spieler jetzt dem freien Ball innerhalb seiner Beschleunigungs- und Tempogrenzen. Die Druckberechnung berücksichtigt das Alter der letzten Beobachtung. Kurze Anspielstationen weichen der Deckung aus.
+- **ME-24 bis ME-26, ME-40 bis ME-42.** Die Pause nach einem Zweikampf gilt für die Beteiligten. Auch ohne direkten Gegenspieler braucht der Kopfball Zeit zum Absprung. Bei einer verfehlten Flanke kann der Torhüter den Ball im selben Schritt nicht ein zweites Mal automatisch fangen. Fusskontakt und Handparade haben eigene Reichweiten.
+- **QS-01 bis QS-03, ME-80 bis ME-83.** 45 zusätzliche Testfälle. Die Referenzpartie wurde in beiden Modi mit identischem Verlauf gemessen. Die strenge Prüfung der Unity-CLI für 6000.7.0f1 meldete bei 233 Dateien null Fehler und null Warnungen. Der Editorlauf auf dem Mac bleibt offen.
+
+Ausgabe aus dem Release-Lauf von `bash scripts/test.sh` unter Linux
+
+```text
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+Partie 42 · 110840 Schritte · 31115 Ereignisse · 2:0 · F08AE8F583305A28F4BDE7030D871141C9AF07DC5E1E5B61C28529163437FDBC
+Test Run Successful.
+Total tests: 744
+     Passed: 744
+ Total time: 27.1676 Seconds
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -374,7 +393,7 @@ Total tests: 699
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 4D über 396 Paare gemessen | Angriffsmuster, vollständiger erneuter Lauf, menschliche Sichtprüfung und Nachweise auf dem Mac |
+| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4E läuft | Angriffsmuster, vollständiger erneuter Lauf, menschliche Sichtprüfung und Nachweise auf dem Mac |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

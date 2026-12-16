@@ -7,32 +7,35 @@ namespace FootballLegacy.Simulation.Tests
     {
         // Ein Verteidiger hat den anlaufenden Gegner und den Ball vor der
         // Eroberung im Blick. Er kann schon den zweiten Kontakt zum Klären nutzen.
-        private int ClearanceTick(bool observed, bool nearOwnGoal, bool recent)
+        private int ClearanceTick(bool observed, bool nearOwnGoal, bool recent,
+            int side = 0, int distance = 1850, int approach = 100, int age = 0)
         {
             var game = Game(84);
             game.SetScene(-1);
-            var p = game.Players[3];
-            var opponent = game.Players[20];
+            var p = game.Players[11 * side + 3];
+            var opponent = game.Players[11 * (1 - side) + 9];
             foreach (var player in game.Players)
                 player.Active = player == p || player == opponent;
-            p.X = p.TargetX = nearOwnGoal ? 9600 : 46000;
+            int depth = nearOwnGoal ? 9600 : 46000;
+            p.X = p.TargetX = side == 0 ? depth : 105000 - depth;
             p.Y = p.TargetY = 35000;
-            opponent.X = opponent.TargetX = p.X + 1850;
+            opponent.X = opponent.TargetX = p.X + distance * p.Direction;
             opponent.Y = opponent.TargetY = p.Y;
-            p.FacingX = 1000; p.FacingY = 0;
-            opponent.FacingX = -1000; opponent.FacingY = 0;
+            p.FacingX = p.Direction * 1000; p.FacingY = 0;
+            opponent.FacingX = -p.FacingX; opponent.FacingY = 0;
             opponent.NextThink = 30;
             var b = game.Ball;
-            b.X = p.X; b.Y = p.Y; b.VX = -230; b.VY = 0; b.LastTouch = opponent.Index;
-            int seenAt = recent ? 0 : -30;
+            b.X = p.X; b.Y = p.Y; b.VX = -230 * p.Direction; b.VY = 0; b.LastTouch = opponent.Index;
+            int seenAt = recent ? -age : -30;
             if (observed)
             {
                 p.Vision.Ball.See(b.X, b.Y, b.VX, b.VY, seenAt);
-                p.Vision.Contacts[opponent.Index].See(opponent.X, opponent.Y, -100, 0, seenAt);
+                int earlierX = opponent.X + age * approach * p.Direction;
+                p.Vision.Contacts[opponent.Index].See(earlierX, opponent.Y, -approach * p.Direction, 0, seenAt);
             }
             game.Take(p);
             p.Action = MatchAction.Clear; p.NextThink = 30;
-            p.AimX = p.X + 23000; p.AimY = 8000;
+            p.AimX = p.X + 23000 * p.Direction; p.AimY = 8000;
             for (int i = 0; i < 20; i++)
             {
                 game.Step();
@@ -50,12 +53,94 @@ namespace FootballLegacy.Simulation.Tests
             Assert.That(prepared, Is.LessThan(ClearanceTick(false, true, true)));
         }
 
+        [TestCase(0)]
+        [TestCase(1)]
+        public void LastSeenApproachIsAdvancedToTheMomentOfTheClearance(int side)
+        {
+            int fresh = ClearanceTick(true, true, true, side, 1850, 250);
+            Assert.That(ClearanceTick(true, true, true, side, 1850, 250, 7), Is.EqualTo(fresh));
+            Assert.That(ClearanceTick(true, true, true, side, 1850, 250, 13), Is.GreaterThan(fresh));
+        }
+
         [Test]
         public void AStalePositionOrALowRiskAreaDoesNotCauseAnUrgentClearance()
         {
             int unprepared = ClearanceTick(false, true, true);
             Assert.That(ClearanceTick(true, true, false), Is.EqualTo(unprepared));
             Assert.That(ClearanceTick(true, false, true), Is.EqualTo(unprepared));
+        }
+
+        [TestCase(0)]
+        [TestCase(1)]
+        public void AVisibleOpponentInTacklingRangeIsUrgentEvenAtRest(int side)
+        {
+            int ordinary = ClearanceTick(false, true, true, side, 900, 0);
+            Assert.That(ClearanceTick(true, true, false, side, 900, 0), Is.EqualTo(ordinary));
+            Assert.That(ClearanceTick(true, true, true, side, 1850, 0), Is.EqualTo(ordinary));
+            int urgent = ClearanceTick(true, true, true, side, 900, 0);
+            Assert.That(urgent, Is.LessThan(ordinary));
+            Assert.That(urgent, Is.LessThanOrEqualTo(ClearanceTick(true, true, true, side)));
+        }
+
+        [TestCase(0, -1)]
+        [TestCase(1, 1)]
+        public void ShortSupportDoesNotShiftAnOpenTargetBackTowardsTheMarker(int side, int wing)
+        {
+            int Target(bool visible)
+            {
+                var game = Game();
+                var sender = game.Players[11 * side + 3];
+                var runner = game.Players[11 * side + 5];
+                var marker = game.Players[11 * (1 - side) + 9];
+                foreach (var p in game.Players) p.Active = p == sender || p == runner || p == marker;
+                sender.X = side == 0 ? 12000 : 93000;
+                sender.Y = runner.Y = 34000;
+                runner.X = sender.X + 8000 * runner.Direction;
+                runner.Role = 5;
+                runner.BaseY = 34000 + wing * 18000;
+                runner.FacingX = -runner.Direction * (visible ? 1000 : 600);
+                runner.FacingY = visible ? 0 : -wing * 800;
+                marker.X = runner.X;
+                marker.Y = 34000 + wing * 1000;
+                game.SetScene(sender.Index);
+                new DecisionEngine(Data.Value.RoleText).Think(runner, game.Players, game.Ball,
+                    sender.Index, side, new TeamPlan(), 0, 0, new SimulationRandom(5));
+                Assert.That(runner.Vision.Contacts[marker.Index].Known, Is.EqualTo(visible));
+                return (runner.TargetY - marker.Y) * wing;
+            }
+
+            int open = Target(false);
+            Assert.That(open, Is.GreaterThan(5500));
+            Assert.That(Target(true), Is.GreaterThanOrEqualTo(open));
+        }
+
+        [TestCase(0, -1, true)]
+        [TestCase(1, 1, true)]
+        [TestCase(0, -1, false)]
+        [TestCase(1, 1, false)]
+        public void AForwardClearanceAvoidsOnlyAnObservedBlockerAtTheKick(int side, int wing, bool visible)
+        {
+            var game = Game();
+            var p = game.Players[11 * side + 3];
+            var blocker = game.Players[11 * (1 - side) + 9];
+            var press = game.Players[11 * (1 - side) + 10];
+            foreach (var q in game.Players) q.Active = q == p || q == blocker || q == press;
+            p.X = side == 0 ? 10000 : 95000;
+            p.Y = 34000 + wing * 1000;
+            p.FacingX = visible ? p.Direction * 1000 : 0;
+            p.FacingY = visible ? 0 : -wing * 1000;
+            blocker.X = p.X + p.Direction * 850;
+            blocker.Y = p.Y + wing * 520;
+            // Zweiter Gegner erzeugt Druck, ohne einen der Wege zu versperren.
+            press.X = p.X - p.Direction * 650;
+            press.Y = p.Y - wing * 700;
+            game.SetScene(p.Index);
+            new DecisionEngine(Data.Value.RoleText).Think(p, game.Players, game.Ball,
+                p.Index, side, new TeamPlan(), 0, 0, new SimulationRandom(42));
+            Assert.That(p.Vision.Contacts[blocker.Index].Known, Is.EqualTo(visible));
+            Assert.That(p.Action, Is.EqualTo(MatchAction.Clear));
+            Assert.That((p.AimX - p.X) * p.Direction, Is.Positive);
+            Assert.That((p.AimY - p.Y) * wing < 0, Is.EqualTo(visible));
         }
 
         [TestCase(0, 5200, true, true)]

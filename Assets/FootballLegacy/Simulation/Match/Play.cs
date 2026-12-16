@@ -97,7 +97,7 @@ namespace FootballLegacy.Simulation
             {
                 ref var q = ref p.Vision.Contacts[i];
                 if (!q.Known || Tick - q.SeenAt > 14) continue;
-                int dx = q.X - p.X, dy = q.Y - p.Y;
+                var (dx, dy) = q.RelativeTo(p, Tick - q.SeenAt);
                 if (Math.Abs(dx) > 10000 || Math.Abs(dy) > 10000) continue;
                 int vx = q.VX - p.VX, vy = q.VY - p.VY;
                 if (dx * vx + dy * vy >= 0) continue;
@@ -380,11 +380,12 @@ namespace FootballLegacy.Simulation
             {
                 ref var opponent = ref sight.Contacts[i];
                 if (!opponent.Known || Tick - opponent.SeenAt > 12) continue;
-                int x = opponent.X - defender.X, y = opponent.Y - defender.Y;
-                if (Math.Abs(x) < 3200 && Math.Abs(y) < 3200 &&
-                    MatchMath.Length(x, y) < 3200 && (long)x * (opponent.VX - defender.VX)
-                        + (long)y * (opponent.VY - defender.VY) < 0)
-                    return true;
+                var (x, y) = opponent.RelativeTo(defender, Tick - opponent.SeenAt);
+                if (Math.Abs(x) >= 3200 || Math.Abs(y) >= 3200) continue;
+                int gap = MatchMath.Length(x, y);
+                // In normaler Zweikampfreichweite genügt schon ein stehender Gegner.
+                if (gap < 1120 || gap < 3200 && (long)x * (opponent.VX - defender.VX)
+                    + (long)y * (opponent.VY - defender.VY) < 0) return true;
             }
             return false;
         }
@@ -405,10 +406,11 @@ namespace FootballLegacy.Simulation
             {
                 ref var q = ref p.Vision.Contacts[i];
                 if (!q.Known || Tick - q.SeenAt > 16) continue;
-                // Zum zweiten Kontakt schliesst der Gegner weiter auf.
-                // Nur den beobachteten Lauf in die nächsten 0,2 s verlängern.
-                int x = p.X - q.X + 4 * (p.VX - q.VX);
-                int y = p.Y - q.Y + 4 * (p.VY - q.VY);
+                // Die letzte Sichtung bis 0,2 s nach der Annahme fortschreiben.
+                // X und Y können bereits eine ältere Schätzung enthalten.
+                var (rx, ry) = q.RelativeTo(p, Tick - q.SeenAt + 4);
+                int x = 4 * p.VX - rx;
+                int y = 4 * p.VY - ry;
                 int d = MatchMath.Length(x, y);
                 if (d >= closest) continue;
                 closest = d; dx = x; dy = y;
@@ -477,6 +479,9 @@ namespace FootballLegacy.Simulation
             {
                 var p = Players[i];
                 if (!p.Active || Tick < nextTouch[i] || i == Ball.LastTouch && Ball.Age < 5 || Math.Abs(p.X - Ball.X) > 1500 || Math.Abs(p.Y - Ball.Y) > 1500) continue;
+                // Im eigenen Strafraum hat der Keeper den hohen Ball bereits
+                // verfehlt. Die übrigen Spieler können noch zum Kopfball kommen.
+                if (Ball.Z >= 1100 && p.Keeper && p.Side != team && InBox(team, Ball.X, Ball.Y)) continue;
                 int d = MatchMath.Distance(Ball.X, Ball.Y, p);
                 if (Ball.Z < 1100 && Ball.Action is MatchAction.Foot or Lead or Through or Clear or Switch or Cross)
                 {
@@ -517,7 +522,7 @@ namespace FootballLegacy.Simulation
                     Log(winner, EventKind.Duel, true);
                     receiver = winner; distance = MatchMath.Distance(Ball.X, Ball.Y, receiver);
                 }
-                else if (Ball.Z > receiver.Profile.JumpReachCm * 10 + 110) return;
+                else if (!Duels.CanReachHeader(receiver, Ball)) return;
                 if (Ball.Z < 1700 && distance > 510 && distance < 800 && !receiver.Keeper &&
                     Math.Abs(Ball.VX) + Math.Abs(Ball.VY) > 850 && random.NextInt(0, 80) == 0)
                 {
@@ -526,7 +531,7 @@ namespace FootballLegacy.Simulation
                 }
                 bool chest = Ball.Z < 1560 && Ball.VZ <= 0 && speed < 750 &&
                     Ball.Action != Shoot && Pressure(receiver) < 70;
-                Take(receiver, receiver.Keeper && receiver.Side != team && InBox(team, Ball.X, Ball.Y), !chest);
+                Take(receiver, airborne: !chest);
                 return;
             }
             int range = receiver.Keeper ? 850 : 750 + receiver.Skill(PlayerAttribute.FirstTouch) * 20;
@@ -561,7 +566,9 @@ namespace FootballLegacy.Simulation
                 Stop(1 - team, Restart.IndirectFreeKick, receiver.X, receiver.Y);
                 return;
             }
-            Take(receiver, receiver.Keeper && receiver.Side != team && InBox(team, Ball.X, Ball.Y));
+            // Ein verfehlter Griff schliesst die Annahme mit dem Fuss
+            // nicht aus. Nur TrySave kann einen Handfang ergeben.
+            Take(receiver);
         }
 
         internal void MissedControl(MatchPlayer player) =>

@@ -261,7 +261,9 @@ namespace FootballLegacy.Simulation
                         WatchPlay(p);
                     else decisions.Think(p, Players, Ball, owner, team, plans[p.Side], Tick, score(p.Side), random, TacticalTick);
                 }
-                Motion.Step(p);
+                bool receiving = p.Index == owner && !caught && Tick <= ready &&
+                    Tick - controlSince <= 22 && Ball.Action == MatchAction.Hold;
+                Motion.Step(p, receiving ? Ball : null);
                 TrackRun(p);
             }
             SeparateBodies();

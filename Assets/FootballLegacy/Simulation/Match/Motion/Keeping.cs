@@ -144,6 +144,11 @@ namespace FootballLegacy.Simulation
             if (oneOnOne) reach += keeper.Skill(OneOnOnes) * 24;
             int vertical = stature * 10 + 365 + Math.Min(dive / 2, 10 * (keeper.Profile.JumpReachCm - stature));
             int depth = cross ? 960 : 540;
+            // Beim langsamen Dribbling kann der Keeper nach der Reaktion
+            // vor den Füssen zupacken. Seitlich bleibt die Reichweite begrenzt.
+            if (oneOnOne && dx * keeper.Direction > 0 && ball.Age >= reaction &&
+                height <= stature * 3 && speed2 <= 230 * 230)
+                depth += Math.Min(stature, 65 + 6 * keeper.Skill(OneOnOnes));
             if (Math.Abs(dx) > depth || height > vertical) return SaveResult.Miss;
             // Kein gleichzeitiges Ausschöpfen der maximalen Tiefe und Breite.
             if ((long)dx * dx * 1000 / (depth * depth) + (long)dy * dy * 1000 / (reach * reach) > 1000)

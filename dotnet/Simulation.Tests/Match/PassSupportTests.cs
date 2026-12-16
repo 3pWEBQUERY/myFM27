@@ -197,9 +197,12 @@ namespace FootballLegacy.Simulation.Tests
             Assert.That(pivot.TargetX, Is.LessThan(Math.Min(left.TargetX, right.TargetX)));
         }
 
-        [TestCase(true, true)]
-        [TestCase(false, false)]
-        public void ARecognisedPressingRunEndsThePreparationOfAnOpenDefensivePass(bool pressing, bool played)
+        [TestCase(true, true, 0)]
+        [TestCase(false, false, 0)]
+        [TestCase(true, true, 8)]
+        [TestCase(false, false, 8)]
+        [TestCase(true, false, 16)]
+        public void ARecognisedPressingRunEndsThePreparationOfAnOpenDefensivePass(bool pressing, bool played, int age)
         {
             var match = Factory.Value.Create(42);
             var p = match.Players[3]; var runner = match.Players[7]; var q = match.Players[16];
@@ -214,7 +217,7 @@ namespace FootballLegacy.Simulation.Tests
                 player.NextThink = 12;
                 player.TargetX = player.X; player.TargetY = player.Y;
             }
-            p.Vision.Contacts[q.Index].See(q.X, q.Y, q.VX, q.VY, 0);
+            p.Vision.Contacts[q.Index].See(q.X, q.Y - age * q.VY, q.VX, q.VY, -age);
             p.Vision.Contacts[runner.Index].See(runner.X, runner.Y, 0, 0, 0);
             p.Receiver = runner.Index;
             p.AimX = runner.X; p.AimY = runner.Y; p.Action = MatchAction.Foot;

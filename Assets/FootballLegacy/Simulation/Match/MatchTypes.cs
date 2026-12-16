@@ -63,7 +63,7 @@ namespace FootballLegacy.Simulation
         public PlayerProfile Profile;
         public int X, Y, VX, VY, FacingX, FacingY, LookX, LookY, ViewCos;
         public int BaseX, BaseY, TargetX, TargetY, Speed, AimX, AimY;
-        public int Mark = -1, Receiver = -1, NextThink, Reaction, Role, DefRole;
+        public int Mark = -1, Receiver = -1, NextThink, NextChallenge, Reaction, Role, DefRole;
         public int Sprint = 1000, Fatigue;
         public long Exertion, Distance;
         public bool Active = true;

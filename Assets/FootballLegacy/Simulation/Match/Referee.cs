@@ -20,7 +20,8 @@ namespace FootballLegacy.Simulation
             for (int i = (1 - carrier.Side) * 11; i < (2 - carrier.Side) * 11; i++)
             {
                 var opponent = Players[i];
-                if (!opponent.Active || Tick < nextTouch[i] || Math.Abs(opponent.X - carrier.X) > nearest) continue;
+                if (!opponent.Active || Tick < nextTouch[i] || Tick < opponent.NextChallenge ||
+                    Math.Abs(opponent.X - carrier.X) > nearest) continue;
                 int gap = MatchMath.Distance(carrier.X, carrier.Y, opponent);
                 ref var seen = ref opponent.Vision.Ball;
                 if (gap >= nearest || !seen.Known) continue;
@@ -35,7 +36,10 @@ namespace FootballLegacy.Simulation
                 nearest = gap; tackler = opponent;
             }
             if (tackler == null) return false;
-            duelAfter = Tick + Math.Max(16, tackler.Reaction + 8);
+            // Nur die beiden Beteiligten müssen sich neu ausrichten.
+            // Ein dritter Spieler kann den zweiten Ball angreifen.
+            tackler.NextChallenge = Tick + Math.Max(16, tackler.Reaction + 8);
+            carrier.NextChallenge = Tick + Math.Max(16, carrier.Reaction + 8);
             var action = Duels.Challenge(tackler, carrier, aggression, random, booked.Contains(tackler.PersonId));
             Log(tackler, EventKind.Duel, action == DuelResult.Won, target: carrier.PersonId);
             switch (action)

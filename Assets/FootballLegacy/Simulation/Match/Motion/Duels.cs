@@ -66,6 +66,9 @@ namespace FootballLegacy.Simulation
             return rng.NextInt(0, 10000) * (first + second) < first * 10000 ? a : b;
         }
 
+        internal static bool CanReachHeader(MatchPlayer player, MatchBall ball) =>
+            AerialScore(player, ball) >= 0;
+
         private static int AerialScore(MatchPlayer player, MatchBall ball)
         {
             int range = MatchMath.Distance(ball.X, ball.Y, player);

@@ -171,9 +171,31 @@ namespace FootballLegacy.Simulation
                 }
             }
 
+            // Vor dem eigenen Tor die freie Seite wählen, wenn ein sichtbarer
+            // Gegner die Klärung noch auf den ersten Metern abblocken könnte.
+            if (p.Action == Clear && !behind && depth < 16700 &&
+                ClearanceBlocked(p, p.AimX, p.AimY) && !ClearanceBlocked(p, p.AimX, 2 * Centre - p.AimY))
+                p.AimY = 2 * Centre - p.AimY;
             if (p.Action == Dribble) Move(p, p.AimX, p.AimY, 150 + plan.Tempo);
             else if (p.Action == Hold) Move(p, p.X, p.Y, 0);
             else Move(p, p.AimX, p.AimY, p.Keeper ? 0 : 75);
+        }
+
+        private static bool ClearanceBlocked(MatchPlayer p, int x, int y)
+        {
+            int dx = x - p.X, dy = y - p.Y;
+            int length = MatchMath.Length(dx, dy);
+            int first = (1 - p.Side) * 11;
+            for (int i = first; i < first + 11; i++)
+            {
+                ref var marker = ref p.Vision.Contacts[i];
+                if (!marker.Known) continue;
+                int rx = marker.X - p.X, ry = marker.Y - p.Y;
+                if (Math.Abs(rx) >= 3200 || Math.Abs(ry) >= 3200) continue;
+                if (rx * dx + ry * dy > 0 && Math.Abs(rx * dy - ry * dx) < 390 * length)
+                    return true;
+            }
+            return false;
         }
 
         private static int AngleCost(int depth, int wide) =>

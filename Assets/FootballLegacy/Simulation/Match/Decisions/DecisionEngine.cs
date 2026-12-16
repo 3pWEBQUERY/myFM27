@@ -252,7 +252,9 @@ namespace FootballLegacy.Simulation
                     int gap = MatchMath.Distance(marker.X, marker.Y, p);
                     if (gap >= nearest) continue;
                     nearest = gap;
-                    away = p.Y < marker.Y ? -1 : 1;
+                    // Ein bereits freies Ziel auf der anderen Seite des
+                    // Gegners darf nicht wieder in seine Deckung zurückrücken.
+                    away = y == marker.Y ? Math.Sign(p.Y - marker.Y) : Math.Sign(y - marker.Y);
                 }
                 y += away * (5500 - nearest);
             }

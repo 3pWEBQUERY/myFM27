@@ -7,7 +7,7 @@ namespace FootballLegacy.Simulation
     {
         // Geschwindigkeiten in Millimetern pro 50 ms. Die Begrenzung des
         // Beschleunigungsvektors gilt auch quer zur bisherigen Laufrichtung.
-        internal static void Step(MatchPlayer player)
+        internal static void Step(MatchPlayer player, MatchBall receiving = null)
         {
             int dx = Math.Clamp(player.TargetX, 0, MatchMath.LengthMm) - player.X;
             int dy = Math.Clamp(player.TargetY, 0, MatchMath.WidthMm) - player.Y;
@@ -19,9 +19,7 @@ namespace FootballLegacy.Simulation
             if (distance > 0)
             {
                 Turn(player, dx, dy, (200 + 15 * agility) * 300 / (300 + current));
-                int top = (290 + 9 * player.Skill(Pace)) * (400 - player.Fatigue) / 400;
-                int limit = Math.Min(top, 250 + player.Sprint / 2);
-                int speed = Math.Clamp(player.Speed, 0, limit);
+                int speed = Math.Clamp(player.Speed, 0, SpeedLimit(player));
                 if (player.FacingX * dx + player.FacingY * dy < 0) speed /= 3;
 
                 // Der verbleibende Weg muss zum Abbremsen reichen (v² = 2as).
@@ -31,6 +29,8 @@ namespace FootballLegacy.Simulation
                 desiredX = speed * dx / distance;
                 desiredY = speed * dy / distance;
             }
+            if (receiving != null)
+                FollowFirstTouch(player, receiving, ref desiredX, ref desiredY);
             int changeX = desiredX - player.VX, changeY = desiredY - player.VY;
             int change = MatchMath.Length(changeX, changeY);
             bool slowing = changeX * player.VX + changeY * player.VY < 0;
@@ -54,6 +54,37 @@ namespace FootballLegacy.Simulation
             player.Distance += covered;
             Load(player, covered);
         }
+
+        // Bis zum zweiten Kontakt muss der Spieler dem rollenden Ball
+        // folgen können, auch wenn er den Körper schon zum Abspiel dreht.
+        // Das Laufziel bleibt bestehen. Die Korrektur ändert nur den
+        // gewünschten Schritt, nie den Ball oder die Beschleunigungsgrenze.
+        private static void FollowFirstTouch(MatchPlayer p, MatchBall ball, ref int vx, ref int vy)
+        {
+            int dx = ball.X - p.X, dy = ball.Y - p.Y;
+            int predictedX = dx + 3 * (ball.VX - p.VX);
+            int predictedY = dy + 3 * (ball.VY - p.VY);
+            int gap = MatchMath.Length(predictedX, predictedY);
+            if (gap <= 850) return;
+
+            int skill = p.Skill(p.Keeper ? Footwork : FirstTouch);
+            int correction = Math.Min(100, (gap - 850) * (30 + skill) / 125);
+            int steps = 11 - skill / 3;
+            int followX = ball.VX + dx / steps;
+            int followY = ball.VY + dy / steps;
+            int length = MatchMath.Length(followX, followY);
+            int pace = SpeedLimit(p);
+            if (length > pace)
+            {
+                followX = followX * pace / length;
+                followY = followY * pace / length;
+            }
+            vx += (followX - vx) * correction / 100;
+            vy += (followY - vy) * correction / 100;
+        }
+
+        private static int SpeedLimit(MatchPlayer p) =>
+            Math.Min(250 + p.Sprint / 2, (290 + 9 * p.Skill(Pace)) * (400 - p.Fatigue) / 400);
 
         private static void Load(MatchPlayer p, int covered)
         {
