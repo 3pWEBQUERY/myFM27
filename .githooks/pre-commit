@@ -1,0 +1,14 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+inputs=(Assets/FootballLegacy/Simulation dotnet FootballLegacy.sln scripts/test.sh)
+if git diff --cached --quiet -- "${inputs[@]}"; then
+    exit 0
+fi
+# Tests dürfen keine andere Fassung prüfen als die für den Commit vorgesehene.
+if ! git diff --quiet -- "${inputs[@]}" ||
+   [[ -n "$(git ls-files --others --exclude-standard -- "${inputs[@]}")" ]]; then
+    echo 'Der Stand im Git-Index weicht von den lokalen Simulations- oder Testdateien ab.' >&2
+    exit 1
+fi
+exec ./scripts/test.sh

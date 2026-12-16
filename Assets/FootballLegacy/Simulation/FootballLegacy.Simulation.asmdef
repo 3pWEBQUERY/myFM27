@@ -1,0 +1,9 @@
+{
+    "name": "FootballLegacy.Simulation",
+    "rootNamespace": "FootballLegacy.Simulation",
+    "references": [],
+    "autoReferenced": false,
+    "overrideReferences": true,
+    "precompiledReferences": [],
+    "noEngineReferences": true
+}

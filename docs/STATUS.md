@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Schritt 0 ist abgeschlossen. Paket 1 wartet auf das OK.** Keines der elf Arbeitspakete wurde begonnen oder abgenommen. Die E1-Freigabe steht aus.
+**Paket 1 ist freigegeben und in Arbeit.** Die Abnahme steht aus. Paket 2 hat nicht begonnen.
 
 ## Erledigt
 
@@ -23,13 +23,33 @@
 | E1-Zeilen ohne ID | 4 von 4 berücksichtigt, Karriere und Schnellstart in Paket 8, Ligen und nationale Pokale in Paket 6 |
 | Vorgaben im Abnahmeplan | 12 Match-Zielkorridore aus Kapitel 27, 15 Kriterien aus Kapitel 11.9, 9 E1-Leistungsbudgets aus Kapitel 24 |
 
-Die Zahlen belegen die Vollständigkeit der Planung. Es gibt noch keine kompilierbare Anwendung, keine ausgeführten Spieltests, keine simulierten Partien, keine Messwerte vom Mac und keine .dmg.
+Die Zahlen belegen die Vollständigkeit der Planung. Die technischen Nachweise folgen je Paket.
+
+## Paket 1 · Projektgerüst
+
+**QS-01 · .NET unter Linux x86_64.** Die Simulation kompiliert aus denselben C#-Quellen für .NET Standard 2.1 und die Unity-Assembly mit `noEngineReferences`. Die .NET-Tests laufen ausserhalb von Unity. Der lokale Git-Hook führt sie bei Änderungen an Simulation und Testprojekten vor dem Commit aus. Der Unity-Import ist noch ausstehend.
+
+Auszug aus dem Lauf von `./scripts/test.sh` mit SDK 8.0.428 und Release-Konfiguration
+
+```text
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.08
+Test Run Successful.
+Total tests: 7
+     Passed: 7
+ Total time: 0.5625 Seconds
+```
+
+Geprüft wurden die Assembly-Grenze, ausgewählte verbotene Quellen für Zufall und Zeit sowie die Trennung von Befehlen und Abfragen. Es gibt noch keine Spielregeln, simulierten Partien oder Leistungsmessungen auf dem Mac.
 
 ## Offen
 
 | Paket | Stand | Ausstehender Nachweis |
 | --- | --- | --- |
-| 1 Projektgerüst | Wartet auf OK | Unity- und .NET-Build, Tests und Mac-Build per Einzelbefehl |
+| 1 Projektgerüst | In Arbeit | Unity-Projekt, Unity-Prüfungen und Mac-Build per Einzelbefehl |
 | 2 Simulationskern | Offen | Reproduzierbare Welt, Datenprüfung, Speichern und Laden |
 | 3 Match-Engine und Labor | Offen | Vollsimulation, Rechenkern der Schnellsimulation, 30 Szenentests, 2D-Debugger, Geräte- und Build-Vergleich |
 | 4 Engine-Abnahme | Offen | Mindestens 10 000 Partien, Vergleich beider Simulationen, alle Grenzwerte und Sichtprüfung von 200 Szenen |
@@ -43,10 +63,10 @@ Die Zahlen belegen die Vollständigkeit der Planung. Es gibt noch keine kompilie
 
 ## Bekannte Mängel und Hindernisse
 
-Es gibt noch keine Implementierung, an der sich Spielfehler beurteilen liessen. Für die weitere Arbeit sind folgende Punkte offen.
+Für die weitere Arbeit sind folgende Punkte offen.
 
 - **F3** betrifft die Prüfung der Angriffsmuster je Mannschaft und Saison vor dem Saisonbetrieb in Paket 6.
 - **F4–F11** betreffen Datenbasis, Grenzen der E1-Funktionen, Messverfahren, Wettbewerbsregeln, Vereinsführung und Kontodienste. Der [Fragenkatalog](PLAN-E1.md#offene-fragen) nennt die ausstehenden Entscheide.
-- **F12** betrifft die Testumgebung. Der aktuelle Arbeitsbereich läuft unter Linux x86_64 und hat keinen direkten Zugriff auf den vorgesehenen Mac. Unity, Unity Hub, `dotnet` und `hdiutil` waren unter Linux nicht im Suchpfad. Ob der Mac dem Referenzgerät für QS-05 entspricht, ist noch ungeprüft.
+- **F12** betrifft die Testumgebung. Der aktuelle Arbeitsbereich läuft unter Linux x86_64 und hat keinen direkten Zugriff auf den vorgesehenen Mac. Die Unity-CLI meldet hier keinen installierten Editor. Das Mac-Werkzeug `hdiutil` fehlt. Ob der Mac dem Referenzgerät für QS-05 entspricht, ist noch ungeprüft.
 
-Es wurden keine Pakete installiert, keine Konten verwendet, keine kostenpflichtigen Ressourcen angelegt und keine Builds signiert oder veröffentlicht.
+Das .NET SDK 8.0.428, die NuGet-Testabhängigkeiten und die Unity-CLI 1.3.0 liegen im ignorierten Verzeichnis `.local-tools/` dieses Arbeitsbereichs. Es wurden keine Konten verwendet, keine kostenpflichtigen Ressourcen angelegt und keine Builds signiert oder veröffentlicht.
