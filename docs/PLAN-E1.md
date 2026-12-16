@@ -1,6 +1,6 @@
 # Football Legacy – E1 «Spielbarer Kern»
 
-**Arbeitsplan · Pakete 1 und 2 abgenommen, [Paket 4 ohne Freigabe](Abnahme-E1/Runde-8/README.md).** Grundlage ist die [PRD vom 15. Dezember 2026](PRD.md), insbesondere Kapitel 28 und die E1-Anteile der Kapitel 5–27. Die Paketfolge stammt aus dem Auftrag. Alle Abnahmekriterien sind Sollwerte. Der [Status](STATUS.md) führt die tatsächlich erbrachten Nachweise.
+**Arbeitsplan · Pakete 1 und 2 abgenommen, [Paket 4 ohne Freigabe](Abnahme-E1/Runde-9/README.md).** Grundlage ist die [PRD vom 15. Dezember 2026](PRD.md), insbesondere Kapitel 28 und die E1-Anteile der Kapitel 5–27. Die Paketfolge stammt aus dem Auftrag. Alle Abnahmekriterien sind Sollwerte. Der [Status](STATUS.md) führt die tatsächlich erbrachten Nachweise.
 
 **Ziel** ist eine lokal spielbare Mac-Karriere über drei fehlerfreie Saisons am Stück in acht Nationen mit zwei Ligastufen und je einem Pokal. Konto und Cloud sind optional für den Spieler. Die Freigabe verlangt zusätzlich die abgenommene Match-Engine, die Messungen auf dem Referenzgerät und eine von Hand gespielte Saison.
 

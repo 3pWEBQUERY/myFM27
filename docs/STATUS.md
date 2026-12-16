@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die Korrektur 4K liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die [Korrektur 4K](Abnahme-E1/Runde-9/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -564,6 +564,12 @@ Total tests: 1000
  Total time: 1.1838 Minutes
 ```
 
+### Entwicklungsmessung 4K
+
+**[4K mit `215ef13`](Abnahme-E1/Runde-9/README.md) bleibt gesperrt.** 56/73 erfüllt, 16 verfehlt, menschliche Sichtprüfung offen. Aus dem entpackten Projekt bestanden 1 000/1 000 Tests in 1,1656 Minuten. Die 396 Ligapaare stimmten in beiden Modi und der Nachrechnung überein. In der Stärkeprobe mit 500 Zusatzspielen erreichte die höchste Gruppe 103/112 Siege. Die 27 Taktiken spielten je 100 Partien. Bei 100 Pressingpaaren stiegen 3/3 Messwerte. Alle 51 Attribute und neun Anweisungen wirkten messbar. 200 Zielschritte aus 157 Spielen wurden technisch reproduziert.
+
+Die Zahl der Tore stieg von 922 auf 991, der Anteil der Strafraumschüsse von 48,25 auf 50,04 %. Die Heimsiegquote sank von 43,18 auf 35,10 %. In sieben von 36 Team-Saisons liegen elf Muster über 15 %, höchstens 5/18 oder 27,78 %. [Alle 36 Tore aus 33 Partien](Abnahme-E1/Runde-9/Tore-4K.md) sind für ME-82 dokumentiert. Bei sieben der 14 auffälligen Kopfballtore nach Ecken verfolgten die ursprünglich gegenüber aufgestellten Verteidiger bis zum Schuss eine veraltete Position. Als Nächstes ist der Blick auf den Gegenspieler auch bei erfolglosen Ecken zu prüfen. Keine Änderung der Zielwerte. Der Freigabelauf über mindestens 10 000 Partien, die menschliche Sichtprüfung und die Messungen auf dem Mac bleiben offen.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -571,7 +577,7 @@ Total tests: 1000
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4K läuft | Muster nach Freistössen und Ecken, Chancenqualität, Tore, Disziplin, Stärkeverteilung, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
+| 4 Engine-Abnahme | Gesperrt, 56/73 Kriterien in 4K | Deckung bei Ecken, Freistösse, Chancenqualität, Heim- und Auswärtsquoten, Tore, Disziplin, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
