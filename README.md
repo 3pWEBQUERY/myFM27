@@ -2,7 +2,7 @@
 
 ## Paket 4 · Match-Engine und Match-Labor auf dem Mac
 
-Der [Entwicklungsstand 4K](docs/Abnahme-E1/Runde-9/README.md) verbessert die Freistossmauer, die Orientierung bei Flanken und die Bewertung von Laufwegen vor einem Abschluss. **Paket 5 und die spielbare Karriere bleiben gesperrt.** In sieben von 36 Team-Saisons überschreitet mindestens ein Tormuster die Grenze von 15 %. Die [36 betroffenen Tore](docs/Abnahme-E1/Runde-9/Tore-4K.md) lassen sich im 2D-Debugger nachspielen. Der [Status](docs/STATUS.md) dokumentiert die bisherigen Prüfungen. Der [Nachtlauf](docs/NACHTLAUF.md) prüft die statistischen Zielwerte.
+Der [Entwicklungsstand 4L](docs/Abnahme-E1/Runde-10/README.md) verbessert die Orientierung bei Flanken, die Bewertung von Passzielen, den Schussimpuls und die Aufstellung bei Strafstössen. 61 von 73 Kriterien sind erfüllt. **Paket 5 und die spielbare Karriere bleiben gesperrt.** In fünf von 36 Team-Saisons überschreitet mindestens ein Tormuster die Grenze von 15 %. Die [24 betroffenen Tore](docs/Abnahme-E1/Runde-10/Tore-4L.md) lassen sich im 2D-Debugger nachspielen. Der [Status](docs/STATUS.md) dokumentiert die bisherigen Prüfungen. Der [Nachtlauf](docs/NACHTLAUF.md) prüft die statistischen Zielwerte.
 
 Der Simulationskern erzeugt eine Standardwelt mit 80 000 Personen und 288 Vereinen oder eine neue Welt mit eigenem Startwert. Die Startszene zeigt weiterhin die URP-Vorlage. Die Match-Engine läuft im Labor. Das Fenster für die Entwicklung öffnet sich im Editor. Die Spieloberfläche folgt in Paket 8.
 
@@ -20,7 +20,7 @@ Das Skript kompiliert, führt die .NET-Tests und zehn Unity-EditMode-Tests aus u
 
 Der Debugger heisst **Match-Labor** und gehört zum Projekt. Es ist keine weitere Installation nötig.
 
-1. In Unity Hub unter «Projects» den entpackten Ordner `Football-Legacy-E1-Paket-4K` hinzufügen und öffnen. Der richtige Ordner enthält `Assets`, `Packages` und `ProjectSettings`. Nach dem Laden in das Editorfenster klicken. Ganz oben am Mac in der Menüleiste **Football Legacy → ME-82** wählen. Das Fenster «Match-Labor» öffnet sich. Der Play-Modus ist dafür nicht erforderlich.
+1. In Unity Hub unter «Projects» den entpackten Ordner `Football-Legacy-E1-Paket-4L` hinzufügen und öffnen. Der richtige Ordner enthält `Assets`, `Packages` und `ProjectSettings`. Nach dem Laden in das Editorfenster klicken. Ganz oben am Mac in der Menüleiste **Football Legacy → ME-82** wählen. Das Fenster «Match-Labor» öffnet sich. Der Play-Modus ist dafür nicht erforderlich.
 2. Unter «Ausgangslage» die erste Szene «Konter zwei gegen eins» wählen. Startwert 42 und Zielschritt 0 verwenden. Auf «Neu starten», «Einzelschritt» und «Am Ball» klicken. Optionswerte, Sichtfeld, Laufziele, Deckung und Abseitslinien kontrollieren. «Abspielen» im Match-Labor startet die Bewegung.
 3. Für eine ganze Partie die Heim-ID und Gast-ID einstellen. Für eine Sichtprobe aus dem [Labor](tools/MatchLab/README.md) dieselben Vereins-IDs und denselben Startwert übernehmen. Den Zielschritt einstellen, neu starten und bis zur gewünschten Stelle laufen lassen. Das Fenster muss dort pausieren. Das [Messprotokoll](docs/MESSPROTOKOLL-E1.md) beschreibt die getrennte Abnahme in Paket 4.
 

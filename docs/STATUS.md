@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die Korrektur 4L liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die [Korrektur 4L](Abnahme-E1/Runde-10/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -592,6 +592,14 @@ Total tests: 1063
  Total time: 1.1185 Minutes
 ```
 
+### Entwicklungsmessung 4L
+
+**[4L mit `011c179`](Abnahme-E1/Runde-10/README.md) bleibt gesperrt.** 61/73 Kriterien erfüllt, elf verfehlt, menschliche Sichtprüfung offen. Aus dem entpackten Projekt bestanden 1 063/1 063 Tests in 1,3539 Minuten. Die 396 Ligapaare stimmten in beiden Modi und bei der Nachrechnung überein. Die 500 zusätzlichen Stärkespiele ergaben zusammen mit der Liga 104/112 Siege in der höchsten Gruppe. In den beiden untersten Gruppen sinkt die Quote von 41,89 auf 40,34 %. Alle 51 Attribute und neun Anweisungen wirkten messbar. Aus 27 Taktiken mit je 100 Partien erreichte die stärkste 46 Siege. Bei 100 Pressingpaaren stiegen alle drei Messwerte. 200 Zielschritte aus 157 Spielen wurden technisch reproduziert.
+
+Die Heimsiegquote steigt von 35,10 auf 41,16 %, die Zahl der Tore sinkt von 991 auf 924. Beim Strafstoss waren alle 1 397 Wartepositionen zulässig. In fünf von 36 Team-Saisons liegen sechs Muster über 15 %, höchstens 4/13 oder 30,77 %. Die [24 Treffer aus 22 Partien](Abnahme-E1/Runde-10/Tore-4L.md) sind im Debugger auffindbar. Bei 617 von 767 direkten Kopfballversuchen nach Ecken schloss der Spieler auf Angriffsplatz 6 ab. Die getrennte Eckprobe belegte in 1 920 Paaren einen Sprung in der ersten Laufentscheidung bei 26 m Ballabstand. Keine Grenzwerte wurden geändert. Der Freigabelauf über mindestens 10 000 Partien, die menschliche Beurteilung und die Messungen auf dem Mac bleiben offen.
+
+**Separater Versuch zur 26-Meter-Grenze verworfen.** Vier neue Fälle reproduzierten den Temposprung. Die erste Änderung verletzte zwei bestehende Deckungstests. Die auf Angreifer beschränkte Variante bestand 193/193 gezielte Tests, 1 067/1 067 Tests der separaten Projektkopie und 30/30 Szenen. Sie reduzierte den Median der Tempodifferenz von 267 auf 0 mm je Schritt. Bei unveränderten 396 Ligapaarungen fielen jedoch 859 statt 924 Tore. Zehn statt fünf Team-Saisons lagen über 15 %. [Befund und Vergleich](Abnahme-E1/Runde-10/README.md) dokumentieren die Gründe gegen die Übernahme. Nächster Prüfpunkt ist die Wahl von Distanzschüssen trotz erreichbarer besserer Abschlussorte.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -599,7 +607,7 @@ Total tests: 1063
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4L läuft | Deckung bei Ecken, Freistösse, Chancenqualität, Heim- und Auswärtsquoten, Tore, Disziplin, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
+| 4 Engine-Abnahme | Gesperrt, 61/73 Kriterien in 4L | Laufentscheidungen bei Flanken, Torverteilung, Chancenqualität, Heimsiege, Stärkekurve, Disziplin, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
