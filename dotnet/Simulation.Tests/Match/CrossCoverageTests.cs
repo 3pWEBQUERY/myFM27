@@ -166,5 +166,33 @@ namespace FootballLegacy.Simulation.Tests
             Assert.That(p.Mark, Is.EqualTo(-1));
             Assert.That(MatchMath.Distance(p.TargetX, p.TargetY, p), Is.LessThan(1500));
         }
+
+        [TestCase(0, 0, 10, 0, 1)]
+        [TestCase(1, 68000, 10, 0, 1)]
+        [TestCase(0, 68000, 11, 180, 12)]
+        [TestCase(1, 0, 11, 180, 12)]
+        [TestCase(0, 0, 10, 180, 20)]
+        [TestCase(1, 68000, 10, 180, 20)]
+        [TestCase(0, 68000, 12, 0, 10)]
+        [TestCase(1, 0, 12, 0, 10)]
+        public void ACornerMarkerAimsWithinHeadingRangeOfThePredictedShoulder(
+            int side, int edge, int role, int closing, int skill)
+        {
+            var (game, p, runner, _) = IncomingCorner(side, edge, wideCover: false);
+            p.DefRole = role;
+            foreach (var attribute in new[] { PlayerAttribute.Marking, PlayerAttribute.Positioning })
+                p.Boost(attribute, skill - p.Skill(attribute));
+            runner.VX = -closing * p.Direction;
+            runner.VY = edge == 0 ? -55 : 55;
+            AssessCross(game, p);
+            Assert.That(p.Mark, Is.EqualTo(runner.Index));
+            int dx = runner.X + 4 * runner.VX - p.TargetX;
+            int dy = p.TargetY - (runner.Y + 4 * runner.VY);
+            int separation = MatchMath.Length(dx, dy);
+            TestContext.Progress.WriteLine($"Eckendeckung {side}/{edge} · Rolle {role}, Anlauf {closing}, Abstand {separation} mm");
+            Assert.That(dx * p.Direction, Is.Positive);
+            Assert.That(Math.Sign(dy), Is.EqualTo(Math.Sign(edge - runner.Y)));
+            Assert.That(separation, Is.InRange(600, Duels.FirstHeaderRange));
+        }
     }
 }

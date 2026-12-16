@@ -70,5 +70,37 @@ namespace FootballLegacy.Simulation.Tests
             TestContext.Progress.WriteLine($"Übergabe {side}/{edge} · Ball {b.Z}, Reichweite {Duels.HeaderReach(mate,b.Age,out _)}, Deckung {p.Mark}");
             Assert.That(p.Mark, Is.EqualTo(canJump ? runner.Index : -1));
         }
+
+        [TestCase(0, 0, false)]
+        [TestCase(0, 68000, false)]
+        [TestCase(1, 0, false)]
+        [TestCase(1, 68000, false)]
+        [TestCase(0, 0, true)]
+        [TestCase(0, 68000, true)]
+        [TestCase(1, 0, true)]
+        [TestCase(1, 68000, true)]
+        public void OnlyYieldACrossToAMateWhoCanAccelerateToTheContact(int side, int edge, bool quick)
+        {
+            var (game, p, runner, _) = IncomingCorner(side, edge);
+            int wing = edge == 0 ? -1 : 1;
+            p.VY = wing * 210;
+            var mate = game.Players[side * 11 + 1];
+            mate.X = p.X; mate.Y = p.Y + wing * 570;
+            mate.Boost(Acceleration, (quick ? 20 : 1) - mate.Skill(Acceleration));
+            var b = game.Ball;
+            b.X = p.X; b.Y = p.Y + wing * 4100;
+            b.VX = 0; b.VY = -wing * 600; b.Z = 1600; b.VZ = -10; b.Age = 32;
+            AssessCross(game, p);
+            Assert.That(p.Vision.Contacts[mate.Index].SeenAt, Is.EqualTo(1));
+            var engine = new DecisionEngine(Data.Value.RoleText);
+            Assert.That(engine.FindCross(p, 1, out int x, out int y, out int arrival), Is.True);
+            Assert.That(arrival, Is.EqualTo(4));
+            int gap = MatchMath.Distance(x, y, mate);
+            int reach = Duels.FirstHeaderRange + 10 * Motion.AccelerationLimit(mate);
+            TestContext.Progress.WriteLine($"Antritt {side}/{edge} · Abstand {gap} mm, Reichweite {reach} mm, Deckung {p.Mark}");
+            Assert.That(gap <= reach, Is.EqualTo(quick));
+            Assert.That(p.Mark, Is.EqualTo(quick ? runner.Index : -1));
+            if (!quick) Assert.That((p.TargetX, p.TargetY), Is.EqualTo((x, y)));
+        }
     }
 }

@@ -131,6 +131,7 @@ namespace FootballLegacy.Simulation
                         Math.Abs(runner.Y - Centre) <= 20160 &&
                         MatchMath.Distance(runner.X, runner.Y, p) < role.Mark;
                 }
+                if (!free && ScreenBreak(p, previousMark, tick)) return;
                 Defend(p, role, plan, previousMark, tick, covering);
             }
         }
@@ -151,9 +152,6 @@ namespace FootballLegacy.Simulation
             forecast.VX = view.Ball.VX; forecast.VY = view.Ball.VY;
             forecast.VZ = view.VerticalSpeed;
             forecast.Spin = 0;
-            int speed = Motion.SpeedLimit(p);
-            int acceleration = Motion.AccelerationLimit(p);
-            int braking = 14 + p.Skill(Agility) / 2;
             for (int step = 1 - age; step <= 46; step++)
             {
                 if (BallPhysics.Step(forecast, surface) != BallExit.None) return false;
@@ -161,19 +159,25 @@ namespace FootballLegacy.Simulation
                 int height = Duels.HeaderReach(p, view.BallAge + age + step, out _);
                 if (forecast.Z > height) continue;
                 int dx = forecast.X - p.X, dy = forecast.Y - p.Y;
-                int contact = forecast.Z >= 1100 ? Duels.FirstHeaderRange : 950;
-                int radius = speed * step + contact;
-                if ((long)dx * dx + (long)dy * dy > (long)radius * radius) continue;
-                // Auch bei hohen Pässen müssen Antritt, Trägheit und
-                // Bremsweg einen Lauf zum angenommenen Kontakt erlauben.
-                dx -= step * p.VX; dy -= step * p.VY;
-                int change = dx * p.VX + dy * p.VY < 0 ? braking : acceleration;
-                int reach = contact + change * step * (step + 1) / 2;
-                if ((long)dx * dx + (long)dy * dy > (long)reach * reach) continue;
+                if (!CanMeetCross(p, dx, dy, p.VX, p.VY, forecast.Z, step)) continue;
                 x = forecast.X; y = forecast.Y; arrival = step;
                 return true;
             }
             return false;
+        }
+
+        // Für den eigenen Lauf und die Übergabe gilt dieselbe Reichweite.
+        // Beim Mitspieler stammen Ort und Bewegung aus der letzten Sichtung.
+        private static bool CanMeetCross(MatchPlayer player, int dx, int dy, int vx, int vy, int height, int steps)
+        {
+            int contact = height >= 1100 ? Duels.FirstHeaderRange : 950;
+            int radius = Motion.SpeedLimit(player) * steps + contact;
+            if ((long)dx * dx + (long)dy * dy > (long)radius * radius) return false;
+            dx -= steps * vx; dy -= steps * vy;
+            int change = dx * vx + dy * vy < 0
+                ? 14 + player.Skill(Agility) / 2 : Motion.AccelerationLimit(player);
+            int reach = contact + change * steps * (steps + 1) / 2;
+            return (long)dx * dx + (long)dy * dy <= (long)reach * reach;
         }
 
         // Der erste erreichbare Punkt der beobachteten Flugbahn. Die Zeit bis
@@ -250,10 +254,8 @@ namespace FootballLegacy.Simulation
                     int age = p.Vision.BallAge + tick - p.Vision.Ball.SeenAt + arrival;
                     if (contactHeight >= 1100 && contactHeight > Duels.HeaderReach(players[i], age, out _))
                         continue;
-                    int rx = dx + arrival * mate.VX, ry = dy + arrival * mate.VY;
-                    // 1 m Kopfballreichweite und maximal mögliche Bremsung.
-                    int reach = 1000 + 24 * arrival * (arrival + 1) / 2;
-                    if ((long)rx * rx + (long)ry * ry > (long)reach * reach) continue;
+                    if (!CanMeetCross(players[i], -dx, -dy, mate.VX, mate.VY, contactHeight, arrival))
+                        continue;
                 }
                 return false;
             }
@@ -408,6 +410,46 @@ namespace FootballLegacy.Simulation
             return false;
         }
 
+        // Beim zentralen Durchbruch kann der nächste Mitspieler bereits
+        // überspielt sein. Von der Torseite aus den Schussweg schliessen,
+        // statt dem Verfolger die ganze Strecke bis zum Tor zu überlassen.
+        private static bool ScreenBreak(MatchPlayer p, int previousMark, int tick)
+        {
+            var view = p.Vision;
+            if (view.BallAction != MatchAction.Dribble || view.Ball.SeenAt != tick) return false;
+            ref var runner = ref view.Contacts[view.Owner];
+            int depth = Depth(p, runner.X);
+            int lead = depth - Depth(p, p.X);
+            if (runner.SeenAt != tick || -p.Direction * runner.VX < 110 ||
+                depth > 32000 || Math.Abs(runner.Y - Centre) > 13500 || lead < 1800 ||
+                MatchMath.Distance(runner.X, runner.Y, p) > 14500) return false;
+
+            // Eine eng bewachte zweite Spitze näher am Tor nicht freigeben.
+            if (previousMark >= 0 && previousMark != view.Owner)
+            {
+                ref var second = ref view.Contacts[previousMark];
+                if (second.Known && Depth(p, second.X) < depth &&
+                    MatchMath.Distance(second.X, second.Y, p) <= 2500) return false;
+            }
+            int gap = Math.Clamp(lead, 2000, 6000);
+            int x = Depth(p, depth - gap);
+            int y = runner.Y + (Centre - runner.Y) * gap / depth;
+            int distance = MatchMath.Distance(x, y, p);
+            int first = p.Side * 11;
+            for (int i = first + 1; i < first + 11; i++)
+            {
+                ref var mate = ref view.Contacts[i];
+                if (!mate.Known || mate.SeenAt != tick) continue;
+                if (MatchMath.Length(mate.X - runner.X, mate.Y - runner.Y) <= 1750) return false;
+                if (Depth(p, mate.X) >= depth) continue;
+                int other = MatchMath.Length(mate.X - x, mate.Y - y);
+                if (other < distance || other == distance && i < p.Index) return false;
+            }
+            p.Mark = view.Owner;
+            Move(p, x, y, 240 + 4 * p.Skill(WorkRate));
+            return true;
+        }
+
         private static void Defend(MatchPlayer p, DecisionRole role, TeamPlan plan, int previousMark,
             int tick, bool covering)
         {
@@ -453,6 +495,14 @@ namespace FootballLegacy.Simulation
                 // zur Mitte dem Angreifer den Weg zur Flanke öffnen.
                 int gap = covering ? 1450 - 40 * p.Skill(Marking) : 2500 - 90 * p.Skill(Marking);
                 int offset = covering ? 850 - 25 * p.Skill(Positioning) : 1800 - 75 * p.Skill(Positioning);
+                // Während der Flanke soll der Zielpunkt innerhalb der
+                // Kopfballreichweite liegen, ohne die Körper zu überlagern.
+                bool cross = covering && p.Vision.BallAction == MatchAction.Cross;
+                if (cross)
+                {
+                    gap = 850 - 12 * p.Skill(Marking);
+                    offset = 510 - 10 * p.Skill(Positioning);
+                }
                 x = Depth(p, runner.X + 4 * runner.VX) - gap;
                 y = runner.Y + 4 * runner.VY + Math.Sign((covering ? by : Centre) - runner.Y) * offset;
                 // Ein startender Stürmer kann die Abwehrlinie durchbrechen,
@@ -460,9 +510,11 @@ namespace FootballLegacy.Simulation
                 if (p.DefRole == 10 || p.DefRole == 11)
                 {
                     int closing = Math.Max(0, -p.Direction * runner.VX);
-                    x -= 6 * closing;
+                    // Beim direkten Decken der Flanke ist der Lauf bereits
+                    // berücksichtigt. Kein zweites Zurückfallen zur Linie.
+                    if (!cross) x -= 6 * closing;
                     tracking = closing > 90 || x < Depth(p, p.X) - 2500;
-                    if (x > line + 3100) x = line + 3100 + (x - line - 3100) / 3;
+                    if (!cross && x > line + 3100) x = line + 3100 + (x - line - 3100) / 3;
                 }
             }
             else if (p.DefRole == 11)

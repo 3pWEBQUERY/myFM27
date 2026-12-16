@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die [Korrektur 4R](Abnahme-E1/Runde-16/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4S liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -783,6 +783,26 @@ Total tests: 1357
 - **Nachweise.** Voll- und Schnelllauf stimmen in beiden Reihen in allen Verläufen überein. 200 automatische Wiedergaben in 157 verschiedenen Partien geprüft. Die menschliche Bewertung ist bei allen offen. Die Auswertung der Tore ohne zugeordneten Schuss berücksichtigt jetzt die Reihenfolge bei Auswechslungen im Torschritt. Der Git-Test und der Test aus dem entpackten Quellarchiv bestanden mit je 1 357 Tests. Kein Unity-Editor oder Mac-Lauf für 4R.
 - **Nächste Untersuchung.** Verteidiger nach Ecken bei der Übergabe von Gegenspielern beobachten und die Ballgewinne vor wiederholten schnellen Vollspannschüssen auswerten. Szeneneingaben, Musterdefinition und Grenzwerte bleiben unverändert.
 
+### Korrektur 4S · Übergabe von Flanken und Absicherung zentraler Konter
+
+- **ME-10, ME-16, ME-20 und ME-25.** Der Verteidiger schätzt die Reichweite eines näheren Mitspielers bei einer Flanke mit derselben Bewegungsrechnung wie die eigene. Für die Position und Geschwindigkeit des Mitspielers zählt seine letzte Beobachtung. Im Versuch mit vier verbleibenden Schritten und 1 154 mm Abstand zum Kontaktpunkt erreichen die langsamen Spieler 1 050 bzw. 1 060 mm. Der erste Spieler behält den Abfanglauf bei. Bei 1 210 bzw. 1 250 mm überlässt er die Flanke dem Mitspieler.
+- **ME-16.** Beim Decken einer Flanke zielen die Verteidiger auf die ballseitige Schulter in Kopfballreichweite. Ein Innenverteidiger kalkuliert den Lauf des Angreifers dabei einmal. In acht gespiegelten Szenen liegen die gewünschten Abstände zur fortgeschriebenen Position jetzt bei 684–975 mm gegenüber 1 209–2 122 mm. Die tatsächliche Bewegung unterliegt weiter Beschleunigung und Kontaktregeln.
+- **ME-10 und ME-16.** Bei einem sichtbaren zentralen Dribbling zum eigenen Tor kann der nächste torseitige Feldspieler den Schussweg schliessen, wenn der Verfolger zurückliegt. Ein sichtbarer Mitspieler in Zweikampfentfernung oder eine eng bewachte zweite Spitze näher am Tor verhindern den zusätzlichen Lauf. Im gespiegelten Versuch liegt das Laufziel 6 m vor dem Angreifer in der Schussbahn. Der erste Versuch zur Eckendeckung löste auch beim Zurückkehren zur Linie gelegentlich einen Sprint aus. Zwei Tests belegen den Fehler. Bei stehendem Gegner bleibt das Tempo nach der Korrektur bei 145 mm pro Schritt.
+- **ME-04, ME-81 und QS-01.** 26 neue Testfälle. Vor den Korrekturen scheiterten vier Prüfungen zur Übergabe, sechs zur Absicherung, acht zum Deckungsabstand und zwei zur Abwehrlinie. Alle 30 Szenen erfüllen die Grenzen bei je 100 Versuchen ab 42 und 500 ab 2242 sowie in den ersten 100 ab 2242. Vor der Aktualisierung der Verlaufsreferenz wich nur Partie 42 ab. Zwei Ausführungen bestätigten die neue Prüfsumme. Die Unity-CLI prüfte 233 Dateien ohne Fehler oder Warnung.
+
+Ausgabe von `bash scripts/test.sh` unter Linux
+
+```text
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+Partie 42 · 110840 Schritte · 32749 Ereignisse · 2:0 · E11DDCA5014A27FF0C3CB6D7BA393DE498361261A997D6503760925EA12FC6C1
+Test Run Successful.
+Total tests: 1383
+     Passed: 1383
+ Total time: 1.0619 Minutes
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -790,7 +810,7 @@ Total tests: 1357
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 64/73 Kriterien in 4R | Heimsiege, Remis, Ecken, Strafstösse und deren Verwertung, Anteil Strafraumschüsse, Musterhäufigkeit, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
+| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4S läuft | Heimsiege, Remis, Ecken, Strafstösse und deren Verwertung, Anteil Strafraumschüsse, Musterhäufigkeit, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
