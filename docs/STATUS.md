@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 «Abnahme der Match-Engine» läuft auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 hat die [Abnahme der Match-Engine](Abnahme-E1/README.md) auf `e1/paket-4-abnahme` verfehlt.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -231,6 +231,24 @@ Match Unity · Startwert 42 · 3:0 · 402 ms · Verlauf E7313EF7EC22443D0A368914
 
 ## Paket 4 · Abnahme der Match-Engine
 
+### Ergebnis vom 16. Dezember 2026 · gesperrt
+
+**ME-07, ME-80 bis ME-83, QS-01 bis QS-03.** Die [Auswertung](Abnahme-E1/README.md) enthält die [Basis](Abnahme-E1/Basis.md), den [Kandidaten](Abnahme-E1/Kandidat.md) und den [Vergleich](Abnahme-E1/Vergleich.md). Die Basis erreicht 52/73 Prüfzeilen. Der Kandidat erreicht 66/73. Er verfehlt sechs Ziele. Die Sichtprüfung bleibt offen. Die Kriterien wurden weder gelockert noch über Builds gemittelt. Beide Stände bleiben auf den Prüfzweigen.
+
+**Bestätigt.** Je Build 10 032 Ligaspiele in beiden Modi, 76 volle Serien, 500 weitere Stärkespiele, 30/30 Szenen mit insgesamt 3 000 Durchgängen, je 100 Messpaare für 51 Attribute und neun Anweisungen, 2 700 Taktikspiele und 100 zusätzliche Pressingpaare. Alle 10 032 Spielpaare je Build lieferten identische Verläufe und Resultate. Die unabhängige Nachrechnung aus den Rohdaten bestätigt die Matchstatistik. Die technische Wiedergabe erreichte je 200 vorab bestimmte Zielschritte. Die Zeile «10032/10032 Vollverläufe abweichend» im Protokoll vergleicht die neue Engine mit der bisherigen Version.
+
+**Bekannte Mängel.** Der Kandidat verfehlt die Bereiche für Heimsiege (35,61 %), Remis (34,07 %), Passquote (76,12 %), Ecken (4,07 je Team) und die höchste Stärkeklasse (86,63 %). 628 von 912 Team-Saisons überschreiten bei mindestens einem Angriffsmuster 15 %. Die neun reproduzierten Tore des häufigsten Musters in der auffälligsten Team-Saison stehen in der [Anleitung für den Debugger](Abnahme-E1/README.md#angriffsmuster-reproduzieren).
+
+**Offen.** Die menschliche Beurteilung der 200 Stellen pro Build, der neue Vergleich mit Unity auf dem Mac sowie der zeitgesteuerte Lauf auf dem Mac fehlen. Die manuell ausgelöste Linux-Prüfung endete regulär gesperrt mit Exit 2. Vor dem nächsten Abnahmeversuch sind die Ursachen der Grenzverletzungen zu korrigieren. Paket 5 wurde nicht begonnen.
+
+```text
+Bericht/report.md · 10032 Partien je Modus · 66/73 Kriterien erfüllt · gesperrt.
+Build/Paket-4/Vergleich/comparison.md · 10032/10032 Vollverläufe abweichend · gesperrt.
+Nacht · gesperrt · siehe Bericht/report.md · 2183 s
+```
+
+### Labor und Prüfplan
+
 **QS-03.** [Nachtlauf und Zeitvorlage](NACHTLAUF.md) sind im Projekt verfügbar. Der Prüfplan beginnt bei Startwert 42 und umfasst 10 032 Ligaspiele je Modus, 30 Szenen mit je 100 Versuchen, die Stärkekurve, Wirkungsmessungen und die Suche über 27 Taktiken. Die macOS-Vorlage verwendet 03.30 Uhr Ortszeit. Kein Dienst wurde installiert oder aktiviert. Der automatisch gestartete Lauf auf dem Mac steht aus.
 
 Der Diagnoselauf unter Linux mit dem unveränderten Ausgangsstand dauerte 69 Sekunden. Bash und ShellCheck meldeten keine Fehler. Eine Partie je Modus, je 100 Messpaare pro Merkmal und 200 noch offene Sichtproben ergaben wie vorgesehen Exit 2. Beim Wechsel der Daten und beim Import einer leeren Sichtprüfung brach das Labor mit Exit 1 ab.
@@ -272,7 +290,7 @@ Total tests: 537
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | In Prüfung, gesperrt | Mindestens 10 000 Partien, Vergleich beider Simulationen, alle Grenzwerte und Sichtprüfung von 200 Szenen |
+| 4 Engine-Abnahme | Gesperrt, 66/73 Prüfzeilen erfüllt | 6 Grenzverletzungen, menschliche Sichtprüfung je Build und Nachweise auf dem Mac |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

@@ -2,7 +2,7 @@
 
 ## Paket 4 auf dem Mac prüfen
 
-Die Match-Engine befindet sich in der Abnahme. **Paket 5 bleibt gesperrt.** Für den Stand der beiden Builds siehe [Status](docs/STATUS.md). Der [Nachtlauf](docs/NACHTLAUF.md) prüft die statistischen Zielwerte. Die Anleitung unten prüft die Ausführung auf dem Mac und den 2D-Debugger.
+Die Match-Engine hat die [Abnahme](docs/Abnahme-E1/README.md) verfehlt. **Paket 5 bleibt gesperrt.** Für den Stand der beiden Builds siehe [Status](docs/STATUS.md). Der [Nachtlauf](docs/NACHTLAUF.md) prüft die statistischen Zielwerte. Die Anleitung unten prüft die Ausführung auf dem Mac und den 2D-Debugger.
 
 Der Simulationskern erzeugt eine Standardwelt mit 80 000 Personen und 288 Vereinen oder eine neue Welt mit eigenem Startwert. Die Startszene zeigt weiterhin die URP-Vorlage. Die Match-Engine läuft im Labor. Das Fenster für die Entwicklung öffnet sich im Editor. Die Spieloberfläche folgt in Paket 8.
 
