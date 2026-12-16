@@ -461,6 +461,25 @@ Total tests: 884
  Total time: 39.7496 Seconds
 ```
 
+### Gemeinsame Flugberechnung in 4H · ME-10, ME-15, ME-16, ME-25 und ME-32
+
+In der ersten Fassung `b227149` nutzte nur die Abwehr den neuen Abfanglauf. Mit 2,19 Toren je Partie und 13 von 36 Team-Saisons über der Mustergrenze verfehlte diese Fassung die Vorgaben. Ihre Taktiksuche wurde nach der Ligamessung abgebrochen. Eine zweite Fassung lässt nun Angriff und Abwehr die Erreichbarkeit derselben freien Flanke aus derselben Beobachtung berechnen. Bei einem weit vom Körper entfernten Kopfball sinkt die Möglichkeit, den Ball gezielt aufs Tor umzulenken. Die Kopfballtechnik beeinflusst diese Entscheidung.
+
+Alle acht neuen Fälle scheiterten in der ersten Fassung. Nach der Korrektur bestanden die 40 gezielten Tests. Im Referenzspiel mit Startwert 42 stimmten die 32 100 Ereignisse und der Verlauf beider Modi überein. Die Unity-CLI meldete für 233 Dateien keine Fehler oder Warnungen.
+
+Ausgabe von `bash scripts/test.sh` unter Linux
+
+```text
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+Partie 42 · 111320 Schritte · 32100 Ereignisse · 3:0 · B50540D4D439AC5A5E0826147C32C1B2A608AE68B6FDCBD86C69B7BBD291DCC2
+Test Run Successful.
+Total tests: 892
+     Passed: 892
+ Total time: 56.4565 Seconds
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |

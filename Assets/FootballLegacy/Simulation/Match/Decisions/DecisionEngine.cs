@@ -52,15 +52,14 @@ namespace FootballLegacy.Simulation
                 Depth(p, p.X) <= 16500 && Math.Abs(p.Y - Centre) <= 20160;
             if (free || !attacking)
             {
-                // Der Verteidiger soll die Flanke am ersten spielbaren
-                // Punkt klären. Für den Lauf des vorgesehenen Empfängers
-                // bleibt die Einschätzung des Zuspiels massgebend.
-                bool defendingCross = !attacking && seen.BallAction == MatchAction.Cross;
+                // Die Erreichbarkeit einer Flanke hängt von der Bewegung
+                // und der letzten Sichtung ab, unabhängig vom Ballbesitz.
+                bool cross = seen.BallAction == MatchAction.Cross;
                 bool reachable = !covering || distance < 26000;
                 int arrival = 0;
                 if (free && distance < 26000)
                 {
-                    if (defendingCross)
+                    if (cross)
                         reachable = FindCross(p, tick, out tx, out ty, out arrival);
                     else
                         Intercept(p, seen, out tx, out ty);
@@ -72,7 +71,7 @@ namespace FootballLegacy.Simulation
                         : Math.Abs(seen.Ball.VX) + Math.Abs(seen.Ball.VY) > 180
                             ? Math.Min(2200, Math.Max(0, MatchMath.Length(tx - p.X, ty - p.Y) - 3000) * error / 115)
                             : 0;
-                    if (defendingCross)
+                    if (cross)
                     {
                         // Bei absteigenden Flanken begrenzt der bis zum
                         // Kontakt verbleibende Weg die Schätzunsicherheit.

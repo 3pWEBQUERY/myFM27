@@ -309,8 +309,13 @@ namespace FootballLegacy.Simulation
                 // Ohne Anlauf und bei fallenden Flanken zählt der Zeitpunkt des Absprungs.
                 int lateral = Math.Abs(p.Y - 34000);
                 int technique = p.Skill(PlayerAttribute.Heading);
+                // Ein weit seitlich erreichter Kopfball lässt sich nur
+                // schwer zum Tor umlenken. Bei körpernahem Kontakt bleibt
+                // der normale Abschluss aus der Luft möglich.
+                int stretch = Math.Max(0, MatchMath.Distance(Ball.X, Ball.Y, p) - 450);
+                int difficulty = stretch * (30 - technique) / 500;
                 bool header = distance < 15500 && lateral < 13000 &&
-                    random.NextInt(0, 100) < 77 + 2 * technique - Pressure(p) / 4 - lateral / 500;
+                    random.NextInt(0, 100) < 77 + 2 * technique - Pressure(p) / 4 - lateral / 500 - difficulty;
                 int aimX = header ? 105000 : Math.Min(105000, Depth(p.Side, p.X) + 18000);
                 int aimY = header ? 34000 + random.NextInt(-2100, 2101) : p.Y < 34000 ? 4800 : 63200;
                 // Bei einer Hereingabe im Rückwärtslauf kann der Verteidiger
