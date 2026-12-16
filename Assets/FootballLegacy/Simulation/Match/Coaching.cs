@@ -24,6 +24,9 @@ namespace FootballLegacy.Simulation
             inputs.Add(command.Copy());
         }
 
+        internal int? CoachCheckMinute =>
+            periodTicks > 0 && periodTicks % 1200 == 0 ? TacticalTick / 1200 : (int?)null;
+
         private void ApplyCommands()
         {
             if (shootout) return;
@@ -39,11 +42,10 @@ namespace FootballLegacy.Simulation
                 else substitutions.Add(c);
             }
             if (pending != Restart.None && substitutions.Count > 0) ProcessWindow();
-            if (Tick == 0 || Tick % 1200 != 0) return;
+            if (!(CoachCheckMinute is int minute)) return;
             for (int side = 0; side < 2; side++)
             {
                 if (side == 0 ? !setup.HomeCoach : !setup.AwayCoach) continue;
-                int minute = (Period - 1) * 45 + periodTicks / 1200;
                 if (minute < 55 || minute == lastCoachMinute[side] || minute % 5 != 0) continue;
                 lastCoachMinute[side] = minute;
                 Adjust(side, minute);
@@ -155,6 +157,7 @@ namespace FootballLegacy.Simulation
                     FacingX = old.Direction * 1000,
                     Speed = old.Speed
                 };
+                ApplyAwayConditions(Players[i]);
                 SetShape(side);
                 used[side, c.Substitute] = true;
                 changes[side]++;

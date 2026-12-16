@@ -5,7 +5,7 @@ namespace FootballLegacy.Simulation
     public sealed partial class MatchEngine
     {
         private Restart pending;
-        private int kickerIndex, wait, stoppage, normalPreparation;
+        private int kickerIndex, wait, stoppage, normalPreparation, preparationAtStart;
 
         private int FindKicker(int side, Restart type, int x, int y)
         {
@@ -25,7 +25,7 @@ namespace FootballLegacy.Simulation
             return choice;
         }
 
-        private void Stop(int side, Restart type, int x, int y, int kicker = -1)
+        internal void Stop(int side, Restart type, int x, int y, int kicker = -1)
         {
             ResolveFlight(-1, false);
             caught = false;
@@ -50,6 +50,7 @@ namespace FootballLegacy.Simulation
                 Restart.DropBall => 80,
                 _ => 340
             };
+            preparationAtStart = normalPreparation;
             wait = normalPreparation;
             if (type == Restart.KickOff && periodTicks > 0) wait += 480;
             if (plans[side].TimeWasting > 50 && periodTicks > 0)
@@ -136,10 +137,38 @@ namespace FootballLegacy.Simulation
             p.Mark = p.Receiver = -1;
         }
 
+        private static bool EarlyTarget(Restart type, int distance) =>
+            distance >= 2000 && distance <= (type == Restart.GoalKick ? 56000 : 22000);
+
+        private bool CanRestartEarly()
+        {
+            if (pending is not (Restart.ThrowIn or Restart.GoalKick or Restart.IndirectFreeKick)) return false;
+            // Der Trainer kann während der Unterbrechung eine andere
+            // Anweisung geben. Die ursprüngliche Vorbereitungszeit bleibt.
+            var plan = plans[team];
+            int hurry = Math.Clamp(Math.Min(50 - plan.TimeWasting, 2 * (plan.Tempo - 50)), 0, 35);
+            if (wait > preparationAtStart * hurry / 100) return false;
+            bool option = false;
+            foreach (var player in Players)
+            {
+                if (!player.Active || player.Index == kickerIndex) continue;
+                int distance = MatchMath.Distance(Ball.X, Ball.Y, player);
+                if (player.Side == team)
+                {
+                    if (!player.Keeper && EarlyTarget(pending, distance)) option = true;
+                }
+                else if (pending == Restart.GoalKick ? InBox(1 - team, player.X, player.Y)
+                    : distance < (pending == Restart.ThrowIn ? 2000 : 9150)) return false;
+            }
+            return option;
+        }
+
         private void DeadBall()
         {
             var p = Players[kickerIndex];
-            if (wait > 0 || MatchMath.Distance(Ball.X, Ball.Y, p) > 680)
+            // Bei einem Wechsel läuft die zusätzliche Wartezeit voll ab.
+            bool quick = wait > 0 && wait == normalPreparation && CanRestartEarly();
+            if (wait > 0 && !quick || MatchMath.Distance(Ball.X, Ball.Y, p) > 680)
             {
                 foreach (var q in Players)
                 {
@@ -164,7 +193,7 @@ namespace FootballLegacy.Simulation
                 owner = -1; Ball.Z = 1200; Ball.VZ = -20; Ball.Action = MatchAction.Hold;
                 return;
             }
-            var target = RestartTarget(p, type);
+            var target = RestartTarget(p, type, quick);
             int tx = target.X, ty = target.Y;
             p.Receiver = target.Index;
             var action = MatchAction.Foot;
@@ -186,12 +215,13 @@ namespace FootballLegacy.Simulation
             Send(p, action, tx, ty, type);
         }
 
-        private MatchPlayer RestartTarget(MatchPlayer p, Restart type)
+        private MatchPlayer RestartTarget(MatchPlayer p, Restart type, bool quick)
         {
             int best = int.MaxValue; MatchPlayer target = p;
             for (int i = p.Side * 11; i < (p.Side + 1) * 11; i++)
             {
                 var q = Players[i]; if (!q.Active || q == p || q.Keeper) continue;
+                if (quick && !EarlyTarget(type, MatchMath.Distance(Ball.X, Ball.Y, q))) continue;
                 int length = MatchMath.Distance(p.X, p.Y, q);
                 int cost = Math.Abs(length - (type == Restart.GoalKick ? 46000 : type == Restart.KickOff ? 5000 : 11000));
                 cost += Pressure(q) * 100 + random.NextInt(0, 3600);

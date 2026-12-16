@@ -49,6 +49,7 @@ namespace FootballLegacy.Simulation
 
         internal readonly Contact[] Contacts = new Contact[22];
         internal Contact Ball;
+        internal int CrowdNoise;
         internal int NextScan, Owner = -1, AttackingSide = -1, Height, VerticalSpeed;
         private bool started, missedBall;
         private int direction;
@@ -130,6 +131,10 @@ namespace FootballLegacy.Simulation
                         MatchMath.Length(x + steps * Ball.VX, y + steps * Ball.VY) < 600)
                         delay = 2;
                 }
+                // Beim unerwarteten Ballverlust können die Warnrufe
+                // der Mitspieler im Publikumslärm untergehen.
+                if (surprised && observedOwner >= 0 && AttackingSide == p.Side && attackingSide != p.Side)
+                    delay += CrowdNoise * (20 - p.Skill(Concentration)) / 60;
                 Ball.See(ball.X, ball.Y, ball.VX, ball.VY, tick);
                 Height = ball.Z;
                 VerticalSpeed = ball.VZ;

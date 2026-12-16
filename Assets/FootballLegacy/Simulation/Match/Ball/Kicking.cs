@@ -68,7 +68,7 @@ namespace FootballLegacy.Simulation
                 speed = Math.Clamp(810 + distance / 85, 980, 1310);
                 spread = spread * 9 / 10;
             }
-            int flight = Math.Max(1, distance * 108 / (speed * 100));
+            int flight = FlightSteps(distance, speed);
 
             // Unabhängige Streuung von Richtung und Schärfe in Promille.
             int angle = spread * rng.NextInt(-1000, 1001) / 1000;
@@ -122,6 +122,13 @@ namespace FootballLegacy.Simulation
                 technique >= 11 && lateral * 4 < range * 3)
                 return ShotKind.Curled;
 
+            // Aus der Vorwärtsbewegung ist ein gebogener Abschluss auch
+            // mit dem anderen Fuss möglich, wenn dieser gut ausgebildet ist.
+            if (restart == Restart.None && range >= 5500 && actor.VX * actor.Direction > 50 &&
+                dy * actor.Direction * bendSide < -1700 && lateral * 4 < range * 3 &&
+                actor.Profile.WeakFootSkill >= 14 && technique >= 11)
+                return ShotKind.Curled;
+
             // Beim Strafstoss lässt ein zentraleres Ziel mehr Platz für
             // den kräftigeren, aber weniger präzisen Vollspannstoss.
             if (restart == Restart.Penalty)
@@ -137,7 +144,11 @@ namespace FootballLegacy.Simulation
             // Gute Vollstrecker kontrollieren auch bei höherem Tempo
             // noch den gezielten Kontakt mit der Innenseite.
             int control = 220 + 13 * (actor.Skill(Finishing) - actor.Skill(Strength));
-            return range > 4450 && facing > 865 && approach + pressure / 2 + Math.Min(55, lateral / 60) > control
+            // Steht ein Gegner bereits auf Schrittdistanz, fehlt oft der
+            // zweite Kontakt für die Platzierung. Ein kurzer gerader Anlauf
+            // genügt dann, um mit dem Spann durch den Ball zu schlagen.
+            int hurry = approach > 55 ? 3 * Math.Max(0, pressure - 67) : 0;
+            return range > 4450 && facing > 865 && approach + pressure / 2 + hurry + Math.Min(55, lateral / 60) > control
                 ? ShotKind.Power : ShotKind.Placed;
         }
 
@@ -194,6 +205,12 @@ namespace FootballLegacy.Simulation
             return error;
         }
 
+        internal static int FlightSteps(int distance, int speed) =>
+            Math.Max(1, distance * 108 / (speed * 100));
+
+        internal static int AerialSpeed(int distance, bool cross) =>
+            cross ? Math.Min(1090, 700 + distance / 140) : Math.Min(1240, 760 + distance / 105);
+
         // Geschwindigkeit in mm je 50 ms. Das Ziel ist eine Richtung und
         // Entfernung, keine garantierte Ankunft an einem bestimmten Punkt.
         private static int Speed(MatchPlayer actor, MatchAction action, ShotKind shot,
@@ -220,8 +237,8 @@ namespace FootballLegacy.Simulation
             if (distance < 13500) ground -= (13500 - distance) / 74;
             return action switch
             {
-                Switch => Math.Min(1240, 760 + distance / 105),
-                Cross => Math.Min(1090, 700 + distance / 140),
+                Switch => AerialSpeed(distance, false),
+                Cross => AerialSpeed(distance, true),
                 Clear => 1340,
                 Through => ground + 140,
                 Lead => ground + 65,

@@ -9,6 +9,7 @@ namespace FootballLegacy.Simulation
     {
         private readonly MatchFactory factory;
         private readonly MatchSetup setup;
+        private readonly int travelFatigue;
         private readonly TeamPlan[] plans;
         private readonly int[][] rosters = new int[2][];
         private readonly SimulationRandom random;
@@ -22,11 +23,14 @@ namespace FootballLegacy.Simulation
         internal readonly MatchBall Ball = new MatchBall();
         public IReadOnlyList<MatchEvent> Events { get; }
         public int Tick { get; private set; }
+        // Für Spielstand und Taktik zählt die Minute des laufenden
+        // Abschnitts. Bewegung, Sichtkontakte und Befehle behalten Tick.
+        internal int TacticalTick => periodOffset + periodTicks;
         public int Period { get; private set; } = 1;
         public bool Finished => result != null;
         private MatchResult result;
-        private int fieldTicks;
-        private int owner = -1, team, periodTicks, lostTicks, addedTicks = -1, ready, duelAfter, pressureFromCrowd;
+        private int fieldTicks, periodOffset;
+        private int owner = -1, team, periodTicks, lostTicks, ready, duelAfter, pressureFromCrowd;
         private int controlSince, passIndex = -1, shotIndex = -1, attackStart, attackPasses, attackZone;
         private int setAt = -1000;
         private Restart buildRestart;
@@ -65,10 +69,18 @@ namespace FootballLegacy.Simulation
                 var away = factory.World.Club(setup.AwayId);
                 pressureFromCrowd = Math.Min(10, home.Stadium.Capacity / 6000 + home.Fans / 60000);
                 // Reiseaufwand durch unterschiedliche Spielorte und Landesgrenzen.
-                int travel = home.Place == away.Place ? 0 : home.NationId == away.NationId ? 2 : 5;
-                for (int i = 11; i < 22; i++) Players[i].Fatigue = Math.Min(100, Players[i].Fatigue + travel);
+                travelFatigue = home.Place == away.Place ? 0 : home.NationId == away.NationId ? 2 : 5;
+                for (int i = 11; i < 22; i++) ApplyAwayConditions(Players[i]);
             }
             StartPeriod();
+        }
+
+        // Die Ersatzspieler des Gastes sind mit der Startelf angereist.
+        private void ApplyAwayConditions(MatchPlayer player)
+        {
+            if (player.Side != 1) return;
+            player.Fatigue = Math.Min(100, player.Fatigue + travelFatigue);
+            player.Vision.CrowdNoise = pressureFromCrowd;
         }
 
         private static int Contrast(uint a, uint b)
@@ -93,7 +105,8 @@ namespace FootballLegacy.Simulation
         private void StartPeriod()
         {
             periodTicks = lostTicks = 0;
-            addedTicks = -1;
+            periodOffset = Math.Min(Period - 1, 2) * factory.HalfTicks
+                + Math.Max(0, Period - 3) * factory.ExtraTicks;
             for (int side = 0; side < 2; side++) SetShape(side);
             foreach (var p in Players)
             {
@@ -161,8 +174,9 @@ namespace FootballLegacy.Simulation
             if (!shootout && !Finished)
             {
                 int regulation = Period <= 2 ? factory.HalfTicks : factory.ExtraTicks;
-                if (periodTicks >= regulation && addedTicks < 0) addedTicks = lostTicks;
-                if (periodTicks >= regulation + Math.Max(0, addedTicks) &&
+                // Auch in der Nachspielzeit zählt weiter jeder echte
+                // Zeitverlust. Eine normale Vorbereitung bleibt Spielzeit.
+                if (periodTicks - lostTicks >= regulation &&
                     pending != Restart.Penalty && !PenaltyInFlight())
                     EndPeriod();
             }
@@ -245,7 +259,7 @@ namespace FootballLegacy.Simulation
                 {
                     if (p.Keeper && p.Index != owner)
                         WatchPlay(p);
-                    else decisions.Think(p, Players, Ball, owner, team, plans[p.Side], Tick, score(p.Side), random);
+                    else decisions.Think(p, Players, Ball, owner, team, plans[p.Side], Tick, score(p.Side), random, TacticalTick);
                 }
                 Motion.Step(p);
                 TrackRun(p);

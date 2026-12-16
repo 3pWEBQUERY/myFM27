@@ -203,6 +203,29 @@ namespace FootballLegacy.Simulation.Tests
         }
 
         [Test]
+        public void RepeatedExertionAffectsTheFirstStepEvenBelowFullSprintSpeed()
+        {
+            int Acceleration(int fatigue, int sprint)
+            {
+                var p = Player();
+                p.X = 25000;
+                p.TargetX = 45000;
+                p.TargetY = p.Y;
+                p.Fatigue = fatigue;
+                p.Sprint = sprint;
+                p.Speed = 220;
+                p.VX = p.VY = 0;
+                p.FacingX = 1000; p.FacingY = 0;
+                Motion.Step(p);
+                return p.VX;
+            }
+            var fresh = Acceleration(5, 1000);
+            Assert.That(Acceleration(55, 1000), Is.LessThan(fresh));
+            Assert.That(Acceleration(55, 0), Is.Positive);
+            Assert.That(Acceleration(5, 0), Is.EqualTo(fresh));
+        }
+
+        [Test]
         public void ContactFromBehindIsRiskierAndRemoteTacklesCannotWinTheBall()
         {
             var tackler = Player(16);

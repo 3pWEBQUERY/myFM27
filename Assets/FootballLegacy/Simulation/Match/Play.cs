@@ -47,9 +47,17 @@ namespace FootballLegacy.Simulation
             }
             // Das fremde Publikum stört konzentrierte und nervenstarke
             // Spieler weniger. Auf neutralem Platz fehlt dieser Einfluss.
-            int composure = p.Skill(p.Keeper ? PlayerAttribute.Concentration : PlayerAttribute.Composure);
-            int environment = setup.Neutral || p.Side == 0 ? 0 :
-                pressureFromCrowd * (27 - composure) / 8 + (setup.Surface == PitchSurface.Dry ? 0 : 6);
+            int environment = 0;
+            if (!setup.Neutral && p.Side == 1)
+            {
+                int composure = p.Skill(p.Keeper ? PlayerAttribute.Concentration : PlayerAttribute.Composure);
+                int noise = pressureFromCrowd * (27 - composure) / 8;
+                // In den letzten 20 Metern nimmt der Lärm der Tribüne
+                // hinter dem Tor bis zur Grundlinie um höchstens 40 % zu.
+                int distance = Math.Min(p.X, MatchMath.LengthMm - p.X);
+                noise += noise * Math.Clamp(20000 - distance, 0, 20000) / 50000;
+                environment = noise + (setup.Surface == PitchSurface.Dry ? 0 : 6);
+            }
             return Math.Clamp((6000 - nearest) / 60 + environment, 0, 100);
         }
 
@@ -470,7 +478,7 @@ namespace FootballLegacy.Simulation
                 var p = Players[i];
                 if (!p.Active || Tick < nextTouch[i] || i == Ball.LastTouch && Ball.Age < 5 || Math.Abs(p.X - Ball.X) > 1500 || Math.Abs(p.Y - Ball.Y) > 1500) continue;
                 int d = MatchMath.Distance(Ball.X, Ball.Y, p);
-                if (Ball.Z < 1100 && Ball.Action is MatchAction.Foot or Lead or Through)
+                if (Ball.Z < 1100 && Ball.Action is MatchAction.Foot or Lead or Through or Clear or Switch or Cross)
                 {
                     if (Ball.Age <= 4 && Shielded(p)) continue;
                     // Vor der ersten Reaktion trifft ein schneller Pass nur

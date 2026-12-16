@@ -314,6 +314,29 @@ Total tests: 627
 
 **Offen.** 200 von 200 Zielschritten technisch erreicht, 0 von 200 Szenen menschlich beurteilt. Der Vergleich auf dem Mac mit der neuen Referenz und der zeitgesteuerte Nachtlauf stehen aus. Die Prüfung der Spielsituationen bleibt Teil von Paket 4. Die Karriere ist gesperrt. Kein Ausbau in den Paketen 5–11 und keine Übernahme des Prüfkandidaten.
 
+### Dritte Prüfrunde · Spielzeit, Ballflug und Verhalten im Strafraum
+
+**ME-03, ME-10 bis ME-15, ME-20, ME-27, ME-32, ME-33, ME-40, ME-41, ME-52 und ME-63.** Die taktische Uhr berücksichtigt die aktuelle Halbzeit einschliesslich Verlängerung. Nachspielzeit aus einem vorherigen Abschnitt verschiebt keine Trainerentscheidung oder Schlussoffensive. Bewegungs- und Sichtdaten behalten ihre durchgehende Zeitachse. Echte Verzögerungen während der Nachspielzeit werden nachgeholt. Bei hohem Tempo und wenig Zeitspiel dürfen die Spieler einen Einwurf, einen Abstoss oder einen indirekten Freistoss früher ausführen. Der Schütze muss am Ball sein und eine Anspielstation haben. Regelabstände und zusätzliche Wartezeiten für Auswechslungen bleiben erhalten. Die letzte gültige Anweisung gilt auch während einer Unterbrechung.
+
+Bei hohen Pässen berücksichtigen die Spieler die Flughöhe und die Deckung am erreichbaren Ziel. Eine flache, schnell steigende Hereingabe lässt sich nicht aus einem Schritt Entfernung sofort kontrollieren. Körperabpraller bleiben möglich. Nervenstärke, Konzentration und die Nähe zur Tribüne beeinflussen die Reaktion auf ein lautes Publikum. Die Auswechselspieler absolvieren dieselbe Anreise wie die Startelf. Weitere Änderungen betreffen den Antritt bei Müdigkeit, den Abdruck des Torwarts gegen die Laufrichtung sowie die Wahl von Vollspann und Schlenzer bei kurzen Anläufen und gut ausgebildetem zweitem Fuss.
+
+**QS-01, QS-02 und ME-81.** 47 zusätzliche Tests. Vor der jeweiligen Korrektur scheiterten 36 Fälle in den gezielten Testläufen. Beim ersten vollständigen Lauf blieb allein die bisherige Verlaufsreferenz rot. Für die neue Referenz stimmten beide Modi bei der Schrittzahl, der Verlaufsprüfsumme und allen 31 644 Ereignissen überein. Die Unity-CLI prüfte 233 Dateien ohne Fehler und Warnungen. Mac und persönliche Sichtprüfung sind auf Wunsch des Projektinhabers zurückgestellt.
+
+Ausgabe von `bash scripts/test.sh` unter Linux x86_64, .NET SDK 8.0.428, Release
+
+```text
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+Partie 42 · 111800 Schritte · 31644 Ereignisse · 4:0 · 4BD4BD4D52636ECE87E168059D9C0FCCB9A2C5E491AA3069A998B23D9D75F473
+Test Run Successful.
+Total tests: 674
+     Passed: 674
+ Total time: 35.9141 Seconds
+```
+
+**Entwicklungsmessung.** Im einzelnen Modus über 1 320 Partien ab Startwert 42 lagen Heimsiege bei 42,7 %, Treffer in der zweiten Halbzeit bei 53,4 % und Strafraumschüsse bei 55,9 %. 45 von 120 Team-Saisons überschritten die unveränderte 15-%-Grenze. Alle 30 Szenen mit je 100 Durchläufen bestanden. Diese Probe ist kein Abnahmenachweis.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |

@@ -8,6 +8,54 @@ namespace FootballLegacy.Simulation.Tests
             new MatchBall { X = 1200, Y = y, Z = 800, VX = -speed, Age = age, Action = MatchAction.Shoot };
 
         [Test]
+        public void APreparationStepHelpsOnlyWhenThereIsTimeBeforeTheShotArrives()
+        {
+            int Reach(int fatigue, int age, bool penalty)
+            {
+                var k = Keeper();
+                k.Fatigue = fatigue;
+                k.Reaction = 15;
+                var rng = new SimulationRandom(18);
+                int saved = 0;
+                for (int offset = 0; offset < 4000; offset += 10)
+                {
+                    var ball = Shot(34000 + offset, age);
+                    if (Keeping.TrySave(k, ball, penalty, rng) != SaveResult.Miss) saved++;
+                }
+                return saved;
+            }
+            Assert.That(Reach(16, 5, false), Is.GreaterThan(Reach(24, 5, false)));
+            Assert.That(Reach(16, 1, false), Is.EqualTo(Reach(24, 1, false)));
+            Assert.That(Reach(16, 5, true), Is.EqualTo(Reach(24, 5, true)));
+        }
+
+        [TestCase(1)]
+        [TestCase(-1)]
+        public void ATiredKeeperNeedsLongerToReverseHisWeightBeforeDiving(int side)
+        {
+            int Saves(int fatigue, int velocity)
+            {
+                var k = Keeper();
+                k.Fatigue = fatigue;
+                k.VY = side * velocity;
+                var random = new SimulationRandom(372);
+                int touches = 0;
+                for (int age = 3; age < 15; age++)
+                for (int gap = 0; gap <= 3600; gap += 50)
+                {
+                    var b = Shot(34000 + side * gap, age);
+                    if (Keeping.TrySave(k, b, false, random) != SaveResult.Miss) touches++;
+                }
+                return touches;
+            }
+            int fresh = Saves(10, 0) - Saves(10, -75);
+            int tired = Saves(45, 0) - Saves(45, -75);
+            Assert.That(fresh, Is.Positive);
+            Assert.That(tired, Is.GreaterThan(fresh));
+            Assert.That(Saves(45, 75), Is.EqualTo(Saves(45, 0)));
+        }
+
+        [Test]
         public void KeeperCoversTheNearPostAndBothGoalsBehaveSymmetrically()
         {
             var left = Keeper();

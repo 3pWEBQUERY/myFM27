@@ -90,6 +90,48 @@ namespace FootballLegacy.Simulation.Tests
             Assert.That(Strike(p, 0).Kind, Is.EqualTo(ShotKind.Power));
         }
 
+        [TestCase(1)]
+        [TestCase(-1)]
+        public void AStrikerUnderPressureCanUseTheInstepWithAShortApproach(int direction)
+        {
+            var p = Striker(direction);
+            p.VX = 90 * direction;
+            Assert.That(Strike(p, 0, pressure: 40).Kind, Is.EqualTo(ShotKind.Placed));
+            Assert.That(Strike(p, 0, pressure: 90).Kind, Is.EqualTo(ShotKind.Power));
+            Set(p, PlayerAttribute.Finishing, 19);
+            Assert.That(Strike(p, 0, pressure: 90).Kind, Is.EqualTo(ShotKind.Placed));
+            p.VX = 0;
+            Assert.That(Strike(p, 0, pressure: 100).Kind, Is.EqualTo(ShotKind.Placed));
+        }
+
+        [TestCase(1)]
+        [TestCase(-1)]
+        public void ARunningStrikerCanCurlWithATrainedSecondFoot(int direction)
+        {
+            var random = new SimulationRandom(182);
+            var profiles = Enumerable.Range(0, 80).Select(_ =>
+                PlayerProfile.Generate(random, Position.Striker, 145, 25, rules)).ToArray();
+            foreach (bool proficient in new[] { true, false })
+            {
+                var profile = profiles.First(a => proficient ? a.WeakFootSkill >= 16 : a.WeakFootSkill <= 6);
+                var p = new MatchPlayer(direction > 0 ? 9 : 20, profile)
+                {
+                    X = direction > 0 ? 94000 : 11000, Y = 34000, VX = 95 * direction
+                };
+                Set(p, PlayerAttribute.Technique, 16);
+                Set(p, PlayerAttribute.Strength, 12);
+                Set(p, PlayerAttribute.Finishing, 16);
+                int weakSide = direction * (profile.StrongFoot == Foot.Left ? -2800 : 2800);
+                var finish = Strike(p, weakSide);
+                Assert.That(finish.Kind == ShotKind.Curled, Is.EqualTo(proficient));
+                if (proficient)
+                    Assert.That(Math.Sign(finish.Ball.Spin), Is.EqualTo(Math.Sign(weakSide) * direction));
+                p.VX = 0;
+                Assert.That(Strike(p, weakSide).Kind, Is.EqualTo(ShotKind.Placed));
+                Assert.That(Strike(p, weakSide, Restart.Penalty).Kind, Is.EqualTo(ShotKind.Placed));
+            }
+        }
+
         [Test]
         public void PowerUnderTimePressureStillRequiresAFacingRun()
         {

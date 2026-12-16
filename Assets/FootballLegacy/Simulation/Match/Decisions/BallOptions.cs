@@ -11,7 +11,7 @@ namespace FootballLegacy.Simulation
         // Alle Optionen verwenden dieselbe Skala. Pro Passart bleibt der beste
         // sichtbare Adressat stehen, auch wenn am Ende ein Dribbling gewinnt.
         private static void DecideOnBall(MatchPlayer p, DecisionRole role, TeamPlan plan,
-            int tick, int scoreDifference, SimulationRandom rng)
+            int tick, int scoreDifference, SimulationRandom rng, int tacticalTick)
         {
             int noise = EvaluationNoise(p);
             int best = int.MinValue;
@@ -36,7 +36,7 @@ namespace FootballLegacy.Simulation
             // Abschluss in Kauf. Ein freier Abschluss aus kurzer Distanz
             // bietet bei jeder Spielstandslage dieselbe Chance.
             int instruction = (plan.Risk + plan.Mentality - 100) / 8;
-            int urgency = scoreDifference < 0 ? Math.Clamp((tick - 84000) / 4200, 0, 5) : 0;
+            int urgency = scoreDifference < 0 ? Math.Clamp((tacticalTick - 84000) / 4200, 0, 5) : 0;
             int risk = instruction + (distanceToGoal < 11500 ? 0 : Math.Min(urgency, 12 - instruction));
             int resolve = scoreDifference < 0 ? p.Skill(Determination) / 2 : 0;
             int goal = Depth(p, Length);
@@ -56,7 +56,7 @@ namespace FootballLegacy.Simulation
             // Das eigene Können aus der Distanz beeinflusst schon die
             // Auswahl der Aktion. Im Nahbereich bleibt es ohne Bedeutung.
             if (distanceToGoal > 18000 && !p.Keeper)
-                shooting += Math.Clamp(p.Skill(LongShots) - 8, -5, 7) - Math.Min(2, wide / 7500);
+                shooting += Math.Clamp(p.Skill(LongShots) - 8, -5, 7) - Math.Min(4, wide / 3200);
             Offer(Shoot, shooting, goal, Centre + corner);
 
             // Der Zielkorridor des Dribblings wird vom Tor und dem nächsten
@@ -154,13 +154,20 @@ namespace FootballLegacy.Simulation
                     Offer(Through, value, ax, ly, i);
                 }
                 if (side > 21000 && (p.Y - Centre) * (mate.Y - Centre) <= 0)
-                    Offer(Switch, service + side / 3500 + 1 - block / 2, lx, ly, i);
+                {
+                    int landing = AerialRisk(p, lx, ly, false);
+                    // Ein hoher Seitenwechsel bindet den Empfänger länger
+                    // als ein flacher Pass, besonders bei schwieriger Annahme.
+                    int settle = 3 + (20 - p.Skill(Passing)) / 3;
+                    Offer(Switch, service + side / 3500 + 1 - settle - landing / 2, lx, ly, i);
+                }
                 if (depth > 67500 && wide > 14000 && receiverDepth > 78000 && Math.Abs(mate.Y - Centre) < 15000)
                 {
-                    int target = Math.Clamp(receiverDepth + 1700, 87800, 100000);
-                    int value = service + role.Cross + (wide - 14000) / 1300 + risk / 2 - block / 3
+                    int target = Depth(p, Math.Clamp(receiverDepth + 1700, 87800, 100000));
+                    int value = service + role.Cross + (wide - 14000) / 1300 + risk / 2
+                        - AerialRisk(p, target, ly, true) / 3
                         + Math.Max(0, -shortSupport);
-                    Offer(Cross, value, Depth(p, target), ly, i);
+                    Offer(Cross, value, target, ly, i);
                 }
             }
 
@@ -188,9 +195,19 @@ namespace FootballLegacy.Simulation
             return (7000 - closest) / 250;
         }
 
+        private static int AerialRisk(MatchPlayer p, int x, int y, bool cross)
+        {
+            // Die Bewertung gilt für den tatsächlich wählbaren Zielpunkt.
+            x = Math.Clamp(x, 0, Length);
+            y = Math.Clamp(y, 0, 2 * Centre);
+            int distance = MatchMath.Length(x - p.X, y - p.Y);
+            int flight = Kicking.FlightSteps(distance, Kicking.AerialSpeed(distance, cross));
+            return LaneRisk(p, x, y, flight, cross ? 1680 : 110);
+        }
+
         // Abstand zum nächsten Punkt des Passsegments. Gegner können den
         // Empfänger decken oder vor ihm in der Flugbahn stehen.
-        private static int LaneRisk(MatchPlayer p, int x, int y, int flight = 0)
+        private static int LaneRisk(MatchPlayer p, int x, int y, int flight = 0, int landingHeight = 0)
         {
             int dx = x - p.X, dy = y - p.Y;
             long lengthSquared = (long)dx * dx + (long)dy * dy;
@@ -216,6 +233,16 @@ namespace FootballLegacy.Simulation
                     ox += opponent.VX * lead;
                     oy += opponent.VY * lead;
                     along = Math.Clamp((long)ox * dx + (long)oy * dy, 0, lengthSquared);
+                }
+                // Bei einem hohen Zuspiel kann ein Gegner im Mittelfeld
+                // unter der Flugbahn stehen. Dann bleibt zu prüfen, ob er
+                // beim Abspiel oder an der Landestelle eingreifen kann.
+                if (landingHeight > 0)
+                {
+                    int at = (int)(flight * along / lengthSquared);
+                    int height = 110 + (landingHeight - 110) * at / flight + 13 * at * (flight - at);
+                    if (height > 2600)
+                        along = along * 2 < lengthSquared ? 0 : lengthSquared;
                 }
                 int rx = ox - (int)(along * dx / lengthSquared);
                 int ry = oy - (int)(along * dy / lengthSquared);
