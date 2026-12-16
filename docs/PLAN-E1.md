@@ -1,10 +1,10 @@
 # Football Legacy – E1 «Spielbarer Kern»
 
-**Arbeitsplan · Paket 2 in Prüfung.** Grundlage ist die [PRD vom 15. Dezember 2026](PRD.md), insbesondere Kapitel 28 und die E1-Anteile der Kapitel 5–27. Die Paketfolge stammt aus dem Auftrag. Alle Abnahmekriterien sind Sollwerte. Der [Status](STATUS.md) führt die tatsächlich erbrachten Nachweise.
+**Arbeitsplan · Pakete 1 und 2 abgenommen.** Grundlage ist die [PRD vom 15. Dezember 2026](PRD.md), insbesondere Kapitel 28 und die E1-Anteile der Kapitel 5–27. Die Paketfolge stammt aus dem Auftrag. Alle Abnahmekriterien sind Sollwerte. Der [Status](STATUS.md) führt die tatsächlich erbrachten Nachweise.
 
 **Ziel** ist eine lokal spielbare Mac-Karriere über drei fehlerfreie Saisons am Stück in acht Nationen mit zwei Ligastufen und je einem Pokal. Konto und Cloud sind optional für den Spieler. Die Freigabe verlangt zusätzlich die abgenommene Match-Engine, die Messungen auf dem Referenzgerät und eine von Hand gespielte Saison.
 
-**Bestätigte Entscheide.** Der Rechenkern der Schnellsimulation entsteht in Paket 3 für die Abnahme in Paket 4. Paket 5 integriert ihn für fremde Partien. E1 liefert eine interne, unsignierte .dmg. Die lokale App-Signatur durch Unity ist erlaubt. [F1, F2 und F4](#bestätigte-entscheide) sind geklärt. Der Mac des Projektinhabers hat den Build für Paket 1 erfolgreich ausgeführt. Die Eignung als Referenzgerät für Paket 11 bleibt offen (F12).
+**Bestätigte Entscheide.** Der Rechenkern der Schnellsimulation entsteht in Paket 3 für die Abnahme in Paket 4. Paket 5 integriert ihn für fremde Partien. E1 liefert eine interne, unsignierte .dmg. Die lokale App-Signatur durch Unity ist erlaubt. [F1, F2 und F4](#bestätigte-entscheide) sind geklärt. Der Mac des Projektinhabers hat den Build für Paket 1 und alle 141 Tests für Paket 2 erfolgreich ausgeführt. Für Paket 11 bleibt der Nachweis auf dem Referenzgerät offen (F12).
 
 ## Weg durch die elf Arbeitspakete
 
@@ -372,7 +372,7 @@ Dieses Paket liefert die Regeln, Befehle und Abfragen. Paket 8 prüft die sichtb
 
 ## Offene Fragen
 
-Die Nummern F1–F12 bezeichnen Planungsfragen, keine zusätzlichen PRD-IDs. Für den Bau und die Prüfung der .dmg ist bereits in Paket 1 die Testumgebung aus F12 wichtig. Ein OK zum Beginn ersetzt keine Freigabe für Konten, Kosten, Signaturen oder Änderungen ausserhalb des Projekts.
+Die Nummern F1–F12 bezeichnen Planungsfragen, keine zusätzlichen PRD-IDs. Ein OK zum Beginn ersetzt keine Freigabe für Konten, Kosten, Signaturen oder Änderungen ausserhalb des Projekts.
 
 ### Engine vor den Paketen 3 und 4
 
@@ -396,6 +396,6 @@ Die Nummern F1–F12 bezeichnen Planungsfragen, keine zusätzlichen PRD-IDs. Fü
 
 **F11 · Dienste und Grenzwerte.** Welcher Transaktions-E-Mail-Dienst soll Bestätigung und Passwortreset übernehmen (Kapitel 29)? Welche EU-Standorte, Tokenlaufzeiten, Anfragelimits und Uploadgrenzen gelten? Das Leistungsbudget von 60 MB beschreibt die komprimierte Datei und legt die Servergrenze nicht ausdrücklich fest.
 
-**F12 · Testumgebung.** Der [lokale Build](../README.md) auf dem Mac des Projektinhabers mit Unity 6000.7.0f1 ist für Paket 1 nachgewiesen. Entspricht das Gerät dem MacBook Air M1 mit 8 GB für QS-05? Welche zweite Umgebung dient dem Gerätevergleich nach QS-02 und wer übernimmt die volle manuelle Saison nach Kapitel 28?
+**F12 · Testumgebung.** Der [Mac-Prüflauf](STATUS.md) für Paket 2 bestätigt Apple Silicon und 16 GB RAM. Das genaue Chipmodell geht aus der Ausgabe nicht hervor. Welches MacBook Air M1 mit 8 GB steht für QS-05 in Paket 11 zur Verfügung? Welche zweite Umgebung dient dem Gerätevergleich nach QS-02 und wer übernimmt die volle manuelle Saison nach Kapitel 28?
 
 Verkaufspreis und Nutzungsrechte am Audiopaket bleiben gemäss Kapitel 29 offen. Sie betreffen keine E1-Abnahme.

@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 2 «Simulationskern» wird geprüft.** Die Simulation und der asynchrone Weltstart bestehen alle 135 .NET-Tests unter Linux. Die Unity-Integration auf dem Mac steht aus. Paket 3 hat nicht begonnen.
+**Paket 2 «Simulationskern» ist abgenommen.** Auf dem Mac bestanden alle 141 Tests. Unity und .NET auf dem Mac sowie .NET unter Linux erzeugten dieselbe Standardwelt. Paket 3 wartet auf «weiter».
 
 ## Erledigt
 
@@ -13,7 +13,7 @@
 - **F1** ist geklärt. Der Rechenkern der Schnellsimulation entsteht in Paket 3 für den vollständigen Vergleich in Paket 4. Paket 5 integriert ihn für fremde Partien. ME-07 gilt weiterhin.
 - **F2** ist geklärt. E1 liefert eine interne, unsignierte .dmg ohne Notarisierung. Die automatische lokale Signatur der App durch Unity ist ausdrücklich erlaubt.
 - **F4** ist geklärt. Die mittlere Welt hat 80 000 Personen und je Liga 12–24 Vereine. Jeder Verein hat 25 Profis und 20 Reservespieler. Die Wertebereiche beider Ligastufen überlappen sich. Als Grundlage für die interne Ausschlussliste sind öffentliche Fussballdaten und kuratierte Ergänzungen bestätigt. Nur die Prüfsummen der Sperreinträge kommen ins Spiel.
-- **F12** ist teilweise geklärt. Der Projektinhaber bestätigt, dass Unity 6.7 auf seinem Mac installiert, lizenziert und einsatzbereit ist. Aus diesem Arbeitsbereich besteht kein direkter Zugriff auf das Gerät.
+- **F12** ist teilweise geklärt. Der Mac des Projektinhabers hat 16 GB RAM. Unity 6000.7.0f1 ist dort einsatzbereit. Die Testumgebung für QS-05 bleibt offen.
 
 ## Nachweise aus Schritt 0
 
@@ -137,15 +137,36 @@ Total tests: 135
 
 Die Unity-CLI hat 137 Dateien mit `unity projects verify . --strict --expect-editor 6000.7.0f1 --format json` geprüft. Ergebnis waren null Fehler, null Warnungen und null nicht prüfbare Dateien. Bash und ShellCheck 0.10.0 haben beide Skripte und den Git-Hook geprüft.
 
-**Offen auf dem Mac.** Der Befehl `bash scripts/build-mac.command --test` im [aktuellen Projekt](../README.md) führt den vollständigen .NET-Lauf und sechs Unity-EditMode-Tests aus. Zwei davon sind neu. Sie prüfen den Abbruch sowie die eingebundenen Daten und den Vergleich mit der SHA-256-Prüfsumme der .NET-Standardwelt vor und nach dem Laden. Dieser Modus endet vor dem App-Build. Hier steht kein Unity-Editor zur Verfügung. Für Paket 2 gibt es noch keinen Mac-Testbericht. Die frühere .dmg aus Paket 1 enthält den neuen Kern nicht.
+**Abnahme auf dem Mac · Paket 2.** Der Projektinhaber hat `bash scripts/build-mac.command --test` mit Unity 6000.7.0f1 und dem .NET SDK 8.0.428 auf Apple Silicon ausgeführt. Die übermittelte Ausgabe zu `Simulation_net8.0_20261216091714.trx` bestätigt 135 bestandene .NET-Tests und sechs bestandene Unity-EditMode-Tests. Der gesamte Skriptlauf einschliesslich SDK-Download dauerte 53 Sekunden. Geprüfter Quellstand des Projektarchivs ist `e0597e6`.
+
+Auszug aus der Mac-Terminalausgabe
+
+```text
+Mac arm64 · macOS 26.6.2 · 17179869184 Bytes RAM
+Der Buildvorgang wurde erfolgreich ausgeführt.
+    0 Warnung(en)
+    0 Fehler
+Standardwelt inkl. Regeln und Prüfung 230 ms, speichern 192 ms, laden inkl. Prüfung 94 ms, roh 8421441 Bytes, komprimiert 3917730 Bytes.
+Datenprüfung: 8 Nationen, 288 Vereine, 576 vollständige Kader, 24 gültige Wettbewerbe, 80000 Personen, 17979 Sperreinträge, keine Namen beanstandet.
+Der Testlauf war erfolgreich.
+Gesamtzahl Tests: 135
+     Bestanden: 135
+ Gesamtzeit: 5.0190 Sekunden
+Unity EditMode · Passed · 6 bestanden · 0 nicht bestanden
+Standardwelt Unity · Aufbau 1116 ms · Speichern 401 ms · Laden 592 ms · 3917730 Bytes · SHA-256 252BCFF20D88CD0F30191FA58BFB21D35287E0335E4AC9A356EA32771C33523E
+```
+
+**Vergleich der Standardwelt.** Alle 135 .NET-Testnamen und die 26 Ergebniszeilen zu Profilen, Inhaltsprüfung, Berufsgruppen, Ligen und Weltprüfsumme stimmen mit den Linux-Protokollen überein. Der erneute Linux-Lauf bestand alle 135 Tests in 13,3116 Sekunden. Unity auf dem Mac bestätigt dieselbe SHA-256-Prüfsumme des unkomprimierten Weltzustands vor und nach dem Speichern und Laden. Der komprimierte Spielstand war in allen drei Umgebungen 3 917 730 Bytes gross.
+
+**Grenzen des Nachweises.** Der Modus `--test` endet vor dem App-Build. Die .dmg aus Paket 1 bleibt unverändert. Die Messwerte aus dem Unity-Editor gelten für den getesteten Mac mit 16 GB RAM. Der Referenztest auf einem MacBook Air M1 mit 8 GB gemäss QS-05 folgt in Paket 11.
 
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
 | --- | --- | --- |
 | 1 Projektgerüst | Abgenommen | Keiner |
-| 2 Simulationskern | .NET geprüft | Unity-Integration auf dem Mac |
-| 3 Match-Engine und Labor | Offen | Vollsimulation, Rechenkern der Schnellsimulation, 30 Szenentests, 2D-Debugger, Geräte- und Build-Vergleich |
+| 2 Simulationskern | Abgenommen | Keiner |
+| 3 Match-Engine und Labor | Wartet auf «weiter» | Vollsimulation, Rechenkern der Schnellsimulation, 30 Szenentests, 2D-Debugger, Geräte- und Build-Vergleich |
 | 4 Engine-Abnahme | Offen | Mindestens 10 000 Partien, Vergleich beider Simulationen, alle Grenzwerte und Sichtprüfung von 200 Szenen |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
@@ -161,6 +182,6 @@ Für die weitere Arbeit sind folgende Punkte offen.
 
 - **F3** betrifft die Prüfung der Angriffsmuster je Mannschaft und Saison vor dem Saisonbetrieb in Paket 6.
 - **F5–F11** betreffen Grenzen der E1-Funktionen, Messverfahren, Wettbewerbsregeln, Vereinsführung und Kontodienste. Der [Fragenkatalog](PLAN-E1.md#offene-fragen) nennt die ausstehenden Entscheide.
-- **F12** betrifft die Testumgebung. Der aktuelle Arbeitsbereich läuft unter Linux x86_64 und hat keinen direkten Zugriff auf den vorgesehenen Mac. Die Unity-CLI meldet hier keinen installierten Editor. Das Mac-Werkzeug `hdiutil` fehlt. Ob der Mac dem Referenzgerät für QS-05 entspricht, ist noch ungeprüft.
+- **F12** betrifft die Testumgebung. Der aktuelle Arbeitsbereich läuft unter Linux x86_64 und hat keinen direkten Zugriff auf den vorgesehenen Mac. Die Unity-CLI meldet hier keinen installierten Editor. Das Mac-Werkzeug `hdiutil` fehlt. Für QS-05 fehlt weiterhin das Referenzgerät mit 8 GB RAM.
 
 Das .NET SDK 8.0.428, die NuGet-Testabhängigkeiten, ShellCheck und die Unity-CLI 1.3.0 liegen im ignorierten Verzeichnis `.local-tools/` dieses Arbeitsbereichs. In der Linux-Umgebung wurden keine Konten verwendet, keine kostenpflichtigen Ressourcen angelegt und keine Builds signiert oder veröffentlicht.
