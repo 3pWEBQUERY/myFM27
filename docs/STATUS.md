@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die [Korrektur 4F](Abnahme-E1/Runde-4/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4G liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -411,6 +411,27 @@ Total tests: 758
 
 **Offen.** 68 von 73 Prüfzeilen erfüllt. Sieben von 36 Team-Saisons liegen über der Grenze. Team 2 erzielte vier von 14 Toren nach demselben Eckballmuster. Ausserdem liegen 41,16 % Heimsiege und 34,09 % Auswärtssiege ausserhalb der Vorgaben. Die ersten drei Serien reichen für die Freigabe nicht aus. Die vollständige Prüfung, 200 menschliche Bewertungen und der Mac-Abgleich bleiben offen. Nächster Prüfpunkt ist die Deckungsübergabe bei Ecken, insbesondere bei Startwert 104. Die Karriere bleibt durch ME-07 gesperrt.
 
+### Korrektur 4G · Sicht bei Standards, Deckung und Schussentscheidung
+
+- **ME-10, ME-11, ME-50.** In 4F blickten bei 542 von 556 ausgeführten Ecken im ersten Schritt nach der Ausführung alle verteidigenden Feldspieler gleichzeitig vom Ball weg. Die vier Ausgangspartien 76, 94, 104 und 155 konnten mit unverändertem Verlauf reproduziert werden. Nach einer Unterbrechung beginnen die Spieler jetzt mit einem Blick in Körperrichtung. Nur Sichtbares wird neu erfasst.
+- **ME-16.** Bei einer Hereingabe bleibt der Verteidiger in Tornähe und deckt die ballnahe Schulter des Angreifers. Ein abfangbarer Ball hat Vorrang. Eine Übergabe setzt voraus, dass der andere Feldspieler sichtbar, näher und torseitig ist und der Abstand in den nächsten vier Schritten klein bleibt.
+- **ME-40 bis ME-42.** Bei einer kurzen Sichtlücke berücksichtigt der Torhüter die beobachtete Art und das Alter des Zuspiels sowie die geschätzte Flugbahn. Verdeckte Änderungen bleiben unbekannt.
+- **ME-12.** Bei einem erkennbaren Block vergleicht der Schütze das Risiko der anderen sichtbaren Torecke mit der ursprünglichen Wahl. Ausführung und Streuung bleiben getrennt.
+- **QS-01 bis QS-03.** 56 zusätzliche Testfälle. Die Partie mit Startwert 42 lieferte dieselben 32 343 Einzelereignisse in beiden Modi. Die strenge Prüfung der Unity-CLI meldete bei 233 Dateien null Fehler und null Warnungen. Der Mac-Editorlauf bleibt offen.
+
+Ausgabe von `bash scripts/test.sh` unter Linux
+
+```text
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+Partie 42 · 111320 Schritte · 32343 Ereignisse · 2:1 · 5E918120597620C46B1D264D39DC24628E7BADA7B2A2D9B52F76904E93F16EAB
+Test Run Successful.
+Total tests: 814
+     Passed: 814
+ Total time: 1.0013 Minutes
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -418,7 +439,7 @@ Total tests: 758
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 4F über 396 Paare gemessen | Angriffsmuster, Siegquoten, vollständiger erneuter Lauf, menschliche Sichtprüfung und Nachweise auf dem Mac |
+| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4G läuft | Angriffsmuster, Siegquoten, vollständiger erneuter Lauf, menschliche Sichtprüfung und Nachweise auf dem Mac |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

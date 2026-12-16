@@ -50,6 +50,8 @@ namespace FootballLegacy.Simulation
         internal readonly Contact[] Contacts = new Contact[22];
         internal Contact Ball;
         internal int CrowdNoise;
+        internal MatchAction BallAction;
+        internal int BallAge;
         internal int NextScan, Owner = -1, AttackingSide = -1, Height, VerticalSpeed;
         private bool started, missedBall;
         private int direction;
@@ -64,16 +66,23 @@ namespace FootballLegacy.Simulation
             return dot * dot <= (long)p.ViewCos * p.ViewCos * distanceSquared;
         }
 
+        // Bei einer Spielfortsetzung beginnt eine neue Beobachtungsphase.
+        // Ein während der Unterbrechung fälliger Schulterblick darf den
+        // ersten Blick auf den ruhenden Ball nicht verdrängen.
+        internal void Reset()
+        {
+            Array.Clear(Contacts, 0, Contacts.Length);
+            Ball = default;
+            Owner = AttackingSide = -1;
+            Height = VerticalSpeed = NextScan = BallAge = 0;
+            BallAction = default;
+            started = missedBall = false;
+        }
+
         internal void Observe(MatchPlayer p, MatchPlayer[] players, MatchBall ball, int owner,
             int attackingSide, int tick)
         {
-            if (started && direction != p.Direction)
-            {
-                Array.Clear(Contacts, 0, Contacts.Length);
-                Ball = default;
-                Owner = AttackingSide = -1;
-                started = missedBall = false;
-            }
+            if (started && direction != p.Direction) Reset();
             direction = p.Direction;
             int vision = p.Skill(PlayerAttribute.Vision), anticipation = p.Skill(Anticipation);
             int memory = 20 + 2 * vision + anticipation;
@@ -138,6 +147,8 @@ namespace FootballLegacy.Simulation
                 Ball.See(ball.X, ball.Y, ball.VX, ball.VY, tick);
                 Height = ball.Z;
                 VerticalSpeed = ball.VZ;
+                BallAction = ball.Action;
+                BallAge = ball.Age;
                 Owner = observedOwner;
                 AttackingSide = attackingSide;
                 missedBall = false;

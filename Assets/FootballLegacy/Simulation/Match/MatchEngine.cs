@@ -244,7 +244,14 @@ namespace FootballLegacy.Simulation
             }
             rememberedBall.X = sight.Ball.X; rememberedBall.Y = sight.Ball.Y;
             rememberedBall.VX = sight.Ball.VX; rememberedBall.VY = sight.Ball.VY;
-            rememberedBall.Z = sight.Height; rememberedBall.VZ = sight.VerticalSpeed;
+            // Nur den zuletzt gesehenen Flug fortschreiben. Für die Höhe
+            // gilt derselbe Horizont wie für die geschätzte Position.
+            int unseen = Tick - sight.Ball.SeenAt;
+            int steps = Math.Min(unseen, 3 + keeper.Skill(PlayerAttribute.Anticipation));
+            rememberedBall.Action = sight.BallAction;
+            rememberedBall.Age = sight.BallAge + unseen;
+            rememberedBall.Z = Math.Max(110, sight.Height + steps * sight.VerticalSpeed - 12 * steps * steps);
+            rememberedBall.VZ = rememberedBall.Z == 110 ? 0 : sight.VerticalSpeed - 25 * steps;
             Keeping.Position(keeper, rememberedBall);
         }
 

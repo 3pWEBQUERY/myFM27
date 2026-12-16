@@ -45,6 +45,18 @@ namespace FootballLegacy.Simulation
             // zur Grundlinie hin kleiner. Ein Rückpass öffnet den Winkel.
             int angleCost = AngleCost(depth, wide);
             int lane = LaneRisk(p, goal, Centre + corner);
+            // Bei einem erkennbaren Block die andere Torecke prüfen.
+            // Ein kleiner Unterschied geht in der Unsicherheit der
+            // Entscheidung unter. Die Ausführung streut weiterhin separat.
+            if (lane > 26 && PitchVision.Visible(p, goal, Centre - corner))
+            {
+                int alternate = LaneRisk(p, goal, Centre - corner);
+                if (alternate + noise < lane)
+                {
+                    corner = -corner;
+                    lane = alternate;
+                }
+            }
             int face = p.Direction * p.FacingX;
             // Eine Drehung im Strafraum oder ein Gegner direkt vorm
             // Schussbein kostet die Zeit für einen sauberen Abschluss.

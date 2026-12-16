@@ -39,6 +39,10 @@ namespace FootballLegacy.Simulation
             bool attacking = seen.AttackingSide == p.Side;
             var role = roles[attacking ? p.Role : p.DefRole];
 
+            // Bei einer Hereingabe bleiben Verteidiger im Strafraum bei
+            // ihrem Gegenspieler, bis ein Abfangen der Flanke möglich ist.
+            bool covering = free && !attacking && seen.BallAction == MatchAction.Cross &&
+                Depth(p, p.X) <= 16500 && Math.Abs(p.Y - Centre) <= 20160;
             if (free || !attacking)
             {
                 if (free && distance < 26000)
@@ -60,8 +64,8 @@ namespace FootballLegacy.Simulation
                 }
                 int pressRadius = role.Press + (plan.Press - 50) * 140;
                 bool closest = ClosestTo(p, players, tx, ty);
-                if (free ? closest || distance < 1450 : distance < 1800 ||
-                    closest && distance < Math.Max(5500, pressRadius))
+                bool intercept = distance < 1450 || closest && (!covering || distance < 26000);
+                if (free ? intercept : distance < 1800 || closest && distance < Math.Max(5500, pressRadius))
                 {
                     p.Mark = seen.Owner;
                     int remaining = MatchMath.Length(tx - p.X, ty - p.Y);
@@ -76,12 +80,10 @@ namespace FootballLegacy.Simulation
                 }
             }
 
-            int ballDepth = Depth(p, seen.Ball.X);
-            int baseDepth = Depth(p, p.BaseX);
             if (attacking)
-                Attack(p, role, plan, tick, baseDepth, ballDepth, seen.Ball.Y);
+                Attack(p, role, plan, tick, Depth(p, p.BaseX), Depth(p, seen.Ball.X), seen.Ball.Y);
             else
-                Defend(p, role, plan, previousMark, baseDepth, ballDepth, seen.Ball.Y);
+                Defend(p, role, plan, previousMark, tick, covering);
         }
 
         // Der erste erreichbare Punkt der beobachteten Flugbahn. Die Zeit bis
@@ -277,15 +279,46 @@ namespace FootballLegacy.Simulation
             Move(p, Depth(p, x), Math.Clamp(y, 2300, 65700), pace);
         }
 
-        private static void Defend(MatchPlayer p, DecisionRole role, TeamPlan plan, int previousMark,
-            int home, int bx, int by)
+        // Ein sichtbarer Mitspieler auf der Torseite kann die Deckung
+        // übernehmen. Der Torhüter sichert unabhängig davon die Torlinie.
+        private static bool CoveredByTeammate(MatchPlayer p, in PitchVision.Contact runner, int distance, int tick)
         {
+            int first = p.Side * 11;
+            for (int i = first + 1; i < first + 11; i++)
+            {
+                ref var mate = ref p.Vision.Contacts[i];
+                if (!mate.Known || mate.SeenAt != tick || Depth(p, mate.X) > Depth(p, runner.X)) continue;
+                int dx = mate.X - runner.X, dy = mate.Y - runner.Y;
+                int gap = MatchMath.Length(dx, dy);
+                if (gap >= distance || gap > 2500) continue;
+                // Die Läufe können sich nur kurz kreuzen. Wie beim Laufziel
+                // zählt auch hier der erwartete Abstand nach vier Schritten.
+                dx += 4 * (mate.VX - runner.VX);
+                dy += 4 * (mate.VY - runner.VY);
+                if (dx * p.Direction <= 0 && MatchMath.Length(dx, dy) <= 2500) return true;
+            }
+            return false;
+        }
+
+        private static void Defend(MatchPlayer p, DecisionRole role, TeamPlan plan, int previousMark,
+            int tick, bool covering)
+        {
+            int home = Depth(p, p.BaseX);
+            int bx = Depth(p, p.Vision.Ball.X), by = p.Vision.Ball.Y;
             // Beim Anlaufen rückt der Block mit dem ersten Verteidiger auf.
             // Nahe am eigenen Tor gibt es dafür weniger Platz.
             int support = (plan.Press - 50) * Math.Clamp((bx - 9000) / 240, 0, 155);
             int line = Math.Clamp(bx * 68 / 100 - 5500 + 130 * (plan.Line - 50) + support, 6400, 49800);
             int x = line + (home - 27000) * 58 / 100 + role.Depth;
             int y = Centre + (p.BaseY - Centre) * role.Width / 125 + (by - Centre) / 3;
+            // Während der Flanke ist der Bezugspunkt der bereits bezogene
+            // Raum am Tor. Sonst zieht die breite Grundformation den
+            // Aussenverteidiger zurück zum Eckschützen.
+            if (covering)
+            {
+                x = Depth(p, p.X);
+                y = p.Y;
+            }
             // Die Deckung wird an der eigenen Zone ausgerichtet. Der aktuelle
             // Gegenspieler behält bei ähnlichem Abstand den Vorrang.
             int best = role.Mark;
@@ -295,6 +328,8 @@ namespace FootballLegacy.Simulation
                 ref var opponent = ref p.Vision.Contacts[i];
                 if (!opponent.Known || i == p.Vision.Owner) continue;
                 int distance = MatchMath.Length(Depth(p, opponent.X) - x, opponent.Y - y);
+                if (covering && (Depth(p, opponent.X) > 16500 || Math.Abs(opponent.Y - Centre) > 20160 ||
+                    CoveredByTeammate(p, in opponent, distance, tick))) continue;
                 if (i == previousMark) distance -= 1800;
                 if (distance >= best) continue;
                 best = distance;
@@ -305,9 +340,13 @@ namespace FootballLegacy.Simulation
             if (p.Mark >= 0)
             {
                 ref var runner = ref p.Vision.Contacts[p.Mark];
-                int gap = 2500 - 90 * p.Skill(Marking);
+                // Bei der Hereingabe torseitig an die Schulter auf der
+                // Ballseite rücken. Am kurzen Pfosten würde ein Schritt
+                // zur Mitte dem Angreifer den Weg zur Flanke öffnen.
+                int gap = covering ? 1450 - 40 * p.Skill(Marking) : 2500 - 90 * p.Skill(Marking);
+                int offset = covering ? 850 - 25 * p.Skill(Positioning) : 1800 - 75 * p.Skill(Positioning);
                 x = Depth(p, runner.X + 4 * runner.VX) - gap;
-                y = runner.Y + 4 * runner.VY + Math.Sign(Centre - runner.Y) * (1800 - 75 * p.Skill(Positioning));
+                y = runner.Y + 4 * runner.VY + Math.Sign((covering ? by : Centre) - runner.Y) * offset;
                 // Ein startender Stürmer kann die Abwehrlinie durchbrechen,
                 // während der andere Innenverteidiger den Passgeber anläuft.
                 if (p.DefRole == 10 || p.DefRole == 11)

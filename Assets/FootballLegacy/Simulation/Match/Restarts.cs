@@ -243,7 +243,11 @@ namespace FootballLegacy.Simulation
             var type = pending;
             pending = Restart.None; owner = p.Index; Ball.LastTouch = owner;
             attackStart = setAt = Tick; attackZone = AttackZone(Ball.Y); attackPasses = 0; buildRestart = type;
-            foreach (var q in Players) q.NextThink = Tick + 1;
+            foreach (var q in Players)
+            {
+                q.Vision.Reset();
+                q.NextThink = Tick + 1;
+            }
             if (type == Restart.DropBall)
             {
                 owner = -1; Ball.Z = 1200; Ball.VZ = -20; Ball.Action = MatchAction.Hold;
