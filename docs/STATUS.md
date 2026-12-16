@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die Korrektur 4M liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die [Korrektur 4M](Abnahme-E1/Runde-11/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -622,6 +622,14 @@ Total tests: 1131
  Total time: 35.7058 Seconds
 ```
 
+### Entwicklungsmessung 4M
+
+**[4M mit `d8649eb`](Abnahme-E1/Runde-11/README.md) bleibt gesperrt.** 58/73 erfüllt, 14 verfehlt, menschliche Sichtprüfung offen. Der erneute Test aus dem entpackten Projekt bestand mit 1 131/1 131 Tests in 53,2108 Sekunden. Alle 396 Ligaverläufe stimmten in beiden Modi und in der unabhängigen Nachrechnung überein. Bei 500 weiteren Stärkespielen und der Liga ergab die höchste Gruppe 100/112 Siege. Alle 51 Attribute und neun Anweisungen wirkten messbar. Die beste von 27 Taktiken erreichte 50 Siege in 100 Spielen. 100 Pressingpaare erfüllten alle drei Vergleiche. 200 Zielschritte aus 157 Partien wurden technisch nachgespielt.
+
+Die Tore stiegen von 924 auf 968, die Strafraumschüsse von 4 978 auf 5 115. Die Schüsse aufs Tor sanken von 3 032 auf 3 027. Die Heimsiegquote fiel auf 40,40 %. Sieben von 36 Team-Saisons enthalten neun Überschreitungen der Mustergrenze, höchstens 4/15 oder 26,67 %. Alle [33 Tore aus 31 Partien](Abnahme-E1/Runde-11/Tore-4M.md) sind für ME-82 dokumentiert. Da die Grenzverletzungen in den abgeschlossenen Serien bestehen bleiben, steht der Freigabelauf über mindestens 10 000 Ligapartien je Modus weiter aus. Menschliche Sichtprüfung und Mac-Nachweis fehlen.
+
+**Zwei getrennte Versuche im Prüfarchiv.** 4M übersieht die erlaubte Handaufnahme des eigenen Torhüters nach einem Block. Die isolierte Änderung bestand 12/12 gezielte Tests und änderte vier der ersten 24 Verläufe. Beide untersuchten Tore bei 419 und 434 blieben bestehen. Die vollständige Prüfung der Torhüteränderung ist offen. Bei 9 073 Bodenduellen in 36 Partien von 4M gab es keine Grätsche. Der getrennte Versuch mit grösserer Reichweite bestand 96/96 gezielte Tests und 30/30 Szenen. Er wurde wegen 4,89 gelben Karten und nur 0,11 Strafstössen je Spiel verworfen. Beide Versuche sind vom gemessenen Projekt getrennt. Die Vorgaben bleiben unverändert.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -629,7 +637,7 @@ Total tests: 1131
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4M läuft | Laufentscheidungen bei Flanken, Torverteilung, Chancenqualität, Heimsiege, Stärkekurve, Disziplin, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
+| 4 Engine-Abnahme | Gesperrt, 58/73 Kriterien in 4M | Musterhäufigkeit, Torhüter nach Blocks, Chancenqualität, Heimsiege, Stärkekurve, Zweikämpfe und Disziplin, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
