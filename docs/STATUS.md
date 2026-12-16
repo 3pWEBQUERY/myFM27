@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 1 ist freigegeben. Die Abnahme auf dem Mac steht aus.** Paket 2 hat nicht begonnen.
+**Paket 1 · Alle 11 Tests auf dem Mac bestanden.** Der Nachweis für die ARM64-App und die geprüfte .dmg steht noch aus. Paket 2 hat nicht begonnen.
 
 ## Erledigt
 
@@ -43,7 +43,7 @@ Total tests: 7
  Total time: 0.5625 Seconds
 ```
 
-Geprüft wurden die Assembly-Grenze, ausgewählte verbotene Quellen für Zufall und Zeit sowie die Trennung von Befehlen und Abfragen. Ein zweiter Lauf aus einer frischen Kopie des Git-Index mit Leerzeichen im Projektpfad bestand alle sieben Tests in 0,6181 s. Es gibt noch keine Spielregeln, simulierten Partien oder Leistungsmessungen auf dem Mac.
+Geprüft wurden die Assembly-Grenze, ausgewählte verbotene Quellen für Zufall und Zeit sowie die Trennung von Befehlen und Abfragen. Ein zweiter Lauf aus einer frischen Kopie des Git-Index mit Leerzeichen im Projektpfad bestand alle sieben Tests in 0,6181 s. Die Messungen der Leistungsbudgets aus Kapitel 24 folgen in Paket 11.
 
 **MAC-01 · Projektstruktur.** Unity 6000.7.0f1 LTS mit URP 17.7.0. Das Projekt verwendet die offiziellen Projektdaten der Vorlage `com.unity.template.urp-blank` 17.3.2 aus dem Unity-CLI-Katalog. Manifest und Paketsperrdatei sind bytegleich mit der Vorlage. Die Startszene ist die technische Basisszene. Das Spiel erhält seine Bedienoberfläche in Paket 8.
 
@@ -62,13 +62,24 @@ Die sechs Prüfungen betreffen fehlende und verwaiste Metadaten, doppelte GUIDs,
 
 **MAC-07 · Build-Ablauf.** Das [Mac-Skript](../scripts/build-mac.command) führt die .NET-Tests, vier Unity-EditMode-Tests, den ARM64-Build, die Prüfung der Mindestversion und die Erstellung und Verifikation der .dmg aus. Unter Linux bestanden beide Shell-Skripte und der Git-Hook die Syntaxprüfung und ShellCheck 0.10.0. Der Aufruf der Mac-Vorprüfung endet hier erwartungsgemäss mit Exit 1 und `Abbruch – Für die .app und .dmg wird macOS benötigt.`
 
-**Noch ausstehend.** [Build auf dem eigenen Mac](../README.md) mit `bash scripts/build-mac.command`. Offen sind der Unity-Import, die Editor-Kompilierung, alle vier EditMode-Tests, die tatsächliche ARM64-App für macOS ab 12 und die geprüfte .dmg. Nach erfolgreichem Lauf die Nachweise aus `build.txt` und `editmode.xml` auswerten und hier eintragen.
+**Mac-Testlauf des Projektinhabers.** Die übermittelte Terminalausgabe zu `Simulation_net8.0_20261216085033.trx` bestätigt sieben bestandene .NET-Tests in 0,2604 s. Unity konnte das Projekt importieren, im Editor kompilieren und alle vier EditMode-Tests ausführen. Der Ausschnitt enthält keine separate Laufzeit für Unity.
+
+```text
+Der Testlauf war erfolgreich.
+Gesamtzahl Tests: 7
+     Bestanden: 7
+ Gesamtzeit: 0.2604 Sekunden
+
+Unity EditMode · Passed · 4 bestanden · 0 nicht bestanden
+```
+
+**Noch ausstehend.** Das [Build-Skript](../scripts/build-mac.command) beginnt nach der letzten übermittelten Zeile mit dem Player-Build. Für MAC-01 und MAC-07 fehlt noch die abschliessende Ausgabe aus `Build/macOS.*/build.txt` desselben Laufs. Sie enthält nach erfolgreicher Prüfung die Mindestversion, die Architektur, die Gesamtdauer, den App-Pfad und die SHA-256-Prüfsumme der .dmg. Bei einem Abbruch sind die Fehlermeldung und gegebenenfalls `player.log` im selben Ordner massgebend.
 
 ## Offen
 
 | Paket | Stand | Ausstehender Nachweis |
 | --- | --- | --- |
-| 1 Projektgerüst | Mac-Prüfung ausstehend | Unity-Import, vier EditMode-Tests und Mac-Build per Einzelbefehl |
+| 1 Projektgerüst | 7/7 .NET und 4/4 Unity bestanden | ARM64-App für macOS ab 12 und erfolgreiche Prüfung der .dmg |
 | 2 Simulationskern | Offen | Reproduzierbare Welt, Datenprüfung, Speichern und Laden |
 | 3 Match-Engine und Labor | Offen | Vollsimulation, Rechenkern der Schnellsimulation, 30 Szenentests, 2D-Debugger, Geräte- und Build-Vergleich |
 | 4 Engine-Abnahme | Offen | Mindestens 10 000 Partien, Vergleich beider Simulationen, alle Grenzwerte und Sichtprüfung von 200 Szenen |
@@ -88,4 +99,4 @@ Für die weitere Arbeit sind folgende Punkte offen.
 - **F4–F11** betreffen Datenbasis, Grenzen der E1-Funktionen, Messverfahren, Wettbewerbsregeln, Vereinsführung und Kontodienste. Der [Fragenkatalog](PLAN-E1.md#offene-fragen) nennt die ausstehenden Entscheide.
 - **F12** betrifft die Testumgebung. Der aktuelle Arbeitsbereich läuft unter Linux x86_64 und hat keinen direkten Zugriff auf den vorgesehenen Mac. Die Unity-CLI meldet hier keinen installierten Editor. Das Mac-Werkzeug `hdiutil` fehlt. Ob der Mac dem Referenzgerät für QS-05 entspricht, ist noch ungeprüft.
 
-Das .NET SDK 8.0.428, die NuGet-Testabhängigkeiten, ShellCheck und die Unity-CLI 1.3.0 liegen im ignorierten Verzeichnis `.local-tools/` dieses Arbeitsbereichs. Es wurden keine Konten verwendet, keine kostenpflichtigen Ressourcen angelegt und keine Builds signiert oder veröffentlicht.
+Das .NET SDK 8.0.428, die NuGet-Testabhängigkeiten, ShellCheck und die Unity-CLI 1.3.0 liegen im ignorierten Verzeichnis `.local-tools/` dieses Arbeitsbereichs. In der Linux-Umgebung wurden keine Konten verwendet, keine kostenpflichtigen Ressourcen angelegt und keine Builds signiert oder veröffentlicht.
