@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die [Korrektur 4J](Abnahme-E1/Runde-8/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4K liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -543,6 +543,27 @@ Total tests: 965
 
 Zehn von 36 Team-Saisons überschreiten 15 %, maximal 3/11 oder 27,27 %. Bei acht von zwölf Überschreitungen sind direkte Freistösse oder Ecken beteiligt. Die [39 Tore aus 36 Partien](Abnahme-E1/Runde-8/Tore-4J.md) können in ME-82 verfolgt werden. Zwei Tore ohne zugeordneten Schuss und ein Kopfball unmittelbar vor dem Seitenwechsel führten zu Korrekturen der separaten Auswertung. Der Freigabelauf über mindestens 10 000 Partien bleibt ausstehend. Weitere Serien ändern die bereits feststehenden Überschreitungen nicht.
 
+### Korrektur 4K · Freistossmauer, Flanken und Laufwege
+
+- **ME-03, ME-16, ME-50.** Die Vierermauer steht senkrecht zur Verbindung zwischen Ball und Tormitte, mit 9,25 m Abstand entlang dieser Linie. Wer dort steht und den Schuss auf sich zufliegen sieht, hält die Position. Nach dem Vorbeiflug kann er sich lösen.
+- **ME-10, ME-40, ME-42.** Bei tiefen Flanken auf das Tor schätzt der Torhüter den Schnittpunkt der Flugbahn mit seiner Position in Längsrichtung. Ein Feldspieler, der sich seit dem letzten Blick gedreht hat, sucht die Flanke zuerst anhand der zuletzt gesehenen Bewegung. Bleibt der Ball nach einer unbemerkten Ablenkung unsichtbar, prüft er beim nächsten Blick die andere Seite.
+- **ME-12.** Vor einem Distanzschuss aus dem Dribbling berücksichtigt der Spieler den Gewinn an Torgefahr beim Weiterlaufen. Der Zielpunkt muss im Feld liegen, sichtbar und rechtzeitig erreichbar sein. Ein bekannter Gegner in Reichweite entlang des Wegs verhindert den Zuschlag. Weder Schussbewertung noch xG-Berechnung wurden geändert.
+- **ME-04, ME-81.** 35 neue Testfälle. Vor der jeweiligen Korrektur scheiterten 6/10 zur Mauer, 14/21 zu Flanken und Laufwegen sowie 4/4 zu den Randfällen. Danach bestanden die gezielten Durchläufe mit 87/87, 260/260 und 264/264. In der Vorprüfung wich allein der frühere Referenzwert ab. Zwei Kontrollen für Startwert 42, Teams 1 und 2 ergaben in beiden Modi je 112 360 Schritte und 32 286 identische Ereignisse.
+- Alle 30 Szenen bestanden ab Startwert 42 mit je 100 und ab 2242 mit je 500 Versuchen. Szene 9 erreichte 3/100 und 25/500. Die ersten 100 Versuche aus der 500er-Reihe verfehlten mit 2/100 die Mindestquote von 3 %. Die Unity-CLI prüfte 233 Dateien ohne Warnung oder Fehler. Der Editorlauf auf dem Mac steht aus.
+
+Ausgabe von `bash scripts/test.sh` unter Linux
+
+```text
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+Partie 42 · 112360 Schritte · 32286 Ereignisse · 5:0 · 7FC00570A20813E0338906E932A542BFCF12476DD2631ECFBCB2818580111423
+Test Run Successful.
+Total tests: 1000
+     Passed: 1000
+ Total time: 1.1838 Minutes
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -550,7 +571,7 @@ Zehn von 36 Team-Saisons überschreiten 15 %, maximal 3/11 oder 27,27 %. Bei ach
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 57/73 Kriterien in 4J | Muster nach Freistössen und Ecken, Chancenqualität, Tore, Disziplin, Stärkeverteilung, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
+| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4K läuft | Muster nach Freistössen und Ecken, Chancenqualität, Tore, Disziplin, Stärkeverteilung, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

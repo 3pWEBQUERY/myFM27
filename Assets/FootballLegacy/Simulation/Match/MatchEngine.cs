@@ -266,7 +266,8 @@ namespace FootballLegacy.Simulation
                 if (!p.Active || Tick < p.NextThink) continue;
                 if (p.Keeper && p.Index != owner)
                     WatchPlay(p);
-                else decisions.Think(p, Players, Ball, owner, team, plans[p.Side], Tick, score(p.Side), random, TacticalTick);
+                else decisions.Think(p, Players, Ball, owner, team, plans[p.Side], Tick, score(p.Side),
+                    random, TacticalTick, InFreeKickWall(p));
             }
             foreach (var p in Players)
             {

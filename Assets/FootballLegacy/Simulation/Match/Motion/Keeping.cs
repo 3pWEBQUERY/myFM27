@@ -55,6 +55,22 @@ namespace FootballLegacy.Simulation
                 while (flight < 14 && ball.Z + ball.VZ * flight - 12 * flight * flight > 2050) flight++;
                 int step = forward + keeper.Direction * ball.VX * flight;
                 int intercept = ball.Y + ball.VY * flight;
+                // Eine bereits tiefe Flanke fliegt weiter. Droht sie zwischen
+                // die Pfosten zu laufen, die eigene Ebene sichern, statt
+                // den momentanen Ballort für den Fangpunkt zu halten.
+                int closing = -keeper.Direction * ball.VX;
+                int distance = (ball.X - keeper.X) * keeper.Direction;
+                if (flight == 0 && distance > 0 && closing > 0 && forward <= 14 * closing &&
+                    Math.Abs(lateral + ball.VY * forward / closing) <= 3550)
+                {
+                    int arrival = (distance + closing - 1) / closing;
+                    if (ball.Z + ball.VZ * arrival - 12 * arrival * arrival <= 2050)
+                    {
+                        flight = arrival;
+                        step = forward - distance;
+                        intercept = ball.Y + ball.VY * distance / closing;
+                    }
+                }
                 int command = keeper.Skill(CommandOfArea);
                 if (step >= 0 && step < 7500 + 275 * command && Math.Abs(intercept - Centre) < 12500)
                 {

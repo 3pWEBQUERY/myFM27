@@ -17,7 +17,8 @@ namespace FootballLegacy.Simulation
         }
 
         internal void Think(MatchPlayer p, MatchPlayer[] players, MatchBall ball, int owner,
-            int attackingSide, TeamPlan plan, int tick, int scoreDifference, SimulationRandom rng, int tacticalTick = -1)
+            int attackingSide, TeamPlan plan, int tick, int scoreDifference, SimulationRandom rng, int tacticalTick = -1,
+            bool inFreeKickWall = false)
         {
             p.Vision.Observe(p, players, ball, owner, attackingSide, tick);
             int previousMark = p.Mark;
@@ -40,6 +41,14 @@ namespace FootballLegacy.Simulation
             int dx = seen.Ball.X - p.X, dy = seen.Ball.Y - p.Y;
             int distance = MatchMath.Length(dx, dy);
             bool free = seen.Owner < 0;
+            // Bei einem erkennbar anfliegenden Freistoss die Lücke zum
+            // Nebenmann geschlossen halten. Nach dem Vorbeiflug wieder lösen.
+            if (inFreeKickWall && free && seen.BallAction == MatchAction.Shoot &&
+                (long)dx * seen.Ball.VX + (long)dy * seen.Ball.VY < 0)
+            {
+                Move(p, p.X, p.Y, 0);
+                return;
+            }
             int lead = Math.Min(5, distance / 600);
             int tx = seen.Ball.X + seen.Ball.VX * lead;
             int ty = seen.Ball.Y + seen.Ball.VY * lead;

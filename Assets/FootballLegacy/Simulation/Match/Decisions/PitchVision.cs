@@ -53,7 +53,7 @@ namespace FootballLegacy.Simulation
         internal MatchAction BallAction;
         internal int BallAge;
         internal int NextScan, Owner = -1, AttackingSide = -1, Height, VerticalSpeed;
-        private bool started, missedBall;
+        private bool started, missedBall, searchBehind;
         private int direction;
 
         // Der Skalarprodukttest vermeidet Winkel, Wurzel und Gleitkomma.
@@ -76,7 +76,7 @@ namespace FootballLegacy.Simulation
             Owner = AttackingSide = -1;
             Height = VerticalSpeed = NextScan = BallAge = 0;
             BallAction = default;
-            started = missedBall = false;
+            started = missedBall = searchBehind = false;
         }
 
         internal void Observe(MatchPlayer p, MatchPlayer[] players, MatchBall ball, int owner,
@@ -105,9 +105,19 @@ namespace FootballLegacy.Simulation
             // umsehen, auch wenn der letzte Rundblick vor der Annahme lag.
             if (owner == p.Index && (!started || Owner != p.Index || glance))
                 NextScan = Math.Min(NextScan, tick + 26 - (vision + 2) / 4);
+            // Beim Lauf zur Flanke kann sich der Körper seit dem letzten
+            // Blick gedreht haben. Nur dann über die Schulter suchen,
+            // wenn der zuletzt beobachtete Flug noch hinter uns verläuft.
+            bool behind = glance;
+            if (glance && missedBall && !searchBehind && !p.Keeper && Owner < 0 && Ball.Known &&
+                BallAction == MatchAction.Cross && tick - Ball.SeenAt <= memory)
+            {
+                var (x, y) = Ball.RelativeTo(p, Math.Min(tick - Ball.SeenAt, foresight));
+                behind = (long)x * p.FacingX + (long)y * p.FacingY < 0;
+            }
             p.ViewCos = -260 - 9 * vision;
-            p.LookX = glance ? -p.FacingX : p.FacingX;
-            p.LookY = glance ? -p.FacingY : p.FacingY;
+            p.LookX = behind ? -p.FacingX : p.FacingX;
+            p.LookY = behind ? -p.FacingY : p.FacingY;
             if (p.LookX == 0 && p.LookY == 0) p.LookX = 1000 * p.Direction;
 
             for (int i = 0; i < players.Length; i++)
@@ -151,11 +161,14 @@ namespace FootballLegacy.Simulation
                 BallAge = ball.Age;
                 Owner = observedOwner;
                 AttackingSide = attackingSide;
-                missedBall = false;
+                missedBall = searchBehind = false;
             }
             else
             {
-                missedBall = !glance;
+                // Bleibt auch die vermutete Bahn vor dem Spieler leer,
+                // beim nächsten Blick die andere Seite absuchen.
+                searchBehind = glance && !behind;
+                missedBall = !glance || searchBehind;
                 Ball.Predict(tick, memory, foresight);
                 if (!Ball.Known) Owner = AttackingSide = -1;
                 else if (Owner == p.Index || Owner >= 0 && !Contacts[Owner].Known) Owner = -1;

@@ -81,6 +81,10 @@ namespace FootballLegacy.Simulation
             int space = p.Keeper || depth < Halfway || depth > 89500 ? 0 : Math.Max(0, 12 - obstruction - pressure);
             int carry = 44 + (p.Skill(Flair) + control) / 2 + role.Carry + risk / 2 + space
                 - runPressure - (plan.Tempo - 50) / 5 - obstruction / 2;
+            int ownThreat = Threat(depth, wide);
+            if (!p.Keeper && depth > 73000 && distanceToGoal > 18000 &&
+                p.Vision.BallAction == Dribble && p.Direction * p.VX > 0)
+                carry += ApproachGain(p, tick, distanceToGoal, ownThreat);
             Offer(Dribble, carry, carryX, carryY);
             int delay = 36 + (plan.TimeWasting - plan.Tempo) / 4 - pressure * 2 - urgency;
             if (depth > 70000 && (turn > 10 || lane > 25))
@@ -92,7 +96,6 @@ namespace FootballLegacy.Simulation
             Offer(Clear, clear, Depth(p, behind ? 0 : Math.Min(Length, depth + 47000)), p.Y < Centre ? 4400 : 63600);
 
             int line = ObservedLine(p);
-            int ownThreat = Threat(depth, wide);
             int start = 11 * p.Side;
             for (int i = start; i < start + 11; i++)
             {
@@ -215,6 +218,39 @@ namespace FootballLegacy.Simulation
 
         private static int Threat(int depth, int wide) =>
             depth / 1250 + Math.Max(0, depth - 73000) / 1900 - wide / 2250 - AngleCost(depth, wide) / 3;
+
+        // Vor einem Distanzschuss auch den Raumgewinn im eigenen Lauf
+        // prüfen. Wie beim Zuspiel zählt die Änderung der Torgefahr.
+        private static int ApproachGain(MatchPlayer p, int tick, int distance, int currentThreat)
+        {
+            int horizon = 3 + p.Skill(Anticipation);
+            int steps = Math.Min(p.Reaction, horizon);
+            int x = p.X + steps * p.VX, y = p.Y + steps * p.VY;
+            int depth = Depth(p, x), wide = Math.Abs(y - Centre);
+            if (depth > Length || wide > Centre || !PitchVision.Visible(p, x, y) ||
+                MatchMath.Length(Length - depth, wide) >= distance) return 0;
+            int gain = Threat(depth, wide) - currentThreat;
+            if (gain <= 0) return 0;
+
+            // Eine kreuzende Bewegung kann den Lauf schon vor der nächsten
+            // Entscheidung stoppen. Alte Sichtungen nur bis zum Ende der
+            // bekannten Vorausschau fortschreiben.
+            for (int i = 11 * (1 - p.Side); i < 11 * (2 - p.Side); i++)
+            {
+                ref var opponent = ref p.Vision.Contacts[i];
+                if (!opponent.Known) continue;
+                int remaining = Math.Max(0, horizon - (tick - opponent.SeenAt));
+                int dx = opponent.X - p.X, dy = opponent.Y - p.Y;
+                for (int t = 0; t <= steps; t++)
+                {
+                    int lead = Math.Min(remaining, t);
+                    int rx = dx + lead * opponent.VX - t * p.VX;
+                    int ry = dy + lead * opponent.VY - t * p.VY;
+                    if ((long)rx * rx + (long)ry * ry <= 1750L * 1750) return 0;
+                }
+            }
+            return gain;
+        }
 
         private static (int Now, int Running) Pressure(MatchPlayer p, int tick)
         {

@@ -145,8 +145,13 @@ namespace FootballLegacy.Simulation
                         Math.Abs(y - 34000) < 17500 && slot <= 4;
                     if (wall)
                     {
-                        tx = x + Direction(team) * gap;
-                        ty = y + (34000 - y) * gap / range + (2 * slot - 5) * 360;
+                        // Abstand entlang der Verbindung zur Tormitte,
+                        // Schulterabstand senkrecht dazu, auch von der Seite.
+                        int lateral = 34000 - y;
+                        int length = MatchMath.Length(range, lateral);
+                        int offset = (2 * slot - 5) * 360;
+                        tx = x + Direction(team) * ((gap * range - offset * lateral) / length);
+                        ty = y + (gap * lateral + offset * range) / length;
                     }
                     else if (MatchMath.Length(tx - x, ty - y) < gap)
                     {
@@ -158,6 +163,20 @@ namespace FootballLegacy.Simulation
             }
             p.TargetX = tx; p.TargetY = ty; p.Speed = p.Index == kickerIndex ? 340 : 215;
             p.Mark = p.Receiver = -1;
+        }
+
+        // Massgebend ist der tatsächliche Standort in der Vierermauer.
+        // Der Ausführungsort ist allen Spielern aus der Unterbrechung bekannt.
+        private bool InFreeKickWall(MatchPlayer p)
+        {
+            if (lastRestart != Restart.DirectFreeKick || shotIndex < 0 || p.Side == team) return false;
+            var origin = events[shotIndex];
+            int dx = Depth(team, MatchMath.LengthMm) - origin.X, dy = 34000 - origin.Y;
+            int length = MatchMath.Length(dx, dy);
+            int rx = p.X - origin.X, ry = p.Y - origin.Y;
+            // Ein Körperdurchmesser Toleranz um den zugewiesenen Standort.
+            return length > 0 && Math.Abs((long)rx * dx + (long)ry * dy - 9250L * length) <= 600L * length &&
+                Math.Abs((long)rx * dy - (long)ry * dx) <= 1680L * length;
         }
 
         private static bool EarlyTarget(Restart type, int distance) =>
