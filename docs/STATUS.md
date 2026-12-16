@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die [Korrektur 4Q](Abnahme-E1/Runde-15/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4R liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -753,6 +753,26 @@ Total tests: 1331
 - **Gegenprobe.** 396 weitere Ligapartien je Modus ab 1042, getrennt gerechnet. 983 statt 1 011 Tore in 4P, 94 von 110 Strafstössen verwandelt. Zehn von 36 Team-Saisons über 15 %. [37 Tore aus 33 Partien](Abnahme-E1/Runde-15/Tore-Gegenprobe.md) im Debugger abrufbar. Fünf der elf Überschreitungen betreffen Strafstösse mit der Innenseite.
 - **Offen.** 200 von 200 Zielschritten aus 157 Partien technisch wiedergegeben, 0 von 200 durch Menschen beurteilt. Der nächste Versuch sollte die wiederkehrenden Kopfballtore trotz Luftduellen, die Treffsicherheit bei Strafstössen und die Ausbeute aus Distanzschüssen prüfen. Der Freigabelauf über mindestens 10 000 Partien je Modus, der Mac-Vergleich und die Leistungsmessungen stehen aus. Die bereits abgeschlossenen Saisons überschreiten die Mustergrenze. Kein Wechsel in Paket 5.
 
+### Korrektur 4R · Effet beim Strafstoss, Absprung und Distanzschüsse
+
+- **ME-14, ME-30 und ME-32.** Der Schütze berücksichtigt beim angeschnittenen Strafstoss den abklingenden Effet und den Luftwiderstand vor der Ausführungsstreuung. Bei einem kontrollierten Schlenzer auf 3 m neben die Tormitte sank die Abweichung am Tor von 191 auf 29 mm. Die drei Zufallsziehungen für Richtung, Schärfe und Höhe bleiben erhalten.
+- **ME-25 und ME-32.** Nahe der maximalen Sprunghöhe bleibt beim Kopfball ein Teil des Quer- und Sinkimpulses erhalten. Die Prüfung verwendet dieselbe Reichweite wie das Luftduell. Der erste Versuch setzte die Flugzeit der Flanke vorzeitig auf null. Zwei gespiegelte Tests über den Spielschritt zeigten die identische Ablenkung bei früher und später Ankunft. Jetzt beginnt die neue Flugzeit erst nach dem Kopfball. Bei der Flanke in positiver Querrichtung sinkt der seitliche Impuls bei längerer Vorbereitung von 160 auf 134 mm pro Schritt.
+- **ME-14 und ME-32.** Eine eigene flache Vorlage kann über bis zu fünf Schritte die Streuung von Richtung und Höhe bei Vollspann und Schlenzer senken. Der Effekt setzt zwischen 16 und 20 m fliessend ein. Technik, Differenz zum Balltempo, Reichweite und Druck begrenzen den Vorteil. Bei einem freien geraden Schuss aus 22 m sank die Summe der absoluten Höhenfehler über 128 gleiche Startwerte von 9 258 auf 4 550 mm pro Schritt, gemessen an der vertikalen Anfangsgeschwindigkeit. Kein Eingriff in Torentscheidung, Zielkorridore oder Musterzählung.
+- **ME-04, ME-81 und QS-01.** 26 zusätzliche Tests. Vor den jeweiligen Korrekturen scheiterten zwei Prüfungen zum Strafstoss, acht zur Sprunghöhe, zwei zur Flugzeit und vier zum Distanzschuss. Alle 30 Laborszenen erfüllen ihre Vorgaben bei je 100 Versuchen ab 42 und 500 ab 2242 sowie in den ersten 100 ab 2242. Im ersten Gesamtlauf wich nur die bisherige Verlaufsreferenz ab. Zwei Kontrollläufe für Partie 42 ergaben dieselbe neue Prüfsumme. Die Unity-CLI prüfte 233 Dateien ohne Warnungen und Fehler.
+
+Ausgabe von `bash scripts/test.sh` unter Linux
+
+```text
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+Partie 42 · 111360 Schritte · 33437 Ereignisse · 3:0 · E67AB402B3C182A35EC2009612129439FC016A4915D24C48E67DECAA247E9469
+Test Run Successful.
+Total tests: 1357
+     Passed: 1357
+ Total time: 1.0029 Minutes
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -760,7 +780,7 @@ Total tests: 1331
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 62/73 Kriterien in 4Q | Treffer, Heim- und Auswärtssiege, Fouls, Ecken, Strafstösse, Anteil Strafraumschüsse, Kopfballtore, Musterhäufigkeit, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
+| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4R läuft | Treffer, Heim- und Auswärtssiege, Fouls, Ecken, Strafstösse, Anteil Strafraumschüsse, Kopfballtore, Musterhäufigkeit, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

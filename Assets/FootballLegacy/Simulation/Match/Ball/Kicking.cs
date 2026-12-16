@@ -61,6 +61,8 @@ namespace FootballLegacy.Simulation
                         int along = (actor.VX * headingX + actor.VY * headingY) / 1000;
                         int stride = Math.Clamp(along - across, 0, 160);
                         control = stride * (20 + actor.Skill(Technique)) * (100 - pressure) / 16000;
+                        int setup = Preparation(actor, ball, distance, reach, pressure);
+                        control += (100 - control) * setup / 100;
                     }
                 }
             }
@@ -94,15 +96,19 @@ namespace FootballLegacy.Simulation
             // die Streuung, liefert aber keinen Vorwärtsimpuls.
             if (shot == ShotKind.Power && restart == Restart.None)
                 speed += (actor.VX * headingX + actor.VY * headingY) / 1000;
-            // Ein gestreckter Kopfball lenkt die Flanke nur zum Teil um.
-            // Bis 45 cm kann der Spieler hinter den Ball kommen. Bis zum
-            // Rand der Kopfballreichweite nimmt der unkontrollierte Anteil
-            // mit dem Abstand zu, bei guter Kopfballtechnik langsamer.
+            // Beim gestreckten Kopfball bleibt ein Teil der Bewegung
+            // der Flanke erhalten. Gute Kopfballtechnik mindert den Anteil.
             int drift = 0, drop = 0;
             if (shot == ShotKind.Header)
             {
-                int reach = Math.Clamp(MatchMath.Distance(ball.X, ball.Y, actor) - 450, 0, 550);
-                int retained = reach * (40 - skill) / 40;
+                // In den letzten 25 cm der Sprunghöhe fehlt Spielraum zum
+                // Umlenken. Unterhalb der Kopfhöhe ist kein Sprung nötig.
+                // Für den Absprung zählt derselbe Zeitpunkt wie im Luftduell.
+                int overhead = Math.Max(0, ball.Z - actor.Profile.HeightCm * 10 - 110);
+                int reserve = Duels.HeaderReach(actor, ball.Age, out _) - ball.Z;
+                int verticalReach = Math.Clamp(250 - reserve, 0, overhead);
+                int stretch = Math.Max(0, MatchMath.Distance(ball.X, ball.Y, actor) - 450);
+                int retained = Math.Min(550, stretch + verticalReach) * (40 - skill) / 40;
                 int across = ((ball.VY - actor.VY) * headingX - (ball.VX - actor.VX) * headingY) / 1000;
                 // Querimpuls in die Zielrichtung drehen, ohne dadurch
                 // zusätzliche Energie in den Schuss zu bringen.
@@ -128,7 +134,7 @@ namespace FootballLegacy.Simulation
                 int bend = 10 + actor.Skill(Technique) / 2;
                 spin = Math.Sign(dy) * actor.Direction * bend;
                 curve = -spin * Math.Min(flight, bend) / 3;
-                if (restart == Restart.None)
+                if (restart is Restart.None or Restart.Penalty)
                 {
                     // Die Drehung nimmt bei jedem Schritt ab. Höhe und
                     // Vorhalt vor der Streuung mit dem freien Flug abstimmen.
@@ -195,6 +201,22 @@ namespace FootballLegacy.Simulation
 
         private static int StrikeError(int skill, int reach) =>
             9 * (20 - skill) + reach * (25 - skill) / 58;
+
+        // Bei Distanzschüssen kann der Spieler nach einer eigenen Vorlage
+        // den Treffpunkt vorbereiten. Bei einem wegspringenden Ball, einem
+        // gestreckten Kontakt oder unter vollem Druck fehlt diese Kontrolle.
+        private static int Preparation(MatchPlayer actor, MatchBall ball, int distance, int reach, int pressure)
+        {
+            if (ball.LastTouch != actor.Index || ball.Action is not (Hold or Dribble) ||
+                ball.Age <= 0 || ball.Z > 450 || distance <= 16000) return 0;
+            int relative = MatchMath.Length(ball.VX - actor.VX, ball.VY - actor.VY);
+            int touch = Math.Clamp(300 - relative, 0, 200);
+            int time = Math.Min(DribbleTicks, ball.Age);
+            int range = Math.Min(4000, distance - 16000);
+            int precision = (30 + actor.Skill(Technique)) * time * touch / (DribbleTicks * 200);
+            precision = precision * (800 - reach) * range / (800 * 4000);
+            return precision * (100 - pressure) / 100;
+        }
 
         private static int RangeError(MatchPlayer actor, int distance, int reach)
         {

@@ -6,6 +6,37 @@ namespace FootballLegacy.Simulation.Tests
 {
     public sealed partial class FullMatchTests
     {
+        [TestCase(-1)]
+        [TestCase(1)]
+        public void AHeaderUsesTheFlightTimeOfTheIncomingCrossBeforeStartingItsOwnFlight(int wing)
+        {
+            MatchBall Redirect(int age)
+            {
+                var game = Game();
+                game.SetScene(-1);
+                var p = game.Players[9];
+                foreach (var player in game.Players) player.Active = player == p;
+                p.X = p.TargetX = 94700;
+                p.Y = p.TargetY = 34000;
+                p.NextThink = 100;
+                p.Boost(PlayerAttribute.Heading, 20 - p.Skill(PlayerAttribute.Heading));
+                p.Boost(PlayerAttribute.Anticipation, 12 - p.Skill(PlayerAttribute.Anticipation));
+                var ball = game.Ball;
+                ball.X = p.X; ball.Y = p.Y - wing * 600; ball.VY = wing * 600;
+                ball.Z = Duels.HeaderReach(p, 6, out _);
+                ball.Age = age; ball.Action = MatchAction.Cross; ball.LastTouch = 7;
+                game.Step();
+                Assert.That(game.Events.Single(e => e.Kind == EventKind.Shot).Shot, Is.EqualTo(ShotKind.Header));
+                Assert.That(ball.Age, Is.Zero);
+                return ball;
+            }
+            var late = Redirect(5);
+            var ready = Redirect(29);
+            TestContext.Progress.WriteLine($"Flanke {wing} · früher Kontakt {late.VX}/{late.VY}, vorbereitet {ready.VX}/{ready.VY}");
+            Assert.That(wing * late.VY, Is.GreaterThan(wing * ready.VY));
+            Assert.That(late.VX, Is.LessThan(ready.VX));
+        }
+
         [Test]
         public void ADefensiveHeaderIsNotAFullPowerKickToTheOpposingGoal()
         {

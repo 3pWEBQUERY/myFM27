@@ -337,7 +337,7 @@ namespace FootballLegacy.Simulation
                 if (Depth(p.Side, p.X) > 70000) totals[team].HighRecoveries++;
                 Log(p, EventKind.Recovery, true);
             }
-            owner = p.Index; Ball.LastTouch = owner; Ball.Age = 0; Ball.Spin = 0;
+            owner = p.Index; Ball.LastTouch = owner; Ball.Spin = 0;
             blockedPassUntil = 0;
             controlSince = Tick; p.NextThink = Tick; caught = hands;
             bool retreating = p.FacingX * p.Direction < -220 || p.VX * p.Direction < -90;
@@ -372,6 +372,8 @@ namespace FootballLegacy.Simulation
                 Send(p, header ? Shoot : Clear, Depth(p.Side, aimX), aimY, Restart.None);
                 return;
             }
+            // Beim direkten Kopfball braucht Send noch die Flugzeit der Flanke.
+            Ball.Age = 0;
             // Bei einer flachen Hereingabe im Rückwärtslauf lässt sich
             // der Ball vor dem nahen Pfosten direkt nach aussen ablenken.
             // Der tatsächliche Austritt entscheidet über die Spielfortsetzung.

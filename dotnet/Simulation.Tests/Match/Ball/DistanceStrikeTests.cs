@@ -36,6 +36,78 @@ namespace FootballLegacy.Simulation.Tests
             return b;
         }
 
+        private static (int x, int y, int z) Prepared(MatchPlayer p, ulong seed, int age, MatchAction previous,
+            int lateral = 0, int pressure = 0, int distance = 22000, int offset = 0, int speed = 0,
+            int height = 110, bool own = true, Restart restart = Restart.None)
+        {
+            var b = new MatchBall
+            {
+                X = p.X + offset * p.Direction, Y = p.Y, Z = height, Age = age, Action = previous,
+                LastTouch = own ? p.Index : p.Index - 1, VX = p.VX + speed * p.Direction
+            };
+            var rng = new SimulationRandom(seed);
+            var check = new SimulationRandom(seed);
+            for (int i = 0; i < 3; i++) check.NextInt(-1000, 1001);
+            Kicking.Kick(b, p, MatchAction.Shoot, b.X + distance * p.Direction, b.Y + lateral,
+                pressure, PitchSurface.Dry, false, restart, rng);
+            Assert.That(rng.State, Is.EqualTo(check.State));
+            return (b.VX, b.VY, b.VZ);
+        }
+
+        [TestCase(1, MatchAction.Hold, 0)]
+        [TestCase(-1, MatchAction.Dribble, 0)]
+        [TestCase(1, MatchAction.Dribble, 3300)]
+        [TestCase(-1, MatchAction.Hold, -3300)]
+        public void AControlledTouchReducesLongShotScatterInBothAxes(int dir, MatchAction action, int lateral)
+        {
+            var p = Striker(dir, 12, 12);
+            p.VX = dir * 145;
+            (long side, long height) Error(int age)
+            {
+                long side = 0, height = 0;
+                var clean = Prepared(p, 660802, age, action, lateral);
+                for (ulong seed = 1; seed <= 128; seed++)
+                {
+                    var b = Prepared(p, seed, age, action, lateral);
+                    side += Math.Abs(b.y * 10000L / b.x - clean.y * 10000L / clean.x);
+                    height += Math.Abs(b.z - clean.z);
+                }
+                return (side, height);
+            }
+            var direct = Error(0);
+            var shortTouch = Error(2);
+            var settled = Error(5);
+            TestContext.Progress.WriteLine($"22 m · {dir}/{action}/{lateral} · Winkel und Höhe {direct}, {shortTouch}, {settled}");
+            Assert.That(settled.side, Is.InRange(1L, shortTouch.side - 1));
+            Assert.That(shortTouch.side, Is.LessThan(direct.side));
+            Assert.That(settled.height, Is.InRange(1L, shortTouch.height - 1));
+            Assert.That(shortTouch.height, Is.LessThan(direct.height));
+            Assert.That(Error(10), Is.EqualTo(settled));
+        }
+
+        [TestCase(1)]
+        [TestCase(-1)]
+        public void PreparationRequiresAnOwnControlledBallAndTimeForADistanceShot(int dir)
+        {
+            var p = Striker(dir, 12, 12);
+            for (ulong i = 1; i <= 16; i++)
+            {
+                (int, int, int)[] OtherContacts(int age) => new[]
+                {
+                    Prepared(p, i, age, MatchAction.Foot),
+                    Prepared(p, i, age, MatchAction.Dribble, own: false),
+                    Prepared(p, i, age, MatchAction.Dribble, pressure: 100),
+                    Prepared(p, i, age, MatchAction.Dribble, speed: 350),
+                    Prepared(p, i, age, MatchAction.Dribble, offset: 1250),
+                    Prepared(p, i, age, MatchAction.Hold, height: 700),
+                    Prepared(p, i, age, MatchAction.Hold, height: 1700),
+                    Prepared(p, i, age, MatchAction.Hold, distance: 12000),
+                    Prepared(p, i, age, MatchAction.Hold, restart: Restart.DirectFreeKick)
+                };
+                Assert.That(OtherContacts(0), Is.EqualTo(OtherContacts(5)));
+            }
+        }
+
         [TestCase(1, 20, 4)]
         [TestCase(-1, 20, 4)]
         [TestCase(1, 4, 20)]
