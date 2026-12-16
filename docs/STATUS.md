@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die Korrektur 4O liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die [Korrektur 4O](Abnahme-E1/Runde-13/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -683,6 +683,16 @@ Total tests: 1223
  Total time: 38.0114 Seconds
 ```
 
+### Entwicklungsmessung 4O · 16. Dezember 2026
+
+**[4O mit `09ce90d`](Abnahme-E1/Runde-13/README.md) bleibt gesperrt.** 63/73 Kriterien erfüllt, neun verfehlt, menschliche Sichtprüfung offen. Im entpackten Archiv bestanden erneut 1 223/1 223 .NET-Tests in 1,0961 Minuten. Bei 396 Partien je Modus gab es keine Abweichung zwischen Vollsimulation, Schnelllauf und der separaten Wiederholung. Von 27 Taktiken siegte die stärkste in 46 von 100 Partien. Die Prüfungen der 100 Pressingpaare, 51 Attribute und neun Anweisungen bestanden.
+
+Vier Zielwerte kommen gegenüber 4N hinzu. 32,58 % Auswärtssiege, 32,27 % Schüsse aufs Tor, 77,65 % Strafstossverwertung und 105 Siege des stärkeren Teams in 112 Spielen bei über 35 Punkten Unterschied. Für die Stärkekurve wurden 500 zusätzliche Partien gespielt. Die Kopfballquote beträgt 17,83 %. Der Kandidat erzielt 886 Tore, davon 158 per Kopf. Das sind 2,24 Tore pro Partie bei 44 torlosen Spielen.
+
+Die [50 betroffenen Tore aus 43 Spielen](Abnahme-E1/Runde-13/Tore-4O.md) verteilen sich auf 13 Überschreitungen in zwölf Team-Saisons, maximal 2/8 oder 25 %. 200 technische Wiedergaben aus 157 Partien stimmen überein. Die menschliche Beurteilung aller 200 Situationen, die Mac-Prüfung und der Freigabelauf mit mindestens 10 000 Ligapartien je Modus stehen weiter aus. Zusätzliche Serien ändern eine Verletzung der Mustergrenze in einer abgeschlossenen Saison nicht. ME-07 und ME-83 gelten weiter.
+
+**Getrennte Versuche.** Mit gemeinsam begrenzter seitlicher und senkrechter Torwartreichweite fallen in den gleichen 396 Paarungen 971 Tore bei 26 torlosen Spielen. Die Schüsse aufs Tor sinken auf 31,49 %, die Ecken auf 4,06 je Team und Spiel. In einer getrennten Wiederholung mit Startwert 393 behält Spieler 327 bei einem aufgeschobenen Pass den Ball und spielt ab. In 4O verliert er die Kontrolle. Die Ligawirkung dieser zweiten Änderung ist offen. Beide Änderungen sind ausschliesslich im Prüfarchiv dokumentiert.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -690,7 +700,7 @@ Total tests: 1223
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4O läuft | Eckbälle, Luftduelle, Musterhäufigkeit, Trefferquote, Heim- und Auswärtssiege, Stärkekurve, Zweikämpfe und Disziplin, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
+| 4 Engine-Abnahme | Gesperrt, 63/73 Kriterien in 4O | Treffer, torlose Spiele, Heimsiege, Ecken, Fouls, Platzverweise, Strafstösse, Musterhäufigkeit, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
