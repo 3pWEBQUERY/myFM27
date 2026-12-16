@@ -17,9 +17,22 @@ Unter «Football Legacy → ME-82» die ganze Partie mit **Startwert 335**, Heim
 | 88 896 | Beim Kopfball liegt die gespeicherte Position 7,298 m daneben. Der Verteidiger ist 6,116 m vom Ball entfernt, der nächste verteidigende Feldspieler 4,847 m. |
 | 88 908 | Der Ball überquert die Torlinie. |
 
-Bei neun der 14 Kopfballtore aus auffälligen Eckballmustern hat der anfangs gegenüber aufgestellte Verteidiger den Schützen beim Abschluss als Deckungsziel. In sieben dieser neun Fälle hat er ihn seit dem ersten Schritt nach dem Eckball nicht mehr gesehen. Alle sieben betreffen Spieler 493. Die Protokolle vergleichen die letzte geschätzte Position vor der Bewegung mit der tatsächlichen Position nach dem jeweiligen Schritt. Die Auswahl umfasst nur die Treffer der betroffenen Muster. Für eine Korrektur sind auch erfolglose Ecken und ein Vergleich mit anderen Angreifern nötig.
+Bei neun der 14 Kopfballtore aus auffälligen Eckballmustern hat der anfangs gegenüber aufgestellte Verteidiger den Schützen beim Abschluss als Deckungsziel. In sieben dieser neun Fälle hat er ihn seit dem ersten Schritt nach dem Eckball nicht mehr gesehen. Alle sieben betreffen Spieler 493. Die Protokolle vergleichen die letzte geschätzte Position vor der Bewegung mit der tatsächlichen Position nach dem jeweiligen Schritt. Die Auswahl umfasst nur die Treffer der betroffenen Muster.
 
 Team 10 erzielt in Serie 3 fünf von 18 Toren nach derselben Eckballvariante. Bei je 46 ausgeführten Ecken pro Seite kommen alle fünf von einer Seite, vier durch 493. Über alle drei Serien erzielt das Team sieben Kopfballtore aus 174 Ecken der Zone 0 und acht aus 147 Ecken der Zone 2. Spieler 493 erzielt zwölf dieser 15 Tore. Die Daten belegen keine dauerhaft bevorzugte Seite. Die Nachprüfung umfasst alle 66 Spiele von Team 10 und sieben weitere Partien von Team 2 mit Kopfballtoren nach Ecken.
+
+### Gegenprobe mit den Abschlüssen ohne Tor
+
+Aus 3 503 ausgeführten Ecken entstanden 725 direkte Kopfballversuche der Angreifer, davon 108 Tore und 617 Versuche ohne Treffer. Die Gegenprobe umfasst alle zwölf Vereine. Unmittelbar vor dem Kopfball mussten letzte Berührung, Ballaktion und Flugdauer noch zur ursprünglichen Hereingabe passen. Der weiter gefasste Musterbericht zählt 111 Kopfballtore nach Ecken. Die drei zusätzlichen Treffer betreffen die Startwerte 157, 187 und 354. Darunter ist einer der 14 auffälligen Treffer, bei Startwert 157 in Schritt 17 400.
+
+Die Tabelle erfasst nur Versuche, bei denen der anfangs gegenüber aufgestellte Verteidiger den Schützen im Kopfballschritt als Deckungsziel führte und ihn mindestens einmal nach der Ausführung gesehen hatte. 276 der 725 Versuche erfüllen diese Auswahl nicht. «Fehler» ist der Median des Abstands zwischen der geschätzten und der tatsächlichen Position des Angreifers.
+
+| Letzte Sichtung | Versuche | Tore | Torquote | Luftduelle | Fehler |
+|---|---:|---:|---:|---:|---:|
+| Erster Schritt nach Ausführung | 196 | 32 | 16,33 % | 19 | 5,401 m |
+| Später | 253 | 39 | 15,42 % | 37 | 0,701 m |
+
+Der Positionsfehler unterscheidet sich deutlich, die Torquoten um weniger als einen Prozentpunkt. Von den 196 Fällen mit alter Sichtung betreffen 194 den Angriffsplatz 6. Spieler 493 erzielt dabei sieben Tore aus 16 Versuchen. Andere Schützen auf demselben Platz erzielen 25 aus 178. Die Gruppe von Spieler 493 ist klein und wurde aufgrund der auffälligen Tore untersucht. Aus diesen Daten lässt sich keine allgemeine Torwirkung einer Blickkorrektur ableiten. Für den nächsten Regeltest ist entscheidend, ob ein Verteidiger beim Lauf zur Flanke nach seinem Gegenspieler schaut, ohne dessen ungesehene Position zu kennen.
 
 ## Drei Ligaserien im Vergleich
 
