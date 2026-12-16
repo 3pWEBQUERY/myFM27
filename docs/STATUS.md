@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 hat die [Abnahme der Match-Engine](Abnahme-E1/README.md) auf `e1/paket-4-abnahme` verfehlt.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 hat die [zweite Abnahme der Match-Engine](Abnahme-E1/Runde-2/README.md) auf `e1/paket-4-abnahme` verfehlt.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -231,7 +231,7 @@ Match Unity · Startwert 42 · 3:0 · 402 ms · Verlauf E7313EF7EC22443D0A368914
 
 ## Paket 4 · Abnahme der Match-Engine
 
-### Ergebnis vom 16. Dezember 2026 · gesperrt
+### Erste Prüfrunde vom 16. Dezember 2026 · gesperrt
 
 **ME-07, ME-80 bis ME-83, QS-01 bis QS-03.** Die [Auswertung](Abnahme-E1/README.md) enthält die [Basis](Abnahme-E1/Basis.md), den [Kandidaten](Abnahme-E1/Kandidat.md) und den [Vergleich](Abnahme-E1/Vergleich.md). Die Basis erreicht 52/73 Prüfzeilen. Der Kandidat erreicht 66/73. Er verfehlt sechs Ziele. Die Sichtprüfung bleibt offen. Die Kriterien wurden weder gelockert noch über Builds gemittelt. Beide Stände bleiben auf den Prüfzweigen.
 
@@ -306,6 +306,14 @@ Total tests: 627
 
 **Entwicklungsmessung vor der Abnahme.** In 1 056 Partien ab Startwert 42 mit vier parallelen Aufgaben erreichte der einzelne Rechenmodus 2,795 Tore je Partie, 78,67 % erfolgreiche Pässe, 4,51 Ecken und 1,62 Abseits je Team. Die 30 Szenen mit je 100 Versuchen bestanden. In 45 der 96 Team-Saisons überschritt mindestens ein Angriffsmuster die Grenze. Auch die Ergebnisanteile und die Torverteilung über die Halbzeiten sind vor der vollständigen Vergleichsserie noch unsicher. Der Kurzlauf zählt nicht als Freigabe.
 
+### Zweite Prüfrunde · Ergebnis vom 16. Dezember 2026
+
+**Gesperrt.** [Auswertung mit nachspielbaren Szenen](Abnahme-E1/Runde-2/README.md), [Kandidat](Abnahme-E1/Runde-2/Kandidat.md) und [Vergleich](Abnahme-E1/Runde-2/Vergleich.md). Auf `dfd1a24` bestehen 68 von 73 Prüfzeilen. Die 10 032 Partien je Modus liefern 28 129 Tore und keine Abweichung zwischen Voll- und Schnelllauf. Alle 30 Szenen mit je 100 Versuchen, 51 Attribute, neun Anweisungen, drei Pressingmessungen, 27 Taktiken und die Stärkekurve bestehen. Die erneute Testausführung vor dem Nachtlauf bestand 627/627 Tests in 25,4491 Sekunden. Der gesamte Lauf dauerte 1 668 Sekunden, Exit 2. Berichte und Rohdaten wurden unabhängig nachgerechnet.
+
+**Vier verfehlte Grenzen.** Heimsiege 41,427 % statt mindestens 42 %, Tore nach der Pause 52,490 % statt mindestens 53 %, Schüsse aus dem Strafraum 54,984816 % statt mindestens 55 % und ein höchster Musteranteil von 42,857 % bei höchstens 15 %. Die Zahl der Mannschaften mit einer Überschreitung in ihrer jeweiligen Serie sank von 628 auf 378 von 912. Die neue Zoneneinteilung ist im Vergleich offengelegt. Die sechs wiederholten Treffer aus Serie 37 und die vier direkten Strafstösse aus Serie 47 wurden anhand der vollständigen Partiehashes und der Torlinienübertritte reproduziert.
+
+**Offen.** 200 von 200 Zielschritten technisch erreicht, 0 von 200 Szenen menschlich beurteilt. Der Vergleich auf dem Mac mit der neuen Referenz und der zeitgesteuerte Nachtlauf stehen aus. Die Prüfung der Spielsituationen bleibt Teil von Paket 4. Die Karriere ist gesperrt. Kein Ausbau in den Paketen 5–11 und keine Übernahme des Prüfkandidaten.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -313,7 +321,7 @@ Total tests: 627
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 66/73 Prüfzeilen erfüllt | 6 Grenzverletzungen, menschliche Sichtprüfung je Build und Nachweise auf dem Mac |
+| 4 Engine-Abnahme | Gesperrt, 68/73 Prüfzeilen erfüllt | 4 Grenzverletzungen, menschliche Sichtprüfung je Build und Nachweise auf dem Mac |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
