@@ -11,7 +11,7 @@ namespace FootballLegacy.Simulation.Tests
 
         private MatchPlayer Player() => new MatchPlayer(7,
             PlayerProfile.Generate(new SimulationRandom(99), Position.CentralMidfield, 105, 26, rules))
-            { Fatigue = 12, X = 18000, Y = 13000, FacingX = 800, FacingY = 600 };
+        { Fatigue = 12, X = 18000, Y = 13000, FacingX = 800, FacingY = 600 };
 
         [TestCase(12000, PitchSurface.Dry)]
         [TestCase(24000, PitchSurface.Wet)]

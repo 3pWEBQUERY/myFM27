@@ -5,7 +5,7 @@ namespace FootballLegacy.Simulation
     public sealed partial class MatchEngine
     {
         private Restart pending;
-        private int kickerIndex, wait, stoppage;
+        private int kickerIndex, wait, stoppage, normalPreparation;
 
         private int FindKicker(int side, Restart type, int x, int y)
         {
@@ -38,23 +38,27 @@ namespace FootballLegacy.Simulation
             Ball.VX = Ball.VY = Ball.VZ = Ball.Spin = Ball.Age = 0;
             pending = type; stoppage++;
             if (type == Restart.Corner) totals[side].Corners++;
+            // Regelmässige Rüstzeit läuft auf der Spieluhr. Nur der wirkliche
+            // Zeitverlust darüber hinaus zählt zur Nachspielzeit.
+            normalPreparation = type switch
+            {
+                Restart.KickOff => periodTicks == 0 ? 16 : 360,
+                Restart.ThrowIn => 260,
+                Restart.Penalty => 440,
+                Restart.Corner => 490,
+                Restart.GoalKick => 420,
+                Restart.DropBall => 80,
+                _ => 340
+            };
+            wait = normalPreparation;
+            if (type == Restart.KickOff && periodTicks > 0) wait += 480;
+            if (plans[side].TimeWasting > 50 && periodTicks > 0)
+                wait += (plans[side].TimeWasting - 50) * 2;
             ProcessWindow();
             kickerIndex = kicker < 0 ? FindKicker(side, type, x, y) : kicker;
             if (!Players[kickerIndex].Active) kickerIndex = FindKicker(side, type, x, y);
             Ball.LastTouch = kickerIndex;
             Log(Players[kickerIndex], EventKind.Restart, true, type);
-            wait = type switch
-            {
-                Restart.KickOff => periodTicks == 0 ? 16 : 240,
-                Restart.ThrowIn => 72,
-                Restart.Penalty => 210,
-                Restart.Corner => 155,
-                Restart.GoalKick => 124,
-                Restart.DropBall => 32,
-                _ => 100
-            };
-            if (plans[side].TimeWasting > 50 && periodTicks > 0)
-                wait += (plans[side].TimeWasting - 50) * 2;
             foreach (var p in Players) if (p.Active) Prepare(p, type, x, y);
         }
 
@@ -66,7 +70,7 @@ namespace FootballLegacy.Simulation
             if (p.Index == kickerIndex) { tx = x; ty = y; }
             else if (type == Restart.KickOff)
             {
-                tx = Depth(p.Side, Math.Min(47500, depth * 4 / 5)); ty = p.BaseY;
+                tx = Depth(p.Side, Math.Min(p.Side == team ? 47500 : 43000, depth * 4 / 5)); ty = p.BaseY;
             }
             else if (type == Restart.Penalty)
             {
@@ -84,16 +88,49 @@ namespace FootballLegacy.Simulation
             {
                 tx = p.Keeper ? Depth(p.Side, 2200) : p.BaseX; ty = p.BaseY;
             }
-            else if (p.Side != team && !p.Keeper && MatchMath.Distance(x, y, p) < 9150)
+            else if (p.Keeper)
             {
-                int gap = type == Restart.ThrowIn ? 2100 : 9250;
-                tx = Math.Clamp(x + Direction(team) * gap, 0, 105000);
-                ty = Math.Clamp(y + (p.Y > y ? 1 : -1) * gap, 0, 68000);
+                tx = Depth(p.Side, 2100);
+                ty = 34000 + Math.Clamp((y - 34000) / 8, -2400, 2400);
             }
-            else if (type == Restart.ThrowIn && p.Side == team && slot == (kickerIndex % 11 == 6 ? 7 : 6))
+            else
             {
-                tx = Math.Clamp(x + Direction(team) * 5000, 1000, 104000);
-                ty = y == 0 ? 8000 : 60000;
+                // Während der Ausführung rücken beide Blöcke zum Ort der
+                // Spielfortsetzung. Jeder Platz behält seine eigene Breite.
+                int ballDepth = Depth(p.Side, x);
+                int shift = (ballDepth - 52500) * 3 / 5;
+                int shape = depth + shift + (p.Side == team ? -1800 : 2400);
+                tx = Depth(p.Side, Math.Clamp(shape, 5500, 96500));
+                ty = Math.Clamp((3 * p.BaseY + y) / 4, 2400, 65600);
+                if (type == Restart.ThrowIn && p.Side == team)
+                {
+                    int shortSlot = kickerIndex % 11 == 6 ? 7 : 6;
+                    if (slot == shortSlot || slot == 5 || slot == 8)
+                    {
+                        int step = slot == shortSlot ? 5000 : slot == 5 ? -8500 : 13300;
+                        tx = Math.Clamp(x + Direction(team) * step, 1000, 104000);
+                        int width = slot == shortSlot ? 6500 : slot == 5 ? 5150 : 9300;
+                        ty = y == 0 ? width : 68000 - width;
+                    }
+                }
+                if (p.Side != team)
+                {
+                    int gap = type == Restart.ThrowIn ? 2100 : type == Restart.DropBall ? 4050 : 9250;
+                    int range = 105000 - Depth(team, x);
+                    bool wall = type == Restart.DirectFreeKick && range >= 10000 && range < 30000 &&
+                        Math.Abs(y - 34000) < 17500 && slot <= 4;
+                    if (wall)
+                    {
+                        tx = x + Direction(team) * gap;
+                        ty = y + (34000 - y) * gap / range + (2 * slot - 5) * 360;
+                    }
+                    else if (MatchMath.Length(tx - x, ty - y) < gap)
+                    {
+                        int sign = Depth(team, x) + gap < 105000 ? 1 : -1;
+                        tx = x + Direction(team) * gap * sign;
+                        ty = Math.Clamp(ty + slot * 85, 1000, 67000);
+                    }
+                }
             }
             p.TargetX = tx; p.TargetY = ty; p.Speed = p.Index == kickerIndex ? 340 : 215;
             p.Mark = p.Receiver = -1;
@@ -104,9 +141,18 @@ namespace FootballLegacy.Simulation
             var p = Players[kickerIndex];
             if (wait > 0 || MatchMath.Distance(Ball.X, Ball.Y, p) > 680)
             {
-                foreach (var q in Players) if (q.Active) Motion.Step(q);
+                foreach (var q in Players)
+                {
+                    if (!q.Active) continue;
+                    Motion.Step(q);
+                    TrackRun(q);
+                    if (q.Index != kickerIndex && q.VX == 0 && q.VY == 0)
+                        Motion.Face(q, Ball.X, Ball.Y);
+                }
+                SeparateBodies();
                 if (wait > 0) wait--;
-                if (periodTicks > 0 && !(pending == Restart.KickOff && periodTicks <= 16)) lostTicks++;
+                if (normalPreparation > 0) normalPreparation--;
+                else lostTicks++;
                 return;
             }
             var type = pending;

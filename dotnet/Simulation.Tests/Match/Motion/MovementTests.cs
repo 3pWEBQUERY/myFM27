@@ -15,8 +15,16 @@ namespace FootballLegacy.Simulation.Tests
             var profile = PlayerProfile.Generate(new SimulationRandom(147), position, 85, 23, rules);
             return new MatchPlayer(index, profile)
             {
-                X = 20000, Y = 34000, TargetX = 100000, TargetY = 34000,
-                Speed = 500, FacingX = 1000, FacingY = 0, Sprint = 1000, Fatigue = 0, Reaction = 5
+                X = 20000,
+                Y = 34000,
+                TargetX = 100000,
+                TargetY = 34000,
+                Speed = 500,
+                FacingX = 1000,
+                FacingY = 0,
+                Sprint = 1000,
+                Fatigue = 0,
+                Reaction = 5
             };
         }
 

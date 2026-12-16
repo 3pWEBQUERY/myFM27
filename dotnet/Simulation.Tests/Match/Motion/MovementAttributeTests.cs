@@ -104,8 +104,14 @@ namespace FootballLegacy.Simulation.Tests
                     Keeping.Position(player, new MatchBall { X = 9200, Y = 34000, Action = MatchAction.Dribble });
                     return player.TargetX;
                 case CommandOfArea:
-                    Keeping.Position(player, new MatchBall { X = 8000, Y = 26900, Z = 2500,
-                        VY = 470, Action = MatchAction.Cross });
+                    Keeping.Position(player, new MatchBall
+                    {
+                        X = 8000,
+                        Y = 26900,
+                        Z = 2500,
+                        VY = 470,
+                        Action = MatchAction.Cross
+                    });
                     return player.Speed;
                 default:
                     return Saves(player, attribute);

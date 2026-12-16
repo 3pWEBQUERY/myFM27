@@ -40,14 +40,27 @@ namespace FootballLegacy.Simulation.Tests
         {
             var setup = new MatchSetup(ulong.MaxValue, 3, 1)
             {
-                Knockout = true, Neutral = true, Rain = true, Surface = PitchSurface.Wet, HomeCoach = false,
-                Home = new TeamPlan { Formation = 2, Tempo = 67 }, Away = new TeamPlan { Mentality = 91 }
+                Knockout = true,
+                Neutral = true,
+                Rain = true,
+                Surface = PitchSurface.Wet,
+                HomeCoach = false,
+                Home = new TeamPlan { Formation = 2, Tempo = 67 },
+                Away = new TeamPlan { Mentality = 91 }
             };
             var game = Data.Value.Create(setup);
             var command = new MatchCommand(600, 0, new TeamPlan
             {
-                Formation = 1, Mentality = 10, Tempo = 20, Width = 30, Passing = 40,
-                Risk = 50, Press = 60, Line = 70, Tackling = 80, TimeWasting = 90
+                Formation = 1,
+                Mentality = 10,
+                Tempo = 20,
+                Width = 30,
+                Passing = 40,
+                Risk = 50,
+                Press = 60,
+                Line = 70,
+                Tackling = 80,
+                TimeWasting = 90
             });
             game.Queue(command);
             game.Queue(new MatchCommand(600, 1, 3, 15));

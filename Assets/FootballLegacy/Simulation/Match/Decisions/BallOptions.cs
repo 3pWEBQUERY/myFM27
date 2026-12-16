@@ -75,7 +75,7 @@ namespace FootballLegacy.Simulation
                 if (distance < 1800 || distance > 58000) continue;
                 // Rückpässe neben das eigene Tor spielen. Ein zentraler
                 // Empfänger im Torraum lässt bei einem Fehler keine Reserve.
-                if (forward < 0 && receiverDepth < 6000 && Math.Abs(mate.Y - Centre) < 5500) continue;
+                if (forward < 0 && receiverDepth < 12000 && Math.Abs(mate.Y - Centre) < 5500) continue;
                 int gain = Threat(receiverDepth, Math.Abs(mate.Y - Centre)) - ownThreat;
                 int offside = receiverDepth > line ? 65 : receiverDepth > line - 1800 ? 14 : 0;
                 int lengthPreference = (plan.Passing - 50) * Math.Clamp(distance / 1000 - 18, -15, 25) / 100;

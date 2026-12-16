@@ -172,6 +172,41 @@ Standardwelt Unity · Aufbau 1116 ms · Speichern 401 ms · Laden 592 ms · 3917
 
 Der erste Entwicklungslauf A ergab 24 von 30 Szenen im Zielbereich, 13,33 Tore und 9,67 rote Karten je Partie. Nach Korrekturen an Ballkontakten, Zweikämpfen und Torhüterentscheidungen erreichte der Zwischenstand K alle Szenenkorridore bei je 100 Startwerten. 51 Attributtests mit +5 Punkten und neun Anweisungen zeigten bei je 100 Messpaaren die erwartete Wirkung. Der Linux-Gesamtlauf ergab 469 von 469 Tests in 20,8202 Sekunden. Bei je zwölf Partien ab Startwert 42 waren Voll- und Schnelllauf identisch. 10,75 Tore pro Spiel und 56,63 % Passquote verfehlten die Ziele deutlich.
 
+**Letzter Stand der Simulation.** Die Vorbereitung auf reguläre Spielfortsetzungen zählt jetzt zur normalen Spielzeit. Die Engine misst die zusätzliche Zeit für Wechsel, Torjubel und Verzögerungen und berücksichtigt sie in der Nachspielzeit. Beim Freistoss haben Verteidiger eigene Positionen mit dem nötigen Abstand zum Ball. Bei Ballbesitz der eigenen Mannschaft bietet sich der Torhüter seitlich an. Tests prüfen auch die Abstände beim Anstoss, den Pass zum zurücklaufenden Torhüter und die Ballannahme ohne Gegnerdruck.
+
+Auszug aus `bash scripts/test.sh` unter Linux x86_64 mit .NET 8.0.428 im Release-Modus
+
+```text
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+Partie 42 · 111590 Schritte · 28210 Ereignisse · 3:0 · E7313EF7EC22443D0A368914B561A47DCB1DBBF905CA2E8342F40A4C0FA18B55
+Test Run Successful.
+Total tests: 478
+     Passed: 478
+ Total time: 22.2254 Seconds
+```
+
+**Laborserie mit dem aktuellen Kandidaten.** Beide Modi spielten dieselben 132 Begegnungen der ersten Schweizer Liga mit den Startwerten ab 42 und drei parallelen Aufgaben. Zusammen benötigten sie 23 322 ms. Diese Serie ist eine Entwicklungsmessung. Sie ersetzt weder den späteren Saisonbetrieb noch die Abnahme. Im gesonderten Build-Vergleich änderten sich alle zwölf Verläufe gegenüber A bei identischen Eingaben. Der letzte Kandidat erzielte dabei 7,00 Tore je Spiel. Für beide Builds bleibt die Übernahme gesperrt.
+
+| Messung in der Laborserie | Ergebnis |
+| --- | --- |
+| Voll- und Schnelllauf | Je 835 Tore, 60 Heimsiege, 32 Unentschieden, 40 Auswärtssiege. 0 von 132 abweichende Verläufe |
+| Szenen | 30 von 30 im vorab festgelegten Korridor bei je 100 Starts, 792 ms |
+| Wirkungen | 51 von 51 Attributen und 9 von 9 Anweisungen mit je 100 Paaren bestanden. Sachfremde Abweichung in den Kontrollen 0 |
+| Unter anderem im Ziel | Heimsiege 45,45 %, Unentschieden 24,24 %, Auswärtssiege 30,30 %, 64,32 % Schüsse aus dem Strafraum, 0,117585 erwartete Tore je Schuss, 106,04 km je Team |
+| Verfehlt | 6,33 Tore je Spiel, 19,14 Schüsse je Team, 43,00 % Schüsse aufs Tor, 56,40 % Passquote, 8,82 Fouls, 3,27 Ecken und 0,36 Abseits je Team |
+| Ebenfalls verfehlt | Je Spiel 2,39 gelbe und 0,258 rote Karten sowie 0,54 Strafstösse. 0 % torlose Spiele, 48,74 % Tore nach der Pause, 13,65 % Standardtore, 84,51 % verwandelte Strafstösse und 5,75 % Kopfballtore |
+| Angriffsmuster | Alle zwölf Teams über 15 %. Höchster Anteil 25 von 67 Toren, also 37,31 % bei Verein 5 |
+| Freigabe | 44 von 70 Berichtszeilen erfüllt. Das Labor meldet wie vorgesehen Exitcode 2 |
+
+Die [Laboranleitung](../tools/MatchLab/README.md) beschreibt die Auswertung. Zur Wiederholung im Projektordner nach dem Release-Build mit einem neuen Ausgabeordner und verfügbarem .NET 8
+
+```bash
+dotnet tools/MatchLab/bin/Release/net8.0/FootballLegacy.MatchLab.dll run Build/Labor/Serie 42 132 100 3
+dotnet tools/MatchLab/bin/Release/net8.0/FootballLegacy.MatchLab.dll effects Build/Labor/Serie 100
+```
+
 **Noch offen.** Die statistische Abnahme mit mindestens 10 000 Spielen, die Taktiksuche und 200 menschliche Sichtproben je Build gehören zu Paket 4. Für Paket 3 fehlen die Unity-EditMode-Tests auf dem Mac, der Gerätevergleich QS-02 und die Sichtprüfung des 2D-Debuggers ME-82.
 
 ## Stand der Arbeitspakete

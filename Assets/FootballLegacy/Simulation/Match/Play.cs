@@ -49,10 +49,37 @@ namespace FootballLegacy.Simulation
             return Math.Clamp((6000 - nearest) / 60 + environment, 0, 100);
         }
 
+        private bool Settle(MatchPlayer p, int gap)
+        {
+            if (p.Action is Shoot or Clear or Cross || Depth(p.Side, p.X) > 73000) return false;
+            var plan = plans[p.Side];
+            int time = 65 - plan.Tempo / 2 + (plan.TimeWasting - 50) / 2;
+            if (Tick - controlSince >= time || Pressure(p) > 32) return false;
+            // Ohne direkten Gegner den Ball im eigenen Lauf halten. Ein
+            // nahender Gegner beendet die Vorbereitung beim nächsten Kontakt.
+            int dx = p.AimX - p.X, dy = p.AimY - p.Y;
+            int distance = Math.Max(1, MatchMath.Length(dx, dy));
+            int pace = Math.Min(105, distance / 8);
+            p.Speed = pace;
+            if (gap > 250 || MatchMath.Length(Ball.VX, Ball.VY) < pace)
+            {
+                int step = 560 + 10 * p.Skill(PlayerAttribute.FirstTouch);
+                int targetX = p.X + dx * step / distance, targetY = p.Y + dy * step / distance;
+                Ball.VX = (targetX - Ball.X) / 5;
+                Ball.VY = (targetY - Ball.Y) / 5;
+                Ball.Age = 0;
+                Ball.Action = Hold;
+                Log(p, EventKind.Touch, true);
+            }
+            ready = Tick + 5;
+            return true;
+        }
+
         private void Play(MatchPlayer p)
         {
             int gap = MatchMath.Distance(Ball.X, Ball.Y, p);
             if (!caught && gap > 1250) { owner = -1; return; }
+            if (!caught && !p.Keeper && Settle(p, gap)) return;
             if (!caught && p.Action is MatchAction.Foot or Lead or Switch && Tick - controlSince < 16)
             {
                 int dx = p.AimX - p.X, dy = p.AimY - p.Y;

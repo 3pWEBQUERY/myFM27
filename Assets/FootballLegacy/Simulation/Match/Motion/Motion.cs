@@ -70,6 +70,11 @@ namespace FootballLegacy.Simulation
             }
         }
 
+        internal static void Face(MatchPlayer p, int x, int y)
+        {
+            if (p.X != x || p.Y != y) Turn(p, x - p.X, y - p.Y, 250);
+        }
+
         private static void Turn(MatchPlayer p, int dx, int dy, int tangent)
         {
             int x = p.FacingX, y = p.FacingY;

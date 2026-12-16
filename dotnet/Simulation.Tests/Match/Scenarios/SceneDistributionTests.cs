@@ -20,7 +20,7 @@ namespace FootballLegacy.Simulation.Tests
         [Test]
         public void ObservedDistributionStaysWithinDeclaredLimits([Range(1, 30)] int scene)
         {
-            var r = results[scene-1];
+            var r = results[scene - 1];
             Assert.That(r.Id, Is.EqualTo(scene));
             Assert.That(r.Trials, Is.EqualTo(100));
             Assert.That(r.Passed, Is.True,

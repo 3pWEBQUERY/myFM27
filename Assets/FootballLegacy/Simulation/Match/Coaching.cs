@@ -126,7 +126,12 @@ namespace FootballLegacy.Simulation
                 SetShape(side);
                 used[side, c.Substitute] = true;
                 changes[side]++;
-                if (!same) { windows[side]++; lastStoppage[side] = stoppage; }
+                if (!same)
+                {
+                    windows[side]++;
+                    lastStoppage[side] = stoppage;
+                    if (periodTicks > 0) wait += 300;
+                }
                 Log(old, EventKind.Change, true, target: id);
             }
             substitutions.Clear();

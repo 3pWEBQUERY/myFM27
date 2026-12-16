@@ -97,7 +97,7 @@ namespace FootballLegacy.Simulation
             for (int side = 0; side < 2; side++) SetShape(side);
             foreach (var p in Players)
             {
-                p.X = p.TargetX = Depth(p.Side, Math.Min(49000, Depth(p.Side, p.BaseX) * 4 / 5));
+                p.X = p.TargetX = Depth(p.Side, Math.Min(p.Side == (Period - 1) % 2 ? 47500 : 43000, Depth(p.Side, p.BaseX) * 4 / 5));
                 p.Y = p.TargetY = p.BaseY;
                 p.FacingX = p.LookX = p.Direction * 1000;
                 p.VX = p.VY = p.FacingY = p.LookY = 0;
@@ -196,6 +196,17 @@ namespace FootballLegacy.Simulation
             var sight = keeper.Vision;
             sight.Observe(keeper, Players, Ball, owner, team, Tick);
             if (!sight.Ball.Known) return;
+            if (sight.Owner >= 0 && sight.AttackingSide == keeper.Side)
+            {
+                // Beim eigenen Aufbau neben dem Tor anbieten, ohne gegen
+                // den eigenen Ballführer herauszulaufen.
+                int distance = Depth(keeper.Side, sight.Ball.X);
+                keeper.TargetX = Depth(keeper.Side, Math.Clamp(distance / 6, 1700, 10500));
+                int side = sight.Ball.Y < 34000 ? 1 : -1;
+                keeper.TargetY = 34000 + side * Math.Clamp(10500 - distance / 3, 0, 6200);
+                keeper.Speed = 160;
+                return;
+            }
             if (sight.Ball.SeenAt == Tick)
             {
                 Keeping.Position(keeper, Ball);

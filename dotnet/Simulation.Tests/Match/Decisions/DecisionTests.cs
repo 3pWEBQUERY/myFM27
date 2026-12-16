@@ -20,8 +20,16 @@ namespace FootballLegacy.Simulation.Tests
             int dir = index < 11 ? 1 : -1;
             return new MatchPlayer(index, profile)
             {
-                Active = true, X = x, Y = y, BaseX = x, BaseY = y, FacingX = dir * 1000,
-                FacingY = 0, Direction = dir, Sprint = 1000, Fatigue = 0,
+                Active = true,
+                X = x,
+                Y = y,
+                BaseX = x,
+                BaseY = y,
+                FacingX = dir * 1000,
+                FacingY = 0,
+                Direction = dir,
+                Sprint = 1000,
+                Fatigue = 0,
                 Role = position == Position.Goalkeeper ? 0 : 5,
                 DefRole = position == Position.Goalkeeper ? 9 : 13
             };
@@ -71,7 +79,7 @@ namespace FootballLegacy.Simulation.Tests
             var b = Player(5, 46000, 34000);
             Think(a, Field(a, Player(18, 22000, 15000)), 18);
             Think(b, Field(b, Player(18, 6000, 39000)), 18);
-            Assert.That((a.TargetX,a.TargetY,a.Mark), Is.EqualTo((b.TargetX,b.TargetY,b.Mark)));
+            Assert.That((a.TargetX, a.TargetY, a.Mark), Is.EqualTo((b.TargetX, b.TargetY, b.Mark)));
             Assert.That(a.Mark, Is.EqualTo(-1));
         }
 
@@ -457,6 +465,23 @@ namespace FootballLegacy.Simulation.Tests
                 if (p.Receiver == 0 && Math.Abs(p.AimY - 34000) < 3660) onGoal++;
             }
             Assert.That(onGoal, Is.Zero);
+        }
+
+        [Test]
+        public void PassIntoTheRunOfAFallingBackKeeperIsNotDirectedAtOwnGoal()
+        {
+            var p = Player(3, 14900, 34000);
+            p.FacingX = -1000; p.Role = 1;
+            var keeper = Player(0, 6500, 33800, Position.Goalkeeper);
+            keeper.VX = -120;
+            var field = Field(p, keeper);
+            int risky = 0;
+            for (ulong seed = 0; seed < 100; seed++)
+            {
+                Think(p, field, 3, seed: seed);
+                if (p.Receiver == 0 && Math.Abs(p.AimY - 34000) < 3660) risky++;
+            }
+            Assert.That(risky, Is.Zero);
         }
 
         [Test]

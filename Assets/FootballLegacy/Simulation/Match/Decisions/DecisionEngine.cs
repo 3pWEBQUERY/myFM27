@@ -222,8 +222,10 @@ namespace FootballLegacy.Simulation
                 x = limit - 1400 + 60 * skill;
             x = Math.Clamp(x, 4200, 100500);
             int range = MatchMath.Length(bx - Depth(p, p.X), by - p.Y);
-            int pace = run && range < 20000 ? 145 + 3 * skill :
-                range < 13000 ? 90 + plan.Tempo / 2 : 50 + plan.Tempo / 3;
+            // Wer sich als kurze Anspielstation anbietet, muss noch zum Ball
+            // aufdrehen können. Abseits des Balls zügig in die Ordnung rücken.
+            int pace = run && range < 20000 ? 150 + 3 * skill :
+                range < 16000 ? 70 + plan.Tempo / 2 : 100 + plan.Tempo / 3;
             Move(p, Depth(p, x), Math.Clamp(y, 2300, 65700), pace);
         }
 
@@ -285,8 +287,8 @@ namespace FootballLegacy.Simulation
                 y = Centre + (int)((long)(by - Centre) * Math.Min(x, bx) / Math.Max(1000, bx));
             }
             int range = MatchMath.Length(bx - Depth(p, p.X), by - p.Y);
-            int pace = range > 19000 ? 54 + plan.Press / 3 :
-                p.Mark >= 0 ? 105 + plan.Press / 2 : 80 + plan.Press / 2;
+            int pace = range > 19000 ? 105 + plan.Press / 3 :
+                p.Mark >= 0 ? 120 + plan.Press / 2 : 88 + plan.Press / 2;
             if (tracking) pace = 198 + 4 * p.Skill(WorkRate);
             Move(p, Depth(p, Math.Clamp(x, 1500, 92500)), Math.Clamp(y, 2000, 66000), pace);
         }
