@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die Korrektur 4F liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die [Korrektur 4F](Abnahme-E1/Runde-4/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -407,6 +407,10 @@ Total tests: 758
  Total time: 1.2284 Minutes
 ```
 
+**Entwicklungsmessung 4F mit `13273b1`.** Der [Vergleich 4D, 4E und 4F](Abnahme-E1/Runde-4/README.md) enthält die Einzelberichte und die [35 nachgespielten Tore aus neun auffälligen Mustergruppen](Abnahme-E1/Runde-4/Tore-4F.md). 396 Paarungen mit 1 114 Toren je Modus, null Abweichungen. Alle 30 Szenen mit je 100 Versuchen, 51 Attribute, neun Anweisungen und die drei Pressingwerte bestanden. Höchste Siegquote bei 27 Taktiken mit je 100 Partien war 52 %. Alle 200 technischen Wiedergaben erreichten ihren Zielschritt. Im frisch entpackten Projekt bestanden erneut 758 von 758 Tests.
+
+**Offen.** 68 von 73 Prüfzeilen erfüllt. Sieben von 36 Team-Saisons liegen über der Grenze. Team 2 erzielte vier von 14 Toren nach demselben Eckballmuster. Ausserdem liegen 41,16 % Heimsiege und 34,09 % Auswärtssiege ausserhalb der Vorgaben. Die ersten drei Serien reichen für die Freigabe nicht aus. Die vollständige Prüfung, 200 menschliche Bewertungen und der Mac-Abgleich bleiben offen. Nächster Prüfpunkt ist die Deckungsübergabe bei Ecken, insbesondere bei Startwert 104. Die Karriere bleibt durch ME-07 gesperrt.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -414,7 +418,7 @@ Total tests: 758
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4F läuft | Angriffsmuster, vollständiger erneuter Lauf, menschliche Sichtprüfung und Nachweise auf dem Mac |
+| 4 Engine-Abnahme | Gesperrt, 4F über 396 Paare gemessen | Angriffsmuster, Siegquoten, vollständiger erneuter Lauf, menschliche Sichtprüfung und Nachweise auf dem Mac |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
