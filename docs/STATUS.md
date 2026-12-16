@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 3 «Match-Engine und Labor» liegt als Prüfkandidat vor.** Der Kandidat bleibt auf dem Zweig `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 «Abnahme der Match-Engine» läuft auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -229,6 +229,21 @@ Match Unity · Startwert 42 · 3:0 · 402 ms · Verlauf E7313EF7EC22443D0A368914
 
 **Noch offen.** Der direkte [Terminalstart](../README.md#2d-debugger-im-unity-editor) ist anhand des Bildes nicht überprüfbar. Die statistische Abnahme mit mindestens 10 000 Spielen, die Taktiksuche und 200 menschliche Sichtproben je Build gehören zu Paket 4. Die Sichtprüfung des Debuggerfensters zählt separat.
 
+## Paket 4 · Abnahme der Match-Engine
+
+**QS-03.** [Nachtlauf und Zeitvorlage](NACHTLAUF.md) sind im Projekt verfügbar. Der Prüfplan beginnt bei Startwert 42 und umfasst 10 032 Ligaspiele je Modus, 30 Szenen mit je 100 Versuchen, die Stärkekurve, Wirkungsmessungen und die Suche über 27 Taktiken. Die macOS-Vorlage verwendet 03.30 Uhr Ortszeit. Kein Dienst wurde installiert oder aktiviert. Der automatisch gestartete Lauf auf dem Mac steht aus.
+
+Der Diagnoselauf unter Linux mit dem unveränderten Ausgangsstand dauerte 69 Sekunden. Bash und ShellCheck meldeten keine Fehler. Eine Partie je Modus, je 100 Messpaare pro Merkmal und 200 noch offene Sichtproben ergaben wie vorgesehen Exit 2. Beim Wechsel der Daten und beim Import einer leeren Sichtprüfung brach das Labor mit Exit 1 ab.
+
+```text
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+     Passed: 478
+ Total time: 51.0564 Seconds
+Diagnose · Prüfsummen gültig, Wirkungstests vorhanden, 200 Sichtproben offen, Exit 2
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -236,7 +251,7 @@ Match Unity · Startwert 42 · 3:0 · 402 ms · Verlauf E7313EF7EC22443D0A368914
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Offen | Mindestens 10 000 Partien, Vergleich beider Simulationen, alle Grenzwerte und Sichtprüfung von 200 Szenen |
+| 4 Engine-Abnahme | In Prüfung, gesperrt | Mindestens 10 000 Partien, Vergleich beider Simulationen, alle Grenzwerte und Sichtprüfung von 200 Szenen |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
