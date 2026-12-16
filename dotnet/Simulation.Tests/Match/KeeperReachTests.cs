@@ -49,6 +49,9 @@ namespace FootballLegacy.Simulation.Tests
         public void KeeperWhoMissesACrossLeavesTheHeaderToThePlayerWithinReach(int other)
         {
             var game = CrossAtKeeper(700, 1750, other);
+            // Der zweite Spieler hat Zeit, sich zur Flanke zu stellen.
+            game.Ball.Age = 5;
+            game.Players[other].Vision.Ball.See(game.Ball.X, game.Ball.Y, game.Ball.VX, 0, 0);
             game.Step();
             Assert.That(game.Events.Any(e => e.Kind == EventKind.Duel), Is.False);
             Assert.That(game.Ball.LastTouch, Is.EqualTo(other));

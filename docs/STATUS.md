@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die Korrektur 4E liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4F liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -386,6 +386,27 @@ Total tests: 744
  Total time: 27.1676 Seconds
 ```
 
+**Messung 4E.** In der Entwicklungsmessung mit `81241bc` gab es 1 092 Tore, 396 gleiche Verläufe in beiden Modi, 30 bestandene Szenen mit je 100 Versuchen sowie 200 technische Wiedergaben. 6 von 36 Team-Saisons lagen über der Grenze für das häufigste Muster, der Höchstwert betrug 25 %. Eine gesonderte Rekonstruktion bestätigte alle 24 Tore aus den acht betroffenen Gruppen.
+
+### Korrektur 4F · Reaktionszeit vor Kopfbällen
+
+**ME-10, ME-11, ME-25, ME-42.** In 4E folgten bei 22 von 43 schnellen zentralen Kopfballtoren mit höchstens einem Pass der Ballgewinn und die gegnerische Klärung im Abstand von nur einem Schritt aufeinander. Zwei rekonstruierte Treffer zeigten Kopfballkontakte in 707 bzw. 756 mm Entfernung nach 50 bzw. 150 ms. Für hohe Zuspiele fehlte die Prüfung von Zeit und Sichtkontakt. Sie gilt nun auch ab 1,10 m Ballhöhe. Ein körpernaher Kontakt bleibt möglich.
+
+**QS-01 bis QS-03.** 14 zusätzliche Fälle. Vor der Korrektur schlugen 8 der 20 gezielten Tests fehl. Danach bestanden alle 20. Der Test mit verfehlter Torwartparade trennt eine vorbereitete Flanke vom Überraschungsball. Die Referenz für .NET und Unity verwendet den neu gemessenen Verlauf aus beiden Modi. Die Unity-CLI prüfte 233 Dateien ohne Fehler oder Warnungen.
+
+Ausgabe von `bash scripts/test.sh` unter Linux
+
+```text
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+Partie 42 · 111920 Schritte · 32018 Ereignisse · 4:0 · 93A2F0797DCB80B8650267914919C2C1515D3395CC400E4209EF626640862252
+Test Run Successful.
+Total tests: 758
+     Passed: 758
+ Total time: 1.2284 Minutes
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -393,7 +414,7 @@ Total tests: 744
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4E läuft | Angriffsmuster, vollständiger erneuter Lauf, menschliche Sichtprüfung und Nachweise auf dem Mac |
+| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4F läuft | Angriffsmuster, vollständiger erneuter Lauf, menschliche Sichtprüfung und Nachweise auf dem Mac |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

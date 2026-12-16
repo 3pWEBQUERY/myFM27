@@ -483,12 +483,12 @@ namespace FootballLegacy.Simulation
                 // verfehlt. Die übrigen Spieler können noch zum Kopfball kommen.
                 if (Ball.Z >= 1100 && p.Keeper && p.Side != team && InBox(team, Ball.X, Ball.Y)) continue;
                 int d = MatchMath.Distance(Ball.X, Ball.Y, p);
-                if (Ball.Z < 1100 && Ball.Action is MatchAction.Foot or Lead or Through or Clear or Switch or Cross)
+                if (Ball.Action is MatchAction.Foot or Lead or Through or Clear or Switch or Cross)
                 {
-                    if (Ball.Age <= 4 && Shielded(p)) continue;
-                    // Vor der ersten Reaktion trifft ein schneller Pass nur
-                    // den bereits gestellten Fuss oder den Körper. Für das
-                    // Ausstrecken des Beins ist noch keine Zeit vergangen.
+                    if (Ball.Z < 1100 && Ball.Age <= 4 && Shielded(p)) continue;
+                    // Nach einer Ablenkung reicht die Zeit weder für einen
+                    // Ausfallschritt noch für einen weiten Sprung zum Kopfball.
+                    // Ein körpernaher Kontakt bleibt in beiden Höhen möglich.
                     if (Ball.Age < Math.Max(4, p.Reaction) && speed > 300 &&
                         d > 320 + Ball.Age * 42 && (Ball.Age <= 4 || !p.Vision.Ball.Known || p.Vision.Ball.SeenAt <= Tick - Ball.Age))
                         continue;
