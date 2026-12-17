@@ -41,7 +41,43 @@ namespace FootballLegacy.Simulation.Tests
             if (depth == 98500) Assert.That(p.Action, Is.EqualTo(MatchAction.Shoot));
         }
 
-        [TestCase(42, 12, 1, 32008, 24)]
+        // Partie 42 (12 gegen 1) in 4Y, direkt vor Schritt 32008.
+        // Die Szene hängt so nicht von jeder früher ausgeführten Ecke ab.
+        [Test]
+        public void ShieldingUnderPressureDoesNotTurnIntoAPuntAtTheCarriersFeet()
+        {
+            var game = Data.Value.Create(42, 12, 1);
+            var carrier = game.Players.Single(p => p.PersonId == 24);
+            var mate = game.Players.Single(p => p.PersonId == 25);
+            var marker = game.Players.Single(p => p.PersonId == 600);
+            foreach (var p in game.Players) p.Active = p == carrier;
+            carrier.X = carrier.AimX = carrier.TargetX = 25845;
+            carrier.Y = carrier.AimY = carrier.TargetY = 44906;
+            carrier.VX = carrier.VY = carrier.Speed = 0;
+            carrier.Action = MatchAction.Hold;
+            game.SetScene(carrier.Index);
+            carrier.NextThink = 72;
+            while (game.Tick < 67) game.Step();
+
+            // Die beiden nächsten Spieler kommen für den fälligen Kontakt
+            // hinzu. Der Empfänger ist aus der letzten Sichtung bekannt.
+            mate.Active = marker.Active = true;
+            mate.NextThink = marker.NextThink = 72;
+            (mate.X, mate.Y, mate.VX, mate.VY) = (20374, 26854, -177, 44);
+            (marker.X, marker.Y, marker.VX, marker.VY) = (26577, 45560, 14, 23);
+            (carrier.FacingX, carrier.FacingY) = (934, 355);
+            (game.Ball.X, game.Ball.Y) = (25962, 44990);
+            carrier.Vision.Contacts[mate.Index].See(mate.X - 6 * mate.VX, mate.Y - 6 * mate.VY, mate.VX, mate.VY, 62);
+            Assert.That(game.Query().Owner, Is.EqualTo(carrier.Index));
+            Assert.That(carrier.Action, Is.EqualTo(MatchAction.Hold));
+            Assert.That(MatchMath.Distance(carrier.AimX, carrier.AimY, carrier), Is.Zero);
+            game.Step();
+            Assert.That(carrier.Action, Is.Not.EqualTo(MatchAction.Hold));
+            Assert.That(MatchMath.Distance(carrier.AimX, carrier.AimY, carrier), Is.GreaterThan(1500));
+            Assert.That(carrier.Vision.Ball.SeenAt, Is.EqualTo(game.Tick));
+            TestContext.Progress.WriteLine($"Abschirmen unter Druck · {carrier.Action}, Ziel {carrier.AimX}/{carrier.AimY}");
+        }
+
         [TestCase(89, 3, 2, 4047, 122)]
         public void AFieldPlayerDoesNotPuntAtThePreviousShieldingPoint(
             int seed, int home, int away, int tick, int player)

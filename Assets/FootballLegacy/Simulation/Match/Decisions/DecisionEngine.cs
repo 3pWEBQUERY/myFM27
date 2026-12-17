@@ -177,7 +177,7 @@ namespace FootballLegacy.Simulation
             if ((long)dx * dx + (long)dy * dy > (long)radius * radius) return false;
             dx -= steps * vx; dy -= steps * vy;
             int change = dx * vx + dy * vy < 0
-                ? 14 + player.Skill(Agility) / 2 : Motion.AccelerationLimit(player);
+                ? Motion.BrakingLimit(player) : Motion.AccelerationLimit(player);
             int reach = contact + change * steps * (steps + 1) / 2;
             return (long)dx * dx + (long)dy * dy <= (long)reach * reach;
         }
@@ -194,7 +194,7 @@ namespace FootballLegacy.Simulation
             if (speed < 40) return;
             int pace = 290 + 9 * p.Skill(Pace);
             int acceleration = 8 + p.Skill(Acceleration);
-            int braking = 14 + p.Skill(Agility) / 2;
+            int braking = Motion.BrakingLimit(p);
             bool air = view.Height > 280 || view.VerticalSpeed > 50;
             int travel = 0, paceOfBall = speed;
             for (int step = 2; step <= 46 && paceOfBall > 0; step += 2)
@@ -502,6 +502,7 @@ namespace FootballLegacy.Simulation
             }
 
             bool tracking = false;
+            int runnerPace = 0;
             if (p.Mark >= 0)
             {
                 ref var runner = ref p.Vision.Contacts[p.Mark];
@@ -518,8 +519,26 @@ namespace FootballLegacy.Simulation
                     gap = 850 - 12 * p.Skill(Marking);
                     offset = 510 - 10 * p.Skill(Positioning);
                 }
-                x = Depth(p, runner.X + 4 * runner.VX) - gap;
-                y = runner.Y + 4 * runner.VY + Math.Sign((covering ? by : Centre) - runner.Y) * offset;
+                int steps = 4;
+                if (cross && runner.SeenAt == tick &&
+                    MatchMath.Distance(runner.X, runner.Y, p) <= Duels.FirstHeaderRange)
+                {
+                    // Wer schon Schulter an Schulter mitläuft, soll vor dem
+                    // nächsten Blick nicht am alten Schulterpunkt anhalten.
+                    int along = p.VX * runner.VX + p.VY * runner.VY;
+                    int across = p.VX * runner.VY - p.VY * runner.VX;
+                    if (along > 0 && along >= Math.Abs(across))
+                    {
+                        runnerPace = Math.Min(Motion.SpeedLimit(p), MatchMath.Length(runner.VX, runner.VY));
+                        // Der Bremsweg v²/(2a) entspricht bei gleichem Tempo
+                        // v/(2a) Schritten. Nur so weit vorausschauen wie
+                        // bei der Fortschreibung einer Sichtung.
+                        int brakeSteps = runnerPace / (2 * Motion.BrakingLimit(p));
+                        steps = Math.Min(3 + p.Skill(Anticipation), p.Reaction + brakeSteps);
+                    }
+                }
+                x = Depth(p, runner.X + steps * runner.VX) - gap;
+                y = runner.Y + steps * runner.VY + Math.Sign((covering ? by : Centre) - runner.Y) * offset;
                 // Ein startender Stürmer kann die Abwehrlinie durchbrechen,
                 // während der andere Innenverteidiger den Passgeber anläuft.
                 if (p.DefRole == 10 || p.DefRole == 11)
@@ -555,6 +574,7 @@ namespace FootballLegacy.Simulation
             int pace = range > 19000 ? 105 + plan.Press / 3 :
                 p.Mark >= 0 ? 120 + plan.Press / 2 : 88 + plan.Press / 2;
             if (tracking) pace = 198 + 4 * p.Skill(WorkRate);
+            pace = Math.Max(pace, runnerPace);
             Move(p, Depth(p, Math.Clamp(x, 1500, 92500)), Math.Clamp(y, 2000, 66000), pace);
         }
     }

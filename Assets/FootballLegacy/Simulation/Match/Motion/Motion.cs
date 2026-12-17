@@ -30,7 +30,7 @@ namespace FootballLegacy.Simulation
             int current = MatchMath.Length(player.VX, player.VY);
             int agility = player.Skill(Agility);
             int desiredX = 0, desiredY = 0;
-            int braking = 14 + agility / 2;
+            int braking = BrakingLimit(player);
             if (distance > 0)
             {
                 Turn(player, dx, dy, (200 + 15 * agility) * 300 / (300 + current));
@@ -93,6 +93,8 @@ namespace FootballLegacy.Simulation
             vx += (followX - vx) * correction / 100;
             vy += (followY - vy) * correction / 100;
         }
+
+        internal static int BrakingLimit(MatchPlayer player) => 14 + player.Skill(Agility) / 2;
 
         internal static int AccelerationLimit(MatchPlayer player)
         {

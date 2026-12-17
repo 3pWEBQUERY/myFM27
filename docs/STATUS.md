@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die [Korrektur 4Y](Abnahme-E1/Runde-23/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4Z liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1065,6 +1065,26 @@ Bericht/report.md · 396 Partien je Modus · 63/73 Kriterien erfüllt · gesperr
 Entwicklungsmessung · gesperrt · 658 s
 ```
 
+### Korrektur 4Z · Mitlaufen bei Hereingaben · 17. Dezember 2026
+
+- **ME-10, ME-16, ME-20, ME-25.** Bei 40 Kopfballabschlüssen aus 4Y war ein direkter Bewacher zuerst höchstens einen Meter entfernt. Beim Abschluss stand der nächste Feldspieler mehr als zwei Meter weg. In 29 dieser 40 Fälle betrug das geplante Tempo am engsten Kontakt weniger als 2,4 m/s. In Partie 249 senkt Spieler 482 sein Zieltempo in Schritt 98387 auf 52 mm je Schritt. Der gegnerische Spieler 229 bewegt sich zu diesem Zeitpunkt mit rund 189 mm je Schritt weiter.
+- **Änderung.** Läuft ein Verteidiger bei einer Flanke mit seinem gerade gesehenen Gegenspieler innerhalb der Kopfballreichweite mit, berücksichtigt er dessen Tempo und den eigenen Bremsweg bis zur nächsten Entscheidung. Die Richtungen dürfen höchstens 45 Grad voneinander abweichen. Die Vorausschau bleibt durch die Antizipation begrenzt. Beim Richtungswechsel, bei grösserem Abstand oder einer älteren Sichtung bleibt das bisherige kurze Laufziel bestehen. Die Bremsgrenze ist für Lauf und Vorhersage gemeinsam definiert.
+- **QS-01 und ME-81.** Zwölf der 18 neuen Tests scheiterten in 4Y. Bei acht gespiegelten Läufen mit 3,6 und 4,8 m/s sinkt der grösste Abstand von 1 429–1 493 auf 814–821 mm. Alle 435 gezielten Tests bestehen. Alle 30 Szenen bestehen ab 42 mit je 100 und ab 2242 mit je 100 und 500 Versuchen.
+- **QS-02.** In der ersten Gesamtprüfung änderten sich die Referenzpartie und eine frühere Ballbesitzsituation. Bei Startwert 42 mit den Teams 12 und 1 war der Ball bei Schritt 32007 frei. Der Test stellt jetzt das Abschirmen mit den Positionen von Spieler 24, dem nahen Verteidiger 600 und dem Mitspieler 25 aus 4Y direkt nach. Mit dem fehlerhaften Code aus 4X beträgt der Zielabstand null. In 4Z folgt ein Pass in den Lauf. Die gemeinsame Referenz der Teams 1 und 2 wurde nach zwei übereinstimmenden Läufen mit je 111 880 Schritten und 32 333 Ereignissen aktualisiert. Der Vergleich mit dem Unity-Editor auf dem Mac steht aus.
+
+Ausgabe von `bash scripts/test.sh` unter Linux
+
+```text
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+Partie 42 · 111880 Schritte · 32333 Ereignisse · 3:1 · D17EEB56C8D2ABF4D409EE1F17761AF78364584B1184E080A0DB8A7D40765974
+Test Run Successful.
+Total tests: 1561
+     Passed: 1561
+ Total time: 55.6096 Seconds
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1072,7 +1092,7 @@ Entwicklungsmessung · gesperrt · 658 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 63 von 73 Kriterien in 4Y erfüllt | Torzahl, Ecken, Strafstösse, torlose Spiele, Tore nach der Pause, Standardtore, Strafstossquote und Mustergrenze verfehlt. 10 000 Partien je Modus, menschliche Sichtprüfung, Mac-Vergleich und Gerätebudgets offen. |
+| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4Z läuft | Torzahl, Ecken, Strafstösse, torlose Spiele, Tore nach der Pause, Standardtore, Strafstossquote und Mustergrenze verfehlt. 10 000 Partien je Modus, menschliche Sichtprüfung, Mac-Vergleich und Gerätebudgets offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
