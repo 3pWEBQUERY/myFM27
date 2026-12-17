@@ -285,6 +285,57 @@ namespace FootballLegacy.Simulation
             return second < 0 ? Length : Math.Max(Halfway, Math.Max(Depth(p, p.Vision.Ball.X), second));
         }
 
+        // Im Aufbau vor dem eigenen Tor muss der absichernde Innenverteidiger
+        // schon vor einem möglichen Ballverlust einrücken. Nur ein sichtbarer
+        // Zweikampf vor der nächsten Reaktion löst die Absicherung aus.
+        private static bool ScreenBuildUp(MatchPlayer p, int tick, int bx, int by)
+        {
+            var view = p.Vision;
+            int first = 11 * p.Side;
+            if (p.DefRole != 11 || bx < 4200 + Duels.ChallengeReach || bx > 32000 ||
+                Math.Abs(by - Centre) > 13500 || Depth(p, p.X) >= bx ||
+                view.Owner <= first || view.Owner >= first + 11 || view.Ball.SeenAt != tick)
+                return false;
+
+            ref var carrier = ref view.Contacts[view.Owner];
+            if (!carrier.Known || carrier.SeenAt != tick) return false;
+            int steps = Math.Min(p.Reaction, 3 + p.Skill(Anticipation));
+            int other = 11 - first;
+            for (int i = other; i < other + 11; i++)
+            {
+                ref var opponent = ref view.Contacts[i];
+                if (!opponent.Known || opponent.SeenAt != tick) continue;
+                int dx = opponent.X - carrier.X, dy = opponent.Y - carrier.Y;
+                if (!CanChallenge(dx, dy, opponent.VX - carrier.VX, opponent.VY - carrier.VY, steps))
+                    continue;
+
+                // Ein Feldspieler zwischen Ball und Tor hält die Mitte bereits
+                // besetzt. Den Torhüter als letzte Sicherung nicht mitzählen.
+                for (int j = first + 1; j < first + 11; j++)
+                {
+                    if (j == view.Owner) continue;
+                    ref var mate = ref view.Contacts[j];
+                    if (!mate.Known || mate.SeenAt != tick) continue;
+                    int depth = Depth(p, mate.X);
+                    if (depth < bx && Math.Abs(mate.Y - Centre - (by - Centre) * depth / bx) <= Duels.ChallengeReach)
+                        return false;
+                }
+                return true;
+            }
+            return false;
+        }
+
+        private static bool CanChallenge(int dx, int dy, int vx, int vy, int steps)
+        {
+            for (int t = 0; t <= steps; t++)
+            {
+                if ((long)dx * dx + (long)dy * dy <= Duels.ChallengeReach * Duels.ChallengeReach) return true;
+                dx += vx;
+                dy += vy;
+            }
+            return false;
+        }
+
         private static void Attack(MatchPlayer p, DecisionRole role, TeamPlan plan, int tick,
             int home, int bx, int by)
         {
@@ -292,6 +343,16 @@ namespace FootballLegacy.Simulation
             int x = home + (bx - Halfway) * 7 / 10 + role.Depth + 70 * (plan.Mentality - 50);
             int y = Centre + width + (by - Centre) / 6;
             int skill = p.Skill(OffTheBall);
+            int supportDepth = bx - 6300 - skill * 60;
+            if (ScreenBuildUp(p, tick, bx, by))
+            {
+                // Leicht versetzt als Rückpassoption anbieten und dabei
+                // höchstens eine Zweikampfweite vom direkten Torweg bleiben.
+                x = Math.Max(4200, supportDepth);
+                y = Centre + (by - Centre) * x / bx + Math.Sign(p.BaseY - Centre) * Duels.ChallengeReach;
+                Move(p, Depth(p, x), y, 198 + 4 * p.Skill(WorkRate));
+                return;
+            }
             // Laufstart zeitlich staffeln, damit nicht alle Anspielstationen zugleich
             // nach vorne verschwinden. Ein tiefer Mitspieler bietet sich kurz an.
             int phase = (tick / 10 * 7 + p.Index % 11 * 13) % 100;
@@ -308,7 +369,7 @@ namespace FootballLegacy.Simulation
             }
             else if (Math.Abs(x - bx) < 16000 && Math.Abs(y - by) < 13000)
             {
-                x = bx - 6300 - skill * 60;
+                x = supportDepth;
                 y += y < by ? -5100 : 5100;
             }
 
@@ -449,12 +510,7 @@ namespace FootballLegacy.Simulation
                 // nächsten Vorlage stellen. Nur frische Sichtungen verwenden.
                 int dx = mate.X - runner.X, dy = mate.Y - runner.Y;
                 int window = Math.Min(steps, Math.Max(0, Kicking.DribbleTicks - view.BallAge));
-                for (int t = 0; t <= window; t++)
-                {
-                    if ((long)dx * dx + (long)dy * dy <= Duels.ChallengeReach * Duels.ChallengeReach) return false;
-                    dx += mate.VX - runner.VX;
-                    dy += mate.VY - runner.VY;
-                }
+                if (CanChallenge(dx, dy, mate.VX - runner.VX, mate.VY - runner.VY, window)) return false;
                 if (Depth(p, mate.X) >= depth) continue;
                 int other = MatchMath.Length(mate.X - x, mate.Y - y);
                 if (other < distance || other == distance && i < p.Index) return false;

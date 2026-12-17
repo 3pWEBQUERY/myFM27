@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die [Korrektur 4AG](Abnahme-E1/Runde-30/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4AH liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1337,6 +1337,21 @@ Bericht/report.md · 396 Partien je Modus · 64/73 Kriterien erfüllt · gesperr
 Entwicklungsmessung · gesperrt · 805 s
 ```
 
+### Korrektur 4AH · Absicherung im Spielaufbau · 17. Dezember 2026
+
+- **ME-10, ME-11, ME-15 und ME-16.** Vor dem Eingriff wurden alle zentralen Ballverluste bis 32 m vor der eigenen Torlinie in zwei Reihen mit je 396 Ligaspielen von 4AG untersucht. In der Hauptreihe gibt es 7 734 solcher Ballverluste. Bis 16,5 m vor der Torlinie folgt bei freiem Schussweg in 176 von 306 Fällen ein Abschluss innerhalb von sieben Sekunden. Steht mindestens ein Feldspieler im erweiterten Schussweg, sind es 228 von 561. Die Gegenprobe liefert 163 von 280 und 225 von 535. Die Vergleiche beschreiben Zusammenhänge. Die Situationen unterscheiden sich auch in anderen Merkmalen.
+- Der absichernde Innenverteidiger rückt im eigenen Spielaufbau hinter einem bedrängten Mitspieler ein. Der Verteidiger muss den Ball, den Mitspieler und den anlaufenden Gegner gerade sehen. Die Bewegungen beider Spieler müssen innerhalb der Vorausschau einen Zweikampf ermöglichen. Eine sichtbare Absicherung durch einen anderen Feldspieler hat Vorrang. Der Torhüter zählt dabei separat. Die Entscheidung verwendet weder das spätere Ergebnis des Zweikampfs noch die gemessenen Torquoten.
+- **QS-01, QS-02 und ME-04.** Acht von 14 neuen Tests scheiterten vor der Korrektur. Anschliessend bestanden 161 gezielt ausgewählte Tests. Vier zusätzliche Grenzfälle zum relativen Tempo und zur Position vor dem eigenen Tor erhöhen diese Zahl auf 165. Die Referenzpartie von Heim 1 gegen Gast 2 mit Startwert 42 endet 2 zu 0. Voll- und Schnelllauf stimmen bei 110 880 Schritten und 33 030 Ereignissen überein. Beide Wiederholungen ergeben `0D39750BCE379B76D2BD3FCB7325481D6182868C393034009F6AEE58B2F391BF`. Die Unity-CLI meldet für 233 Dateien keine Fehler oder Warnungen.
+
+Ausgabe von `bash scripts/test.sh` unter Linux
+
+```text
+Test Run Successful.
+Total tests: 1699
+     Passed: 1699
+ Total time: 1.1277 Minutes
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1344,7 +1359,7 @@ Entwicklungsmessung · gesperrt · 805 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 64 von 73 Kriterien in 4AG erfüllt | Tore je Partie, Remis, Ecken, Strafstösse und deren Verwertung, Standardtore sowie Angriffsmuster liegen ausserhalb der Vorgaben. 10 000 Ligapartien und die persönliche Sichtung stehen aus. |
+| 4 Engine-Abnahme | Gesperrt, Auswertung von 4AH läuft | Vergleich mit 4AG, Abnahme über mindestens 10 000 Partien und persönliche Sichtung offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

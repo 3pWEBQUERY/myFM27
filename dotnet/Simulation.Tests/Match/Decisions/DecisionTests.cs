@@ -484,6 +484,112 @@ namespace FootballLegacy.Simulation.Tests
             Assert.That(risky, Is.Zero);
         }
 
+        private MatchPlayer UnderPressure(int side = 0, int wing = 1, int depth = 22000,
+            int lane = 0, int gap = 2400, int closing = 180, int role = 11, int help = -1,
+            bool loose = false, bool keeper = false, int coverDepth = 13000, int moving = 0)
+        {
+            int dir = side == 0 ? 1 : -1;
+            int X(int d) => side == 0 ? d : 105000 - d;
+            int first = 11 * side;
+            var cover = Player(first + 3, X(coverDepth), 34000 + wing * 8000, Position.CentreBack);
+            cover.Role = 2;
+            cover.DefRole = role;
+            cover.BaseX = X(27000);
+            var owner = Player(first + (keeper ? 0 : 6), X(depth), 34000 + lane,
+                keeper ? Position.Goalkeeper : Position.CentralMidfield);
+            owner.VX = dir * moving;
+            var opponent = Player(11 - first + 9, X(depth + gap), owner.Y, Position.Striker);
+            opponent.VX = -dir * closing;
+            var group = Field(cover, owner, opponent);
+            if (help >= 0)
+            {
+                int index = first + help;
+                group[index] = Player(index, X(17000), 34000,
+                    help == 0 ? Position.Goalkeeper : Position.CentreBack);
+            }
+            engine.Think(cover, group, At(owner), loose ? -1 : owner.Index, side,
+                new TeamPlan(), 1, 0, new SimulationRandom(72));
+            return cover;
+        }
+
+        [TestCase(0, 1, 0)]
+        [TestCase(1, 1, 0)]
+        [TestCase(0, -1, 0)]
+        [TestCase(1, -1, 0)]
+        [TestCase(0, 1, -6000)]
+        [TestCase(1, -1, 6000)]
+        public void CoverShiftsInsideBeforeVisiblePressureReachesTheCarrier(int side, int wing, int lane)
+        {
+            var p = UnderPressure(side, wing, lane: lane);
+            int target = side == 0 ? p.TargetX : 105000 - p.TargetX;
+            int offset = p.TargetY - (34000 + lane * target / 22000);
+            Assert.That(p.Vision.AttackingSide, Is.EqualTo(side));
+            Assert.That(target, Is.InRange(14500, 15700));
+            Assert.That(offset * wing, Is.InRange(1, Duels.ChallengeReach));
+            Assert.That(p.Speed, Is.GreaterThan(160));
+            Assert.That(p.Mark, Is.EqualTo(-1));
+        }
+
+        [TestCase(0)]
+        [TestCase(1)]
+        public void CoverDistinguishesAPressingRunFromRetreatAndAVisibleScreen(int side)
+        {
+            var approach = UnderPressure(side);
+            var retreat = UnderPressure(side, closing: -180);
+            var partner = UnderPressure(side, help: 2);
+            var keeper = UnderPressure(side, help: 0);
+            Assert.That(partner.Vision.Contacts[side * 11 + 2].SeenAt, Is.EqualTo(1));
+            Assert.That(approach.TargetY, Is.LessThan(retreat.TargetY));
+            Assert.That(keeper.TargetY, Is.EqualTo(approach.TargetY));
+            Assert.That(partner.TargetY, Is.EqualTo(retreat.TargetY));
+            Assert.That(UnderPressure(side, gap: 1500, closing: 0).TargetY, Is.EqualTo(approach.TargetY));
+        }
+
+        [TestCase(0)]
+        [TestCase(1)]
+        public void NoEmergencyCoverForAnUnseenOpponentOrAnUncontrolledBall(int side)
+        {
+            var unknown = UnderPressure(side, gap: -14000, closing: -300);
+            Assert.That(unknown.Vision.Contacts[(1 - side) * 11 + 9].Known, Is.False);
+            Assert.That(unknown.TargetY, Is.EqualTo(UnderPressure(side, closing: 0).TargetY));
+            Assert.That(UnderPressure(side, loose: true).TargetY,
+                Is.EqualTo(UnderPressure(side, loose: true, closing: 0).TargetY));
+            Assert.That(UnderPressure(side, keeper: true).TargetY, Is.EqualTo(unknown.TargetY));
+        }
+
+        [TestCase(0)]
+        [TestCase(1)]
+        public void CoverUsesRelativeMotionAndOnlyAnticipatesTheNextChallenge(int side)
+        {
+            var unpressed = UnderPressure(side, closing: 0);
+            var matching = UnderPressure(side, moving: -180);
+            Assert.That(matching.TargetY, Is.EqualTo(unpressed.TargetY));
+            int horizon = Math.Min(unpressed.Reaction, 3 + unpressed.Skill(PlayerAttribute.Anticipation));
+            int gap = Duels.ChallengeReach + 150 * horizon;
+            Assert.That(UnderPressure(side, gap: gap, closing: 150).TargetY, Is.LessThan(unpressed.TargetY));
+            Assert.That(UnderPressure(side, gap: gap + 1, closing: 150).TargetY, Is.EqualTo(unpressed.TargetY));
+        }
+
+        [TestCase(0)]
+        [TestCase(1)]
+        public void CoverInOwnBoxLeavesSpaceForTheKeeper(int side)
+        {
+            var p = UnderPressure(side, depth: 9000, coverDepth: 6000);
+            Assert.That(side == 0 ? p.TargetX : 105000 - p.TargetX, Is.EqualTo(4200));
+            Assert.That(Math.Abs(p.TargetY - 34000), Is.LessThanOrEqualTo(Duels.ChallengeReach));
+        }
+
+        [TestCase(10, 22000, 0)]
+        [TestCase(11, 32001, 0)]
+        [TestCase(11, 22000, 13501)]
+        [TestCase(11, 22000, -13501)]
+        public void NormalBuildUpOutsideTheCentralCoverAssignment(int role, int depth, int lane)
+        {
+            var p = UnderPressure(depth: depth, lane: lane, role: role);
+            var other = UnderPressure(depth: depth, lane: lane, role: role, closing: 0);
+            Assert.That((p.TargetX, p.TargetY, p.Speed), Is.EqualTo((other.TargetX, other.TargetY, other.Speed)));
+        }
+
         [Test]
         public void CoveringCentreBackProvidesDepthDuringOwnSustainedAttack()
         {
