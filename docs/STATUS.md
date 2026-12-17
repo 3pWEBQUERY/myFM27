@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die Korrektur 4AI liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die [Korrektur 4AI](Abnahme-E1/Runde-31/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1366,6 +1366,25 @@ Total tests: 1717
  Total time: 2.5248 Minutes
 ```
 
+### Entwicklungsmessung 4AH und 4AI · 17. Dezember 2026
+
+- **ME-07, ME-80 und ME-83.** [Messung und drei Vergleiche](Abnahme-E1/Runde-31/README.md) für `d03c7fd`, `5cf08ed` und `7077b3a`. Der Ausgangsstand 4AG erfüllt 64 der 73 Kriterien, 4AH erfüllt 64 und 4AI erfüllt 66. Je Stand wurden zwei getrennte Reihen mit je 396 Ligaspielen in beiden Modi ausgewertet. Ergebnis und Verlaufsprüfsumme stimmen in jedem Spiel des jeweiligen Stands überein.
+- **ME-15 und ME-16.** Bei den ersten geänderten Laufzielen je Partie kommen in der Projektion 125 statt 82 Verteidiger in den erweiterten Schussweg. Im vollständigen Spiel sinken die Gegentore nach zentralen Ballverlusten nur in der Gegenprobe. Eine dauerhafte Verbesserung der Abwehr ist damit offen.
+- **ME-10, ME-11, ME-25, ME-31 und ME-82.** Bei 4AH erfüllten 225 von 527 zugelassenen flachen Schussannahmen die Sicht- und Reaktionsbedingungen für Zuspiele nicht. In 4AI sind es null von 348. In der Partie mit Startwert 105, Heim 3, Gast 8 und Zielschritt 302 nimmt Heim Nr. 4 den Schuss in Schritt 382 nicht mehr unrealistisch früh an.
+- **ME-81, QS-01 und QS-02.** Im entpackten Git-Archiv von 4AI bestehen alle 1 717 Tests. Die Unity-CLI überprüft 233 Dateien ohne Warnung oder Fehler. Alle 30 obligatorischen Szenen bestehen. Auch die Kontrollreihen sind grün. 200 technische Wiedergaben stimmen mit der Aufzeichnung überein. Die persönliche Plausibilitätsprüfung und der Test auf dem Mac bleiben offen.
+- **Freigabe ausstehend.** Die Hauptreihe verfehlt Heimsiege, Auswärtssiege, Ecken, Standardtore und die Mustergrenze. Bei neun von 36 Team-Saisons liegt ein Muster über 15 %. Der Höchstwert ist 3 von 11 Toren. Weitere Partien können eine abgeschlossene Team-Saison nicht verändern. Die vollständige Abnahme über mindestens 10 000 Ligapartien steht aus. Paket 5 und die spielbare Karriere bleiben gesperrt.
+
+Auszug aus dem Test des Quellarchivs und der Entwicklungsmessung
+
+```text
+Test Run Successful.
+Total tests: 1717
+     Passed: 1717
+ Total time: 2.1364 Minutes
+Bericht/report.md · 396 Partien je Modus · 66/73 Kriterien erfüllt · gesperrt.
+Entwicklungsmessung · gesperrt · 662 s
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1373,7 +1392,7 @@ Total tests: 1717
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Auswertung von 4AH und 4AI läuft | Vergleich mit 4AG, Abnahme über mindestens 10 000 Partien und persönliche Sichtung offen. |
+| 4 Engine-Abnahme | Gesperrt, 66 von 73 Kriterien in 4AI erfüllt | Heimsiege, Auswärtssiege, Ecken, Standardtore und Angriffsmuster verfehlen die Vorgaben. 10 000 Ligapartien und persönliche Sichtung offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
