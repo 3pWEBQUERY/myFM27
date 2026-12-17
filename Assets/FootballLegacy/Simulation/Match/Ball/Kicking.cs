@@ -324,8 +324,14 @@ namespace FootballLegacy.Simulation
             int lateral = Math.Abs(dy);
             int technique = actor.Skill(Technique);
             if (range > 13500)
-                return lateral >= 2500 && technique >= 13 && range <= 28000
-                    ? ShotKind.Curled : ShotKind.Power;
+            {
+                if (lateral >= 2500 && technique >= 13 && range <= 28000) return ShotKind.Curled;
+                if (restart != Restart.None) return ShotKind.Power;
+                // Je zusätzlichem Meter braucht die Innenseite 0,4 m/s
+                // mehr Anlauf zum Ziel. Zugleich bleibt weniger Spielraum,
+                // um den Ball bei hohem Tempo kontrolliert zu platzieren.
+                return RunningFinish(actor, range, dx, dy, pressure, (range - 13500) / 50);
+            }
 
             // Auf kurze Entfernung kann der Ball nur mit ausreichend
             // Flugzeit und passendem Fuss um den Torhüter herumdrehen.
@@ -350,18 +356,25 @@ namespace FootballLegacy.Simulation
                 return lateral < margin ? ShotKind.Power : ShotKind.Placed;
             }
 
+            return RunningFinish(actor, range, dx, dy, pressure, 0);
+        }
+
+        private static ShotKind RunningFinish(MatchPlayer actor, int range, int dx, int dy,
+            int pressure, int requiredPace)
+        {
             // Im Spiel erlaubt ein gerader Anlauf den Vollspann. Bei
             // Zeitdruck wird früher direkt durch den Ball geschossen.
             int approach = (actor.VX * dx + actor.VY * dy) / range;
             int facing = (actor.FacingX * dx + actor.FacingY * dy) / range;
+            if (requiredPace > 0 && (approach < requiredPace || facing <= 865)) return ShotKind.Power;
             // Gute Vollstrecker kontrollieren auch bei höherem Tempo
             // noch den gezielten Kontakt mit der Innenseite.
-            int control = 220 + 13 * (actor.Skill(Finishing) - actor.Skill(Strength));
+            int control = 220 + 13 * (actor.Skill(Finishing) - actor.Skill(Strength)) - requiredPace;
             // Steht ein Gegner bereits auf Schrittdistanz, fehlt oft der
             // zweite Kontakt für die Platzierung. Ein kurzer gerader Anlauf
             // genügt dann, um mit dem Spann durch den Ball zu schlagen.
             int hurry = approach > 55 ? 3 * Math.Max(0, pressure - 67) : 0;
-            return range > 4450 && facing > 865 && approach + pressure / 2 + hurry + Math.Min(55, lateral / 60) > control
+            return range > 4450 && facing > 865 && approach + pressure / 2 + hurry + Math.Min(55, Math.Abs(dy) / 60) > control
                 ? ShotKind.Power : ShotKind.Placed;
         }
 

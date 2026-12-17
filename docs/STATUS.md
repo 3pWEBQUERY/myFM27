@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die [Korrektur 4Z](Abnahme-E1/Runde-24/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4AA liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1106,6 +1106,26 @@ Bericht/report.md · 396 Partien je Modus · 66/73 Kriterien erfüllt · gesperr
 Entwicklungsmessung · gesperrt · 524 s
 ```
 
+### Korrektur 4AA · Schusswahl aus dem Lauf · 17. Dezember 2026
+
+- **ME-14 und ME-32.** Bei einem kontrollierten Anlauf im freien Spiel wechselte die Schussart in 4Z allein wegen des Zielabstands von 13 500 auf 13 501 mm. In beiden Spielrichtungen und bei Technik 8 und 12 stieg die Geschwindigkeit im Grenztest von 1 130 auf 1 480 mm pro Schritt.
+- **Änderung.** Für eine platzierte Innenseite steigt der erforderliche Anlauf in Schussrichtung oberhalb von 13,5 m je zusätzlichem Meter um 0,4 m/s. Gleichzeitig schrumpft das Tempo, das der Spieler beim Platzieren noch kontrollieren kann. Die Entscheidung berücksichtigt Ausrichtung, Abschluss, Kraft, Druck und Schusswinkel. Die bisherigen Regeln für Schlenzer aus der Distanz, Kopfbälle und ruhende Bälle bleiben erhalten. Es gibt keine zusätzliche Zufallsziehung.
+- **QS-01 und QS-02.** Zwölf der 14 neuen Tests scheiterten mit 4Z. In 4AA bleiben die vier Grenzfälle bei 1 130 mm pro Schritt. Zwei bisherige Prüfungen des rollenden Balls setzten bei 15,8 m zwingend Vollspann voraus. Die Kontrollreihe prüft nun bei diesem Abstand beide Schussarten mit unterschiedlicher Kraft in beiden Richtungen. Alle 252 gezielten Tests und alle 30 Szenen ab 42 mit je 100 sowie ab 2242 mit je 100 und 500 Versuchen bestehen.
+- **ME-04.** Die einzige Abweichung der ersten Gesamtprüfung war die gemeinsame Referenzpartie. Vor dem Aktualisieren der Prüfsumme ergaben zwei getrennte Läufe mit Startwert 42 und den Teams 1 und 2 je 110 760 Schritte, 31 877 identische Ereignisse und ein 1 zu 1. Voll- und Schnelllauf stimmten überein. Der erneute Vergleich in Unity auf dem Mac steht aus.
+
+Ausgabe von `bash scripts/test.sh` unter Linux
+
+```text
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+Partie 42 · 110760 Schritte · 31877 Ereignisse · 1:1 · 3D3CD5244EA385C55A1CA32376034A371A96E40E060D417C280FA37F7C1C0A42
+Test Run Successful.
+Total tests: 1577
+     Passed: 1577
+ Total time: 1.1840 Minutes
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1113,7 +1133,7 @@ Entwicklungsmessung · gesperrt · 524 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 66 von 73 Kriterien in 4Z erfüllt | Tore je Partie, Fouls und Ecken je Team, Standardtore und Mustergrenze verfehlt. Mindestens 10 000 Ligapartien je Modus, menschliche Sichtprüfung, Vergleich auf dem Mac und Gerätebudgets offen. |
+| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4AA läuft | Tore je Partie, Fouls und Ecken je Team, Standardtore und Mustergrenze verfehlt. Mindestens 10 000 Ligapartien je Modus, menschliche Sichtprüfung, Vergleich auf dem Mac und Gerätebudgets offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
