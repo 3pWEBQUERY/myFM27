@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die [Korrektur 4AD](Abnahme-E1/Runde-28/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4AE liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1257,6 +1257,21 @@ Bericht/report.md · 396 Partien je Modus · 63/73 Kriterien erfüllt · gesperr
 Entwicklungsmessung · gesperrt · 518 s
 ```
 
+### Korrektur 4AE · Richtung von Vollspannschüssen · 17. Dezember 2026
+
+- **ME-14 und ME-32.** Die Ausgangsmessung bestätigt die Prüfsummen aller 396 Partien von 4AD. Alle 3 371 Vollspannschüsse ausserhalb des Strafraums zielten zwischen die Pfosten. 3 182 stammten aus dem offenen Spiel, 189 aus direkten Freistössen. Die bisherige Gleichverteilung der seitlichen Richtungsfehler ergibt bei Distanzschüssen viele grosse Abweichungen.
+- Die neue Modellannahme für Vollspannschüsse von Feldspielern aus dem laufenden Spiel berücksichtigt, dass sich Abweichungen von Standbein und Treffpunkt ausgleichen können. Die Richtungsziehung bleibt bis 13,5 m unverändert. Bis 18 m geht sie in eine symmetrische Dreiecksverteilung über. Extreme bleiben erreichbar. Schärfe, Höhe, Zielwahl und Anzahl der Zufallsziehungen bleiben unverändert. Beide Versionen werden mit denselben Startwerten gemessen.
+- **ME-04, QS-01 und QS-02.** Acht der 14 neuen Fälle scheiterten mit 4AD, danach bestanden alle 187 gezielt geprüften Fälle. Die Referenzpartie mit Startwert 42, Heim 1 und Gast 2 endet 2 zu 1. Zwei unabhängige Läufe vergleichen jeweils die 111 280 Schritte und 32 409 Ereignisse beider Modi. Die neue Prüfsumme ist `C0CD1CAC3020F917D24232F3BE5D142F2FDE2E20F955B14DD55B9664392C3D92`. Der Test im Unity-Editor auf dem Mac steht aus.
+
+Ausgabe von `bash scripts/test.sh` unter Linux
+
+```text
+Test Run Successful.
+Total tests: 1667
+     Passed: 1667
+ Total time: 1.3132 Minutes
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1264,7 +1279,7 @@ Entwicklungsmessung · gesperrt · 518 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 63 von 73 Kriterien in 4AD erfüllt | Schüsse aufs Tor, Remis, Auswärtssiege, Fouls, Ecken, Standardtore, Kopfballtore und Angriffsmuster verfehlen die Vorgaben. 10 000 Partien und die menschliche Sichtprüfung stehen aus. |
+| 4 Engine-Abnahme | Gesperrt, Auswertung von 4AE läuft | Die neuen Distanzschüsse bestehen die gezielten Tests. Laborvergleich, 10 000 Partien und Sichtprüfung stehen aus. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

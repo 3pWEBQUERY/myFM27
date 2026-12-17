@@ -253,19 +253,6 @@ namespace FootballLegacy.Simulation
 
         private static int Travel(int speed, int time) => (int)((long)speed * time / Tick);
 
-        // Nur nahe am Tor nötig. Ganzzahlige Wurzel für den ersten Berührungszeitpunkt.
-        private static long Root(long value)
-        {
-            long result = value;
-            long next = (value + 1) / 2;
-            while (next < result)
-            {
-                result = next;
-                next = (result + value / result) / 2;
-            }
-            return result;
-        }
-
         private struct Hit
         {
             internal int Time, X, Y, Z;
@@ -316,7 +303,7 @@ namespace FootballLegacy.Simulation
                 long a = x * vy - y * vx, b = x * vz - z * vx, c = y * vz - z * vy;
                 long discriminant = FrameRadius * FrameRadius * speed2 - a * a - b * b - c * c;
                 if (discriminant <= 0) return;
-                long time = Math.Max(0, (-dot - Root(discriminant)) * Tick / speed2);
+                long time = Math.Max(0, (-dot - MatchMath.IntegerRoot(discriminant)) * Tick / speed2);
                 if (time > Time) return;
                 if (post && ball.Z + Travel(ball.VZ, (int)time) > Bar) return;
                 if (bar && Math.Abs(ball.Y + Travel(ball.VY, (int)time) - Width / 2) > FarPost - Width / 2)

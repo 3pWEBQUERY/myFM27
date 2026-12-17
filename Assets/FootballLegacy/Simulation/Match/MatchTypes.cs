@@ -24,6 +24,18 @@ namespace FootballLegacy.Simulation
             return d;
         }
 
+        internal static long IntegerRoot(long value)
+        {
+            long result = value;
+            long next = (value + 1) / 2;
+            while (next < result)
+            {
+                result = next;
+                next = (result + value / result) / 2;
+            }
+            return result;
+        }
+
         internal static int Distance(int x, int y, MatchPlayer p) => Length(x - p.X, y - p.Y);
     }
 

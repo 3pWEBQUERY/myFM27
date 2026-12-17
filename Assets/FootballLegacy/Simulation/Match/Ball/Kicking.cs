@@ -170,7 +170,10 @@ namespace FootballLegacy.Simulation
             }
 
             // Unabhängige Streuung von Richtung und Schärfe in Promille.
-            int angle = spread * rng.NextInt(-1000, 1001) / 1000;
+            int directionDraw = rng.NextInt(-1000, 1001);
+            if (openFootShot && shot == ShotKind.Power)
+                directionDraw = InstepDirection(directionDraw, distance);
+            int angle = spread * directionDraw / 1000;
             int power = spread * rng.NextInt(-1000, 1001) / 1000;
             int vertical = spread * rng.NextInt(-1000, 1001) / 1000;
             if (shot != ShotKind.None)
@@ -292,6 +295,19 @@ namespace FootballLegacy.Simulation
             int precision = (30 + actor.Skill(Technique)) * time * touch / (DribbleTicks * 200);
             precision = precision * (800 - reach) * range / (800 * 4000);
             return precision * (100 - pressure) / 100;
+        }
+
+        // Beim Vollspann aus der Distanz können sich Abweichungen von
+        // Standbein und Treffpunkt ausgleichen. Die symmetrische Dreiecks-
+        // verteilung bildet das mit derselben Ziehung und denselben Extremen ab.
+        private static int InstepDirection(int draw, int distance)
+        {
+            if (distance <= 13500) return draw;
+            int magnitude = Math.Abs(draw);
+            int triangular = 1000 - (int)MatchMath.IntegerRoot(1000 * (1000 - magnitude));
+            // Zwischen kurzem Abschluss und Distanzschuss stufenlos überblenden.
+            int weight = Math.Min(distance - 13500, 4500);
+            return draw + Math.Sign(draw) * (triangular - magnitude) * weight / 4500;
         }
 
         private static int RangeError(MatchPlayer actor, int distance, int reach)
