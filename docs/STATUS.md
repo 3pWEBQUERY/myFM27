@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die Korrektur 4AG liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die [Korrektur 4AG](Abnahme-E1/Runde-30/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1319,6 +1319,24 @@ Total tests: 1681
  Total time: 2.9216 Minutes
 ```
 
+### Entwicklungsmessung 4AF und 4AG · 17. Dezember 2026
+
+- **ME-07 und ME-80 bis ME-83.** [Messung und drei Build-Vergleiche](Abnahme-E1/Runde-30/README.md) für `1ce35c1`, `fea552b` und `d03c7fd`. 4AE erfüllt 65, 4AF erfüllt 63 und 4AG erfüllt 64 von 73 Kriterien. Alle 30 Szenen bestehen in 4AG mit je 100 Versuchen ab den Startwerten 42, 1042 und 2242 sowie 500 ab 2242. Die 396 Ligapartien je Reihe und Modus stimmen zwischen Voll- und Schnelllauf bei Ergebnissen und Verlaufsprüfsummen überein. Alle 200 technischen Wiedergaben aus 157 Partien mit 416 Toren stimmen mit den protokollierten Verläufen überein. Die persönliche Sichtung steht aus.
+- **ME-10, ME-11, ME-12 und ME-16.** Beim ersten geänderten Blick je Spiel sehen die Verteidiger Ball und Läufer gemeinsam in 382 von 396 Situationen. Mit 4AE gelang das in einer dieser Situationen. In 78 Fällen ändert sich die Deckungszuordnung. Der Vergleich enthält ausschliesslich Situationen mit verändertem Blick. Nach eigenem Ballgewinn entfällt die Korrektur. Auf den Ausgangsstellungen von 4AE stimmen alle weiteren 4 755 Datensätze mit dem ersten Versuch überein. Im Debugger mit Startwert 83, Heim 1, Gast 2 und Zielschritt 7723 deckt Heim Nr. 4 bei 7803 weiterhin Gast Nr. 11.
+- **Offen.** Die Hauptreihe erreicht den Zielbereich für Kopfballtore und Tore nach der Pause. Sie verfehlt Tore je Partie, Remis, Ecken, Strafstösse und deren Verwertung, Standardtore und Angriffsmuster. Acht von 36 Team-Saisons überschreiten die Mustergrenze. Das Maximum liegt bei 30 %. In der Gegenprobe ab Startwert 1042 fallen 1 044 Tore. Zehn von 36 Team-Saisons überschreiten die Mustergrenze. Bei elf der 17 schnellen zentralen Tore aus auffälligen Gruppen der Hauptreihe stehen zwar Feldspieler näher an der Torlinie als der Ball, aber alle seitlich ausserhalb des erweiterten Schusswegs. Diese abgeschlossenen Saisons können durch zusätzliche Partien nicht geändert werden. Die Abnahme über mindestens 10 000 Ligapartien bleibt offen. Paket 5 und die spielbare Karriere bleiben durch ME-07 gesperrt.
+- **QS-01 und QS-02.** Das entpackte Git-Archiv kompiliert unter Linux x64. Alle 1 681 Tests bestehen. Die Unity-CLI prüft 233 Dateien ohne Fehler und Warnungen. Die Prüfung der Darstellung im Editor und der Leistungsnachweis auf dem Mac stehen aus.
+
+Auszug aus dem Test des Quellarchivs und der Labormessung
+
+```text
+Test Run Successful.
+Total tests: 1681
+     Passed: 1681
+ Total time: 2.5845 Minutes
+Bericht/report.md · 396 Partien je Modus · 64/73 Kriterien erfüllt · gesperrt.
+Entwicklungsmessung · gesperrt · 805 s
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1326,7 +1344,7 @@ Total tests: 1681
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Auswertung von 4AG läuft | Die gezielten Tests zur Wahrnehmung beim Absichern bestehen. Laborvergleich, 10 000 Ligapartien und persönliche Sichtung stehen aus. |
+| 4 Engine-Abnahme | Gesperrt, 64 von 73 Kriterien in 4AG erfüllt | Tore je Partie, Remis, Ecken, Strafstösse und deren Verwertung, Standardtore sowie Angriffsmuster liegen ausserhalb der Vorgaben. 10 000 Ligapartien und die persönliche Sichtung stehen aus. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
