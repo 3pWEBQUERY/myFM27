@@ -39,6 +39,84 @@ namespace FootballLegacy.Simulation.Tests
             return (kind, MatchMath.Length(ball.VX, ball.VY));
         }
 
+        private static void ObserveKeeper(MatchPlayer p, int depth, int offset, int lateral = 0, int tick = 3)
+        {
+            p.Vision.Ball.See(p.X, p.Y, 0, 0, 3);
+            p.Vision.Contacts[11 * (1 - p.Side)].See(p.X + p.Direction * depth,
+                p.Y + p.Direction * offset, 0, p.Direction * lateral, tick);
+        }
+
+        [TestCase(1)]
+        [TestCase(-1)]
+        public void TheKeeperMustCoverTheLineOfTheChosenShot(int direction)
+        {
+            var p = Forward(direction, 90);
+            ObserveKeeper(p, 9500, 100);
+            Assert.That(Strike(p, 16000).Kind, Is.EqualTo(ShotKind.Power));
+            Assert.That(Strike(p, 13500).Kind, Is.EqualTo(ShotKind.Power));
+            Assert.That(Strike(p, 13501).Kind, Is.EqualTo(ShotKind.Power));
+            ObserveKeeper(p, 9500, 3500);
+            Assert.That(Strike(p, 16000).Kind, Is.EqualTo(ShotKind.Placed));
+            Assert.That(Strike(p, 16000, side: 3500).Kind, Is.EqualTo(ShotKind.Power));
+        }
+
+        [TestCase(1)]
+        [TestCase(-1)]
+        public void ANewerBallSightingInvalidatesTheKeeperEstimate(int direction)
+        {
+            var p = Forward(direction, 90);
+            ObserveKeeper(p, 9500, 0, tick: 2);
+            Assert.That(Strike(p, 16000).Kind, Is.EqualTo(ShotKind.Placed));
+            ObserveKeeper(p, 9500, 0);
+            p.Vision.Contacts[11 * (1 - p.Side)].Known = false;
+            Assert.That(Strike(p, 16000).Kind, Is.EqualTo(ShotKind.Placed));
+            ObserveKeeper(p, 9500, 0);
+            p.Vision.Ball.Known = false;
+            Assert.That(Strike(p, 16000).Kind, Is.EqualTo(ShotKind.Placed));
+        }
+
+        [TestCase(1)]
+        [TestCase(-1)]
+        public void OnlyAnInterveningKeeperWithTimeToDiveChangesTheContact(int direction)
+        {
+            var p = Forward(direction, 90);
+            foreach (int depth in new[] { -1000, 3500, 17000 })
+            {
+                ObserveKeeper(p, depth, 0);
+                Assert.That(Strike(p, 16000).Kind, Is.EqualTo(ShotKind.Placed));
+            }
+            ObserveKeeper(p, 7000, 2100);
+            Assert.That(Strike(p, 16000).Kind, Is.EqualTo(ShotKind.Placed));
+            ObserveKeeper(p, 13000, 2100);
+            Assert.That(Strike(p, 16000).Kind, Is.EqualTo(ShotKind.Power));
+        }
+
+        [TestCase(1)]
+        [TestCase(-1)]
+        public void ObservedKeeperMovementCanOpenOrCloseTheLane(int direction)
+        {
+            var p = Forward(direction, 90);
+            ObserveKeeper(p, 9500, 2200, 170);
+            Assert.That(Strike(p, 16000).Kind, Is.EqualTo(ShotKind.Placed));
+            ObserveKeeper(p, 9500, 2200, -170);
+            Assert.That(Strike(p, 16000).Kind, Is.EqualTo(ShotKind.Power));
+        }
+
+        [TestCase(1)]
+        [TestCase(-1)]
+        public void KeeperCoverageCannotSupplyRunUpOrOverrideSpecialContacts(int direction)
+        {
+            var p = Forward(direction, 0);
+            ObserveKeeper(p, 9500, 0);
+            Assert.That(Strike(p, 12500).Kind, Is.EqualTo(ShotKind.Placed));
+            p.VX = direction * 90;
+            Assert.That(Strike(p, 12500, restart: Restart.DirectFreeKick).Kind, Is.EqualTo(ShotKind.Placed));
+            Assert.That(Strike(p, 16000, height: 1200).Kind, Is.EqualTo(ShotKind.Header));
+            p.FacingX = 0;
+            p.FacingY = 1000 * direction;
+            Assert.That(Strike(p, 12500).Kind, Is.EqualTo(ShotKind.Placed));
+        }
+
         [TestCase(1, 8)]
         [TestCase(-1, 8)]
         [TestCase(1, 12)]

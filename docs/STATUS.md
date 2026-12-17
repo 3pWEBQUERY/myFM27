@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die [Korrektur 4AA](Abnahme-E1/Runde-25/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4AB liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1143,6 +1143,25 @@ Bericht/report.md · 396 Partien je Modus · 65/73 Kriterien erfüllt · gesperr
 Entwicklungsmessung · gesperrt · 571 s
 ```
 
+### Korrektur 4AB · Schusswahl bei gedecktem Ziel · 17. Dezember 2026
+
+- **ME-10, ME-21 und ME-32.** Beim Anlauf im freien Spiel kann ein Feldspieler einen geplanten Schuss mit der Innenseite durch einen Vollspannstoss ersetzen. Dafür muss der Torhüter zwischen Ball und Tor auf der anvisierten Schussbahn in Sprungweite sein. Der Schütze nutzt ausschliesslich die gemeinsame letzte Sichtung von Ball und Torhüter. Die Wahl verbraucht keine weitere Zufallszahl. Flug und Parade bleiben unverändert.
+- **QS-01 und QS-02.** In 4AA scheiterten sechs neue Fälle zur Schussbahn und die Gegenprobe von Szene 4 mit 9 Treffern aus 100 Versuchen. Die vollständige Szenenreihe ab Startwert 1042 gehört jetzt zu den automatischen Tests. In 4AB bestehen die 114 gezielten Prüfungen. Das Eins-gegen-eins erreicht ab 42, 1042 und 2242 jeweils 17 von 100, 18 von 100 und 105 von 500 Treffern. Alle 30 Szenen bestehen auch ab 2242 mit je 100 Versuchen.
+- **ME-04.** Der Verlauf der Referenzpartie bleibt gegenüber 4AA unverändert. Zwei getrennte Läufe mit Startwert 42 und den Teams 1 und 2 ergaben 110 760 Schritte und 31 877 identische Ereignisse bei einem 1 zu 1. Die Ausführung in Unity auf dem Mac steht aus.
+
+Ausgabe von `bash scripts/test.sh` unter Linux
+
+```text
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+Partie 42 · 110760 Schritte · 31877 Ereignisse · 1:1 · 3D3CD5244EA385C55A1CA32376034A371A96E40E060D417C280FA37F7C1C0A42
+Test Run Successful.
+Total tests: 1617
+     Passed: 1617
+ Total time: 1.0342 Minutes
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1150,7 +1169,7 @@ Entwicklungsmessung · gesperrt · 571 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 65 von 73 Kriterien in 4AA erfüllt | Die Gegenprobe verfehlt zusätzlich das Eins-gegen-eins. 10 000 Partien und 200 persönliche Sichtprüfungen stehen aus. |
+| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4AB läuft | Die Gegenprobe verfehlt zusätzlich das Eins-gegen-eins. 10 000 Partien und 200 persönliche Sichtprüfungen stehen aus. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

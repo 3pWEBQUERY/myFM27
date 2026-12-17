@@ -6,6 +6,7 @@ using NUnit.Framework;
 namespace FootballLegacy.Simulation.Tests
 {
     [TestFixture(42, 100)]
+    [TestFixture(1042, 100)]
     [TestFixture(2242, 500)]
     public sealed class SceneDistributionTests
     {

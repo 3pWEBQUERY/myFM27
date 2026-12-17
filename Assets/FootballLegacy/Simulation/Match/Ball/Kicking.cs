@@ -7,6 +7,7 @@ namespace FootballLegacy.Simulation
     internal static class Kicking
     {
         internal const int DribbleTicks = 5;
+        private const int PlacedSpeed = 1130;
 
         // Der Kontakt bestimmt ausschliesslich den neuen Impuls. Ab hier bewegt
         // sich der Ball frei, auch beim Dribbling und beim Abschirmen.
@@ -19,6 +20,9 @@ namespace FootballLegacy.Simulation
             int distance = MatchMath.Length(dx, dy);
             int headingX = dx * 1000 / distance, headingY = dy * 1000 / distance;
             var shot = action == Shoot ? Shot(actor, restart, distance, dx, dy, ball.Z, pressure) : ShotKind.None;
+            if (shot == ShotKind.Placed && restart == Restart.None && !actor.Keeper &&
+                KeeperCoversPlacement(actor, ball, distance, dx, dy))
+                shot = ShotKind.Power;
             var primary = SkillFor(actor, action, shot, restart, distance);
             bool headedClearance = action == Clear && ball.Z >= 1100;
             if (headedClearance) primary = Heading;
@@ -378,6 +382,32 @@ namespace FootballLegacy.Simulation
                 ? ShotKind.Power : ShotKind.Placed;
         }
 
+        // Bei geradem Anlauf kann der Schütze die Flugzeit verkürzen,
+        // wenn der Torwart das anvisierte Ziel mit einem Sprung abdeckt.
+        private static bool KeeperCoversPlacement(MatchPlayer actor, MatchBall ball, int range, int dx, int dy)
+        {
+            ref var keeper = ref actor.Vision.Contacts[11 * (1 - actor.Side)];
+            if (!keeper.Known || !actor.Vision.Ball.Known || keeper.SeenAt != actor.Vision.Ball.SeenAt)
+                return false;
+            int forward = dx * actor.Direction;
+            int depth = (keeper.X - ball.X) * actor.Direction;
+            if (depth <= 0 || depth > forward) return false;
+            if ((actor.VX * dx + actor.VY * dy) / range <= 55 ||
+                (actor.FacingX * dx + actor.FacingY * dy) / range <= 865) return false;
+
+            // Nur die gemeinsame Sichtung verwenden. Wie bei der Zielwahl
+            // die beobachtete Querbewegung höchstens vier Schritte fortsetzen.
+            int flight = (int)((long)depth * range / forward) / PlacedSpeed;
+            if (flight < 6) return false;
+            int gap = keeper.Y + 4 * keeper.VY - ball.Y - (int)((long)dy * depth / forward);
+
+            // Geschätzte Reichweite in mm mit Auftaktschritt und Sprung
+            // nach zwei Schritten. Die Fähigkeiten des Torwarts kennt nur
+            // die anschliessende physische Parade.
+            int reach = 950 + Math.Min(1800, (flight - 2) * 200);
+            return Math.Abs(gap) <= reach;
+        }
+
         private static PlayerAttribute SkillFor(MatchPlayer actor, MatchAction action,
             ShotKind shot, Restart restart, int range)
         {
@@ -445,7 +475,7 @@ namespace FootballLegacy.Simulation
             if (shot == ShotKind.Header) return 840;
             if (shot == ShotKind.Power) return 1390;
             if (shot == ShotKind.Curled) return 1280;
-            if (shot == ShotKind.Placed) return restart == Restart.Penalty ? 1310 : 1130;
+            if (shot == ShotKind.Placed) return restart == Restart.Penalty ? 1310 : PlacedSpeed;
             if (restart == Restart.ThrowIn) return Math.Min(680 + skill * 7, 350 + distance / 58);
             if (restart == Restart.GoalKick) return Math.Min(1420, 880 + distance / 100);
             if (restart == Restart.Corner) return Math.Min(1150, 710 + distance / 100);
