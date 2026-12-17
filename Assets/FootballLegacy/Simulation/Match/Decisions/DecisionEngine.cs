@@ -422,9 +422,8 @@ namespace FootballLegacy.Simulation
             ref var runner = ref view.Contacts[view.Owner];
             int depth = Depth(p, runner.X);
             int lead = depth - Depth(p, p.X);
-            if (runner.SeenAt != tick || -p.Direction * runner.VX < 110 ||
-                depth > 32000 || Math.Abs(runner.Y - Centre) > 13500 || lead < 1800 ||
-                MatchMath.Distance(runner.X, runner.Y, p) > 14500) return false;
+            if (runner.SeenAt != tick || !PitchVision.CentralBreak(p, runner.X, runner.Y, runner.VX))
+                return false;
 
             // Eine eng bewachte zweite Spitze näher am Tor nicht freigeben.
             if (previousMark >= 0 && previousMark != view.Owner)

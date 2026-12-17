@@ -66,6 +66,35 @@ namespace FootballLegacy.Simulation
             return dot * dot <= (long)p.ViewCos * p.ViewCos * distanceSquared;
         }
 
+        // Dieselbe Gefahrenzone gilt für die Blickrichtung und für den
+        // anschliessenden Entscheid, ob der Schussweg noch erreichbar ist.
+        internal static bool CentralBreak(MatchPlayer p, int x, int y, int vx)
+        {
+            int depth = p.Direction > 0 ? x : MatchMath.LengthMm - x;
+            return -p.Direction * vx >= 110 && depth <= 32000 && Math.Abs(y - 34000) <= 13500 &&
+                (x - p.X) * p.Direction >= 1800 && MatchMath.Distance(x, y, p) <= 14500;
+        }
+
+        // Beim Zurücklaufen oder Schulterblick den erwarteten Dribbler
+        // am Rand des Sichtfelds halten. Die neue Lage ist noch unbekannt.
+        private void WatchBreak(MatchPlayer p, int tick, int foresight)
+        {
+            if (p.Mark >= 0 && p.Mark != Owner) return;
+            ref var runner = ref Contacts[Owner];
+            int age = tick - runner.SeenAt;
+            if (!runner.Known || age < 0 || age > foresight || runner.SeenAt != Ball.SeenAt) return;
+            var (dx, dy) = runner.RelativeTo(p, age);
+            if (!CentralBreak(p, p.X + dx, p.Y + dy, runner.VX) ||
+                Visible(p, p.X + dx, p.Y + dy)) return;
+
+            // Von den beiden Blickrichtungen quer zum Laufweg diejenige
+            // wählen, die dem geplanten Blick am nächsten liegt.
+            int turn = (long)dx * p.LookY < (long)dy * p.LookX ? -1 : 1;
+            int length = MatchMath.Length(dx, dy);
+            p.LookX = -turn * 1000 * dy / length;
+            p.LookY = turn * 1000 * dx / length;
+        }
+
         // Beim Lauf zur Hereingabe Ball und Gegenspieler mit einem
         // einzigen Blick verfolgen. Nur die bisherigen Sichtungen bestimmen
         // die Blickrichtung. Erst danach werden neue Positionen sichtbar.
@@ -198,7 +227,10 @@ namespace FootballLegacy.Simulation
             p.LookY = behind ? -p.FacingY : p.FacingY;
             if (p.LookX == 0 && p.LookY == 0) p.LookX = 1000 * p.Direction;
 
-            if (!glance && Owner < 0 && AttackingSide == 1 - p.Side && Ball.Known && BallAction == MatchAction.Cross)
+            if (!p.Keeper && Owner >= 0 && AttackingSide == 1 - p.Side && Ball.Known &&
+                BallAction == MatchAction.Dribble)
+                WatchBreak(p, tick, foresight);
+            else if (!glance && Owner < 0 && AttackingSide == 1 - p.Side && Ball.Known && BallAction == MatchAction.Cross)
             {
                 if (p.Keeper) TrackHighCross(p, tick, foresight);
                 else WatchCross(p, tick, foresight);

@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die [Korrektur 4AE](Abnahme-E1/Runde-29/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4AF liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1290,6 +1290,21 @@ Bericht/report.md · 396 Partien je Modus · 65/73 Kriterien erfüllt · gesperr
 Entwicklungsmessung · gesperrt · 571 s
 ```
 
+### Korrektur 4AF · Blickrichtung beim Absichern · 17. Dezember 2026
+
+- **ME-10, ME-11 und ME-16.** Die 20 schnellen zentralen Tore aus den zu häufigen Gruppen der Hauptreihe von 4AE wurden mit allen 19 Spielverläufen nachgeprüft. In der Partie mit Startwert 289 verliert der Innenverteidiger zu den Schritten 13697 und 13707 den zuvor erkannten Ballführer aus dem Blick. Beim Rückwärtslauf und Schulterblick bezieht ein Feldspieler jetzt den erwarteten Laufweg eines zentral auf das Tor zudribbelnden Gegners ein.
+- Die Korrektur gilt nur für eine aktuelle gemeinsame Sichtung von Ball und Läufer, wenn der Verteidiger auf der Torseite steht und keinen anderen Spieler deckt. Sie verwendet die Gefahrenzone der bestehenden Absicherung und die Vorausschau von drei Schritten plus Antizipation. Ein verdeckter Richtungswechsel bleibt unerkannt. Körperstellung, geplante Rundblicke und Reaktionsregel bleiben erhalten. Neue Informationen können die nächste Reaktion verändern.
+- **ME-04, QS-01 und QS-02.** Acht der zehn neuen Tests scheiterten vor der Änderung. Danach bestanden 710 gezielte Tests. In der Referenzpartie mit Startwert 42, Heim 1 und Gast 2 stimmt der Voll- mit dem Schnelllauf bei 110 400 Schritten und 31 311 Ereignissen überein. Zwei unabhängige Läufe bestätigen das 1 zu 0 und die Prüfsumme `F2144017CBD887A29C978B2F1056E8770C25B52BAB4C6A70761BB5EEC8DC16AF`. Die Unity-CLI prüft 233 Dateien ohne Fehler oder Warnungen. Die Editorprüfung auf dem Mac bleibt ausstehend.
+
+Ausgabe von `bash scripts/test.sh` unter Linux
+
+```text
+Test Run Successful.
+Total tests: 1677
+     Passed: 1677
+ Total time: 56.2981 Seconds
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1297,7 +1312,7 @@ Entwicklungsmessung · gesperrt · 571 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 65 von 73 Kriterien in 4AE erfüllt | Ecken, Strafstösse, Tore nach der Pause, Standardtore, Kopfballtore und Angriffsmuster liegen ausserhalb der Vorgaben. 10 000 Ligapartien und die persönliche Sichtung stehen aus. |
+| 4 Engine-Abnahme | Gesperrt, Auswertung von 4AF läuft | Die gezielten Tests zur Wahrnehmung beim Absichern bestehen. Laborvergleich, 10 000 Ligapartien und persönliche Sichtung stehen aus. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
