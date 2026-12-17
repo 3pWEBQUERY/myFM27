@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die Korrektur 4Y liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die [Korrektur 4Y](Abnahme-E1/Runde-23/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1044,6 +1044,27 @@ Total tests: 1543
  Total time: 58.5761 Seconds
 ```
 
+### Entwicklungsmessung 4Y · 17. Dezember 2026
+
+**[Kandidat 4Y mit `498218e`](Abnahme-E1/Runde-23/README.md) bleibt gesperrt.** 63 von 73 Kriterien erfüllt, 9 verfehlt und eine menschliche Sichtprüfung offen. In 4X waren 59 Kriterien erfüllt.
+
+- **Hauptreihe ab 42.** 396 Partien je Modus, 943 Tore, 173 Heimsiege, 94 Remis, 129 Auswärtssiege. Alle drei Ergebnisquoten und die Foulzahl liegen im Korridor. Favoriten mit mehr als 35 Punkten Vorsprung gewinnen 106 von 112 Partien. Es fallen 2,381 Tore je Spiel, davon 51,11 % nach der Pause. [31 Tore aus 26 Spielen](Abnahme-E1/Runde-23/Tore-4Y.md) gehören zu acht Gruppen über 15 %.
+- **Gegenprobe ab 1042.** 396 weitere Partien je Modus, 979 Tore. 131 Auswärtssiege ergeben 33,081 % bei maximal 33 %. [41 Tore aus 35 Spielen](Abnahme-E1/Runde-23/Tore-Gegenprobe.md) gehören zu 13 Gruppen über 15 %. Der höchste Anteil liegt bei 30 %. Voll- und Schnelllauf stimmen in beiden Reihen überein.
+- **Abschirmen.** 1 431 Wechsel aus laufendem Abschirmen, davon 822 zwischen regulären Blicken. Bei 31 098 Klärungen lag das Ziel nie genau am Spieler. Nach mehr als drei Sekunden Ballkontrolle gab es 29 Klärungen, keine mit Zielabstand unter 1,5 m. In 4X gingen 13 als Klärung erfasste Pässe direkt ins Tor, in 4Y keiner. Bei Wiederholung der 1 465 alten Ausgangslagen über höchstens zehn Sekunden erzielt das ballführende Team 42 statt 11 Tore und kassiert null statt vier Gegentore.
+- **Offener Befund.** Team 5 erzielt in der zweiten Serie fünf von 15 Toren nach Ecken derselben Seite. Der Abstand zum nächsten gegnerischen Feldspieler wächst bei 40 von 474 Kopfballabschlüssen als erstem Kontakt nach einer Ecke von höchstens einem Meter mit direkter Zuordnung auf mehr als zwei Meter. Daraus fallen neun Tore. In Partie 249 fallen bei der ersten untersuchten Ecke zwei Kopfbälle in denselben Angriff. Die Kontrolle berücksichtigt den ersten Kontakt und den Torschützen getrennt.
+- **Nachweise.** 1 543 Tests im Prüfbuild, beim Commit und aus dem Archiv bestanden. Alle 30 Szenen bestanden. 27 Taktiken mit je 100 Partien, maximal 46 Siege. 51 Attribute, neun Anweisungen, 100 Pressingpaare und 500 Stärkespiele. 200 Ziele aus 157 verschiedenen Partien mit 366 Toren technisch wiedergegeben. Menschliche Sichtprüfung, mindestens 10 000 Ligapartien je Modus, Mac-Vergleich und Leistungsmessung offen.
+
+Ausgaben des Archivtests und der Labormessung
+
+```text
+Test Run Successful.
+Total tests: 1543
+     Passed: 1543
+ Total time: 1.5633 Minutes
+Bericht/report.md · 396 Partien je Modus · 63/73 Kriterien erfüllt · gesperrt.
+Entwicklungsmessung · gesperrt · 658 s
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1051,7 +1072,7 @@ Total tests: 1543
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4Y läuft | Torzahl, alle drei Ergebnisquoten, Fouls, Ecken, Strafstösse, torlose Spiele, Standardtore, Strafstossquote, Mustergrenze und Siegquote bei grossem Stärkeunterschied verfehlt. 10 000 Partien je Modus, menschliche Sichtprüfung, Mac-Vergleich und Gerätebudgets offen. |
+| 4 Engine-Abnahme | Gesperrt, 63 von 73 Kriterien in 4Y erfüllt | Torzahl, Ecken, Strafstösse, torlose Spiele, Tore nach der Pause, Standardtore, Strafstossquote und Mustergrenze verfehlt. 10 000 Partien je Modus, menschliche Sichtprüfung, Mac-Vergleich und Gerätebudgets offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
