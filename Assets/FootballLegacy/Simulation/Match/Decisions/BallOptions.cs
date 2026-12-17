@@ -303,6 +303,47 @@ namespace FootballLegacy.Simulation
         private static int Threat(int depth, int wide) =>
             depth / 1250 + Math.Max(0, depth - 73000) / 1900 - wide / 2250 - AngleCost(depth, wide) / 3;
 
+        // Die Ablage muss bereits beim Absprung vorbereitet sein. Nur
+        // bekannte Laufwege, nie die aktuellen Koordinaten hinter dem Rücken.
+        internal static bool HeaderLayoff(MatchPlayer p, MatchPlayer[] players, int tick,
+            out int receiver, out int targetX, out int targetY)
+        {
+            receiver = -1;
+            targetX = targetY = 0;
+            int horizon = 3 + p.Skill(Anticipation);
+            ref var ball = ref p.Vision.Ball;
+            if (!ball.Known || tick - ball.SeenAt > horizon) return false;
+            int line = ObservedLine(p);
+            int best = int.MinValue;
+            int first = 11 * p.Side;
+            for (int i = first + 1; i < first + 11; i++)
+            {
+                ref var mate = ref p.Vision.Contacts[i];
+                int age = tick - mate.SeenAt;
+                if (i == p.Index || !players[i].Active || !mate.Known || age < 0 || age > horizon) continue;
+                var (dx, dy) = mate.RelativeTo(p, age);
+                if (Depth(p, p.X + dx) > line) continue;
+                int distance = MatchMath.Length(dx, dy);
+                if (distance < 2000 || distance > 14000) continue;
+                int speed = Kicking.HeaderPassSpeed(distance, p.Skill(Heading));
+                int flight = Kicking.FlightSteps(distance, speed);
+                (dx, dy) = mate.RelativeTo(p, Math.Min(horizon, age + flight));
+                int x = p.X + dx, y = p.Y + dy;
+                if (x < 1000 || x > Length - 1000 || y < 1000 || y > 2 * Centre - 1000) continue;
+                int range = MatchMath.Length(dx, dy);
+                if (range < 2000 || range > 14000 || p.FacingX * dx + p.FacingY * dy < 0) continue;
+                int risk = LaneRisk(p, x, y, flight);
+                if (risk >= 28) continue;
+                int value = Threat(Depth(p, x), Math.Abs(y - Centre)) - risk - range / 1000;
+                if (value <= best) continue;
+                best = value;
+                receiver = i;
+                targetX = x;
+                targetY = y;
+            }
+            return receiver >= 0;
+        }
+
         // Ein direkter Freistoss bietet einen unbedrängten Schuss. Nur eine
         // bessere beobachtete Abschlussposition rechtfertigt das Passrisiko.
         internal static int FreeKickReceiver(MatchPlayer p, SimulationRandom rng)

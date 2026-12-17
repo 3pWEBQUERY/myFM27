@@ -25,7 +25,8 @@ namespace FootballLegacy.Simulation
                 shot = ShotKind.Power;
             var primary = SkillFor(actor, action, shot, restart, distance);
             bool headedClearance = action == Clear && ball.Z >= 1100;
-            if (headedClearance) primary = Heading;
+            bool headedPass = action == Lead && !actor.Keeper && restart == Restart.None && ball.Z >= 1100;
+            if (headedClearance || headedPass) primary = Heading;
             int skill = actor.Skill(primary);
             int pace = MatchMath.Length(actor.VX, actor.VY);
             int control = 0, setup = 0;
@@ -76,7 +77,7 @@ namespace FootballLegacy.Simulation
                 }
             }
             else if (primary == LongShots) spread += Math.Min(150, (distance - 15000) * (30 - skill) / 2400);
-            else if (action is MatchAction.Foot or Lead or Through or Switch)
+            else if (!headedPass && action is MatchAction.Foot or Lead or Through or Switch)
             {
                 // Bei enger Deckung bleibt für einen Pass gegen die
                 // Körperrichtung keine Zeit, das Standbein neu zu setzen.
@@ -126,6 +127,7 @@ namespace FootballLegacy.Simulation
                 speed -= speed * retained / 2000;
             }
             if (headedClearance) speed = 430 + 13 * skill;
+            if (headedPass) speed = HeaderPassSpeed(distance, skill);
             int wallLift = 0;
             if (restart == Restart.DirectFreeKick && shot != ShotKind.None)
             {
@@ -201,6 +203,8 @@ namespace FootballLegacy.Simulation
                 ball.VY = speed * (headingY + headingX * angle / 1000) / 1000;
             }
             ball.VZ = shot != ShotKind.None ? Math.Clamp(shotLift + vertical * speed / 1000 + drop, -440, 610)
+                // Zur Ablage den Ball auf Kniehöhe des Läufers senken.
+                : headedPass ? Math.Clamp(13 * flight + (500 - ball.Z) / flight + vertical / 3, -240, 300)
                 : headedClearance ? Math.Clamp(220 + vertical / 3, 110, 350)
                 : restart == Restart.Corner ? cornerLift + vertical / 2
                 : Loft(ball.Z, action, restart, primary, flight, vertical);
@@ -479,6 +483,11 @@ namespace FootballLegacy.Simulation
 
         internal static int FlightSteps(int distance, int speed) =>
             Math.Max(1, distance * 108 / (speed * 100));
+
+        // Kurze Kopfballablagen dosieren. Die Reichweite bleibt durch
+        // dieselbe Schärfe begrenzt wie bei einer Kopfballklärung.
+        internal static int HeaderPassSpeed(int distance, int skill) =>
+            Math.Min(430 + 13 * skill, 260 + distance / 36);
 
         internal static int AerialSpeed(int distance, bool cross) =>
             cross ? Math.Min(1090, 700 + distance / 140) : Math.Min(1240, 760 + distance / 105);

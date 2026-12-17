@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die [Korrektur 4AI](Abnahme-E1/Runde-31/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4AJ liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1385,6 +1385,13 @@ Bericht/report.md · 396 Partien je Modus · 66/73 Kriterien erfüllt · gesperr
 Entwicklungsmessung · gesperrt · 662 s
 ```
 
+### Korrektur 4AJ · Kopfballablage im Angriffsdrittel · 17. Dezember 2026
+
+- **ME-10, ME-12 und ME-25.** Bei einem Kopfball ohne direkten Abschluss zielten Angreifer immer zum Flügel. In 4AI folgten in zwei Reihen zu je 396 Spielen 3 313 und 3 425 Abstösse auf solche Klärungen. Bei einer erreichbaren Hereingabe kann der Spieler nun einen beobachteten Lauf anspielen. Die geschätzte Abseitslinie, Blickrichtung des Körpers, Abstand und Risiko im Passweg begrenzen die Auswahl. Bei einem direkten Abschluss oder einer Notabwehr vor dem eigenen Tor gilt die bisherige Entscheidung.
+- **ME-14 und ME-30.** Ein Zuspiel per Kopf nutzt die Kopfballtechnik für Tempo und Streuung. Die Flugbahn beginnt am tatsächlichen Kontaktpunkt. Ob ein Mitspieler, Gegner oder niemand den Ball erreicht, bestimmt das anschliessende Spiel.
+- **QS-01, QS-02 und ME-04.** Vor der Änderung scheiterten sechs von 17 gezielten Fällen. Danach bestehen zunächst 387 ausgewählte Tests und nach 14 weiteren Grenzfällen 401. Die beiden Ausführungsarten der Referenzpartie mit Startwert 42, Heim 1 und Gast 2 ergeben je 111 240 Schritte, dieselben 32 960 Ereignisse und 3:0. Die strenge Projektprüfung mit der Unity-CLI erfasst 233 Dateien ohne Befund.
+- **ME-07, ME-80, ME-81 und ME-83.** Alle 30 Szenen bestehen mit je 100 Versuchen ab 42 und 2242 sowie 500 ab 2242. Der Vergleich mit 4AI läuft separat. Die Referenzprüfsumme kennzeichnet die Reproduzierbarkeit der neuen Version. Die Freigabe bleibt gesperrt.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1392,7 +1399,7 @@ Entwicklungsmessung · gesperrt · 662 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 66 von 73 Kriterien in 4AI erfüllt | Heimsiege, Auswärtssiege, Ecken, Standardtore und Angriffsmuster verfehlen die Vorgaben. 10 000 Ligapartien und persönliche Sichtung offen. |
+| 4 Engine-Abnahme | Gesperrt, Auswertung von 4AJ läuft | Vergleich mit 4AI, mindestens 10 000 Ligapartien und persönliche Sichtung offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

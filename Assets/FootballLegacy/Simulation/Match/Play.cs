@@ -356,6 +356,15 @@ namespace FootballLegacy.Simulation
                 int difficulty = stretch * (30 - technique) / 500;
                 bool header = distance < 15500 && lateral < 13000 &&
                     random.NextInt(0, 100) < 77 + 2 * technique - Pressure(p) / 4 - lateral / 500 - difficulty;
+                // Im Angriffsdrittel kann der Spieler einen erreichbaren
+                // Ball ablegen. Bei voller Streckung bleibt nur das Klären.
+                if (!header && distance <= 35000 && stretch <= 300 &&
+                    DecisionEngine.HeaderLayoff(p, Players, Tick, out int runner, out int x, out int y))
+                {
+                    p.Receiver = runner;
+                    Send(p, Lead, x, y, Restart.None);
+                    return;
+                }
                 int aimX = header ? 105000 : Math.Min(105000, Depth(p.Side, p.X) + 18000);
                 int aimY = header ? 34000 + random.NextInt(-2100, 2101) : p.Y < 34000 ? 4800 : 63200;
                 // Bei einer Hereingabe im Rückwärtslauf kann der Verteidiger
