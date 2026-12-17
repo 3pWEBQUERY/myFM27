@@ -1697,7 +1697,7 @@ Tests abgeschlossen · Dauer 66 s
 - **ME-30, ME-32 und ME-50.** In 20 Versuchen bei sauberer Ausführung sinkt die mittlere seitliche Abweichung geschlenzter Freistösse von 226,4 auf 11,8 mm. [Team 2](Abnahme-E1/Runde-41/Standards.md) trifft in der Hauptreihe direkt mit drei von 14 Freistossschüssen, alle mit Vollspann. In der Gegenprobe trifft es mit keinem von 15.
 - **ME-01, ME-31, ME-40, ME-41 und ME-52.** Bei schrägen Schüssen wird die Reichweite des Torwarts an einem zweiten Punkt geprüft. Auch langsame Bälle können vor der Auslinie noch abprallen. In elf von [24 Paarungen](Abnahme-E1/Runde-41/Paarungen.md) weichen die Verläufe erstmals bei einem Torwartkontakt ab. Neunmal folgt eine Ecke. Die übrigen 13 Partien verlaufen gleich.
 - **ME-81, ME-82 und QS-02.** In drei Läufen einschliesslich des entpackten Projekts bestehen jeweils 1 958 .NET-Tests, davon 52 neue Fälle. Alle 30 Szenen bestehen in vier Reihen. 200 technische Wiedergaben aus 157 verschiedenen Partien stimmen überein. Das Prüfarchiv enthält zwei Aufzeichnungen im Browser. Die Projektanleitung nennt die Eingaben für eine ganze Partie, eine Parade zur Ecke und einen Strafstoss mit Nachschuss.
-- **Offen.** 14 statt zehn von 72 Mannschaftssaisons überschreiten die Mustergrenze von 15 %. In beiden Reihen bleiben Ecken, Fouls und Standardtoranteil unter dem Mindestwert. Der vollständige Abnahmelauf über mindestens 10 000 Ligapartien, die persönliche Sichtung und der Mac-Test von 4AS stehen aus. Als Nächstes Fouls, Vorteil und Unterbrüche am Strafraum untersuchen. Die Karriere bleibt gesperrt.
+- **Offen.** 14 statt zehn von 72 Mannschaftssaisons überschreiten die Mustergrenze von 15 %. In beiden Reihen bleiben Ecken, Fouls und Standardtoranteil unter dem Mindestwert. Der vollständige Abnahmelauf über mindestens 10 000 Ligapartien und die persönliche Sichtung stehen aus. Als Nächstes Fouls, Vorteil und Unterbrüche am Strafraum untersuchen. Die Karriere bleibt gesperrt.
 
 ```text
 Partie 42 · 109800 Schritte · 32082 Ereignisse · 0:0 · 804CC800CEBE6EF8FC5E08E3D2F08C637C089FC8BA24EA039A6997E80D34ED62
@@ -1715,6 +1715,24 @@ Zusatz 2242 500 bestanden 30 von 30. Erfolge in 13, 21, 23, 26 328 383 431 500
 Entwicklungsmessung · gesperrt · 572 s
 ```
 
+### Mac-Prüflauf 4AS · 17. Dezember 2026
+
+- **QS-02.** Auf dem Mac des Projektinhabers bestanden in 4AS (`ec7e669`) alle 1 958 .NET-Tests und zehn Unity-EditMode-Tests. Der Prüflauf unter macOS 26.6.2 auf Apple Silicon mit 16 GB RAM dauerte 72 Sekunden. Der Build meldete null Fehler und null Warnungen. Die Namen und Häufigkeiten der Testfälle stimmen mit dem entpackten Archiv unter Linux überein. Für die Standardwelt und die Referenzpartie bestätigen .NET auf beiden Systemen und Unity 6000.7.0f1 auf dem Mac die gleichen SHA-256-Prüfsummen.
+- **ME-82.** Der Projektinhaber hat zusätzlich die Partie im Match-Labor gespielt. Eine Bewertung der 200 zufälligen Szenen liegt damit noch nicht vor. Die [Entwicklungsmessung](Abnahme-E1/Runde-41/README.md) bleibt bei 64 von 73 Kriterien. Die beiden Fehlermeldungen beim Import sowie der absichtlich unvollständige Lauf mit 5 von 43 Kriterien gehören zu drei bestandenen [Gegenprüfungen](../dotnet/Simulation.Tests/Lab/LabConsistencyTests.cs).
+
+```text
+SHA-256 Standardwelt 252BCFF20D88CD0F30191FA58BFB21D35287E0335E4AC9A356EA32771C33523E
+Partie 42 · 109800 Schritte · 32082 Ereignisse · 0:0 · 804CC800CEBE6EF8FC5E08E3D2F08C637C089FC8BA24EA039A6997E80D34ED62
+Der Testlauf war erfolgreich.
+Gesamtzahl Tests: 1958
+     Bestanden: 1958
+ Gesamtzeit: 14.7781 Sekunden
+Unity EditMode · Passed · 10 bestanden · 0 nicht bestanden
+Standardwelt Unity · Aufbau 1004 ms · Speichern 350 ms · Laden 650 ms · 3917730 Bytes · SHA-256 252BCFF20D88CD0F30191FA58BFB21D35287E0335E4AC9A356EA32771C33523E
+Match Unity · Startwert 42 · 0:0 · 351 ms · Verlauf 804CC800CEBE6EF8FC5E08E3D2F08C637C089FC8BA24EA039A6997E80D34ED62
+Tests abgeschlossen · Dauer 72 s
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1722,7 +1740,7 @@ Entwicklungsmessung · gesperrt · 572 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 4AS erreicht 64 von 73 Kriterien | Remis, Auswärtssiege, Fouls, Ecken, Strafstösse je Partie, Standardtore und Tormuster verfehlt. Mindestens 10 000 Ligapartien, persönliche Sichtung und Mac-Prüfung offen. |
+| 4 Engine-Abnahme | Gesperrt, 4AS erreicht 64 von 73 Kriterien | Remis, Auswärtssiege, Fouls, Ecken, Strafstösse je Partie, Standardtore und Tormuster verfehlt. Mindestens 10 000 Ligapartien und persönliche Sichtung offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
