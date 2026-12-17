@@ -56,7 +56,7 @@ Je Startwertreihe wurden drei vollständige Saisons mit 396 Spielen pro Modus au
 | Muster über 15 % / Tore daraus | 9 / 41 | 12 / 37 | 8 / 33 | 10 / 30 |
 | Grösster Anteil eines Musters | 41,67 % | 40,00 % | 23,53 % | 26,67 % |
 
-Szene 4 fordert 12 bis 78 Treffer je 100 Versuche. Die Zahl sinkt ab 42 von 20 auf 13, ab 1042 von 20 auf **9** und ab 2242 von 128 auf 66 von 500. In allen 700 Paaren wechselt der erste Abschluss von Vollspann zur Innenseite. Die Szene wird mit unveränderten Vorgaben gewertet. Die zusätzlichen Reihen ab 2242 erfüllen alle 30 Szenen mit je 100 und je 500 Versuchen.
+Szene 4 fordert 12 bis 78 Treffer je 100 Versuche. Die Zahl sinkt ab 42 von 20 auf 13, ab 1042 von 20 auf **9** und ab 2242 von 128 auf 66 von 500. In 698 von 700 Paaren wechselt der erste Abschluss von Vollspann zur Innenseite. Bei den Startwerten 2593 und 2614 wurde bereits in 4Z die Innenseite gewählt. In der Gegenprobe wechseln alle 100. Die Szene wird mit unveränderten Vorgaben gewertet. Die zusätzlichen Reihen ab 2242 erfüllen alle 30 Szenen mit je 100 und je 500 Versuchen.
 
 ## Abnahme
 
