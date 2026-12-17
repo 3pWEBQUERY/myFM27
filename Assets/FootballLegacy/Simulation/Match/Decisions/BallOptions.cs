@@ -308,7 +308,7 @@ namespace FootballLegacy.Simulation
             ref var ball = ref p.Vision.Ball;
             int depth = Depth(p, ball.X), wide = Math.Abs(ball.Y - Centre);
             int range = MatchMath.Length(Length - depth, wide);
-            int shotCost = FinishCost(depth, wide) + WallRisk(p, range);
+            int shotCost = FinishCost(depth, wide) + Kicking.FreeKickWallRisk(p, range);
             int line = ObservedLine(p);
             int best = 2 + p.Skill(FreeKicks) / 2, receiver = -1;
             int noise = EvaluationNoise(p);
@@ -324,13 +324,20 @@ namespace FootballLegacy.Simulation
                 if (distance < 2000 || distance > 18000) continue;
                 int steps = Kicking.FlightSteps(distance, 410 + distance / 52);
                 int risk = LaneRisk(p, mate.X, mate.Y, steps, fromBall: true);
-                int gain = shotCost - FinishCost(targetDepth, Math.Abs(mate.Y - Centre));
-                // Ein möglicher Zugriff während der Ballreise schliesst das
-                // Zuspiel aus. Bei grösserem Abstand zählt erst der Druck
-                // bei der Annahme, da die Mauer aus dem Stand anlaufen muss.
                 if (risk >= 28) continue;
-                int value = gain - Math.Max(0, risk - 12) / 2 + uncertainty;
-                if (gain <= 0 || value <= best) continue;
+                int targetWide = Math.Abs(mate.Y - Centre);
+                int gain = shotCost - FinishCost(targetDepth, targetWide);
+                if (gain <= 0) continue;
+                // Ein weiterer Distanzschuss aus dem Lauf verliert den
+                // ungestörten Anlauf und die Zeit zum Zielen.
+                int rangeAfterPass = MatchMath.Length(Length - targetDepth, targetWide);
+                int openPlay = Math.Max(0, ShotDistanceCost(rangeAfterPass) - ShotDistanceCost(16000));
+                int pressure = PressureAfterFreeKick(p, mate.X, mate.Y, steps);
+                // Das Anlaufen des Ziels steckt bereits im Passrisiko.
+                // Der gefährlichere Zugriff bestimmt den Abzug.
+                int challenge = Math.Max(pressure, (risk - 12) / 2);
+                int value = gain - 2 * openPlay - challenge + uncertainty;
+                if (value <= best) continue;
                 best = value;
                 receiver = i;
             }
@@ -340,15 +347,36 @@ namespace FootballLegacy.Simulation
         private static int FinishCost(int depth, int wide) =>
             ShotDistanceCost(MatchMath.Length(Length - depth, wide)) + wide / 760 + AngleCost(depth, wide);
 
-        private static int WallRisk(MatchPlayer p, int distance)
+        // Der Empfänger erreicht den Ball etwas vor dem Passziel. Bis zum
+        // Schuss braucht er noch einen ersten Kontakt. Für fremde Spieler
+        // gelten typische Reaktions- und Antrittswerte, keine Profilabfrage.
+        private static int PressureAfterFreeKick(MatchPlayer p, int x, int y, int flight)
         {
-            int gap = MatchEngine.VisibleWallDistance(p);
-            if (gap == 0) return 0;
-            // Aufwand für den Bogen über die Mauer beim üblichen Schusstempo.
-            int speed = Kicking.FreeKickSpeed(distance);
-            int lift = Kicking.FreeKickLift(distance, speed);
-            int height = BallPhysics.FreeFlight(new MatchBall(), speed, 0, lift, 0, gap, 0).Height + 110;
-            return Math.Clamp((Kicking.WallClearance - height) / 9, 0, 24);
+            const int reaction = 9, control = 12, earlyContact = 2;
+            const int acceleration = 15, topSpeed = 340;
+            int steps = flight - earlyContact + control - reaction;
+            int nearest = Duels.ChallengeReach + 950;
+            int start = (1 - p.Side) * 11;
+            for (int i = start + 1; i < start + 11; i++)
+            {
+                ref var opponent = ref p.Vision.Contacts[i];
+                if (!opponent.Known) continue;
+                int dx = x - opponent.X - reaction * opponent.VX;
+                int dy = y - opponent.Y - reaction * opponent.VY;
+                int gap = MatchMath.Length(dx, dy);
+                int closing = (dx * opponent.VX + dy * opponent.VY) / Math.Max(1, gap);
+                // Wer in der Mauer auf den Schuss wartet, muss sich
+                // beim seitlichen Zuspiel erst lösen und neu ausrichten.
+                int turn = MatchEngine.ObservedWallGap(p, opponent) > 0 && closing <= WalkingSpeed
+                    ? 5 : 0;
+                for (int step = turn; step < steps && gap > 0; step++)
+                {
+                    closing = Math.Min(topSpeed, closing + acceleration);
+                    gap -= closing;
+                }
+                nearest = Math.Min(nearest, Math.Max(0, gap));
+            }
+            return (Duels.ChallengeReach + 950 - nearest) / 180;
         }
 
         private static int ShotDistanceCost(int distance) =>

@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die [Korrektur 4W](Abnahme-E1/Runde-21/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4X liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -985,6 +985,25 @@ Bericht/report.md · 396 Partien je Modus · 58/73 Kriterien erfüllt · gesperr
 Entwicklungsmessung · gesperrt · 599 s
 ```
 
+### Korrektur 4X · Druck nach dem kurzen Freistoss und Schussbahn über die Mauer · 17. Dezember 2026
+
+- **ME-10, ME-12 und ME-50.** Bei 425 kurzen Freistössen von 4W schloss der Empfänger in 99 Fällen als Erster ab. Bei weniger als drei Metern Abstand zum nächsten gegnerischen Feldspieler bei der Annahme geschah das sechsmal in 61 Fällen. Der Schütze schätzt jetzt aus beobachteter Position und Bewegung, wer den Empfänger bis zu dessen Abschluss erreichen kann. Dabei berücksichtigt er die Passdauer, die Ballannahme und den Richtungswechsel stehender Mauerspieler. Die Beurteilung der zweiten Schussposition gewichtet die Erschwernis eines weiteren Distanzschusses aus dem Spiel.
+- **ME-30 und ME-50.** Für die Wahl zwischen Schuss und Pass verwendet der Schütze die Flugbahnberechnung der Ausführung. Gelingt der Bogen über die Mauer, zählen die benötigte Verringerung des Tempos und der verbleibende Raum unter der Latte. Die anschliessende Streuung bleibt unvorhersehbar.
+- **ME-04, ME-81 und QS-01.** 16 neue Fälle scheiterten mit 4W. Die erste Änderung bestand sie, verletzte aber vier bestehende Prüfungen für Zuspiele auf gleicher Höhe mit der Abseitslinie. Vier weitere Tests unterscheiden einen freien Verteidiger von einem gleich weit entfernten Mauerspieler. Der erste Versuch berücksichtigte den Druck bei der Annahme doppelt. Nun zählt der höhere der beiden Risikoabzüge. 267 gezielte Tests bestanden. Alle 30 Szenen bestehen mit je 100 Versuchen ab 42 und mit je 500 ab 2242. Szene 21 ergibt 78 von 100 und 400 von 500 Schüssen aufs Tor. Die Referenzpartie 42 stimmt zweimal mit der unveränderten Referenz überein.
+
+Ausgabe von `bash scripts/test.sh` unter Linux
+
+```text
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+Partie 42 · 109800 Schritte · 32490 Ereignisse · 0:0 · D92E2B2F9691678C8F9AEF75D14BBAB7A06CAD130FD7468AAFBA224AAAA71896
+Test Run Successful.
+Total tests: 1535
+     Passed: 1535
+ Total time: 1.0186 Minutes
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -992,7 +1011,7 @@ Entwicklungsmessung · gesperrt · 599 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 58 von 73 Kriterien in 4W erfüllt | Strafraumanteil erreicht. Torzahl, alle drei Ergebnisquoten, Schüsse, Fouls, rote Karten, Ecken, Strafstösse, torlose Spiele, Standardtore, Strafstossquote und Mustergrenze verfehlt. 10 000 Partien je Modus, menschliche Sichtprüfung, Mac-Vergleich und Gerätebudgets offen. |
+| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4X läuft | Strafraumanteil erreicht. Torzahl, alle drei Ergebnisquoten, Schüsse, Fouls, rote Karten, Ecken, Strafstösse, torlose Spiele, Standardtore, Strafstossquote und Mustergrenze verfehlt. 10 000 Partien je Modus, menschliche Sichtprüfung, Mac-Vergleich und Gerätebudgets offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

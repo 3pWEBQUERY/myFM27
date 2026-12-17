@@ -126,7 +126,7 @@ namespace FootballLegacy.Simulation
             if (restart == Restart.DirectFreeKick && shot != ShotKind.None)
             {
                 speed = FreeKickSpeed(distance);
-                wallLift = PlanFreeKick(actor, distance, ref speed);
+                wallLift = PlanFreeKick(actor, distance, ref speed, out _);
                 spread = spread * 9 / 10;
             }
             int flight = FlightSteps(distance, speed);
@@ -208,23 +208,35 @@ namespace FootballLegacy.Simulation
 
         internal const int WallClearance = 2300;
 
+        internal static int FreeKickWallRisk(MatchPlayer actor, int distance)
+        {
+            int speed = FreeKickSpeed(distance);
+            PlanFreeKick(actor, distance, ref speed, out int risk);
+            return risk;
+        }
+
         // Vor der Streuung einen Bogen zwischen Mauer und Latte suchen.
         // Reicht der Platz nicht aus, etwas Schärfe herausnehmen. Ein
         // unerreichbarer Bogen lässt den normalen Freistoss unverändert.
-        private static int PlanFreeKick(MatchPlayer actor, int distance, ref int speed)
+        private static int PlanFreeKick(MatchPlayer actor, int distance, ref int speed, out int risk)
         {
+            risk = 0;
             int gap = MatchEngine.VisibleWallDistance(actor);
             if (gap == 0 || gap >= distance) return 0;
             var probe = new MatchBall();
             int initial = FreeKickLift(distance, speed);
-            if (BallPhysics.FreeFlight(probe, speed, 0, initial, 0, gap, 0).Height + 110 >= WallClearance)
-                return 0;
+            int atWall = BallPhysics.FreeFlight(probe, speed, 0, initial, 0, gap, 0).Height + 110;
+            if (atWall >= WallClearance) return 0;
+            risk = Math.Min(24, (WallClearance - atWall) / 9);
 
             for (int pace = speed; pace >= 800; pace -= 25)
             {
                 int lift = BallPhysics.InstepLift(gap, pace, WallClearance - 110, initial);
                 int height = BallPhysics.FreeFlight(probe, pace, 0, lift, 0, distance, 0).Height + 110;
                 if (height > 2100 || height < 300) continue;
+                // Bei einem möglichen Bogen zählen die verlorene Schärfe
+                // und die kleinere Reserve unter der Latte.
+                risk = Math.Min(risk, (speed - pace) / 8 + Math.Max(0, height - 1500) / 28);
                 speed = pace;
                 return lift;
             }

@@ -188,20 +188,22 @@ namespace FootballLegacy.Simulation
             return WallDistance(dx, dy, length, p.X - origin.X, p.Y - origin.Y) > 0;
         }
 
-        internal static int VisibleWallDistance(MatchPlayer p)
+        internal static int ObservedWallGap(MatchPlayer p, in PitchVision.Contact opponent)
         {
             ref var ball = ref p.Vision.Ball;
-            if (!ball.Known) return 0;
+            if (!ball.Known || !opponent.Known) return 0;
             int dx = (p.Direction > 0 ? MatchMath.LengthMm : 0) - ball.X;
             int dy = 34000 - ball.Y;
-            int length = MatchMath.Length(dx, dy);
+            return WallDistance(dx, dy, MatchMath.Length(dx, dy), opponent.X - ball.X, opponent.Y - ball.Y);
+        }
+
+        internal static int VisibleWallDistance(MatchPlayer p)
+        {
             int first = (1 - p.Side) * 11;
             int nearest = 0;
             for (int i = first + 1; i < first + 11; i++)
             {
-                ref var q = ref p.Vision.Contacts[i];
-                if (!q.Known) continue;
-                int gap = WallDistance(dx, dy, length, q.X - ball.X, q.Y - ball.Y);
+                int gap = ObservedWallGap(p, p.Vision.Contacts[i]);
                 if (gap > 0 && (nearest == 0 || gap < nearest)) nearest = gap;
             }
             return nearest;
