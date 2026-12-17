@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die Korrektur 4AK liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die [Korrektur 4AK](Abnahme-E1/Runde-33/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1408,11 +1408,27 @@ Bericht/report.md · 396 Partien je Modus · 64/73 Kriterien erfüllt · gesperr
 Entwicklungsmessung · gesperrt · 623 s
 ```
 
-## Paket 4AK – Ballannahme nach Einwürfen (ME-10, ME-12, ME-14, ME-25)
+### Korrektur 4AK · Ballannahme nach Einwürfen (ME-10, ME-12, ME-14, ME-25) · 17. Dezember 2026
 
 - Im Stand 4AJ köpfte der Empfänger einen fallenden Einwurf selbst ohne Gegnerdruck oft direkt zum Einwerfer ins Seitenaus. Vier der ersten elf neuen Fälle schlugen auf 4AJ fehl.
 - Ein Feldspieler der einwerfenden Mannschaft darf für einen Schritt warten, wenn er den Ball nach der Freigabe gesehen hat. Die Sicht darf höchstens 3 + Antizipation Schritte zurückliegen. Die bisherigen Flug- und Druckgrenzen für sinkende Verlagerungen gelten auch hier. Beim nächsten Schritt können alle Spieler erneut zum Ball.
-- 389 gezielte Tests bestanden, danach 398 mit Grenzfällen zu Sicht, Abstand, Konkurrenz und Flanke. In der Referenzpartie mit Startwert 42 stimmen die beiden Modi über 109 800 Schritte und 32 391 Ereignisse überein. Die Referenz wurde nach Wiederholung aktualisiert. Die drei Szenenreihen bestehen jeweils 30 von 30 Aufgaben.
+- 389 gezielte Tests bestanden, danach 398 mit Grenzfällen zu Sicht, Abstand, Konkurrenz und Flanke. In der Referenzpartie mit Startwert 42 stimmen die beiden Modi über 109 800 Schritte und 32 391 Ereignisse überein. Die Referenz wurde nach Wiederholung aktualisiert. Die drei zusätzlichen Szenenreihen bestehen jeweils 30 von 30 Aufgaben.
+
+### Entwicklungsmessung 4AK · 17. Dezember 2026
+
+- **ME-07, ME-80 und ME-83.** [Einwürfe, Debugger-Beispiele und Vergleich](Abnahme-E1/Runde-33/README.md) von `044c8b5` und `8173424`. 4AK erfüllt 66 von 73 Kriterien, 4AJ erfüllte 64. Alle 792 Ligapartien der beiden Gruppen erreichen zwischen Voll- und Schnelllauf denselben Verlauf. Die Übernahme und die spielbare Karriere bleiben gesperrt.
+- **ME-12 und ME-25.** Je 100 Einwürfe gehen 3,93 statt 6,18 und 3,78 statt 6,34 Rückgaben zum Einwerfer direkt ins Aus. Die Teams versuchen seltener eine solche Ablage. Von den versuchten Rückgaben scheitert ein grösserer Anteil. Die Zielwahl und die Schärfe bleiben zu prüfen.
+- **ME-81 und ME-82.** Je 1 768 Tests beim Commit und im entpackten Quellarchiv, 30 von 30 Szenen und 200 technische Wiedergaben bestanden. Sechs Beispiele wurden in beiden Versionen nachgestellt. Im Match-Labor führt Startwert 183 mit Heim 10, Gast 5 und Zielschritt 2543 zur Brustannahme von Heim Nr. 7 in Schritt 2638.
+- **Offen.** Acht Teamsaisons in der Hauptreihe und fünf in der Gegenprobe überschreiten 15 %. In beiden Gruppen fällt Team 9 mit schnellen zentralen Vollspannabschlüssen auf. Ecken und Standardtore bleiben in beiden Gruppen zu selten. Die Abnahme über mindestens 10 000 Ligapartien, die persönliche Sichtprüfung und der Mac-Test stehen aus.
+
+```text
+Test Run Successful.
+Total tests: 1768
+     Passed: 1768
+ Total time: 1.2749 Minutes
+Bericht/report.md · 396 Partien je Modus · 66/73 Kriterien erfüllt · gesperrt.
+Entwicklungsmessung · gesperrt · 546 s
+```
 
 ## Stand der Arbeitspakete
 
@@ -1421,7 +1437,7 @@ Entwicklungsmessung · gesperrt · 623 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Auswertung von 4AK läuft | Vergleich mit 4AJ, mindestens 10 000 Ligapartien und persönliche Sichtung offen. |
+| 4 Engine-Abnahme | Gesperrt, 4AK erreicht 66 von 73 Kriterien | Muster, Ecken, Standardtore und weitere Zielwerte verfehlt. Mindestens 10 000 Ligapartien, persönliche Sichtung und Mac-Prüfung offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
