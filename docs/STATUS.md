@@ -1597,7 +1597,7 @@ Tests abgeschlossen · Dauer 82 s
 - **ME-07, ME-80 und ME-83.** [Rückpässe unter Gegnerdruck](Abnahme-E1/Runde-39/README.md) vergleicht `3f97ab8` und `a9ea6ef`. 64 von 73 Kriterien sind in der Hauptreihe erfüllt. Bei allen 792 Ligapartien der beiden getrennten Reihen stimmen Voll- und Schnelllauf überein. Der höchste Wert der 27 Taktiken liegt bei 49 Siegen aus 100 Partien.
 - **ME-10 bis ME-12.** Bei [acht eingefrorenen Spielsituationen](Abnahme-E1/Runde-39/Rueckpass.md) ändern sich zwölf von 16 Bewertungen der Bodenpässe. Die acht Aktionsentscheide bleiben gleich. Im [Angriffsdrittel](Abnahme-E1/Runde-39/LigaPass.md) erreicht der Rückpass den vorgesehenen Spieler in 81,27 statt 80,30 % und 81,76 statt 80,86 % der Fälle. Bei weniger als 2,5 m zwischen Gegner und Zielpunkt sinkt die Quote in beiden Reihen. Nach erfolgreicher Annahme folgt etwas häufiger ein gegnerischer Ballgewinn.
 - **ME-81 und ME-82.** 1 867 .NET-Tests bestehen im Projekt, beim Commit und aus dem entpackten Quellarchiv. Alle 30 Szenen treffen in vier Reihen die Erwartungen. Die 200 technischen Wiedergaben aus 157 Spielen stimmen überein. [Startwerte 61 und 53](Abnahme-E1/Runde-39/Sicht.md) zeigen eine gelungene und eine abgefangene Abgabe. Im Prüfarchiv lassen sich beide Abläufe schrittweise vergleichen.
-- **Offen.** 17 von 72 Mannschaftssaisons überschreiten die Mustergrenze. Fouls und Ecken liegen in beiden Reihen unter der Vorgabe. Der Lauf über mindestens 10 000 Ligapartien, die persönliche Sichtung der 200 Szenen und der Mac-Test für 4AQ stehen aus. Als Nächstes die Beobachtung naher Gegner und die Ballannahme nach Rückpässen prüfen. Die Karriere bleibt gesperrt.
+- **Offen.** 17 von 72 Mannschaftssaisons überschreiten die Mustergrenze. Fouls und Ecken liegen in beiden Reihen unter der Vorgabe. Der Lauf über mindestens 10 000 Ligapartien und die persönliche Sichtung der 200 Szenen stehen aus. Als Nächstes die Beobachtung naher Gegner und die Ballannahme nach Rückpässen prüfen. Die Karriere bleibt gesperrt.
 
 ```text
 Partie 42 · 111440 Schritte · 32977 Ereignisse · 2:1 · D5F3F88DCD06F541588A60BFB83315307E8D0AE55A5436A504B2D08DDAB3AC0D
@@ -1615,6 +1615,25 @@ Zusatz 2242 500 bestanden 30 von 30. Erfolge in 13, 21, 23, 26 328 383 432 500
 Entwicklungsmessung · gesperrt · 536 s
 ```
 
+### Mac-Prüflauf 4AQ · 17. Dezember 2026
+
+**QS-02.** Der übermittelte Testlauf für `898090d` mit Unity 6000.7.0f1 auf Apple Silicon, macOS 26.6.2 und 16 GB RAM dauerte 81 Sekunden. Der Build meldete null Fehler und null Warnungen. Die Namen und Häufigkeiten aller 1 867 .NET-Tests stimmen mit dem entpackten Linux-Archiv überein. Die SHA-256-Werte für Welt und Referenzpartie stimmen unter .NET auf beiden Plattformen und in Unity auf dem Mac überein.
+
+Die beiden Fehlermeldungen beim Import von Zusatznachweisen gehören zu den bestandenen Gegenprüfungen mit abweichendem Build oder abweichenden Daten. Die Anzeige 5/43 gehört zur Testpartie des dritten Importfalls. Die [Entwicklungsmessung 4AQ](Abnahme-E1/Runde-39/README.md) bleibt bei 64 von 73 Kriterien. Die 16 GB RAM weichen vom Referenzgerät mit 8 GB ab. Der Leistungsnachweis nach QS-05 bleibt offen.
+
+```text
+SHA-256 Standardwelt 252BCFF20D88CD0F30191FA58BFB21D35287E0335E4AC9A356EA32771C33523E
+Partie 42 · 111440 Schritte · 32977 Ereignisse · 2:1 · D5F3F88DCD06F541588A60BFB83315307E8D0AE55A5436A504B2D08DDAB3AC0D
+Der Testlauf war erfolgreich.
+Gesamtzahl Tests: 1867
+     Bestanden: 1867
+ Gesamtzeit: 14.9178 Sekunden
+Unity EditMode · Passed · 10 bestanden · 0 nicht bestanden
+Standardwelt Unity · Aufbau 1033 ms · Speichern 350 ms · Laden 708 ms · 3917730 Bytes · SHA-256 252BCFF20D88CD0F30191FA58BFB21D35287E0335E4AC9A356EA32771C33523E
+Match Unity · Startwert 42 · 2:1 · 403 ms · Verlauf D5F3F88DCD06F541588A60BFB83315307E8D0AE55A5436A504B2D08DDAB3AC0D
+Tests abgeschlossen · Dauer 81 s
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1622,7 +1641,7 @@ Entwicklungsmessung · gesperrt · 536 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 4AQ erreicht 64 von 73 Kriterien | Remis, Auswärtssiege, Fouls, Ecken, torlose Spiele, Standardtore und Muster verfehlt. Mindestens 10 000 Ligapartien, persönliche Sichtung und Mac-Prüfung offen. |
+| 4 Engine-Abnahme | Gesperrt, 4AQ erreicht 64 von 73 Kriterien | Remis, Auswärtssiege, Fouls, Ecken, torlose Spiele, Standardtore und Muster verfehlt. Mac-Test bestanden. Mindestens 10 000 Ligapartien und persönliche Sichtung offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
