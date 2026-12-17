@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die Korrektur 4AL liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die [Korrektur 4AL](Abnahme-E1/Runde-34/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1436,6 +1436,22 @@ Entwicklungsmessung · gesperrt · 546 s
 - In 4AL merkt sich der Einwerfer Ort und Zeitpunkt seines Wurfs. Für höchstens eine Sekunde bietet er sich drei Meter innerhalb des Feldes auf Höhe des Abwurfs an. Erkennt er am Ball eine neue Aktion, Kontrolle, einen neuen Flug oder den Wechsel der angreifenden Seite, entscheidet er wieder regulär. Ein verdeckter Wechsel beeinflusst den Lauf erst nach einer neuen Sichtung. Eine neue Spielfortsetzung löscht die Erinnerung.
 - Sechs von acht neuen Fällen zeigten den Fehler in 4AK. Nach der Korrektur bestehen 422 gezielte Tests und mit den zusätzlichen Grenzfällen 434. In der Referenzpartie mit Startwert 42, Heim 1 und Gast 2 stimmen beide Modi über 111 400 Schritte und 32 173 Ereignisse bei 3:0 überein. Die Referenz ist nach Wiederholung aktualisiert. Drei ergänzende Szenenreihen bestehen je 30 von 30 Aufgaben.
 
+### Entwicklungsmessung 4AL · 17. Dezember 2026
+
+- **ME-07, ME-80 und ME-83.** [Laufwege beim Einwurf und Abschlüsse nach zentralem Ballgewinn](Abnahme-E1/Runde-34/README.md) für `8173424` und `fcfd82f`. Der Kandidat erfüllt 64 von 73 Kriterien, zuvor 66. Keine Übernahme und kein Ausbau der Karriere. Die Hauptreihe und Gegenprobe umfassen 792 Ligapartien je Modus. Zwischen Voll- und Schnelllauf stimmt jeder Verlauf überein.
+- **ME-10 und ME-15.** Der Anteil der Kopfballrückgaben, die den Einwerfer erreichen, steigt in der Hauptreihe von 42,09 % auf 90,75 % und in der Gegenprobe von 44,31 % auf 89,85 %. Die direkten Ausbälle gehen von 576 auf 36 und von 558 auf 40 zurück.
+- **ME-81 und ME-82.** 1 788 Tests je vollständigem Lauf beim Commit und aus dem Quellarchiv, 30 von 30 Szenen und 200 technische Wiedergaben bestanden. Fünf Einwürfe wurden in beiden Versionen über die Spielabfrage verglichen. Bei Startwert 134, Heim 3, Gast 7, Zielschritt 3461 nimmt Heim Nr. 6 in Schritt 3566 die Rückgabe an.
+- **Offen.** Je 17 torlose Spiele in beiden Gruppen. Bei 396 Spielen wären mindestens 24 nötig. In sieben bzw. acht Teamsaisons liegt ein Angriffsmuster über 15 %. Team 10 erzielt in der dritten Saison der Hauptreihe elf von 39 Toren nach schnellen zentralen Angriffen mit Vollspann. Nächster Prüfpunkt sind Schusswege und Abwehrpositionen bei diesen Abschlüssen. Die Abnahme über mindestens 10 000 Ligapartien, die persönliche Sichtung und die Prüfung auf dem Mac fehlen.
+
+```text
+Test Run Successful.
+Total tests: 1788
+     Passed: 1788
+ Total time: 1.7660 Minutes
+Bericht/report.md · 396 Partien je Modus · 64/73 Kriterien erfüllt · gesperrt.
+Entwicklungsmessung · gesperrt · 608 s
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1443,7 +1459,7 @@ Entwicklungsmessung · gesperrt · 546 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Auswertung von 4AL läuft | Vergleich mit 4AK, mindestens 10 000 Ligapartien und persönliche Sichtung offen. |
+| 4 Engine-Abnahme | Gesperrt, 4AL erreicht 64 von 73 Kriterien | Muster, Tore, Ecken und weitere Zielwerte verfehlt. Mindestens 10 000 Ligapartien, persönliche Sichtung und Mac-Prüfung offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
