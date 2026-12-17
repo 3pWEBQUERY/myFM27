@@ -38,18 +38,40 @@ namespace FootballLegacy.Simulation.Tests
         [TestCase(1105, 3, 8)]
         public void CornerTakerGetsBackOnsideBeforeTheFirstHeadedReturn(int seed, int home, int away)
         {
-            var game = Data.Value.Create((ulong)seed, home, away);
-            while (!game.Finished)
+            // Erste Ecken aus 4AO. Unabhängig von den Pässen vor dem Aus
+            // starten wir mit Uhr und Zufallszustand bei der Unterbrechung.
+            // Die Ermüdung aller 22 Spieler gilt unmittelbar vor dem Eckstoss.
+            var (start, state, taker, edge, fatigue, header) = seed switch
             {
-                game.Step();
-                var last = game.Events.Last();
-                if (last.Kind == EventKind.Pass && last.Restart == Restart.Corner) break;
-            }
+                59 => (19465, 3838156783283995755UL, 9, 0,
+                    new[] { 13, 29, 14, 31, 15, 17, 24, 27, 27, 17, 14, 24, 12, 35, 19, 33, 36, 20, 24, 26, 29, 20 },
+                    (19996, 387, 98636, 31907)),
+                85 => (4838, 16888401604414101556UL, 21, 0,
+                    new[] { 18, 13, 11, 17, 17, 7, 23, 24, 9, 23, 3, 20, 6, 28, 12, 27, 29, 14, 18, 18, 19, 11 },
+                    (5370, 443, 6333, 33221)),
+                1105 => (7571, 5729145635981513174UL, 20, 68000,
+                    new[] { 17, 22, 23, 23, 19, 20, 24, 25, 22, 26, 27, 12, 27, 11, 27, 12, 14, 21, 23, 24, 12, 10 },
+                    (8103, 390, 5722, 35008)),
+                _ => throw new ArgumentOutOfRangeException(nameof(seed))
+            };
+            var game = Data.Value.Create(state, home, away);
+            // Beide Uhren in der ersten Halbzeit synchron setzen. Die Engine
+            // führt Aufstellung, Anlauf, Flanke und Kopfball selbst aus.
+            typeof(MatchEngine).GetProperty(nameof(MatchEngine.Tick))!.SetValue(game, start);
+            typeof(MatchEngine).GetField("periodTicks", System.Reflection.BindingFlags.Instance |
+                System.Reflection.BindingFlags.NonPublic)!.SetValue(game, start);
+            var kicker = game.Players[taker];
+            game.Stop(kicker.Side, Restart.Corner, kicker.Side == 0 ? 105000 : 0, edge, taker);
+            for (int i = 0; i < 490; i++) game.Step();
+            foreach (var player in game.Players) player.Fatigue = fatigue[player.Index];
+            game.Step();
             var kick = game.Events.Single(e => e.Kind == EventKind.Pass && e.Restart == Restart.Corner);
+            Assert.That((kick.Tick, kick.PlayerId), Is.EqualTo((start + 491, kicker.PersonId)));
             var p = game.Players.Single(q => q.PersonId == kick.PlayerId);
             while (game.Tick - kick.Tick < 60 && game.Ball.LastTouch == p.Index)
                 game.Step();
             var returned = game.Events.Single(e => e.Tick == game.Tick && e.Kind == EventKind.Pass);
+            Assert.That((returned.Tick, returned.PlayerId, returned.X, returned.Y), Is.EqualTo(header));
             Assert.That(returned.Side, Is.EqualTo(p.Side));
             Assert.That(returned.PlayerId, Is.Not.EqualTo(p.PersonId));
             Assert.That(returned.Action, Is.EqualTo(MatchAction.Clear));

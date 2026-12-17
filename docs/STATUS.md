@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die [Korrektur 4AO](Abnahme-E1/Runde-37/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4AP liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1538,6 +1538,12 @@ Match Unity · Startwert 42 · 3:1 · 402 ms · Verlauf 249A30C0A6FF017CB5C69C44
 
 Die beiden Meldungen «Fehler im Match-Labor» und der Bericht mit 5 von 43 Kriterien stammen aus den drei Fällen von [ReviewImportRequiresTheRecordedBuildAndData](../dotnet/Simulation.Tests/Lab/LabConsistencyTests.cs). Das Labor weist einen abweichenden Build und abweichende Daten zurück. Der dritte Fall importiert die Beobachtungen für eine einzelne Testpartie. Der separate Linux-Lauf dieser drei Tests reproduziert die drei Meldungen und besteht vollständig. Die [Entwicklungsmessung 4AO](Abnahme-E1/Runde-37/Kandidat.md) bleibt bei 64 von 73 erfüllten Kriterien.
 
+### Korrektur 4AP · Lauf zum Flankenziel · 17. Dezember 2026
+
+- **ME-10 und ME-12.** Acht von zehn neuen Tests scheiterten auf 4AO. Bei 6,8 m Abstand in Längsrichtung zum Flankenziel ergab dieselbe Szene für einen Lauf zum Ziel und für die Gegenrichtung jeweils 92 Punkte, in der anderen Spielrichtung jeweils 84. Der Passgeber schätzt nun aus den zuletzt gesehenen Orts- und Geschwindigkeitswerten den Weg bis zum Kopfball. Nach Reaktion und Bremsen rechnet er mit 5 m/s für die verbleibende Flugzeit. Fehlende Reichweite vermindert den Wert der Flanke. Die Wahl bleibt offen. Der Passgeber kennt weder die tatsächliche Sprintreserve noch ungesehene Richtungswechsel.
+- **ME-15 und ME-52.** Bei Startwert 59 ändert sich bereits der Spielverlauf vor der ersten Ecke. Die drei bisherigen Abseitstests beginnen deshalb bei der Unterbrechung aus 4AO. Die Testumgebung setzt die beiden Uhren über Reflection und übernimmt den Zufallszustand sowie die Ermüdung der 22 Spieler. Zeitpunkt, Kopfspieler und Ballposition beim ersten Kopfball werden nun ebenfalls geprüft. 4AN scheitert an allen drei Fällen mit 5 417, 3 107 und 4 574 mm Abseits. 4AO und 4AP bestehen alle drei.
+- Nach der Korrektur stehen in den beiden gespiegelten Szenen 92 gegen 76 und 84 gegen 68 Punkte. Alle 567 gezielt ausgewählten Tests bestehen. Die Referenzpartie mit Startwert 42 und den Teams 1 und 2 endet 3:1. Voll- und Schnelllauf stimmen in allen 111 760 Schritten und 32 566 Ereignissen überein. Eine zweite Ausführung bestätigt die Prüfsumme.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1545,7 +1551,7 @@ Die beiden Meldungen «Fehler im Match-Labor» und der Bericht mit 5 von 43 Krit
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 4AO erreicht 64 von 73 Kriterien | Muster, Ecken, Standardtore, Strafstossquote und Ergebnisquoten verfehlt. Mindestens 10 000 Ligapartien und persönliche Sichtung offen. Mac-Tests für 4AO bestanden. |
+| 4 Engine-Abnahme | Gesperrt, Auswertung von 4AP läuft | Vergleich mit 4AO, mindestens 10 000 Ligapartien und persönliche Sichtung offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

@@ -186,7 +186,8 @@ namespace FootballLegacy.Simulation
                 // Danach braucht er einen Bremsweg von ungefähr v² / (2a).
                 int movement = MatchMath.Length(mate.VX, mate.VY);
                 int steps = Math.Clamp(distance / (400 + distance / 52), 3, 27);
-                int braking = Math.Min(steps, 9 + movement / 40);
+                int reactionAndBraking = 9 + movement / 40;
+                int braking = Math.Min(steps, reactionAndBraking);
                 // Das Passrisiko bezieht sich auf dasselbe erreichbare Ziel wie die Ausführung.
                 int fx = Math.Clamp(mate.X + mate.VX * braking, 0, Length);
                 int fy = Math.Clamp(mate.Y + mate.VY * braking, 0, 2 * Centre);
@@ -214,7 +215,7 @@ namespace FootballLegacy.Simulation
                 }
                 if (side > 21000 && (p.Y - Centre) * (mate.Y - Centre) <= 0)
                 {
-                    int landing = AerialRisk(p, lx, ly, false);
+                    int landing = LaneRisk(p, lx, ly, AerialFlight(p, lx, ly, false), 110);
                     // Ein hoher Seitenwechsel bindet den Empfänger länger
                     // als ein flacher Pass, besonders bei schwieriger Annahme.
                     int settle = 3 + (20 - p.Skill(Passing)) / 3;
@@ -223,8 +224,17 @@ namespace FootballLegacy.Simulation
                 if (depth > 67500 && wide > 14000 && receiverDepth > 78000 && Math.Abs(mate.Y - Centre) < 15000)
                 {
                     int target = Depth(p, Math.Clamp(receiverDepth + 1700, 87800, 100000));
+                    int flight = AerialFlight(p, target, ly, true);
+                    // Den beobachteten Lauf bis zur Reaktion und zum Abbremsen
+                    // fortschreiben. Danach mit 5 m/s zum Kopfball rechnen.
+                    // Der Passgeber kennt die Sprintreserve des Läufers nicht.
+                    int drift = Math.Min(flight, reactionAndBraking);
+                    int remaining = MatchMath.Length(target - mate.X - mate.VX * drift,
+                        ly - mate.Y - mate.VY * drift);
+                    int reach = Duels.FirstHeaderRange + 250 * (flight - drift);
+                    int late = Math.Clamp((remaining - reach) / 205, 0, 38);
                     int value = service + role.Cross + (wide - 14000) / 1300 + risk / 2
-                        - AerialRisk(p, target, ly, true) / 3
+                        - LaneRisk(p, target, ly, flight, 1680) / 3 - late
                         + Math.Max(0, -shortSupport);
                     Offer(Cross, value, target, ly, i);
                 }
@@ -518,14 +528,10 @@ namespace FootballLegacy.Simulation
             return ((7000 - closest) / 250, (7000 - running) / 250);
         }
 
-        private static int AerialRisk(MatchPlayer p, int x, int y, bool cross)
+        private static int AerialFlight(MatchPlayer p, int x, int y, bool cross)
         {
-            // Die Bewertung gilt für den tatsächlich wählbaren Zielpunkt.
-            x = Math.Clamp(x, 0, Length);
-            y = Math.Clamp(y, 0, 2 * Centre);
             int distance = MatchMath.Length(x - p.X, y - p.Y);
-            int flight = Kicking.FlightSteps(distance, Kicking.AerialSpeed(distance, cross));
-            return LaneRisk(p, x, y, flight, cross ? 1680 : 110);
+            return Kicking.FlightSteps(distance, Kicking.AerialSpeed(distance, cross));
         }
 
         // Abstand zum nächsten Punkt des Passsegments. Gegner können den
