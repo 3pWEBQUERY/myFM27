@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die Korrektur 4Z liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die [Korrektur 4Z](Abnahme-E1/Runde-24/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1085,6 +1085,27 @@ Total tests: 1561
  Total time: 55.6096 Seconds
 ```
 
+### Entwicklungsmessung 4Z · 17. Dezember 2026
+
+**[Kandidat 4Z mit `1570cfb`](Abnahme-E1/Runde-24/README.md) bleibt gesperrt.** 66 von 73 Kriterien erfüllt, 6 verfehlt und eine menschliche Sichtprüfung offen. In 4Y waren 63 Kriterien erfüllt.
+
+- **Hauptreihe ab 42.** 396 Partien je Modus, 989 Tore, 176 Heimsiege, 95 Remis, 125 Auswärtssiege. Der Anteil torloser Partien, die Tore nach der Pause und beide Strafstosswerte liegen jetzt im Korridor. Fouls je Team fallen knapp darunter. [41 Tore aus 35 Spielen](Abnahme-E1/Runde-24/Tore-4Z.md) gehören zu neun Gruppen über 15 %. Das häufigste Muster stellt fünf von zwölf Toren eines Teams.
+- **Gegenprobe ab 1042.** 396 weitere Partien je Modus, 963 Tore. Die Kopfballquote fällt auf 12,98 %. [33 Tore aus 32 Spielen](Abnahme-E1/Runde-24/Tore-Gegenprobe.md) gehören zu acht Gruppen über 15 %. Der höchste Anteil liegt bei 23,53 %. Die beiden Reihen bleiben getrennt.
+- **Deckung nach Ecken.** Bei 474 identischen Ecken mit ursprünglichem Kopfballabschluss sinkt die Zahl der Kopfballabschlüsse beim ersten Kontakt auf 455. Die Zahl der direkten Tore bleibt bei 77. Von 40 auffälligen Bewachern nutzen 13 den neuen Vorlauf für den untersuchten Angreifer. Die Wiederholung mit dem Quellarchiv bestätigt alle 40 Fälle.
+- **Schusswahl.** In 132 Partien von Team 8 schiessen die Spieler 395 und 396 bei sämtlichen 1 012 Abschlüssen mit dem Fuss ohne direkten Standard und mehr als 13,5 m zum Ziel mit dem Vollspann. ME-32 als Nächstes anhand des Anlaufs, des Drucks und der Technik prüfen. Die Musterdefinition und das 15-%-Limit bleiben verbindlich.
+- **Prüfungen.** 1 561 Tests im Prüfbuild, beim Commit und aus dem entpackten Archiv bestanden. Alle 30 Szenen bestehen. 500 Stärkespiele, 51 Attribute, neun Anweisungen, 100 Pressingpaare und 27 Taktiken mit je 100 Spielen, maximal 50 Siege. Alle 200 Zielschritte aus 157 Partien mit 410 Toren technisch reproduziert. ME-07 und ME-83 sperren die Übernahme.
+
+Ausgaben des Archivtests und der Labormessung
+
+```text
+Test Run Successful.
+Total tests: 1561
+     Passed: 1561
+ Total time: 36.4473 Seconds
+Bericht/report.md · 396 Partien je Modus · 66/73 Kriterien erfüllt · gesperrt.
+Entwicklungsmessung · gesperrt · 524 s
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1092,7 +1113,7 @@ Total tests: 1561
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4Z läuft | Torzahl, Ecken, Strafstösse, torlose Spiele, Tore nach der Pause, Standardtore, Strafstossquote und Mustergrenze verfehlt. 10 000 Partien je Modus, menschliche Sichtprüfung, Mac-Vergleich und Gerätebudgets offen. |
+| 4 Engine-Abnahme | Gesperrt, 66 von 73 Kriterien in 4Z erfüllt | Tore je Partie, Fouls und Ecken je Team, Standardtore und Mustergrenze verfehlt. Mindestens 10 000 Ligapartien je Modus, menschliche Sichtprüfung, Vergleich auf dem Mac und Gerätebudgets offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
