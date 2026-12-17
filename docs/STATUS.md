@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die [Korrektur 4V](Abnahme-E1/Runde-20/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4W liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -945,6 +945,26 @@ Bericht/report.md · 396 Partien je Modus · 63/73 Kriterien erfüllt · gesperr
 Entwicklungsmessung · gesperrt · 573 s
 ```
 
+### Korrektur 4W · Freistosswahl, Flug über die Mauer und Schüsse im Lauf · 17. Dezember 2026
+
+- **ME-10, ME-12, ME-50 und ME-52.** Der Schütze beurteilt in der bisherigen Schusszone vor dem direkten Freistoss sichtbare Passziele zwischen 2 und 18 m. Er berücksichtigt die beobachtete Abseitslinie, den erwarteten Passweg, die neue Entfernung und den Winkel zum Tor sowie sein Freistosskönnen. Bei einem riskanten Abspiel bleibt der direkte Versuch möglich. Die erste Korrektur überschätzte den Zugriff aus der Mauer. Nach der getrennten Bewertung von Abfangen und Anlaufen bestehen die gespiegelten Prüfungen zum freien, zugestellten und gerade noch erlaubten Zuspiel.
+- **ME-30, ME-32 und ME-50.** Vor der Streuung prüft der Spieler, ob der reguläre Bogen eine beobachtete Mauer überquert. Bei Bedarf nimmt er Schärfe heraus und berechnet eine höhere Flugbahn mit Luftwiderstand und Schwerkraft. In beiden Richtungen stieg bei 16,5 m Abstand die Höhe an der Mauer von 1 845 auf 2 294 mm. Die Zielhöhe lag bei 2 063 mm. Der gleiche Test bei 24 m verlangt einen unveränderten Impuls. Der Schuss kann weiterhin misslingen.
+- **ME-14 und ME-22.** Wenn der eigene flache Ball in Schussrichtung mitläuft, hilft die Ballannahme bei der Dosierung. Bei vollem Druck, einem fremden oder springenden Ball und stark gestrecktem Kontakt entfällt der Vorteil. Über 128 gleiche Startwerte betrug die Summe der absoluten seitlichen Geschwindigkeiten bei 10,5 m Entfernung 10 140 mm pro Schritt mit gerader Vorlage und 19 673 bei querlaufendem Ball. Zwei anfängliche Kontrollfälle erwarteten bei vollem Druck fälschlich einen Innenseitenschuss. Der korrigierte Test prüft den nach der bisherigen Regel gewählten Vollspann.
+- **ME-04, ME-81 und QS-01.** 36 neue Testfälle. Vor den jeweiligen Korrekturen scheiterten zwölf Fälle zur Wahl, zehn zum Bogen und sechs zur Rollrichtung. Anschliessend bestanden 183, 196 und 474 gezielte Tests mit Überschneidungen. Im vollständigen Vorlauf wich nur die bisherige Referenz ab. Partie 42 ergab zweimal 109 800 Schritte und 32 490 identische Ereignisse in Voll- und Schnelllauf. Je 100 Versuche ab 42 und 500 ab 2242 sowie die ersten 100 der zweiten Reihe bestehen alle 30 Laborszenen. Die Unity-CLI meldete bei der strikten Projektprüfung keine Fehler oder Warnungen.
+
+Ausgabe von `bash scripts/test.sh` unter Linux
+
+```text
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+Partie 42 · 109800 Schritte · 32490 Ereignisse · 0:0 · D92E2B2F9691678C8F9AEF75D14BBAB7A06CAD130FD7468AAFBA224AAAA71896
+Test Run Successful.
+Total tests: 1515
+     Passed: 1515
+ Total time: 1.0423 Minutes
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -952,7 +972,7 @@ Entwicklungsmessung · gesperrt · 573 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 63 von 73 Kriterien in 4V erfüllt | Torzahl, Ecken, Strafstösse, torlose Spiele, Strafraumanteil, Standardtore, Strafstossquote und Mustergrenze verfehlt. 10 000 Partien je Modus, menschliche Sichtprüfung, Mac-Vergleich und Gerätebudgets offen. |
+| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4W läuft | Torzahl, Ecken, Strafstösse, torlose Spiele, Strafraumanteil, Standardtore, Strafstossquote und Mustergrenze verfehlt. 10 000 Partien je Modus, menschliche Sichtprüfung, Mac-Vergleich und Gerätebudgets offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

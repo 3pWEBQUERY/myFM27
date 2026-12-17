@@ -301,6 +301,56 @@ namespace FootballLegacy.Simulation
         private static int Threat(int depth, int wide) =>
             depth / 1250 + Math.Max(0, depth - 73000) / 1900 - wide / 2250 - AngleCost(depth, wide) / 3;
 
+        // Ein direkter Freistoss bietet einen unbedrängten Schuss. Nur eine
+        // bessere beobachtete Abschlussposition rechtfertigt das Passrisiko.
+        internal static int FreeKickReceiver(MatchPlayer p, SimulationRandom rng)
+        {
+            ref var ball = ref p.Vision.Ball;
+            int depth = Depth(p, ball.X), wide = Math.Abs(ball.Y - Centre);
+            int range = MatchMath.Length(Length - depth, wide);
+            int shotCost = FinishCost(depth, wide) + WallRisk(p, range);
+            int line = ObservedLine(p);
+            int best = 2 + p.Skill(FreeKicks) / 2, receiver = -1;
+            int noise = EvaluationNoise(p);
+            for (int i = p.Side * 11 + 1; i < p.Side * 11 + 11; i++)
+            {
+                if (i == p.Index) continue;
+                ref var mate = ref p.Vision.Contacts[i];
+                int uncertainty = rng.NextInt(-noise, noise + 1) / 2;
+                if (!mate.Known) continue;
+                int targetDepth = Depth(p, mate.X);
+                if (targetDepth > line) continue;
+                int distance = MatchMath.Length(mate.X - ball.X, mate.Y - ball.Y);
+                if (distance < 2000 || distance > 18000) continue;
+                int steps = Kicking.FlightSteps(distance, 410 + distance / 52);
+                int risk = LaneRisk(p, mate.X, mate.Y, steps, fromBall: true);
+                int gain = shotCost - FinishCost(targetDepth, Math.Abs(mate.Y - Centre));
+                // Ein möglicher Zugriff während der Ballreise schliesst das
+                // Zuspiel aus. Bei grösserem Abstand zählt erst der Druck
+                // bei der Annahme, da die Mauer aus dem Stand anlaufen muss.
+                if (risk >= 28) continue;
+                int value = gain - Math.Max(0, risk - 12) / 2 + uncertainty;
+                if (gain <= 0 || value <= best) continue;
+                best = value;
+                receiver = i;
+            }
+            return receiver;
+        }
+
+        private static int FinishCost(int depth, int wide) =>
+            ShotDistanceCost(MatchMath.Length(Length - depth, wide)) + wide / 760 + AngleCost(depth, wide);
+
+        private static int WallRisk(MatchPlayer p, int distance)
+        {
+            int gap = MatchEngine.VisibleWallDistance(p);
+            if (gap == 0) return 0;
+            // Aufwand für den Bogen über die Mauer beim üblichen Schusstempo.
+            int speed = Kicking.FreeKickSpeed(distance);
+            int lift = Kicking.FreeKickLift(distance, speed);
+            int height = BallPhysics.FreeFlight(new MatchBall(), speed, 0, lift, 0, gap, 0).Height + 110;
+            return Math.Clamp((Kicking.WallClearance - height) / 9, 0, 24);
+        }
+
         private static int ShotDistanceCost(int distance) =>
             distance / 590 + Math.Max(0, distance - 17000) / 900;
 

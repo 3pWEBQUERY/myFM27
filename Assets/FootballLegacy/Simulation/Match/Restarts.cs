@@ -185,10 +185,36 @@ namespace FootballLegacy.Simulation
             var origin = events[shotIndex];
             int dx = Depth(team, MatchMath.LengthMm) - origin.X, dy = 34000 - origin.Y;
             int length = MatchMath.Length(dx, dy);
-            int rx = p.X - origin.X, ry = p.Y - origin.Y;
-            // Ein Körperdurchmesser Toleranz um den zugewiesenen Standort.
-            return length > 0 && Math.Abs((long)rx * dx + (long)ry * dy - 9250L * length) <= 600L * length &&
-                Math.Abs((long)rx * dy - (long)ry * dx) <= 1680L * length;
+            return WallDistance(dx, dy, length, p.X - origin.X, p.Y - origin.Y) > 0;
+        }
+
+        internal static int VisibleWallDistance(MatchPlayer p)
+        {
+            ref var ball = ref p.Vision.Ball;
+            if (!ball.Known) return 0;
+            int dx = (p.Direction > 0 ? MatchMath.LengthMm : 0) - ball.X;
+            int dy = 34000 - ball.Y;
+            int length = MatchMath.Length(dx, dy);
+            int first = (1 - p.Side) * 11;
+            int nearest = 0;
+            for (int i = first + 1; i < first + 11; i++)
+            {
+                ref var q = ref p.Vision.Contacts[i];
+                if (!q.Known) continue;
+                int gap = WallDistance(dx, dy, length, q.X - ball.X, q.Y - ball.Y);
+                if (gap > 0 && (nearest == 0 || gap < nearest)) nearest = gap;
+            }
+            return nearest;
+        }
+
+        // Ein Körperdurchmesser Toleranz um den zugewiesenen Standort.
+        // Bei der Schusswahl stammen die Koordinaten aus dem Sichtfeld.
+        private static int WallDistance(int dx, int dy, int length, int rx, int ry)
+        {
+            long along = (long)rx * dx + (long)ry * dy;
+            if (length <= 0 || Math.Abs(along - 9250L * length) > 600L * length ||
+                Math.Abs((long)rx * dy - (long)ry * dx) > 1680L * length) return 0;
+            return (int)(along / length);
         }
 
         private static bool EarlyTarget(Restart type, int distance) =>
@@ -310,21 +336,35 @@ namespace FootballLegacy.Simulation
                 Send(p, MatchAction.Cross, x, y, type);
                 return;
             }
-            var target = RestartTarget(p, type, quick);
-            int tx = target.X, ty = target.Y;
-            p.Receiver = target.Index;
-            var action = MatchAction.Foot;
-            if (type == Restart.Penalty || type == Restart.DirectFreeKick &&
-                Depth(team, Ball.X) > 77000 && Math.Abs(Ball.Y - 34000) < 17000)
-            {
-                action = MatchAction.Shoot;
-                tx = Depth(team, 105000); ty = 34000 + (random.NextInt(0, 2) == 0 ? -1 : 1) * random.NextInt(1000, 3001);
-                p.Receiver = -1;
-            }
-            if (type == Restart.GoalKick) action = MatchAction.Switch;
-            if (type == Restart.ThrowIn) Ball.Z = p.Profile.HeightCm * 10 + 200;
             p.FacingX = p.Direction * 1000; p.FacingY = 0;
-            Send(p, action, tx, ty, type);
+            if (type == Restart.DirectFreeKick && Depth(team, Ball.X) > 77000 &&
+                Math.Abs(Ball.Y - 34000) < 17000)
+            {
+                p.Vision.Observe(p, Players, Ball, owner, team, Tick);
+                p.Receiver = DecisionEngine.FreeKickReceiver(p, random);
+                if (p.Receiver >= 0)
+                {
+                    var target = p.Vision.Contacts[p.Receiver];
+                    Motion.Face(p, target.X, target.Y);
+                    Send(p, MatchAction.Foot, target.X, target.Y, type);
+                    return;
+                }
+            }
+            else
+            {
+                var target = RestartTarget(p, type, quick);
+                if (type != Restart.Penalty)
+                {
+                    p.Receiver = target.Index;
+                    if (type == Restart.ThrowIn) Ball.Z = p.Profile.HeightCm * 10 + 200;
+                    var action = type == Restart.GoalKick ? MatchAction.Switch : MatchAction.Foot;
+                    Send(p, action, target.X, target.Y, type);
+                    return;
+                }
+            }
+            int aim = 34000 + (random.NextInt(0, 2) == 0 ? -1 : 1) * random.NextInt(1000, 3001);
+            p.Receiver = -1;
+            Send(p, MatchAction.Shoot, Depth(team, 105000), aim, type);
         }
 
         private MatchPlayer RestartTarget(MatchPlayer p, Restart type, bool quick)

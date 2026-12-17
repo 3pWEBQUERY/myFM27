@@ -62,6 +62,11 @@ namespace FootballLegacy.Simulation
                         int stride = Math.Clamp(along - across, 0, 160);
                         control = stride * (20 + actor.Skill(Technique)) * (100 - pressure) / 16000;
                         setup = Preparation(actor, ball, distance, reach, pressure);
+                    }
+                    if (openFootShot)
+                    {
+                        int rolling = RollingControl(actor, ball, headingX, headingY, reach, pressure);
+                        setup += (100 - setup) * rolling / 100;
                         control += (100 - control) * setup / 100;
                     }
                 }
@@ -117,9 +122,11 @@ namespace FootballLegacy.Simulation
                 speed -= speed * retained / 2000;
             }
             if (headedClearance) speed = 430 + 13 * skill;
+            int wallLift = 0;
             if (restart == Restart.DirectFreeKick && shot != ShotKind.None)
             {
-                speed = Math.Clamp(810 + distance / 85, 980, 1310);
+                speed = FreeKickSpeed(distance);
+                wallLift = PlanFreeKick(actor, distance, ref speed);
                 spread = spread * 9 / 10;
             }
             int flight = FlightSteps(distance, speed);
@@ -192,18 +199,67 @@ namespace FootballLegacy.Simulation
                 : Loft(ball.Z, action, restart, primary, flight, vertical);
             if (restart == Restart.DirectFreeKick && shot != ShotKind.None)
             {
-                // Hoher Bogen über die Mauer. Die zusätzliche Flugzeit
-                // durch Luftwiderstand wächst mit der Schussdistanz.
-                int airTicks = Math.Max(1, distance * (1000 + distance / 132) / (Math.Max(1, speed) * 1000));
-                ball.VZ = Math.Clamp(13 * airTicks + 1400 / airTicks + vertical / 2, 220, 550);
+                // Die tatsächliche Schärfe kann vom vorbereiteten Anlauf abweichen.
+                int lift = wallLift == 0 ? FreeKickLift(distance, speed) : wallLift;
+                ball.VZ = Math.Clamp(lift + vertical / 2, 220, 550);
             }
             return shot;
+        }
+
+        internal const int WallClearance = 2300;
+
+        // Vor der Streuung einen Bogen zwischen Mauer und Latte suchen.
+        // Reicht der Platz nicht aus, etwas Schärfe herausnehmen. Ein
+        // unerreichbarer Bogen lässt den normalen Freistoss unverändert.
+        private static int PlanFreeKick(MatchPlayer actor, int distance, ref int speed)
+        {
+            int gap = MatchEngine.VisibleWallDistance(actor);
+            if (gap == 0 || gap >= distance) return 0;
+            var probe = new MatchBall();
+            int initial = FreeKickLift(distance, speed);
+            if (BallPhysics.FreeFlight(probe, speed, 0, initial, 0, gap, 0).Height + 110 >= WallClearance)
+                return 0;
+
+            for (int pace = speed; pace >= 800; pace -= 25)
+            {
+                int lift = BallPhysics.InstepLift(gap, pace, WallClearance - 110, initial);
+                int height = BallPhysics.FreeFlight(probe, pace, 0, lift, 0, distance, 0).Height + 110;
+                if (height > 2100 || height < 300) continue;
+                speed = pace;
+                return lift;
+            }
+            return 0;
+        }
+
+        internal static int FreeKickSpeed(int distance) => Math.Clamp(810 + distance / 85, 980, 1310);
+
+        internal static int FreeKickLift(int distance, int speed)
+        {
+            int airTicks = Math.Max(1, distance * (1000 + distance / 132) / (Math.Max(1, speed) * 1000));
+            return 13 * airTicks + 1400 / airTicks;
         }
 
         private static int BasicError(int skill) => 5 * (20 - skill);
 
         private static int StrikeError(int skill, int reach) =>
             9 * (20 - skill) + reach * (25 - skill) / 58;
+
+        // Rollt die eigene Vorlage in Schussrichtung im Schritt mit, lässt
+        // sich der Kontakt führen. Querdrall des Balls ist davon unabhängig.
+        // Ein Ball quer zum Lauf oder ausserhalb des Schritts nimmt den Vorteil.
+        private static int RollingControl(MatchPlayer p, MatchBall ball, int dx, int dy, int reach, int pressure)
+        {
+            if (ball.LastTouch != p.Index || ball.Action is not (Dribble or Hold) ||
+                ball.Age <= 0 || ball.Z > 450 || reach == 800 || pressure >= 100) return 0;
+            int stride = (p.VX * dx + p.VY * dy) / 1000;
+            int along = (ball.VX * dx + ball.VY * dy) / 1000;
+            int across = Math.Abs(ball.VX * dy - ball.VY * dx) / 1000;
+            int steady = Math.Clamp(Math.Min(along, stride) - across, 0, 120);
+            int mismatch = MatchMath.Length(ball.VX - p.VX, ball.VY - p.VY);
+            int pace = Math.Clamp(300 - mismatch, 0, 200);
+            int precision = (20 + 2 * p.Skill(FirstTouch)) * steady * pace / (120 * 200);
+            return precision * (800 - reach) * (100 - pressure) / 80000;
+        }
 
         // Ab der Grenze für den langen Abschluss nimmt der Vorteil über
         // vier Meter stetig zu. Der Spieler kann nach einer eigenen Vorlage
