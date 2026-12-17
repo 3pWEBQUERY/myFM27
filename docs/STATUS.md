@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die Korrektur 4AD liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die [Korrektur 4AD](Abnahme-E1/Runde-28/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1239,6 +1239,24 @@ Total tests: 1653
  Total time: 1.2673 Minutes
 ```
 
+### Entwicklungsmessung 4AD · 17. Dezember 2026
+
+- **ME-07 und ME-80 bis ME-83.** [Messung und Vergleich](Abnahme-E1/Runde-28/README.md) für `7b31b97`. 63 von 73 Kriterien erfüllt, neun verfehlt, persönliche Sichtung offen. Der Rückgang um ein Kriterium folgt aus der Korrektur. Die Schussquote der Hauptreihe sinkt von 32,88 auf 29,35 %, die der Gegenprobe auf 28,59 %. Die 30 Szenen bestehen mit je 100 Versuchen ab 42, 100 ab 2242 und 500 ab 2242. Die 200 technischen Wiedergaben stimmen mit den protokollierten Abläufen überein.
+- **ME-04, ME-31, ME-41 und SPI-17.** Alle 325 in 4AC identifizierten Fehlschüsse werden richtig gewertet. 1 707 der 2 102 Torwartkontakte sind erfolgreiche Paraden. 70 Abschlüsse führen trotz Kontakt zu einem Tor. Auch in der Gegenprobe werden 316 Fehlschüsse aus der Wertung genommen. Bei allen 792 Partien konnten die alten Prüfsummen allein durch Wiederherstellen der früheren Erfolgsmerkmale in einer Ereigniskopie rekonstruiert werden. Die Ergebnisse und die physischen Abläufe sind unverändert.
+- **Offen.** In der Hauptreihe fehlen bei gleich vielen Abschlüssen 244 Schüsse aufs Tor und 660 Ecken bis zur jeweiligen Untergrenze. Nur 639 von 3 371 Vollspannschüssen ausserhalb des Strafraums gehen aufs Tor. Die nächste Untersuchung betrifft die Zielwahl und Streuung. Von 2 904 Ecken folgen 778 auf eine vorangehende Ecke als letzte Spielfortsetzung. Elf von 36 Team-Saisons verletzen die Mustergrenze. Die Überschreitungen bleiben auch bei weiteren Partien bestehen. Die Reihe wurde deshalb nicht auf 10 000 Ligapartien verlängert. Paket 5 und die spielbare Karriere bleiben gesperrt.
+- **QS-01 und QS-02.** Das entpackte Git-Archiv kompiliert unter Linux x64. Die Unity-CLI prüft 233 Dateien ohne Fehler und Warnungen. Der Editorlauf auf dem Mac und der Gerätenachweis stehen aus.
+
+Auszug aus dem Test des Quellarchivs und der Labormessung
+
+```text
+Test Run Successful.
+Total tests: 1653
+     Passed: 1653
+ Total time: 1.3218 Minutes
+Bericht/report.md · 396 Partien je Modus · 63/73 Kriterien erfüllt · gesperrt.
+Entwicklungsmessung · gesperrt · 518 s
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1246,7 +1264,7 @@ Total tests: 1653
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Auswertung von 4AD läuft | Die korrigierte Schussquote liegt in der Hauptreihe unter 32 %. Die Mustergrenze ist verletzt. 10 000 Partien und menschliche Sichtprüfung stehen aus. |
+| 4 Engine-Abnahme | Gesperrt, 63 von 73 Kriterien in 4AD erfüllt | Schüsse aufs Tor, Remis, Auswärtssiege, Fouls, Ecken, Standardtore, Kopfballtore und Angriffsmuster verfehlen die Vorgaben. 10 000 Partien und die menschliche Sichtprüfung stehen aus. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
