@@ -663,9 +663,14 @@ namespace FootballLegacy.Simulation
             {
                 if (Ball.Action == Shoot && speed > 580 && Ball.Z > receiver.Profile.HeightCm * 10 + 100) return;
                 if (distance > Duels.FirstHeaderRange) return;
-                // Ohne Bedrängnis kann der Empfänger eine sinkende Verlagerung
-                // zur Brust durchlassen. Bei einer Flanke zählt das Luftduell.
-                if (Ball.Action is Switch or Clear && Ball.Z >= 1560 && Ball.VZ < 0 &&
+                // Ein beobachteter Einwurf kann wie eine Verlagerung bis
+                // zur Brust sinken. Nur einen Schritt abwarten und danach
+                // die Erreichbarkeit für alle Spieler erneut prüfen.
+                bool watchedThrow = lastRestart == Restart.ThrowIn && Ball.Action == MatchAction.Foot &&
+                    receiver.Side == team && !receiver.Keeper && receiver.Vision.Ball.Known &&
+                    receiver.Vision.Ball.SeenAt > Tick - Ball.Age &&
+                    Tick - receiver.Vision.Ball.SeenAt <= 3 + receiver.Skill(PlayerAttribute.Anticipation);
+                if ((Ball.Action is Switch or Clear || watchedThrow) && Ball.Z >= 1560 && Ball.VZ < 0 &&
                     Ball.Z + Ball.VZ >= 1100 && speed < 750 && Pressure(receiver) < 60 &&
                     MatchMath.Distance(Ball.X + Ball.VX - receiver.VX, Ball.Y + Ball.VY - receiver.VY, receiver) < 800)
                     return;

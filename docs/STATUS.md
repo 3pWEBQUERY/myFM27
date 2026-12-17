@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die [Korrektur 4AJ](Abnahme-E1/Runde-32/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4AK liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1408,6 +1408,12 @@ Bericht/report.md · 396 Partien je Modus · 64/73 Kriterien erfüllt · gesperr
 Entwicklungsmessung · gesperrt · 623 s
 ```
 
+## Paket 4AK – Ballannahme nach Einwürfen (ME-10, ME-12, ME-14, ME-25)
+
+- Im Stand 4AJ köpfte der Empfänger einen fallenden Einwurf selbst ohne Gegnerdruck oft direkt zum Einwerfer ins Seitenaus. Vier der ersten elf neuen Fälle schlugen auf 4AJ fehl.
+- Ein Feldspieler der einwerfenden Mannschaft darf für einen Schritt warten, wenn er den Ball nach der Freigabe gesehen hat. Die Sicht darf höchstens 3 + Antizipation Schritte zurückliegen. Die bisherigen Flug- und Druckgrenzen für sinkende Verlagerungen gelten auch hier. Beim nächsten Schritt können alle Spieler erneut zum Ball.
+- 389 gezielte Tests bestanden, danach 398 mit Grenzfällen zu Sicht, Abstand, Konkurrenz und Flanke. In der Referenzpartie mit Startwert 42 stimmen die beiden Modi über 109 800 Schritte und 32 391 Ereignisse überein. Die Referenz wurde nach Wiederholung aktualisiert. Die drei Szenenreihen bestehen jeweils 30 von 30 Aufgaben.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1415,7 +1421,7 @@ Entwicklungsmessung · gesperrt · 623 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 64 von 73 Kriterien in 4AJ erfüllt | Remis, Auswärtssiege, Ecken, Tore nach der Pause, Standardtore, Strafstossverwertung und Angriffsmuster verfehlen die Vorgaben. 10 000 Ligapartien und persönliche Sichtung offen. |
+| 4 Engine-Abnahme | Gesperrt, Auswertung von 4AK läuft | Vergleich mit 4AJ, mindestens 10 000 Ligapartien und persönliche Sichtung offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
