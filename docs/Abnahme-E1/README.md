@@ -1,6 +1,6 @@
 # Paket 4 · Erste Prüfung der Match-Engine
 
-**Archiv.** Der aktuelle Stand steht im [Bericht zu 4AD](Runde-28/README.md). Die unten genannten Startwerte und Zielschritte gelten für die hier genannten Builds.
+**Archiv.** Der aktuelle Stand steht im [Bericht zu 4AE](Runde-29/README.md). Die unten genannten Startwerte und Zielschritte gelten für die hier genannten Builds.
 
 **Ergebnis vom 16. Dezember 2026 · keine Freigabe.** Die [Basis](Basis.md) erfüllt 52 von 73 Prüfzeilen. Der [Kandidat](Kandidat.md) erfüllt 66 von 73. Der Kandidat verfehlt sechs Ziele. Die Sichtprüfung bleibt offen. Jede Zeile muss bestehen. Der [Vergleich](Vergleich.md) weist beide Builds einzeln aus. ME-07 sperrt Paket 5, ME-83 sperrt die Übernahme.
 

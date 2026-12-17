@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die Korrektur 4AE liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die [Korrektur 4AE](Abnahme-E1/Runde-29/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1272,6 +1272,24 @@ Total tests: 1667
  Total time: 1.3132 Minutes
 ```
 
+### Entwicklungsmessung 4AE · 17. Dezember 2026
+
+- **ME-07 und ME-80 bis ME-83.** [Messung und Vergleich](Abnahme-E1/Runde-29/README.md) von `1ce35c1` mit `7b31b97`. 65 von 73 Kriterien erfüllt. 396 Ligapartien ab Startwert 42 und 396 weitere ab 1042 zeigen in beiden Builds je null abweichende Ergebnisse oder Verläufe zwischen Voll- und Schnelllauf. Alle 30 Szenen bestehen bei 100 Versuchen ab 42, 1042 und 2242 sowie 500 ab 2242. Die 200 technischen Wiedergaben aus 157 Partien stimmen überein. Die persönliche Beurteilung der Plausibilität bleibt offen.
+- **ME-14 und ME-32.** Beim ersten geänderten Schuss jeder Partie kommen 99 statt 75 Schüsse aufs Tor. 79 statt 60 werden pariert, 20 statt 15 gehen ins Tor. Die Quote über alle Abschlüsse der Hauptreihe steigt von 29,35 auf 32,45 %. Die Gegenprobe steigt von 28,59 auf 31,72 % und verfehlt die Untergrenze um 26 Schüsse aufs Tor. Bei Startwert 70, Heim 9, Gast 1 und Zielschritt 5039 zeigt der Debugger den Vollspannschuss von Spieler 24 bei 5119 und das Tor bei 5134.
+- **Offen.** In der Hauptreihe verfehlen Ecken, Strafstösse, Tore nach der Pause, Standardtore, Kopfballtore und Angriffsmuster die Grenzwerte. Sechs von 36 Team-Saisons liegen über 15 %, in der Gegenprobe zwölf. Eine Verlängerung der Messung kann diese abgeschlossenen Saisons nicht ändern. Die Abnahme über 10 000 Ligapartien bleibt ausstehend. Als Nächstes die Absicherung und die verfügbaren Abspiele bei schnellen zentralen Ballgewinnen prüfen. Paket 5 und die spielbare Karriere bleiben gesperrt.
+- **QS-01 und QS-02.** Das entpackte Git-Archiv kompiliert unter Linux x64. Die Unity-CLI prüft 233 Dateien ohne Fehler oder Warnungen. Die Editorprüfung und der Leistungsnachweis auf dem Mac stehen aus.
+
+Auszug aus dem Test des Quellarchivs und der Labormessung
+
+```text
+Test Run Successful.
+Total tests: 1667
+     Passed: 1667
+ Total time: 1.8136 Minutes
+Bericht/report.md · 396 Partien je Modus · 65/73 Kriterien erfüllt · gesperrt.
+Entwicklungsmessung · gesperrt · 571 s
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1279,7 +1297,7 @@ Total tests: 1667
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Auswertung von 4AE läuft | Die neuen Distanzschüsse bestehen die gezielten Tests. Laborvergleich, 10 000 Partien und Sichtprüfung stehen aus. |
+| 4 Engine-Abnahme | Gesperrt, 65 von 73 Kriterien in 4AE erfüllt | Ecken, Strafstösse, Tore nach der Pause, Standardtore, Kopfballtore und Angriffsmuster liegen ausserhalb der Vorgaben. 10 000 Ligapartien und die persönliche Sichtung stehen aus. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
