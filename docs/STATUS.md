@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die [Korrektur 4AK](Abnahme-E1/Runde-33/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4AL liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1430,6 +1430,12 @@ Bericht/report.md · 396 Partien je Modus · 66/73 Kriterien erfüllt · gesperr
 Entwicklungsmessung · gesperrt · 546 s
 ```
 
+### Korrektur 4AL · Freilaufen nach dem Einwurf · 17. Dezember 2026
+
+- **ME-10, ME-11 und ME-15.** In 4AK versucht der Einwerfer zunächst, seinen eigenen Wurf abzufangen. Bei Startwert 44, Heim 3 und Gast 10 wechselt die Laufrichtung noch vor der Rückgabe. Beim geringsten Abstand von 1,272 m in Schritt 5820 stammt die letzte Ballsichtung aus Schritt 5803.
+- In 4AL merkt sich der Einwerfer Ort und Zeitpunkt seines Wurfs. Für höchstens eine Sekunde bietet er sich drei Meter innerhalb des Feldes auf Höhe des Abwurfs an. Erkennt er am Ball eine neue Aktion, Kontrolle, einen neuen Flug oder den Wechsel der angreifenden Seite, entscheidet er wieder regulär. Ein verdeckter Wechsel beeinflusst den Lauf erst nach einer neuen Sichtung. Eine neue Spielfortsetzung löscht die Erinnerung.
+- Sechs von acht neuen Fällen zeigten den Fehler in 4AK. Nach der Korrektur bestehen 422 gezielte Tests und mit den zusätzlichen Grenzfällen 434. In der Referenzpartie mit Startwert 42, Heim 1 und Gast 2 stimmen beide Modi über 111 400 Schritte und 32 173 Ereignisse bei 3:0 überein. Die Referenz ist nach Wiederholung aktualisiert. Drei ergänzende Szenenreihen bestehen je 30 von 30 Aufgaben.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1437,7 +1443,7 @@ Entwicklungsmessung · gesperrt · 546 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 4AK erreicht 66 von 73 Kriterien | Muster, Ecken, Standardtore und weitere Zielwerte verfehlt. Mindestens 10 000 Ligapartien, persönliche Sichtung und Mac-Prüfung offen. |
+| 4 Engine-Abnahme | Gesperrt, Auswertung von 4AL läuft | Vergleich mit 4AK, mindestens 10 000 Ligapartien und persönliche Sichtung offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

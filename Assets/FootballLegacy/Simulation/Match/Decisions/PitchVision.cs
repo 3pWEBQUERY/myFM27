@@ -49,6 +49,7 @@ namespace FootballLegacy.Simulation
 
         internal readonly Contact[] Contacts = new Contact[22];
         internal Contact Ball;
+        internal (int Tick, int X, int Y)? OwnThrow;
         internal int CrowdNoise;
         internal MatchAction BallAction;
         internal int BallAge;
@@ -180,6 +181,7 @@ namespace FootballLegacy.Simulation
         {
             Array.Clear(Contacts, 0, Contacts.Length);
             Ball = default;
+            OwnThrow = null;
             Owner = AttackingSide = -1;
             Height = VerticalSpeed = NextScan = BallAge = 0;
             BallAction = default;

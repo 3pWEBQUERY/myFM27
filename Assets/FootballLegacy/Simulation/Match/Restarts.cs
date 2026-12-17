@@ -358,7 +358,11 @@ namespace FootballLegacy.Simulation
                 if (type != Restart.Penalty)
                 {
                     p.Receiver = target.Index;
-                    if (type == Restart.ThrowIn) Ball.Z = p.Profile.HeightCm * 10 + 200;
+                    if (type == Restart.ThrowIn)
+                    {
+                        Ball.Z = p.Profile.HeightCm * 10 + 200;
+                        p.Vision.OwnThrow = (Tick, Ball.X, Ball.Y);
+                    }
                     var action = type == Restart.GoalKick ? MatchAction.Switch : MatchAction.Foot;
                     Send(p, action, target.X, target.Y, type);
                     return;
