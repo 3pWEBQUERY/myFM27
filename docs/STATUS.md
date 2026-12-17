@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die Korrektur 4X liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die [Korrektur 4X](Abnahme-E1/Runde-22/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1004,6 +1004,27 @@ Total tests: 1535
  Total time: 1.0186 Minutes
 ```
 
+### Entwicklungsmessung 4X · 17. Dezember 2026
+
+**[Kandidat 4X mit `fba5399`](Abnahme-E1/Runde-22/README.md) bleibt gesperrt.** 59 von 73 Kriterien sind erfüllt, 13 verfehlt und die menschliche Sichtprüfung ist offen. 4W erfüllte 58 Kriterien.
+
+- **Hauptmessung ab 42.** 396 Partien je Modus, 956 Tore, davon 50 nach direkten Freistössen. 11,062 Schüsse je Team und 55,87 % Strafraumabschlüsse. [31 Tore aus 26 Spielen](Abnahme-E1/Runde-22/Tore-4X.md) gehören zu 13 Gruppen über 15 %. Bei über 35 Punkten Abstand gewann der Favorit 100 von 112 Spielen. Gefordert sind mindestens 90 %.
+- **Gegenprobe ab 1042.** 396 weitere Partien je Modus, 934 Tore, davon 43 nach direkten Freistössen. 55,26 % Strafraumabschlüsse. [46 Tore aus 38 Spielen](Abnahme-E1/Runde-22/Tore-Gegenprobe.md) aus 13 Gruppen über 15 %. Beide Reihen erreichen maximal 25 % und stimmen intern in Voll- und Schnelllauf überein.
+- **Freistosswahl.** Bei 510 identischen Ausgangslagen erzielt 4X innerhalb von zehn Sekunden 39 statt 22 Treffer. Die neue Wahl verändert 100 von 396 Ligapartien. In der neuen Ligareihe bleiben 341 kurze Zuspiele aus der Schusszone. Es fallen danach zwölf Tore gegenüber 39 in der getrennten Schussprobe. Beide Vergleiche wurden aus dem entpackten Quellarchiv bytegleich wiederholt.
+- **Bekannter Fehler.** Bei sechs Saisontoren verfehlt Team 2 die Mustergrenze trotz sechs verschiedener Muster. Bei einem dieser Tore ging eine Klärung direkt ins Tor. Die korrigierte Angriffstabelle nennt den letzten Impuls bei Schritt 27662. Die Simulation übernahm in 1 465 Fällen das Ziel des Abschirmens für eine erzwungene Klärung. Dieser Fehler betrifft 389 Partien und ist in 4X noch enthalten.
+- **Nachweise.** 1 535 Tests im Prüfbuild, beim Commit und aus dem Archiv bestanden. Alle 30 Szenen bestanden. 27 Taktiken zu je 100 Partien, maximal 48 Siege. 51 Attribute, neun Anweisungen, 100 Pressingpaare, 500 Stärkespiele. 200 Zielschritte aus 157 verschiedenen Partien mit 372 Toren technisch wiedergegeben. Menschliche Sichtprüfung, mindestens 10 000 Ligapartien je Modus, Mac-Vergleich und Leistungsmessung offen.
+
+Ausgaben des Archivtests und der Labormessung
+
+```text
+Test Run Successful.
+Total tests: 1535
+     Passed: 1535
+ Total time: 2.6026 Minutes
+Bericht/report.md · 396 Partien je Modus · 59/73 Kriterien erfüllt · gesperrt.
+Entwicklungsmessung · gesperrt · 664 s
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1011,7 +1032,7 @@ Total tests: 1535
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4X läuft | Strafraumanteil erreicht. Torzahl, alle drei Ergebnisquoten, Schüsse, Fouls, rote Karten, Ecken, Strafstösse, torlose Spiele, Standardtore, Strafstossquote und Mustergrenze verfehlt. 10 000 Partien je Modus, menschliche Sichtprüfung, Mac-Vergleich und Gerätebudgets offen. |
+| 4 Engine-Abnahme | Gesperrt, 59 von 73 Kriterien in 4X erfüllt | Torzahl, alle drei Ergebnisquoten, Fouls, Ecken, Strafstösse, torlose Spiele, Standardtore, Strafstossquote, Mustergrenze und Siegquote bei grossem Stärkeunterschied verfehlt. 10 000 Partien je Modus, menschliche Sichtprüfung, Mac-Vergleich und Gerätebudgets offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
