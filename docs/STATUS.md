@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die [Korrektur 4AQ](Abnahme-E1/Runde-39/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4AR liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1634,6 +1634,13 @@ Match Unity · Startwert 42 · 2:1 · 403 ms · Verlauf D5F3F88DCD06F541588A60BF
 Tests abgeschlossen · Dauer 81 s
 ```
 
+### Korrektur 4AR · Ballannahme und Kontrollblick · 17. Dezember 2026
+
+- **ME-10 bis ME-12.** Bei einem flachen Pass aus dem Sichtfeld prüft der Spieler am Anfang der Passbahn auch den letzten gesehenen Lauf eines Gegners. Die Erinnerung gilt höchstens 14 Schritte. Die Fortschreibung endet nach höchstens drei Schritten plus Antizipation. Bei Gefahr zieht der Spieler den Fuss zurück und prüft beim nächsten fälligen Blick die geplante Passrichtung. Der Blick erfolgt nur bei fortbestehendem Ballbesitz. Eine Spielunterbrechung löscht die Absicht.
+- **ME-21, ME-22 und ME-24.** Für den ersten Kontakt schätzt der Empfänger die relative Ballbewegung über dieselben vier Schritte wie die gegnerische Bewegung. Ein Ball, der schon auf die geschützte Seite rollt, braucht weniger Schub. Rollt der Ball zum Gegner zurück, kann der Spieler ihn stärker abfangen. Die Ballphysik entscheidet weiterhin über den tatsächlichen Weg.
+- **Regressionen.** Auf 4AQ scheiterten 15 von 23 neuen Tests. Im ersten Entwurf drehte sich der Spieler vor dem Blick und schaute erneut am Gegner vorbei. Danach zeigten zwei zusätzliche Fälle, dass ein sichtbarer und ein verdeckter Gegner je nach Reihenfolge einen anderen Blick auslösten. Die erste Messung wurde verworfen. Alle 39 gezielten Tests bestehen mit der Korrektur. In Partie 53 mit Heim 8 und Gast 7 hält Heim Nr. 8 den Pass in Schritt 197 zurück, sieht Gast Nr. 10 in Schritt 199 erneut und verliert den Ball in Schritt 206 im Zweikampf.
+- **QS-02.** In der Referenzpartie mit Startwert 42 und den Teams 1 und 2 liefern Voll- und Schnelllauf in 112 880 Schritten dieselben 32 640 Ereignisse und ein 6:0. Die zweite Ausführung bestätigt die Prüfsumme.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1641,7 +1648,7 @@ Tests abgeschlossen · Dauer 81 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 4AQ erreicht 64 von 73 Kriterien | Remis, Auswärtssiege, Fouls, Ecken, torlose Spiele, Standardtore und Muster verfehlt. Mac-Test bestanden. Mindestens 10 000 Ligapartien und persönliche Sichtung offen. |
+| 4 Engine-Abnahme | Gesperrt, Auswertung von 4AR läuft | Vergleich mit 4AQ, mindestens 10 000 Ligapartien und persönliche Sichtung offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

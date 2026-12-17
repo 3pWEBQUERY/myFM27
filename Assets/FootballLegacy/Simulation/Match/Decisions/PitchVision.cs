@@ -50,6 +50,14 @@ namespace FootballLegacy.Simulation
         internal readonly Contact[] Contacts = new Contact[22];
         internal Contact Ball;
         internal (int Tick, int X, int Y)? OwnThrow;
+        private (int Tick, int X, int Y)? passCheck;
+
+        internal void CheckLaneAtNextLook(MatchPlayer p)
+        {
+            passCheck = (p.NextThink, p.AimX, p.AimY);
+            NextScan = Math.Min(NextScan, p.NextThink);
+        }
+
         internal (int Tick, int Y)? OwnCorner;
         internal int CrowdNoise;
         internal MatchAction BallAction;
@@ -221,6 +229,7 @@ namespace FootballLegacy.Simulation
             Array.Clear(Contacts, 0, Contacts.Length);
             Ball = default;
             OwnThrow = null;
+            passCheck = null;
             OwnCorner = null;
             Owner = AttackingSide = -1;
             Height = VerticalSpeed = NextScan = BallAge = 0;
@@ -268,6 +277,24 @@ namespace FootballLegacy.Simulation
             p.LookX = behind ? -p.FacingX : p.FacingX;
             p.LookY = behind ? -p.FacingY : p.FacingY;
             if (p.LookX == 0 && p.LookY == 0) p.LookX = 1000 * p.Direction;
+
+            // Bis zum nächsten Blick kann sich der Körper bereits gedreht
+            // haben. Die zuvor verdeckte Passrichtung kontrollieren, nicht
+            // pauschal noch einmal über die andere Schulter blicken.
+            if (passCheck is { } lane && lane.Tick <= tick)
+            {
+                passCheck = null;
+                if (lane.Tick == tick && owner == p.Index && Owner == p.Index)
+                {
+                    int dx = lane.X - p.X, dy = lane.Y - p.Y;
+                    int length = MatchMath.Length(dx, dy);
+                    if (length > 0)
+                    {
+                        p.LookX = 1000 * dx / length;
+                        p.LookY = 1000 * dy / length;
+                    }
+                }
+            }
 
             // Erst nach gesicherter Kontrolle eines kürzlich beobachteten
             // freien Balls. Einen bereits fälligen Rundblick beibehalten.

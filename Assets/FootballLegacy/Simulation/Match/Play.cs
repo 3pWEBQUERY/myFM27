@@ -156,8 +156,11 @@ namespace FootballLegacy.Simulation
                 // Steilpässe hinter die Abwehr riskieren bewusst eine Lücke.
                 int patience = Depth(p.Side, p.X) < 30000 ? 16 : 48;
                 if (p.Action is MatchAction.Foot or Lead && !caught && Tick - controlSince < patience &&
-                    Tick < p.NextThink && BlockedPass(p))
+                    Tick < p.NextThink && BlockedPass(p, out bool checkBehind))
                 {
+                    // Der Spieler darf erst beim nächsten regulären Blick
+                    // prüfen, ob der verdeckte Gegner noch im Weg steht.
+                    if (checkBehind) p.Vision.CheckLaneAtNextLook(p);
                     ready = p.NextThink;
                     blockedPassUntil = Math.Min(ready, controlSince + patience);
                     return;
@@ -198,16 +201,30 @@ namespace FootballLegacy.Simulation
             return true;
         }
 
-        internal bool BlockedPass(MatchPlayer p)
+        internal bool BlockedPass(MatchPlayer p) => BlockedPass(p, out _);
+
+        internal bool BlockedPass(MatchPlayer p, out bool checkBehind)
         {
+            checkBehind = false;
             int dx = p.AimX - Ball.X, dy = p.AimY - Ball.Y;
             int length = MatchMath.Length(dx, dy);
             if (length < 2500) return false;
+            bool blind = !PitchVision.Visible(p, p.AimX, p.AimY);
+            bool visibleBlock = false;
             int flight = Kicking.FlightSteps(length, Kicking.PassSpeed(p, length, p.Action, setup.Surface));
             for (int i = 11 * (1 - p.Side); i < 11 * (2 - p.Side); i++)
             {
                 var q = Players[i];
-                if (!q.Active || !PitchVision.Visible(p, q.X, q.Y)) continue;
+                if (!q.Active) continue;
+                if (!PitchVision.Visible(p, q.X, q.Y))
+                {
+                    if (blind && RememberedPressure(p, i, dx, dy, length))
+                    {
+                        checkBehind = true;
+                        return true;
+                    }
+                    continue;
+                }
                 int x = q.X - Ball.X, y = q.Y - Ball.Y;
                 int along = (int)(((long)x * dx + (long)y * dy) / length);
                 if (along < 100) continue;
@@ -219,10 +236,30 @@ namespace FootballLegacy.Simulation
                 y += time * q.VY;
                 long projected = (long)x * dx + (long)y * dy;
                 if (projected < 0 || projected > (long)(length + 1550) * length) continue;
-                if (Math.Abs((long)x * dy - (long)y * dx) < (1450L + time * 120) * length)
-                    return true;
+                if (Math.Abs((long)x * dy - (long)y * dx) >= (1450L + time * 120) * length) continue;
+                if (!blind) return true;
+                // Auch bei sichtbarer Blockade kann eine weitere Gefahr
+                // ausser Sicht einen Kontrollblick erfordern.
+                visibleBlock = true;
             }
-            return false;
+            return visibleBlock;
+        }
+
+        // Ausser Sicht reicht die Erinnerung nur für einen möglichen
+        // Zugriff unmittelbar am Ball, nicht für den ganzen Passweg.
+        private bool RememberedPressure(MatchPlayer p, int index, int dx, int dy, int length)
+        {
+            ref var contact = ref p.Vision.Contacts[index];
+            int age = Tick - contact.SeenAt;
+            if (!contact.Known || age < 0 || age > 14) return false;
+            int steps = Math.Min(age, 3 + p.Skill(PlayerAttribute.Anticipation));
+            var (rx, ry) = contact.RelativeTo(p, steps);
+            // Ist die vermutete Stelle sichtbar und leer, gilt der neue Blick.
+            if (PitchVision.Visible(p, p.X + rx, p.Y + ry)) return false;
+            int x = p.X + rx - Ball.X, y = p.Y + ry - Ball.Y;
+            long along = (long)x * dx + (long)y * dy;
+            return along > 0 && along <= 2500L * length &&
+                Math.Abs((long)x * dy - (long)y * dx) < 1120L * length;
         }
 
         // Beim letzten Schritt bleibt die Passentscheidung bestehen. Nur die
@@ -495,7 +532,12 @@ namespace FootballLegacy.Simulation
             if (closest == 0 || closest > 1600) return;
             // Ball auf die gegnerferne Seite mitnehmen, wenn er dort
             // noch nicht liegt. Die Beobachtung kann bereits veraltet sein.
-            int gap = ((Ball.X - p.X) * dx + (Ball.Y - p.Y) * dy) / closest;
+            // Derselbe Horizont wie für den Gegner. Der Restimpuls nach
+            // dem Abbremsen kann den Ball bereits vom Gegner wegtragen
+            // oder ihn trotz geschützter Ausgangslage vor dessen Fuss rollen.
+            int bx = Ball.X - p.X + 4 * (Ball.VX - p.VX);
+            int by = Ball.Y - p.Y + 4 * (Ball.VY - p.VY);
+            int gap = (bx * dx + by * dy) / closest;
             int push = Math.Clamp((420 - gap) / 17, 0, 25 + 2 * touch) * (1650 - closest) / 1100;
             Ball.VX += push * dx / closest;
             Ball.VY += push * dy / closest;
