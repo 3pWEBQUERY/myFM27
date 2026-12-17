@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die Korrektur 4AA liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die [Korrektur 4AA](Abnahme-E1/Runde-25/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1126,6 +1126,23 @@ Total tests: 1577
  Total time: 1.1840 Minutes
 ```
 
+### Entwicklungsmessung 4AA · 17. Dezember 2026
+
+- [Messbericht und Vergleich mit 4Z](Abnahme-E1/Runde-25/README.md) für `9eff818`. 65 Kriterien erfüllt, 7 verfehlt, die persönliche Sichtprüfung ist offen. Die beiden Reihen mit je 396 Partien ergeben 949 und 914 Tore. In beiden überschreiten 9 von 36 Team-Saisons die Mustergrenze. Das Maximum der Hauptmessung beträgt 4 von 10 Toren.
+- Die Wahl der Innenseite über 13,5 m ist nun möglich. Die Gegenprobe der Szene 4 sinkt von 20 auf 9 Treffer in 100 Versuchen und unterschreitet die Vorgabe von 12. Der Schütze wählt in allen 700 untersuchten Versuchen die Innenseite. Bei den 66 einzeln geänderten Schüssen von Team 8 in der ersten Reihe fallen sieben bisherige Tore durch Paraden weg. Der Einfluss des sichtbaren Torwarts auf die Schussart bleibt zu klären.
+- ME-07 und ME-83 bleiben gesperrt. Die technische Reproduktion aller 200 ausgewählten Partien stimmt überein. Die persönliche Sichtprüfung, 10 000 Partien und die Prüfung auf dem Mac stehen aus.
+
+Auszug aus dem Archivtest und dem Match-Labor
+
+```text
+Test Run Successful.
+Total tests: 1577
+     Passed: 1577
+ Total time: 1.7493 Minutes
+Bericht/report.md · 396 Partien je Modus · 65/73 Kriterien erfüllt · gesperrt.
+Entwicklungsmessung · gesperrt · 571 s
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1133,7 +1150,7 @@ Total tests: 1577
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4AA läuft | Tore je Partie, Fouls und Ecken je Team, Standardtore und Mustergrenze verfehlt. Mindestens 10 000 Ligapartien je Modus, menschliche Sichtprüfung, Vergleich auf dem Mac und Gerätebudgets offen. |
+| 4 Engine-Abnahme | Gesperrt, 65 von 73 Kriterien in 4AA erfüllt | Die Gegenprobe verfehlt zusätzlich das Eins-gegen-eins. 10 000 Partien und 200 persönliche Sichtprüfungen stehen aus. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
