@@ -1508,7 +1508,7 @@ Entwicklungsmessung · gesperrt · 532 s
 - **ME-07, ME-80 und ME-83.** [Rücklauf und Ligavergleich](Abnahme-E1/Runde-37/README.md) zu `7543b77` und `ae9bc6f`. In der Hauptreihe sind wie zuvor 64 von 73 Kriterien erfüllt. Die unabhängige Gegenprobe wird getrennt beurteilt. Bei allen 792 Partien stimmen Voll- und Schnelllauf im Verlauf überein. Der Ausbau bleibt gesperrt.
 - **ME-15, ME-50 und ME-52.** Bei [78 gleichen Klärungen](Abnahme-E1/Runde-37/Direkt.md) nach der jeweils ersten Ecke sank die Zahl direkter Pfiffe gegen den Schützen von 39 auf null. Bei 30 der 39 früheren Pfiffe kommt die Rückgabe nun an. In den gesamten Reihen mit je 618 solchen Klärungen sinkt die Zahl direkter Pfiffe von 321 auf sechs. Zwei weitere Pfiffe erfolgen nach einem späteren Pass. Die Abseitsregel und die Kopfballentscheidung bleiben unverändert.
 - **ME-81 und ME-82.** Je 1 829 Tests bestanden im Projekt, beim Commit und aus dem Quellarchiv unter Linux. Alle 30 Szenen bestehen die Hauptreihe und die Gegenproben. Die 200 technischen Wiedergaben aus 157 verschiedenen Spielen stimmen mit dem Labor überein. Startwert 226, Heim 2, Gast 5, Zielschritt 9379 zeigt die Rückgabe an Heim Nr. 9 und das Tor von Nr. 7 in Schritt 9611.
-- **Offen.** Die Anteile der Standardtore liegen bei 23,88 % und 22,02 %. Bei 15 von 72 Teamsaisons wird die Mustergrenze überschritten, zuvor bei acht. Bei den 30 direkt verglichenen erfolgreichen Rückgaben spielt der Schütze im Beobachtungsfenster 24-mal weiter. Alle 24 Abspiele sind Flanken, sechs erreichen einen Mitspieler. Als Nächstes sind die sichtbaren Alternativen und die Strafraumbesetzung bei diesen zweiten Flanken zu prüfen. Die Abnahme über mindestens 10 000 Ligapartien, die persönliche Sichtung und die Mac-Prüfung stehen aus.
+- **Offen.** Die Anteile der Standardtore liegen bei 23,88 % und 22,02 %. Bei 15 von 72 Teamsaisons wird die Mustergrenze überschritten, zuvor bei acht. Bei den 30 direkt verglichenen erfolgreichen Rückgaben spielt der Schütze im Beobachtungsfenster 24-mal weiter. Alle 24 Abspiele sind Flanken, sechs erreichen einen Mitspieler. Als Nächstes sind die sichtbaren Alternativen und die Strafraumbesetzung bei diesen zweiten Flanken zu prüfen. Die Abnahme über mindestens 10 000 Ligapartien und die persönliche Sichtung stehen aus. Der nachfolgende Mac-Prüflauf ergänzt die technischen Nachweise.
 
 ```text
 Test Run Successful.
@@ -1519,6 +1519,25 @@ Bericht/report.md · 396 Partien je Modus · 64/73 Kriterien erfüllt · gesperr
 Entwicklungsmessung · gesperrt · 547 s
 ```
 
+### Mac-Prüflauf 4AO · 17. Dezember 2026
+
+Der Projektinhaber hat die Terminalausgabe von `bash scripts/build-mac.command --test` aus dem Projekt 4AO übermittelt. Auf Apple Silicon mit 16 GB RAM, macOS 26.6.2 und Unity 6000.7.0f1 dauerte der Lauf einschliesslich SDK-Einrichtung 81 Sekunden. Der .NET-Build meldete null Fehler und null Warnungen. Alle 1 829 .NET-Testnamen stimmen einschliesslich ihrer Häufigkeit mit dem Linux-Archivlauf überein. Alle zehn Unity-EditMode-Tests bestanden.
+
+**QS-02.** Der Verlauf der Referenzpartie und die Prüfsumme der Standardwelt stimmen unter .NET auf dem Mac und unter Linux sowie in Unity auf dem Mac überein. Dieser Lauf erzeugt keine App und keine DMG. Die Geräteprüfung auf dem Referenzgerät mit 8 GB RAM gemäss QS-05 bleibt offen.
+
+```text
+Partie 42 · 111800 Schritte · 32272 Ereignisse · 3:1 · 249A30C0A6FF017CB5C69C44EAE62B9460E902BA91BBDCD302C8384D0FFEB290
+Der Testlauf war erfolgreich.
+Gesamtzahl Tests: 1829
+     Bestanden: 1829
+ Gesamtzeit: 15.0184 Sekunden
+Unity EditMode · Passed · 10 bestanden · 0 nicht bestanden
+Standardwelt Unity · Aufbau 1548 ms · Speichern 349 ms · Laden 615 ms · 3917730 Bytes · SHA-256 252BCFF20D88CD0F30191FA58BFB21D35287E0335E4AC9A356EA32771C33523E
+Match Unity · Startwert 42 · 3:1 · 402 ms · Verlauf 249A30C0A6FF017CB5C69C44EAE62B9460E902BA91BBDCD302C8384D0FFEB290
+```
+
+Die beiden Meldungen «Fehler im Match-Labor» und der Bericht mit 5 von 43 Kriterien stammen aus den drei Fällen von [ReviewImportRequiresTheRecordedBuildAndData](../dotnet/Simulation.Tests/Lab/LabConsistencyTests.cs). Das Labor weist einen abweichenden Build und abweichende Daten zurück. Der dritte Fall importiert die Beobachtungen für eine einzelne Testpartie. Der separate Linux-Lauf dieser drei Tests reproduziert die drei Meldungen und besteht vollständig. Die [Entwicklungsmessung 4AO](Abnahme-E1/Runde-37/Kandidat.md) bleibt bei 64 von 73 erfüllten Kriterien.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1526,7 +1545,7 @@ Entwicklungsmessung · gesperrt · 547 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 4AO erreicht 64 von 73 Kriterien | Muster, Ecken, Standardtore, Strafstossquote und Ergebnisquoten verfehlt. Mindestens 10 000 Ligapartien, persönliche Sichtung und Mac-Prüfung offen. |
+| 4 Engine-Abnahme | Gesperrt, 4AO erreicht 64 von 73 Kriterien | Muster, Ecken, Standardtore, Strafstossquote und Ergebnisquoten verfehlt. Mindestens 10 000 Ligapartien und persönliche Sichtung offen. Mac-Tests für 4AO bestanden. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

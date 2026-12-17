@@ -89,7 +89,7 @@ Team 9 erzielt im ersten Durchgang der Hauptreihe sechs seiner 30 Tore nach eine
 - **Vollständige Läufe.** Je 1 829 Tests bestanden im Projekt, beim Git-Commit und aus dem entpackten Quellarchiv. Die Referenz mit den Teams 1 und 2 ab 42 endet 3:1. In beiden Modi sind 111 800 Schritte und 32 272 Ereignisse identisch. Die Ligamessung verwendet für Startwert 42 eine andere Paarung.
 - **ME-80 und ME-81.** Alle 792 Ligaspiele stimmen zwischen Voll- und Schnelllauf überein. Die 30 Szenen bestehen bei jeweils 100 Versuchen ab 42, 1042 und 2242 sowie 500 ab 2242. Die letzte Reihe enthält die ersten 100 der Kontrollgruppe. Die zusätzlichen 500 Stärkespiele, 27 Taktiken mit je 100 Spielen, 100 Pressingpaare, 51 Attribute und neun Anweisungen sind getrennt ausgewertet.
 - **ME-82.** 200 technische Wiedergaben aus 157 verschiedenen Partien mit insgesamt 456 Toren erreichen die vorgesehenen Schritte. Die menschliche Beurteilung der Plausibilität steht aus.
-- **Plattform.** Linux x64 mit .NET 8. Die strenge Unity-Projektprüfung für 6000.7.0f1 meldet bei 233 Dateien keine Fehler, Warnungen oder ungeprüften Dateien. Unity-Editor, Gerätemessung und Mac-Build sind für diesen Stand offen.
+- **Plattform.** Linux x64 mit .NET 8. Die strenge Unity-Projektprüfung für 6000.7.0f1 meldet bei 233 Dateien keine Fehler, Warnungen oder ungeprüften Dateien. Der anschliessende [Mac-Prüflauf](../../STATUS.md#mac-prüflauf-4ao--17-dezember-2026) bestätigt auf Apple Silicon alle 1 829 .NET- und zehn Unity-EditMode-Tests sowie die beiden Referenzprüfsummen. Die menschliche Sichtung, die Gerätemessung gemäss QS-05 und der Mac-Build bleiben offen.
 
 ```text
 Test Run Successful.
