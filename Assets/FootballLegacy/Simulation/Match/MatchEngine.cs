@@ -264,11 +264,16 @@ namespace FootballLegacy.Simulation
             // Erst danach bewegen sich die Spieler um einen Rechenschritt.
             foreach (var p in Players)
             {
-                if (!p.Active || Tick < p.NextThink) continue;
+                if (!p.Active) continue;
+                // Nach drei Sekunden endet das Abschirmen. Auch zwischen
+                // zwei geplanten Blicken muss vor dem nächsten Ballkontakt
+                // eine neue Aktion samt Ziel gewählt werden.
+                bool release = p.Index == owner && !caught && Tick - controlSince > 3 * MatchMath.Hertz;
+                if (Tick < p.NextThink && !(release && Tick >= ready && p.Action == MatchAction.Hold)) continue;
                 if (p.Keeper && p.Index != owner)
                     WatchPlay(p);
                 else decisions.Think(p, Players, Ball, owner, team, plans[p.Side], Tick, score(p.Side),
-                    random, TacticalTick, InFreeKickWall(p));
+                    random, TacticalTick, InFreeKickWall(p), release);
             }
             foreach (var p in Players)
             {

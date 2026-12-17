@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die [Korrektur 4X](Abnahme-E1/Runde-22/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4Y liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1025,6 +1025,25 @@ Bericht/report.md · 396 Partien je Modus · 59/73 Kriterien erfüllt · gesperr
 Entwicklungsmessung · gesperrt · 664 s
 ```
 
+### Korrektur 4Y · Neuer Entscheid nach dem Abschirmen · 17. Dezember 2026
+
+- **ME-10, ME-12 und ME-13.** Nach mehr als drei Sekunden Ballkontrolle konnte aus dem Abschirmen eine Klärung mit unverändertem Ziel an den eigenen Füssen werden. Jetzt beobachtet der Spieler die Situation neu und bewertet die verfügbaren Aktionen mit ihren eigenen Zielen. Bei abgelaufener Frist scheidet weiteres Abschirmen aus. Ist ein Ballkontakt vor dem nächsten geplanten Blick fällig, entscheidet der Spieler spätestens in diesem Schritt. Die Zeitgrenze und die Regeln für vom Torhüter gefangene Bälle bleiben bestehen.
+- **ME-04, ME-81 und QS-01.** Acht neue Fälle scheitern am alten Stand. Die beiden konkreten Verläufe prüfen Spieler 24 in Schritt 32008 und Spieler 122 in Schritt 4047. Sechs gespiegelte Situationen prüfen drei Feldpositionen. Bei der ersten Testfassung für diese Situationen war der erwartete Schritt 61 zu früh. Nach dem Kontakt in Schritt 60 ist der nächste bei 68 fällig. Alle 65 gezielten Tests und alle 30 Szenen ab 42 mit je 100 sowie ab 2242 mit je 100 und 500 Versuchen bestehen.
+- **QS-02.** Bei der Vorprüfung weicht ausschliesslich die gespeicherte Referenz ab. Zwei Berechnungen liefern für Startwert 42 mit den Teams 1 und 2 über 111 280 Schritte dieselben 32 675 Ereignisse im Voll- und Schnelllauf. Die gemeinsame Referenz für .NET und Unity wurde nach dem Abgleich aktualisiert. Der Vergleich mit dem Unity-Editor auf dem Mac ist offen.
+
+Ausgabe von `bash scripts/test.sh` unter Linux
+
+```text
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+Partie 42 · 111280 Schritte · 32675 Ereignisse · 3:0 · B327C6EE458C9DDC6B4CD4DAFAEFD8C8AC109762D6F0F75E72B4CF0F8DAA12D5
+Test Run Successful.
+Total tests: 1543
+     Passed: 1543
+ Total time: 58.5761 Seconds
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1032,7 +1051,7 @@ Entwicklungsmessung · gesperrt · 664 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 59 von 73 Kriterien in 4X erfüllt | Torzahl, alle drei Ergebnisquoten, Fouls, Ecken, Strafstösse, torlose Spiele, Standardtore, Strafstossquote, Mustergrenze und Siegquote bei grossem Stärkeunterschied verfehlt. 10 000 Partien je Modus, menschliche Sichtprüfung, Mac-Vergleich und Gerätebudgets offen. |
+| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4Y läuft | Torzahl, alle drei Ergebnisquoten, Fouls, Ecken, Strafstösse, torlose Spiele, Standardtore, Strafstossquote, Mustergrenze und Siegquote bei grossem Stärkeunterschied verfehlt. 10 000 Partien je Modus, menschliche Sichtprüfung, Mac-Vergleich und Gerätebudgets offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

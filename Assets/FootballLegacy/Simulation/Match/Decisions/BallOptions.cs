@@ -13,7 +13,7 @@ namespace FootballLegacy.Simulation
         // Alle Optionen verwenden dieselbe Skala. Pro Passart bleibt der beste
         // sichtbare Adressat stehen, auch wenn am Ende ein Dribbling gewinnt.
         private static void DecideOnBall(MatchPlayer p, DecisionRole role, TeamPlan plan,
-            int tick, int scoreDifference, SimulationRandom rng, int tacticalTick)
+            int tick, int scoreDifference, SimulationRandom rng, int tacticalTick, bool release)
         {
             int depth = Depth(p, p.X), wide = Math.Abs(p.Y - Centre);
             int ownThreat = Threat(depth, wide);
@@ -31,6 +31,8 @@ namespace FootballLegacy.Simulation
                     utility += Math.Clamp(gain, -12, 16);
                 }
                 int score = utility + rng.NextInt(-noise, noise + 1);
+                // Die anderen Optionen behalten dieselben Zufallswerte.
+                if (release && action == Hold) return;
                 if (score <= p.Options[(int)action]) return;
                 p.Options[(int)action] = score;
                 if (score <= best) return;

@@ -18,7 +18,7 @@ namespace FootballLegacy.Simulation
 
         internal void Think(MatchPlayer p, MatchPlayer[] players, MatchBall ball, int owner,
             int attackingSide, TeamPlan plan, int tick, int scoreDifference, SimulationRandom rng, int tacticalTick = -1,
-            bool inFreeKickWall = false)
+            bool inFreeKickWall = false, bool release = false)
         {
             p.Vision.Observe(p, players, ball, owner, attackingSide, tick);
             int previousMark = p.Mark;
@@ -27,7 +27,7 @@ namespace FootballLegacy.Simulation
             Array.Fill(p.Options, -1000);
             if (owner == p.Index)
             {
-                DecideOnBall(p, roles[p.Role], plan, tick, scoreDifference, rng, tacticalTick < 0 ? tick : tacticalTick);
+                DecideOnBall(p, roles[p.Role], plan, tick, scoreDifference, rng, tacticalTick < 0 ? tick : tacticalTick, release);
                 return;
             }
 

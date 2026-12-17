@@ -135,7 +135,6 @@ namespace FootballLegacy.Simulation
                 return;
             }
             if (!caught && p.Action == Shoot && PrepareShootingLeg(p)) return;
-            if (p.Action == Hold && Tick - controlSince > 60) p.Action = Clear;
             if (caught)
             {
                 if (p.Action == Dribble || p.Action == Hold)
