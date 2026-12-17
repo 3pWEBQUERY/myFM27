@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die Korrektur 4U liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die [Korrektur 4U](Abnahme-E1/Runde-19/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -883,6 +883,27 @@ Total tests: 1441
  Total time: 1.1215 Minutes
 ```
 
+### Entwicklungsmessung 4U · 17. Dezember 2026
+
+**[Kandidat 4U mit `0798e16`](Abnahme-E1/Runde-19/README.md) bleibt gesperrt.** 59 von 73 Kriterien sind erfüllt, 13 verfehlt und die menschliche Sichtprüfung ist offen. Die Vergleichsreihe 4T erreichte 60. Die bereits abgeschlossenen Saisons mit Überschreitungen der Mustergrenze verhindern eine Freigabe. Die volle Abnahme über mindestens 10 000 Spiele steht aus. ME-07 und ME-83 sperren die Übernahme und den Karriereausbau.
+
+- **Hauptmessung ab 42.** 396 Spiele je Modus mit 909 Toren, davon 163 per Kopf. Der Kopfballanteil erreicht mit 17,93 % den Zielbereich. 2,295 Tore je Partie und 24,31 % Standardtore liegen unter der Vorgabe. Die [42 Treffer aus 36 Spielen](Abnahme-E1/Runde-19/Tore-4U.md) betreffen 15 Mustergruppen in elf von 36 Team-Saisons. Dazu kommen 500 getrennte Stärkespiele. In der höchsten Gruppe gewinnt das stärkere Team 99 von 112 Partien.
+- **Gegenprobe ab 1042.** 396 weitere Spiele je Modus mit 912 Toren und 16,67 % Kopfballtoren. Die [48 Treffer aus 45 Spielen](Abnahme-E1/Runde-19/Tore-Gegenprobe.md) betreffen 14 Gruppen in elf Team-Saisons. Alle Ergebnisse und Verläufe der beiden Modi stimmen je Reihe überein.
+- **Erste Kontakte.** Bei 702 von 825 Ecken mit erstem Kontakt im Torraum greift der Torhüter zuerst ein. In 185 Fällen befindet sich ein Angreifer im Umkreis von einem Meter. Die Reihenfolge von Parade und Kopfball innerhalb eines Schritts ist als Nächstes zu prüfen. Nach Ecken fallen insgesamt 96 statt 172 Tore. Die Zahl der Folgeecken sinkt von 1 076 auf 828.
+- **Schusswahl.** Beim Vergleich mit dem zweiten Zwischenstand wechseln in 55 Partien die ersten abweichenden Schussziele die Seite. In 26 Paaren schliesst derselbe Spieler im gleichen Schritt innerhalb von zehn Schritten ab. Dabei fallen 13 statt zwei Tore. Die Schussart kann sich ebenfalls ändern.
+- **Nachweise.** 200 technische Wiedergaben in 157 verschiedenen Partien mit 373 Toren stimmen überein. 27 Taktiken zu je 100 Partien, 100 Pressingpaare, 51 Attribute und neun Anweisungen geprüft. Der Editor- und Mac-Test steht aus.
+
+Ausgaben des Archivtests und der Labormessung
+
+```text
+Test Run Successful.
+Total tests: 1441
+     Passed: 1441
+ Total time: 1.5497 Minutes
+Bericht/report.md · 396 Partien je Modus · 59/73 Kriterien erfüllt · gesperrt.
+Entwicklungsmessung · gesperrt · 538 s
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -890,7 +911,7 @@ Total tests: 1441
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4U läuft | Tore, Heim- und Auswärtssiege, Fouls, rote Karten, Ecken, Strafstösse und deren Verwertung, Strafraumschüsse, Kopfballanteil, Musterhäufigkeit, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
+| 4 Engine-Abnahme | Gesperrt, 59 von 73 Kriterien in 4U erfüllt | Tore, Remis, Auswärtssiege, Schüsse, Fouls, Ecken, Strafstösse und deren Verwertung, Strafraumschüsse, Standardtore, Musterhäufigkeit, Stärkedifferenz über 35, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
