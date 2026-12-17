@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die [Korrektur 4AN](Abnahme-E1/Runde-36/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4AO liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1497,6 +1497,12 @@ Bericht/report.md · 396 Partien je Modus · 64/73 Kriterien erfüllt · gesperr
 Entwicklungsmessung · gesperrt · 532 s
 ```
 
+### Korrektur 4AO · Rücklauf nach dem Eckball · 17. Dezember 2026
+
+- **ME-15, ME-50 und ME-52.** In 4AN wurde nach 618 Klärungen der angreifenden Mannschaft im Anschluss an eine Ecke 321-mal der Eckschütze wegen Abseits zurückgepfiffen. In den drei nachgestellten Partien mit den Startwerten 59, 85 und 1105 stand er bei der Weiterleitung 5,417 m, 3,107 m und 4,574 m im Abseits. Vor der ersten Codeänderung scheiterten zwölf von 106 Eckballtests, darunter diese drei.
+- Der Schütze läuft nach der Flanke diagonal von der Grundlinie weg und bietet sich am Flügel auf Höhe des Elfmeterpunkts an. Sein Ziel liegt 5,5 m innerhalb der Seitenlinie. Er verwendet seine letzte Beobachtung der eigenen Flanke und löst den Lauf beim ersten erkannten Wechsel oder spätestens beim ersten Entscheid nach drei Sekunden auf. Antritt, Richtungswechsel und Laufgeschwindigkeit unterliegen den bestehenden Grenzen. Die Entscheidung des Kopfspielers, die Ballphysik und die Abseitsregel bleiben unverändert.
+- Nach der Änderung bestehen 491 gezielte Tests zu Ecken, Einwürfen, Abseits, Flanken und Kopfbällen einschliesslich aller 19 neuen Fälle. In den drei nachgestellten Partien steht der Schütze beim Kontakt des Mitspielers nicht mehr im Abseits. Die Referenz mit Startwert 42 und den Teams 1 und 2 endet 3:1. In beiden Modi stimmen alle 111 800 Schritte und 32 272 Ereignisse überein. Ein zweiter Lauf bestätigt die Referenz.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1504,7 +1510,7 @@ Entwicklungsmessung · gesperrt · 532 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 4AN erreicht 64 von 73 Kriterien | Muster, Ecken, Standardtore, Strafstösse und Siegquoten verfehlt. Mindestens 10 000 Ligapartien, persönliche Sichtung und Mac-Prüfung offen. |
+| 4 Engine-Abnahme | Gesperrt, Auswertung von 4AO läuft | Vergleich mit 4AN, mindestens 10 000 Ligapartien und persönliche Sichtung offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

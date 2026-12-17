@@ -50,12 +50,19 @@ namespace FootballLegacy.Simulation
         internal readonly Contact[] Contacts = new Contact[22];
         internal Contact Ball;
         internal (int Tick, int X, int Y)? OwnThrow;
+        internal (int Tick, int Y)? OwnCorner;
         internal int CrowdNoise;
         internal MatchAction BallAction;
         internal int BallAge;
         internal int NextScan, Owner = -1, AttackingSide = -1, Height, VerticalSpeed;
         private bool started, missedBall, searchBehind;
         private int direction;
+
+        // Nach dem ruhenden Ball folgt die erste Beobachtung unmittelbar
+        // vor dem ersten Flugschritt. Nur eine gesehene Änderung zählt.
+        internal bool OwnFlight(int side, int release, MatchAction action) =>
+            Owner < 0 && AttackingSide == side && BallAction == action &&
+            BallAge == Ball.SeenAt - release - 1;
 
         // Der Skalarprodukttest vermeidet Winkel, Wurzel und Gleitkomma.
         internal static bool Visible(MatchPlayer p, int x, int y)
@@ -214,6 +221,7 @@ namespace FootballLegacy.Simulation
             Array.Clear(Contacts, 0, Contacts.Length);
             Ball = default;
             OwnThrow = null;
+            OwnCorner = null;
             Owner = AttackingSide = -1;
             Height = VerticalSpeed = NextScan = BallAge = 0;
             BallAction = default;

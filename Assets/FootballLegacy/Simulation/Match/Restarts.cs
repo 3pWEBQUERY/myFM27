@@ -335,6 +335,7 @@ namespace FootballLegacy.Simulation
                     nearest = gap;
                     p.Receiver = i;
                 }
+                p.Vision.OwnCorner = (Tick, Ball.Y);
                 Send(p, MatchAction.Cross, x, y, type);
                 return;
             }

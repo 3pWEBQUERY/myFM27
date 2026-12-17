@@ -39,17 +39,27 @@ namespace FootballLegacy.Simulation
             }
             // Der Einwerfer darf den eigenen Wurf nicht abfangen. Er bietet
             // sich kurz im Feld an, bis er eine weitere Berührung erkennt.
-            // Der erste Blick nach dem Abwurf liegt vor dem ersten Flugschritt.
             if (seen.OwnThrow is { } start)
             {
-                if (tick - start.Tick <= MatchMath.Hertz && seen.Owner < 0 &&
-                    seen.AttackingSide == p.Side && seen.BallAction == MatchAction.Foot &&
-                    seen.BallAge == seen.Ball.SeenAt - start.Tick - 1)
+                if (tick - start.Tick <= MatchMath.Hertz && seen.OwnFlight(p.Side, start.Tick, MatchAction.Foot))
                 {
                     Move(p, start.X, start.Y < Centre ? 3000 : 2 * Centre - 3000, 155);
                     return;
                 }
                 seen.OwnThrow = null;
+            }
+            // Nach der eigenen Ecke früh von der Grundlinie lösen. Breit auf
+            // Höhe des Elfmeterpunkts für den zweiten Ball anbieten. Die
+            // tatsächliche Abseitslinie kennt der Schütze dabei nicht.
+            if (seen.OwnCorner is { } corner)
+            {
+                if (tick - corner.Tick <= 3 * MatchMath.Hertz && seen.OwnFlight(p.Side, corner.Tick, MatchAction.Cross))
+                {
+                    Move(p, Depth(p, Length - 11000), corner.Y < Centre ? 5500 : 2 * Centre - 5500,
+                        355 + 4 * p.Skill(WorkRate));
+                    return;
+                }
+                seen.OwnCorner = null;
             }
             // Der freie Ball und der Ballführer werden aus derselben Beobachtung verfolgt.
             int dx = seen.Ball.X - p.X, dy = seen.Ball.Y - p.Y;
