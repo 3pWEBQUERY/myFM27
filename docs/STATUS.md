@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die Korrektur 4AR liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die [Korrektur 4AR](Abnahme-E1/Runde-40/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1641,6 +1641,29 @@ Tests abgeschlossen · Dauer 81 s
 - **Regressionen.** Auf 4AQ scheiterten 15 von 23 neuen Tests. Im ersten Entwurf drehte sich der Spieler vor dem Blick und schaute erneut am Gegner vorbei. Danach zeigten zwei zusätzliche Fälle, dass ein sichtbarer und ein verdeckter Gegner je nach Reihenfolge einen anderen Blick auslösten. Die erste Messung wurde verworfen. Alle 39 gezielten Tests bestehen mit der Korrektur. In Partie 53 mit Heim 8 und Gast 7 hält Heim Nr. 8 den Pass in Schritt 197 zurück, sieht Gast Nr. 10 in Schritt 199 erneut und verliert den Ball in Schritt 206 im Zweikampf.
 - **QS-02.** In der Referenzpartie mit Startwert 42 und den Teams 1 und 2 liefern Voll- und Schnelllauf in 112 880 Schritten dieselben 32 640 Ereignisse und ein 6:0. Die zweite Ausführung bestätigt die Prüfsumme.
 
+### Entwicklungsmessung 4AR · 17. Dezember 2026
+
+- **ME-07, ME-80 und ME-83.** [Ballannahme und Kontrollblick](Abnahme-E1/Runde-40/README.md) vergleicht `a9ea6ef` und `4552986`. Die Hauptreihe erreicht 63 statt 64 von 73 Kriterien. Remis und torlose Partien erreichen die Vorgabe neu. Heimsiege und beide Strafstosswerte verfehlen sie neu. Voll- und Schnelllauf stimmen für alle 792 Ligapartien der beiden getrennten Reihen überein. Unter 27 Taktiken liegt die höchste Siegquote bei 53 %.
+- **ME-10 bis ME-12, ME-21, ME-22 und ME-24.** [24 Paarungen](Abnahme-E1/Runde-40/Annahme.md) zeigen 22 erste Abweichungen bei der Ballmitnahme und zwei zurückgehaltene Pässe. Bei [Rückpässen im Angriffsdrittel](Abnahme-E1/Runde-40/LigaPass.md) mit weniger als 2,5 m Gegnerabstand am Ziel erreicht ein kleinerer Anteil den vorgesehenen Spieler. Bezogen auf angenommene Zuspiele dieser Gruppe sinkt der Anteil gegnerischer Ballgewinne von 26,15 auf 25,49 % und von 26,16 auf 24,86 %. Über alle Abstände steigt er leicht.
+- **ME-81 und ME-82.** Im Projekt, beim Commit und im entpackten Archiv bestehen jeweils 1 906 .NET-Tests. Alle 30 Szenen bestehen in vier Reihen. 200 technische Wiedergaben aus 157 verschiedenen Partien stimmen überein. Die Aufzeichnung zu Startwert 53 lässt sich im Prüfarchiv schrittweise vergleichen. Die Projektanleitung enthält den Startbefehl für das sichtbare Match-Labor und einen separaten Szenentest.
+- **Offen.** 10 statt 17 von 72 Mannschaftssaisons liegen über der Mustergrenze. Vollständiger Abnahmelauf mit mindestens 10 000 Ligapartien, persönliche Sichtung und Mac-Test 4AR stehen aus. Als Nächstes Entstehung und Ausführung von Standards prüfen, insbesondere direkte Freistösse bei Team 2. Die Karriere bleibt gesperrt.
+
+```text
+Partie 42 · 112880 Schritte · 32640 Ereignisse · 6:0 · 86E921483F3091FADC9F2BF45B71F35BBDB5F8DDCEC115B7DC4A853854E360E1
+Test Run Successful.
+Total tests: 1906
+     Passed: 1906
+ Total time: 1.4634 Minutes
+Ligapartien 396 je Modus · identische Verläufe. 500 identische Paarungen für den Stärketest in 4AQ und 4AR.
+27 Taktiken à 100 Spiele, 100 Pressingpaare, 51 Attribute, 9 Anweisungen. Sichtprüfung offen.
+Prüfzeilen {'verfehlt': 9, 'erfüllt': 63, 'offen': 1}
+4AR · 200 technische Wiedergaben, 157 verschiedene Partien, 459 Tore, 0 abweichende Verläufe.
+Szenen 42 100 bestanden 30 von 30. Erfolge in 13, 21, 23, 26 70 78 87 100
+Kontrollgruppe 2242 100 bestanden 30 von 30. Erfolge in 13, 21, 23, 26 61 77 81 100
+Zusatz 2242 500 bestanden 30 von 30. Erfolge in 13, 21, 23, 26 328 383 432 500
+Entwicklungsmessung · gesperrt · 530 s
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1648,7 +1671,7 @@ Tests abgeschlossen · Dauer 81 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Auswertung von 4AR läuft | Vergleich mit 4AQ, mindestens 10 000 Ligapartien und persönliche Sichtung offen. |
+| 4 Engine-Abnahme | Gesperrt, 4AR erreicht 63 von 73 Kriterien | Heim- und Auswärtssiege, Fouls, Ecken, Strafstösse, Verwertung, Standardtore und Muster verfehlt. Mindestens 10 000 Ligapartien, persönliche Sichtung und Mac-Prüfung offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

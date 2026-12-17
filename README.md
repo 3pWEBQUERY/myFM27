@@ -2,7 +2,7 @@
 
 ## Paket 4 · Match-Engine und Match-Labor auf dem Mac
 
-Der [Entwicklungsstand 4AQ](docs/Abnahme-E1/Runde-39/README.md) bewertet bei Rückpässen, ob ein Gegner den Weg bis zur Abgabe oder während des Zuspiels schliessen kann. **64 von 73 Kriterien sind erfüllt. Paket 5 und die spielbare Karriere bleiben gesperrt.** Im Unity-Editor unter «Football Legacy → ME-82» die ganze Partie mit Startwert 61, Heim-ID 3, Gast-ID 5 und Zielschritt 674 wählen. «Neu starten» wählen und Heim Nr. 7 beobachten. Der Fusspass gewinnt mit 53 gegen 47 Punkte. In Schritt 716 nimmt Nr. 9 den Ball an.
+Der [Entwicklungsstand 4AR](docs/Abnahme-E1/Runde-40/README.md) berücksichtigt bei der Ballannahme die Bewegung des Balls. Vor einem verdeckten Zuspiel kann der Spieler innehalten und die Passrichtung prüfen. **63 von 73 Kriterien sind erfüllt. Paket 5 und die spielbare Karriere bleiben gesperrt.**
 
 Der Simulationskern erzeugt eine Standardwelt mit 80 000 Personen und 288 Vereinen oder eine neue Welt mit eigenem Startwert. Die Startszene zeigt weiterhin die URP-Vorlage. Die Match-Engine läuft im Labor. Das Fenster für die Entwicklung öffnet sich im Editor. Die Spieloberfläche folgt in Paket 8.
 
@@ -11,7 +11,7 @@ Der Simulationskern erzeugt eine Standardwelt mit 80 000 Personen und 288 Verein
 Das ZIP in einen eigenen Ordner entpacken, damit die bisherige Projektkopie erhalten bleibt. Der folgende Befehl setzt voraus, dass der entpackte Projektordner direkt im persönlichen Ordner liegt. Bei einem anderen Ablageort den Pfad anpassen. Der folgende Testlauf startet Unity ohne Fenster und beendet den Editor wieder. Für das sichtbare Spielfeld direkt zum Abschnitt [2D-Debugger](#2d-debugger-im-unity-editor) gehen.
 
 ```bash
-cd "$HOME/Football-Legacy-E1-Paket-4AQ" && bash scripts/build-mac.command --test
+cd "$HOME/Football-Legacy-E1-Paket-4AR" && bash scripts/build-mac.command --test
 ```
 
 Das Skript kompiliert, führt die .NET-Tests und zehn Unity-EditMode-Tests aus und endet vor dem App-Build. Die Prüfung erzeugt weder eine App noch eine Signatur. Zwei Referenzen vergleichen den Mac mit der unabhängigen Simulation unter Linux. Der erste Test prüft die Standardwelt, der zweite den vollständigen Verlauf der Partie mit Startwert 42. Die Prüfsumme erfasst die festen Schritte und die Ereignisliste. Die Ausgabe enthält den Berichtsordner unter `Build/`. Bitte die .NET-Zusammenfassung und die Zeilen «Unity EditMode», «Standardwelt Unity» und «Match Unity» sichern. Bei einem Fehler die erste Meldung in `dotnet.log` oder `editmode.log` prüfen.
@@ -22,19 +22,34 @@ Im ausführlichen .NET-Protokoll gehören zwei Meldungen «Fehler im Match-Labor
 
 Der Debugger heisst **Match-Labor** und gehört zum Projekt. Es ist keine weitere Installation nötig.
 
-1. In Unity Hub unter «Projects» den entpackten Ordner `Football-Legacy-E1-Paket-4AQ` hinzufügen und öffnen. Der richtige Ordner enthält `Assets`, `Packages` und `ProjectSettings`. Nach dem Laden in das Editorfenster klicken. Ganz oben am Mac in der Menüleiste **Football Legacy → ME-82** wählen. Das Fenster «Match-Labor» öffnet sich. Der Play-Modus ist dafür nicht erforderlich.
+1. In Unity Hub unter «Projects» den entpackten Ordner `Football-Legacy-E1-Paket-4AR` hinzufügen und öffnen. Der richtige Ordner enthält `Assets`, `Packages` und `ProjectSettings`. Nach dem Laden in das Editorfenster klicken. Ganz oben am Mac in der Menüleiste **Football Legacy → ME-82** wählen. Das Fenster «Match-Labor» öffnet sich. Der Play-Modus ist dafür nicht erforderlich.
 2. Unter «Ausgangslage» die erste Szene «Konter zwei gegen eins» wählen. Startwert 42 und Zielschritt 0 verwenden. Auf «Neu starten», «Einzelschritt» und «Am Ball» klicken. Optionswerte, Sichtfeld, Laufziele, Deckung und Abseitslinien kontrollieren. «Abspielen» im Match-Labor startet die Bewegung.
 3. Für eine ganze Partie die Heim-ID und Gast-ID einstellen. Für eine Sichtprobe aus dem [Labor](tools/MatchLab/README.md) dieselben Vereins-IDs und denselben Startwert übernehmen. Den Zielschritt einstellen, neu starten und bis zur gewünschten Stelle laufen lassen. Das Fenster muss dort pausieren. Das [Messprotokoll](docs/MESSPROTOKOLL-E1.md) beschreibt die getrennte Abnahme in Paket 4.
 
 **Direkter Start aus dem Terminal.** Wenn das Projekt geschlossen ist, im entpackten Projektordner den folgenden Befehl ausführen. Bei einer abweichenden Editorinstallation den Pfad zur Unity.app anpassen.
 
 ```bash
-open -n -a "/Applications/Unity/Hub/Editor/6000.7.0f1/Unity.app" --args \
-  -projectPath "$PWD" \
-  -executeMethod FootballLegacy.Editor.MatchLab.MatchDebuggerWindow.Open
+cd "$HOME/Football-Legacy-E1-Paket-4AR" && open -n -a "/Applications/Unity/Hub/Editor/6000.7.0f1/Unity.app" --args \
+    -projectPath "$PWD" -executeMethod FootballLegacy.Editor.MatchLab.MatchDebuggerWindow.Open
 ```
 
 Wenn das Fenster fehlt, im aktiven Editor oben unter «Hilfe» nach `ME-82` suchen. Falls auch der Menüeintrag fehlt, im Projektfenster nach `MatchDebuggerWindow` suchen und die erste rote Meldung unter «Window → General → Console» prüfen.
+
+### Zwei Beispiele für das sichtbare Match-Labor
+
+1. **Kontrollblick.** «Ganze Partie», Startwert 53, Heim-ID 8, Gast-ID 7 und Zielschritt 185 einstellen. «Neu starten» wählen, Heim Nr. 8 auswählen und mit «Einzelschritt» vorgehen. In Schritt 197 hält er den Ball, in 199 sieht er Gast Nr. 10 wieder und in 206 verliert er den Zweikampf.
+2. **Tor ansehen.** «Ganze Partie», Startwert 42, Heim-ID 1, Gast-ID 2 und Zielschritt 1683 einstellen. «Neu starten» und «Abspielen» wählen. Heim Nr. 10 trifft in Schritt 1773. Die [Tabelle der Referenzpartie](docs/Abnahme-E1/Runde-40/README.md) enthält alle sechs Einstiege.
+
+### Optionaler Szenentest im Terminal
+
+Nach dem erfolgreichen Aufruf mit `--test` lassen sich die 30 Laborszenen mit jeweils 100 Versuchen ohne Editorfenster prüfen. Der folgende Befehl legt einen eigenen Berichtsordner unter `Build` an.
+
+```bash
+cd "$HOME/Football-Legacy-E1-Paket-4AR" && bericht=$(mktemp -d Build/Szenen-XXXXXX) &&
+  PATH="$PWD/.local-tools/sdk:$PATH" dotnet tools/MatchLab/bin/Release/net8.0/FootballLegacy.MatchLab.dll run "$bericht" 42 1 100 1
+```
+
+Der Kurzlauf enthält nur eine Ligapartie je Modus. Deshalb meldet er «gesperrt» und endet mit Status 2. Im erzeugten `report.md` die 30 Szenen einzeln prüfen. Dieser Kurzlauf ist unabhängig von der Entwicklungsmessung mit zwei getrennten Reihen zu je 396 Ligapartien.
 
 Die aktuelle Freigabe, Messwerte und offene Nachweise stehen im [Status](docs/STATUS.md). Der macOS-Build unten wird für die Prüfung von Paket 4 nicht benötigt.
 
