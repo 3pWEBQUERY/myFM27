@@ -6,6 +6,7 @@ namespace FootballLegacy.Simulation
     public sealed partial class MatchEngine
     {
         private int advantageSide, advantageUntil, advantageX, advantageY;
+        private bool advantagePass;
         private readonly HashSet<int> booked = new HashSet<int>();
         private readonly Dictionary<int, int> infringements = new Dictionary<int, int>();
         private readonly List<int> suspended = new List<int>();
@@ -123,13 +124,23 @@ namespace FootballLegacy.Simulation
             if (totals[p.Side].Red >= 5) Finish();
         }
 
+        private (int X, int Y) FoulSpot(MatchPlayer offender, MatchPlayer victim, DuelResult kind, bool hands)
+        {
+            if (hands) return (Ball.X, Ball.Y);
+            if (kind == DuelResult.TacticalFoul) return (victim.X, victim.Y);
+            int dx = offender.X - victim.X, dy = offender.Y - victim.Y;
+            int gap = MatchMath.Length(dx, dy);
+            // Beim Ausfallschritt oder einer Grätsche trifft der ausgestreckte
+            // Fuss die zugewandte Seite des Gegners. Im Nahkampf und ohne
+            // erreichbaren Gegenspieler bleibt der Standort des Täters massgebend.
+            if (gap <= Duels.StandingContact || gap > Duels.ChallengeReach) return (offender.X, offender.Y);
+            return (victim.X + dx * Motion.BodyRadius / gap, victim.Y + dy * Motion.BodyRadius / gap);
+        }
+
         internal void Foul(MatchPlayer offender, MatchPlayer victim, DuelResult kind, bool hands)
         {
             int side = 1 - offender.Side;
-            // Beim Halten liegt der Kontakt am festgehaltenen Gegner,
-            // beim Handspiel am Ball. Die Strafraumlinie zählt zum Strafraum.
-            var contact = kind == DuelResult.TacticalFoul ? victim : offender;
-            int x = hands ? Ball.X : contact.X, y = hands ? Ball.Y : contact.Y;
+            var (x, y) = FoulSpot(offender, victim, kind, hands);
             bool penalty = InBox(side, x, y);
             if (hands && offender.Keeper && penalty) return;
             bool denied = !hands && Depth(side, x) > 78500 && Math.Abs(y - 34000) < 11000 &&
@@ -163,8 +174,16 @@ namespace FootballLegacy.Simulation
             if (sendOff) Card(offender, true);
             else if (kind != DuelResult.Foul || denied || persistent) Card(offender, false);
             if (Finished) return;
+            // Bei erneutem Foul derselben Mannschaft bleibt ein günstigerer
+            // Freistoss erhalten. Sanktionen zählen für beide Vergehen.
+            if (!penalty && AdvantagePending && side == advantageSide && (x - advantageX) * Direction(side) < 0)
+            {
+                RecallAdvantage();
+                return;
+            }
             if (!penalty && !hands && offender.Active && owner == victim.Index && victim.VX * Direction(side) > 80)
             {
+                advantagePass = false;
                 advantageUntil = Tick + 50; advantageSide = side; advantageX = x; advantageY = y;
                 return;
             }
@@ -173,10 +192,11 @@ namespace FootballLegacy.Simulation
         }
 
         private void RecallAdvantage() => Stop(advantageSide, Restart.DirectFreeKick, advantageX, advantageY);
-        // Der Ball kann die Grenze für den Raumgewinn im selben
-        // Schritt wie die Auslinie überschreiten.
-        private bool AdvantagePending => Tick < advantageUntil && shotIndex < 0 &&
-            (Ball.X - advantageX) * Direction(advantageSide) <= 5000;
+        // Ein Zuspiel allein schafft keinen kontrollierten Raumgewinn.
+        // Der Vorbehalt bleibt auch bei einem Abpraller bis zur Annahme
+        // bestehen. Die Frist läuft während des Ballflugs normal weiter.
+        private bool AdvantagePending => Tick < advantageUntil &&
+            (advantagePass || (Ball.X - advantageX) * Direction(advantageSide) <= 5000);
 
         private bool PlayAdvantage()
         {

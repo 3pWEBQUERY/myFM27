@@ -9,6 +9,7 @@ namespace FootballLegacy.Simulation
         // ein Kontakt im Strafraum liegen. Die Vorsicht steigt über diesen
         // Weg an. Für den Schiedsrichter zählt weiterhin der Kontaktort.
         internal const int SlideReach = 1520;
+        internal const int StandingContact = 760;
         internal const int ChallengeReach = 1750;
         internal const int FirstHeaderRange = 980;
 
@@ -39,7 +40,7 @@ namespace FootballLegacy.Simulation
             int closing = ((tackler.VX - carrier.VX) * dx + (tackler.VY - carrier.VY) * dy) / range;
             int tackle = tackler.Skill(tackler.Keeper ? OneOnOnes : Tackling);
             int control = carrier.Skill(carrier.Keeper ? Footwork : Dribbling);
-            int timing = 7 * tackler.Skill(Anticipation) - Math.Abs(distance - 760) / 8
+            int timing = 7 * tackler.Skill(Anticipation) - Math.Abs(distance - StandingContact) / 8
                 - Math.Abs(closing - 90) / 4 - tackler.Fatigue;
             int force = Commitment(tackler, aggression, booked, out int caution);
             bool slide = distance > 1250 || (force > 105 && closing > 210);
@@ -54,7 +55,7 @@ namespace FootballLegacy.Simulation
             // Bleiben weniger als vier Schritte bis zum Zusammenprall,
             // verhindert die Absicht, vorsichtig zu spielen, den Kontakt
             // nicht mehr sicher. Nur die Bewegung aufeinander zu zählt.
-            risk += Math.Max(0, 4 * closing - distance) / 100;
+            risk += CollisionRisk(dx, dy, tackler.VX - carrier.VX, tackler.VY - carrier.VY);
             int roll = rng.NextInt(0, 1000);
             if (roll < risk)
             {
@@ -72,6 +73,23 @@ namespace FootballLegacy.Simulation
             if (roll < risk + win) return DuelResult.Won;
             if (roll < risk + win + (slide ? 180 : 110)) return DuelResult.Deflected;
             return DuelResult.Miss;
+        }
+
+        private static int CollisionRisk(int dx, int dy, int vx, int vy)
+        {
+            // Die Mittelpunkte berühren sich nie. Auf der relativen Laufbahn
+            // zählt der erste Kontakt der beiden Körper in den nächsten 200 ms.
+            long approach = (long)dx * vx + (long)dy * vy;
+            if (approach <= 0) return 0;
+            long speed2 = (long)vx * vx + (long)vy * vy;
+            long cross = (long)dx * vy - (long)dy * vx;
+            long discriminant = speed2 * Motion.BodySpacing * Motion.BodySpacing - cross * cross;
+            if (discriminant <= 0) return 0;
+            // Kontaktzeit in Schritten = first / speed2. Wie bisher zählt
+            // je 100 mm Bewegung nach dem Kontakt ein Risikopunkt.
+            long first = Math.Max(0, approach - MatchMath.IntegerRoot(discriminant));
+            long remaining = 4 * speed2 - first;
+            return remaining <= 0 ? 0 : (int)(remaining / (100 * MatchMath.Length(vx, vy)));
         }
 
         internal static MatchPlayer Air(MatchPlayer a, MatchPlayer b, MatchBall ball, SimulationRandom rng)

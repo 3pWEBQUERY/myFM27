@@ -302,6 +302,8 @@ namespace FootballLegacy.Simulation
             int xg = 0;
             if (action == Shoot)
             {
+                // Auch bei einem Block im selben Schritt ist der Abschluss erfolgt.
+                advantageUntil = 0;
                 attempt = shotIndex = events.Count; shooter = p.Index;
                 keeperContact = -1;
                 xg = ExpectedGoals(105000 - Depth(p.Side, Ball.X), Math.Abs(Ball.Y - 34000),
@@ -313,6 +315,7 @@ namespace FootballLegacy.Simulation
             }
             else
             {
+                advantagePass = Tick < advantageUntil;
                 passIndex = events.Count;
                 totals[p.Side].Passes++;
                 attackPasses++;
@@ -353,7 +356,20 @@ namespace FootballLegacy.Simulation
 
         internal void Take(MatchPlayer p, bool hands = false, bool airborne = false)
         {
-            if ((offsideMask & (1 << p.Index)) != 0)
+            bool offside = (offsideMask & (1 << p.Index)) != 0;
+            if (Tick < advantageUntil)
+            {
+                if (AdvantagePending && (p.Side != advantageSide || offside))
+                {
+                    RecallAdvantage();
+                    return;
+                }
+                // Erst die regelkonforme Annahme macht den Raumgewinn
+                // wirksam, auch wenn der Empfänger gleich danach umkehrt.
+                advantagePass = false;
+                if (!AdvantagePending) advantageUntil = 0;
+            }
+            if (offside)
             {
                 totals[p.Side].Offsides++;
                 Log(p, EventKind.Offside, false);
@@ -365,7 +381,6 @@ namespace FootballLegacy.Simulation
                 Stop(1 - p.Side, Restart.IndirectFreeKick, p.X, p.Y);
                 return;
             }
-            if (advantageUntil > Tick && p.Side != advantageSide) { RecallAdvantage(); return; }
             ResolveFlight(p.Index, false);
             attempt = shooter = -1;
             offsideMask = 0; lastRestart = Restart.None; lastRelease = -1;

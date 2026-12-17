@@ -20,6 +20,8 @@ namespace FootballLegacy.Simulation
 
     internal static class Motion
     {
+        internal const int BodyRadius = 300, BodySpacing = 2 * BodyRadius;
+
         // Geschwindigkeiten in Millimetern pro 50 ms. Die Begrenzung des
         // Beschleunigungsvektors gilt auch quer zur bisherigen Laufrichtung.
         internal static void Step(MatchPlayer player, MatchBall receiving = null)
@@ -174,12 +176,12 @@ namespace FootballLegacy.Simulation
             int dx = b.X - a.X, dy = b.Y - a.Y;
             int vx = a.VX - b.VX, vy = a.VY - b.VY;
             int d = MatchMath.Length(dx, dy);
-            if (d >= 600) return;
+            if (d >= BodySpacing) return;
             // Bei einer frontalen Kollision können sich die Mittelpunkte
             // innerhalb eines Schritts kreuzen. Die Kontaktseite bleibt erhalten.
             int before = MatchMath.Length(dx + vx, dy + vy);
             int nx = dx, ny = dy;
-            if (before >= 600 && dx * (dx + vx) + dy * (dy + vy) <= 0)
+            if (before >= BodySpacing && dx * (dx + vx) + dy * (dy + vy) <= 0)
             {
                 nx += vx;
                 ny += vy;
@@ -188,8 +190,8 @@ namespace FootballLegacy.Simulation
             // Für fast deckungsgleiche Positionen die Normale vor der
             // Längenberechnung vergrössern und die Lücke nach aussen runden.
             int length = MatchMath.Length(nx * 1000, ny * 1000);
-            int offsetX = Math.Sign(nx) * ((Math.Abs(nx) * 600000 + length - 1) / length);
-            int offsetY = Math.Sign(ny) * ((Math.Abs(ny) * 600000 + length - 1) / length);
+            int offsetX = Math.Sign(nx) * ((Math.Abs(nx) * (1000 * BodySpacing) + length - 1) / length);
+            int offsetY = Math.Sign(ny) * ((Math.Abs(ny) * (1000 * BodySpacing) + length - 1) / length);
             int massA = Resistance(a), massB = Resistance(b);
             int shiftX = (offsetX - dx) * massB / (massA + massB);
             int shiftY = (offsetY - dy) * massB / (massA + massB);

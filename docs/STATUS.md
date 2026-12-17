@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die [Korrektur 4AS](Abnahme-E1/Runde-41/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4AT liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1733,6 +1733,13 @@ Match Unity · Startwert 42 · 0:0 · 351 ms · Verlauf 804CC800CEBE6EF8FC5E08E3
 Tests abgeschlossen · Dauer 72 s
 ```
 
+### Korrektur 4AT · Zweikämpfe, Strafraumlinie und Vorteil · 17. Dezember 2026
+
+- **ME-26.** Für das zusätzliche Risiko bei einer bevorstehenden Kollision zählt die Zeit bis zur ersten Berührung zweier Körper mit je 300 mm Radius. Die Vorhersage betrachtet wie bisher vier Schritte. Bei seitlichem Vorbeilaufen entfällt der Zuschlag, wenn sich die Bewegungsbahnen relativ zueinander verfehlen. Im ersten von vier Vergleichsfällen liefern 10 000 Versuche mit derselben Zufallsfolge 355 statt 320 Fouls beim frontalen Aufeinanderzulaufen und unverändert 320 bei kreuzenden Bewegungen.
+- **ME-26, ME-50 und ME-52.** Beim ausgestreckten Bein gilt der zugewandte Rand des gefoulten Spielers als Kontaktort. Die Strafraumlinie gehört zum Strafraum. Für Spielfortsetzung, Notbremse und Rückpfiff gilt derselbe Ort. Beim Halten zählt weiterhin der festgehaltene Spieler, beim Handspiel der Ball. Die Abgrenzung des Nahkontakts bei 760 mm ist eine Modellannahme aus dem Zweikampfmodell. An dieser Grenze wechselt der berechnete Kontaktort sprunghaft.
+- **ME-52.** Ein gespielter Pass gilt erst bei regelkonformer Ballannahme als kontrollierter Raumgewinn. Ein abgefangenes Zuspiel, ein Pass ins Abseits oder ein Ausball für den Gegner können einen Rückpfiff auslösen. Die Frist bleibt bei 50 Schritten. Der Raumgewinn muss mehr als fünf Meter betragen. Ein Schuss verbraucht den Vorteil sofort. Bei einem Folgefoul der verteidigenden Mannschaft kann ein günstigerer Freistoss bestehen bleiben. Ein Strafstoss hat Vorrang, die Sanktionen bleiben für beide Vergehen wirksam.
+- **Tests.** Auf 4AS scheiterten 22 von 26 neuen Fällen zu Zweikämpfen und Kontaktort sowie 18 von 30 Fällen zum Vorteil. 4AT besteht alle 56 Fälle. Der Kopfballtest prüft die Entscheidungsfolge bei direkter Ballannahme des Torwarts im selben Schritt. Die Referenz mit Startwert 42, Heim 1 und Gast 2 endet 2:0 nach 110 800 Schritten. Voll- und Schnelllauf stimmen in 32 395 Ereignissen und in ihrer Prüfsumme überein.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1740,7 +1747,7 @@ Tests abgeschlossen · Dauer 72 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 4AS erreicht 64 von 73 Kriterien | Remis, Auswärtssiege, Fouls, Ecken, Strafstösse je Partie, Standardtore und Tormuster verfehlt. Mindestens 10 000 Ligapartien und persönliche Sichtung offen. |
+| 4 Engine-Abnahme | Gesperrt, Auswertung von 4AT läuft | Vergleich mit 4AS, mindestens 10 000 Ligapartien und persönliche Sichtung offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
