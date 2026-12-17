@@ -227,7 +227,7 @@ namespace FootballLegacy.Simulation
             p.LookY = behind ? -p.FacingY : p.FacingY;
             if (p.LookX == 0 && p.LookY == 0) p.LookX = 1000 * p.Direction;
 
-            if (!p.Keeper && Owner >= 0 && AttackingSide == 1 - p.Side && Ball.Known &&
+            if (!p.Keeper && owner != p.Index && Owner >= 0 && AttackingSide == 1 - p.Side && Ball.Known &&
                 BallAction == MatchAction.Dribble)
                 WatchBreak(p, tick, foresight);
             else if (!glance && Owner < 0 && AttackingSide == 1 - p.Side && Ball.Known && BallAction == MatchAction.Cross)

@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die Korrektur 4AF liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4AG liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1305,6 +1305,20 @@ Total tests: 1677
  Total time: 56.2981 Seconds
 ```
 
+### Korrektur 4AG · Eigener Ballbesitz beendet die Absicherung · 17. Dezember 2026
+
+- **ME-10, ME-12 und ME-16.** In der Einzelprüfung mit den 396 Ausgangspartien von 4AE betraf die erste Variante 4AF auch 22 Entscheidungen unmittelbar nach dem eigenen Ballgewinn. Bei sieben änderte sich die gewählte Aktion. Der Spieler kennt seinen eigenen Besitz und verwendet in diesem Fall wieder den regulären Blick. Die Regel bezieht keine Information über den aktuellen Ballbesitz anderer Spieler ein.
+- **QS-01, QS-02 und ME-04.** Vier zusätzliche Tests für beide Spielrichtungen mit und ohne fälligen Rundblick scheiterten mit 4AF und bestehen nach der Korrektur. Alle 192 gezielt geprüften Fälle bestehen. Die Referenzpartie mit Startwert 42 und Team 1 gegen 2 bleibt gegenüber 4AF unverändert. Die Einzelvergleiche und die Ligareihen stehen getrennt von der Freigabe.
+
+Ausgabe von `bash scripts/test.sh` unter Linux
+
+```text
+Test Run Successful.
+Total tests: 1681
+     Passed: 1681
+ Total time: 2.9216 Minutes
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1312,7 +1326,7 @@ Total tests: 1677
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Auswertung von 4AF läuft | Die gezielten Tests zur Wahrnehmung beim Absichern bestehen. Laborvergleich, 10 000 Ligapartien und persönliche Sichtung stehen aus. |
+| 4 Engine-Abnahme | Gesperrt, Auswertung von 4AG läuft | Die gezielten Tests zur Wahrnehmung beim Absichern bestehen. Laborvergleich, 10 000 Ligapartien und persönliche Sichtung stehen aus. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

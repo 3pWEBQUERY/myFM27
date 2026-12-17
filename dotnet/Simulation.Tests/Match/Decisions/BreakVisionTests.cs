@@ -11,7 +11,7 @@ namespace FootballLegacy.Simulation.Tests
         private (MatchPlayer marker, MatchPlayer runner, MatchPlayer behind) ObserveBreak(
             int side, int wing, bool scan = true, int age = 8, int speed = 200, int depth = 21000,
             int width = 1800, int lead = 9000, bool occupied = false, bool keeper = false,
-            bool turns = false, MatchAction action = MatchAction.Dribble, int anticipation = 12)
+            bool turns = false, MatchAction action = MatchAction.Dribble, int anticipation = 12, bool won = false)
         {
             var game = Game();
             var marker = game.Players[side * 11 + (keeper ? 0 : 3)];
@@ -40,8 +40,27 @@ namespace FootballLegacy.Simulation.Tests
             runner.X += runner.VX * age;
             if (turns) runner.Y = marker.Y + wing * 10500;
             ball.X = runner.X - d * 400; ball.Y = runner.Y;
-            view.Observe(marker, game.Players, ball, runner.Index, runner.Side, age);
+            if (won)
+            {
+                ball.Action = MatchAction.Hold;
+                ball.X = marker.X; ball.Y = marker.Y;
+            }
+            var owner = won ? marker : runner;
+            view.Observe(marker, game.Players, ball, owner.Index, owner.Side, age);
             return (marker, runner, other);
+        }
+
+        [TestCase(0, 1, true)]
+        [TestCase(0, -1, false)]
+        [TestCase(1, 1, false)]
+        [TestCase(1, -1, true)]
+        public void BreakVisionEndsWhenTheDefenderHasWonTheBall(int side, int wing, bool scan)
+        {
+            var (p, r, _) = ObserveBreak(side, wing, scan, won: true);
+            Assert.That(p.Vision.Owner, Is.EqualTo(p.Index));
+            Assert.That(p.Vision.Ball.SeenAt, Is.EqualTo(8));
+            Assert.That((p.LookX, p.LookY), Is.EqualTo((-1000 * p.Direction, 0)));
+            Assert.That(p.Vision.Contacts[r.Index].SeenAt, Is.Zero);
         }
 
         [TestCase(0, 1, true)]
