@@ -24,7 +24,7 @@ namespace FootballLegacy.Simulation
             if (headedClearance) primary = Heading;
             int skill = actor.Skill(primary);
             int pace = MatchMath.Length(actor.VX, actor.VY);
-            int control = 0;
+            int control = 0, setup = 0;
             bool openFootShot = restart == Restart.None && action == Shoot && shot != ShotKind.Header && !actor.Keeper;
             int spread = Spread(actor, ball, headingX, headingY, pace, action, primary, pressure, surface, rain);
             // Beim freien Schuss eines Feldspielers wird der Grundfehler
@@ -61,7 +61,7 @@ namespace FootballLegacy.Simulation
                         int along = (actor.VX * headingX + actor.VY * headingY) / 1000;
                         int stride = Math.Clamp(along - across, 0, 160);
                         control = stride * (20 + actor.Skill(Technique)) * (100 - pressure) / 16000;
-                        int setup = Preparation(actor, ball, distance, reach, pressure);
+                        setup = Preparation(actor, ball, distance, reach, pressure);
                         control += (100 - control) * setup / 100;
                     }
                 }
@@ -166,6 +166,9 @@ namespace FootballLegacy.Simulation
             {
                 angle = angle * (100 - control) / 100;
                 vertical = vertical * (100 - control) / 100;
+                // Die eigene Vorlage hilft, den Ball mittig zu treffen und
+                // die Schärfe zu dosieren. Der Anlauf allein genügt dafür nicht.
+                power = power * (100 - setup) / 100;
                 // Ein kurzer Schlenzer mit der Innenseite lässt sich
                 // genauer führen als ein weiter Bogen aus der Distanz.
                 bool guided = shot == ShotKind.Placed || shot == ShotKind.Curled && distance <= 13500;
@@ -202,17 +205,18 @@ namespace FootballLegacy.Simulation
         private static int StrikeError(int skill, int reach) =>
             9 * (20 - skill) + reach * (25 - skill) / 58;
 
-        // Bei Distanzschüssen kann der Spieler nach einer eigenen Vorlage
+        // Ab der Grenze für den langen Abschluss nimmt der Vorteil über
+        // vier Meter stetig zu. Der Spieler kann nach einer eigenen Vorlage
         // den Treffpunkt vorbereiten. Bei einem wegspringenden Ball, einem
         // gestreckten Kontakt oder unter vollem Druck fehlt diese Kontrolle.
         private static int Preparation(MatchPlayer actor, MatchBall ball, int distance, int reach, int pressure)
         {
             if (ball.LastTouch != actor.Index || ball.Action is not (Hold or Dribble) ||
-                ball.Age <= 0 || ball.Z > 450 || distance <= 16000) return 0;
+                ball.Age <= 0 || ball.Z > 450 || distance <= 13500) return 0;
             int relative = MatchMath.Length(ball.VX - actor.VX, ball.VY - actor.VY);
             int touch = Math.Clamp(300 - relative, 0, 200);
             int time = Math.Min(DribbleTicks, ball.Age);
-            int range = Math.Min(4000, distance - 16000);
+            int range = Math.Min(4000, distance - 13500);
             int precision = (30 + actor.Skill(Technique)) * time * touch / (DribbleTicks * 200);
             precision = precision * (800 - reach) * range / (800 * 4000);
             return precision * (100 - pressure) / 100;

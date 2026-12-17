@@ -196,20 +196,12 @@ namespace FootballLegacy.Simulation
             return SaveResult.Miss;
         }
 
-        private static bool CanReach(MatchPlayer keeper, MatchBall ball, bool penalty,
-            int duration, int remaining, out (int X, int Y, int Height, int Reach) contact)
+        internal static bool CanReach(MatchPlayer keeper, MatchBall ball, bool penalty,
+            int duration, int remaining, out (int X, int Y, int Height, int Reach, long Projection) contact)
         {
             contact = default;
-            // Nächster Kontakt auf dem letzten Bewegungsabschnitt, auch wenn
-            // ein schneller Schuss die Ebene des Torhüters schon gekreuzt hat.
-            int dx = ball.X - keeper.X, dy = ball.Y - keeper.Y;
+            var (dx, dy, height, projection, divisor) = BallPhysics.ClosestPoint(ball, keeper, duration);
             int speed2 = ball.VX * ball.VX + ball.VY * ball.VY;
-            long travelled = (long)speed2 * duration / BallPhysics.Tick;
-            long projection = Math.Clamp((long)dx * ball.VX + (long)dy * ball.VY, 0, travelled);
-            int divisor = Math.Max(1, speed2);
-            dx -= (int)(ball.VX * projection / divisor);
-            dy -= (int)(ball.VY * projection / divisor);
-            int height = Math.Max(110, ball.Z - (int)(ball.VZ * projection / divisor));
             bool cross = ball.Action == MatchAction.Cross;
             bool oneOnOne = ball.Action == MatchAction.Dribble || ball.Action == MatchAction.Hold;
             int reflex = keeper.Skill(Reflexes);
@@ -274,7 +266,7 @@ namespace FootballLegacy.Simulation
             if (horizontal > 1000 || (long)lift * lift * 1000 > (1000 - horizontal) * overhead * overhead)
                 return false;
 
-            contact = (dx, dy, height, reach);
+            contact = (dx, dy, height, reach, projection);
             return true;
         }
 
@@ -282,7 +274,7 @@ namespace FootballLegacy.Simulation
             SimulationRandom rng, int duration, int remaining)
         {
             if (!CanReach(keeper, ball, penalty, duration, remaining, out var contact)) return SaveResult.Miss;
-            var (dx, dy, height, reach) = contact;
+            var (dx, dy, height, reach, _) = contact;
             int stature = keeper.Profile.HeightCm;
             int shoulder = stature * 8;
             int line = keeper.Direction > 0 ? keeper.X : MatchMath.LengthMm - keeper.X;

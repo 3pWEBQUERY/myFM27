@@ -32,6 +32,22 @@ namespace FootballLegacy.Simulation
             }
         }
 
+        // Die Projektion zählt vom Ende des Abschnitts rückwärts. Auf derselben
+        // Flugbahn lassen sich die Zeitpunkte vor jeder Rundung vergleichen.
+        internal static (int DX, int DY, int Height, long Projection, int Divisor) ClosestPoint(
+            MatchBall ball, MatchPlayer player, int duration)
+        {
+            int dx = ball.X - player.X, dy = ball.Y - player.Y;
+            int speed2 = ball.VX * ball.VX + ball.VY * ball.VY;
+            long travelled = (long)speed2 * duration / Tick;
+            long projection = Math.Clamp((long)dx * ball.VX + (long)dy * ball.VY, 0, travelled);
+            int divisor = Math.Max(1, speed2);
+            dx -= (int)(ball.VX * projection / divisor);
+            dy -= (int)(ball.VY * projection / divisor);
+            int height = Math.Max(110, ball.Z - (int)(ball.VZ * projection / divisor));
+            return (dx, dy, height, projection, divisor);
+        }
+
         // Ein Schritt dauert 50 ms. Bei einem Aufprall bleibt der Rest des Schritts erhalten.
         internal static BallExit Step(MatchBall ball, PitchSurface surface) =>
             Step(ball, surface, default, out _);

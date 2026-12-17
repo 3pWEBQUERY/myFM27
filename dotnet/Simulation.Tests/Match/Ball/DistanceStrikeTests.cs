@@ -54,6 +54,58 @@ namespace FootballLegacy.Simulation.Tests
             return (b.VX, b.VY, b.VZ);
         }
 
+        [TestCase(1, 15000, 0)]
+        [TestCase(-1, 15000, 0)]
+        [TestCase(1, 15000, 3300)]
+        [TestCase(-1, 15000, -3300)]
+        [TestCase(1, 22000, 0)]
+        [TestCase(-1, 22000, 0)]
+        [TestCase(1, 22000, 3300)]
+        [TestCase(-1, 22000, -3300)]
+        public void SettingUpTheStrikeAlsoControlsBallSpeed(int direction, int distance, int lateral)
+        {
+            var p = Striker(direction, 12, 12);
+            int intended = lateral == 0 ? 1390 : 1280;
+            int Sum(int age)
+            {
+                int error = 0;
+                for (ulong seed = 1; seed <= 128; seed++)
+                {
+                    var b = Prepared(p, seed, age, MatchAction.Dribble, lateral, distance: distance);
+                    error += Math.Abs(MatchMath.Length(b.x, b.y) - intended);
+                }
+                return error;
+            }
+            int instant = Sum(0), shortTouch = Sum(2), settled = Sum(5);
+            TestContext.Progress.WriteLine($"Schärfe {direction}/{distance}/{lateral} · {instant}, {shortTouch}, {settled}");
+            Assert.That(settled, Is.InRange(1, shortTouch - 1));
+            // Die Verbesserung muss über der Rundung von 1 mm je Versuch liegen.
+            Assert.That(shortTouch, Is.LessThan(instant - 128));
+            Assert.That(Sum(10), Is.EqualTo(settled));
+        }
+
+        [TestCase(1, 0)]
+        [TestCase(-1, 0)]
+        [TestCase(1, 3300)]
+        [TestCase(-1, -3300)]
+        public void ControlOfAShotFromFifteenMetresStillRequiresACleanSetup(int dir, int lateral)
+        {
+            var p = Striker(dir, 12, 12);
+            for (ulong i = 1; i <= 32; i++)
+            {
+                (int, int, int)[] OtherContacts(int age) => new[]
+                {
+                    Prepared(p, i, age, MatchAction.Dribble, lateral, distance: 15000, pressure: 100),
+                    Prepared(p, i, age, MatchAction.Hold, lateral, distance: 15000, speed: 320),
+                    Prepared(p, i, age, MatchAction.Hold, lateral, distance: 15000, own: false),
+                    Prepared(p, i, age, MatchAction.Hold, lateral, distance: 15000, offset: 1250),
+                    Prepared(p, i, age, MatchAction.Hold, lateral, distance: 15000, height: 451),
+                    Prepared(p, i, age, MatchAction.Hold, lateral, distance: 13000)
+                };
+                Assert.That(OtherContacts(0), Is.EqualTo(OtherContacts(5)));
+            }
+        }
+
         [TestCase(1, MatchAction.Hold, 0)]
         [TestCase(-1, MatchAction.Dribble, 0)]
         [TestCase(1, MatchAction.Dribble, 3300)]

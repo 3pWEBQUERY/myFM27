@@ -91,7 +91,7 @@ namespace FootballLegacy.Simulation
             // Eine Drehung im Strafraum oder ein Gegner direkt vorm
             // Schussbein kostet die Zeit für einen sauberen Abschluss.
             int turn = Math.Max(0, 770 - face) / 64;
-            int shooting = 90 - distanceToGoal / 590 - Math.Max(0, distanceToGoal - 17000) / 900
+            int shooting = 90 - ShotDistanceCost(distanceToGoal)
                 - wide / 760 + role.Shoot - angleCost
                 + (p.Skill(Bravery) - 10) / 2 + risk - pressure * (24 - p.Skill(Composure)) / 42
                 - lane / 2 - Math.Max(0, lane - 26) * 3 - turn;
@@ -119,7 +119,8 @@ namespace FootballLegacy.Simulation
             int gainOnRun = 0;
             // Auch eine Ballannahme im Lauf kann die Schussposition verbessern.
             // Wie beim Pass in den Lauf muss der Empfänger bereits in Bewegung sein.
-            if (!p.Keeper && depth > 73000 && distanceToGoal > 18000 && p.Direction * p.VX > 0 &&
+            if (!p.Keeper && depth > 73000 && (depth < Length - 16500 || distanceToGoal > 18000) &&
+                p.Direction * p.VX > 0 &&
                 (p.Vision.BallAction == Dribble || p.Vision.BallAction == Hold &&
                  MatchMath.Length(p.VX, p.VY) > WalkingSpeed))
                 gainOnRun = ApproachGain(p, tick, distanceToGoal, ownThreat, ref obstruction);
@@ -300,6 +301,9 @@ namespace FootballLegacy.Simulation
         private static int Threat(int depth, int wide) =>
             depth / 1250 + Math.Max(0, depth - 73000) / 1900 - wide / 2250 - AngleCost(depth, wide) / 3;
 
+        private static int ShotDistanceCost(int distance) =>
+            distance / 590 + Math.Max(0, distance - 17000) / 900;
+
         // Vor einem Distanzschuss auch den Raumgewinn im eigenen Lauf
         // prüfen. Wie beim Zuspiel zählt die Änderung der Torgefahr.
         private static int ApproachGain(MatchPlayer p, int tick, int distance, int currentThreat, ref int obstruction)
@@ -308,8 +312,14 @@ namespace FootballLegacy.Simulation
             int steps = Math.Min(p.Reaction, horizon);
             int x = p.X + steps * p.VX, y = p.Y + steps * p.VY;
             int depth = Depth(p, x), wide = Math.Abs(y - Centre);
+            int nextDistance = MatchMath.Length(Length - depth, wide);
             if (depth > Length || wide > Centre || !PitchVision.Visible(p, x, y) ||
-                MatchMath.Length(Length - depth, wide) >= distance) return 0;
+                nextDistance >= distance) return 0;
+            // Vom neuen Ort aus kann der Spieler schiessen oder weiterspielen.
+            // Dieselbe Verkürzung des Wegs zum Tor nur einmal werten.
+            int shotGain = ShotDistanceCost(distance) - ShotDistanceCost(nextDistance)
+                + Math.Abs(p.Y - Centre) / 760 - wide / 760
+                + AngleCost(Depth(p, p.X), Math.Abs(p.Y - Centre)) - AngleCost(depth, wide);
             int gain = Threat(depth, wide) - currentThreat;
             // Ohne bessere Aussicht gilt für die erste Vorlage weiterhin
             // das Risiko auf dem gesamten Weg zum gewählten Dribbelziel.
@@ -356,7 +366,7 @@ namespace FootballLegacy.Simulation
             }
             int risk = (4500 - (int)Math.Sqrt(nearest)) / 120;
             obstruction = contested ? Math.Max(obstruction, risk) : risk;
-            return contested ? 0 : Math.Max(0, gain);
+            return contested ? 0 : Math.Max(0, Math.Max(shotGain, gain));
         }
 
         private static (int Now, int Running) Pressure(MatchPlayer p, int tick)

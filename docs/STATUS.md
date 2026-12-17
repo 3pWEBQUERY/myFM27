@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die [Korrektur 4U](Abnahme-E1/Runde-19/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4V liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -904,6 +904,26 @@ Bericht/report.md · 396 Partien je Modus · 59/73 Kriterien erfüllt · gesperr
 Entwicklungsmessung · gesperrt · 538 s
 ```
 
+### Korrektur 4V · Kontakt bei Flanken, Lauf zum Strafraum und Schussschärfe · 17. Dezember 2026
+
+- **ME-03, ME-25, ME-41 und ME-42.** Bei Flanken vergleichen Feldspieler und Torhüter ihren jeweils nächsten Punkt auf demselben Flugabschnitt. Vor der ersten erreichbaren Parade kann ein Feldspieler den Ball direkt im Flugweg köpfen. Er muss spielberechtigt sein, die Höhe ab 1,56 m erreichen und höchstens 32 cm vom Ball entfernt sein. Bei gleicher Zeit hat der Torhüter Vorrang. Das vorhandene Luftduell entscheidet bei zwei erreichbaren Köpfen. Der Vergleich braucht keine zusätzliche Zufallsziehung.
+- **ME-10, ME-12 und ME-22.** Ein laufender Spieler bewertet den freien Weg bis zur nächsten Entscheidung auch auf den letzten Metern vor dem Strafraum. Er vergleicht den bisherigen Gewinn an Torgefahr mit dem Vorteil eines kürzeren Schusses aus verändertem Winkel. Nur der höhere Wert zählt. Bei 21 m Abstand und 80 cm Raumgewinn steigt die Bewertung des freien Dribblings im Test um zwei statt einen Punkt. Zwei bestehende Tests zeigten, dass sich der erste Kontakt dadurch zu leicht sichern liess. Für die erste Vorlage bleibt ein eigener Anstieg der Torgefahr erforderlich. Beide unveränderten Tests bestehen.
+- **ME-14 und ME-32.** Eine eigene kontrollierte flache Vorlage verringert bei Vollspann und Schlenzer auch die Abweichung von der beabsichtigten Schärfe. Der Vorteil nimmt von 13,5 bis 17,5 m fliessend zu. Bei 128 identischen Startwerten und 15 m geradem Vollspann betrug die Summe der absoluten Geschwindigkeitsabweichungen ohne Vorbereitung 10 587 mm pro Schritt, nach zwei Schritten 9 761 und nach fünf Schritten 8 586. Im ersten Test hatten zwei Fälle bei 22 m bereits durch die Rundung bestanden. Der verschärfte Test verlangt im Mittel mehr als 1 mm Verbesserung je Versuch.
+- **ME-04, ME-81 und QS-01.** 38 neue Testfälle. Zuerst scheiterten sechs zur Flugbahn, acht zum Lauf und acht zur Schärfe. Danach bestanden die gezielten Läufe mit 388, 385 und 380 Tests einschliesslich Überschneidungen. Im vollständigen Vorlauf wich nur die bisherige Verlaufsreferenz ab. Partie 42 ergab zweimal in Voll- und Schnelllauf 110 800 Schritte und 33 001 identische Ereignisse. Alle 30 Szenen bestanden mit je 100 Startwerten ab 42 und 500 ab 2242 sowie den ersten 100 der zweiten Reihe als Teilkontrolle. Die strikte Unity-Projektprüfung meldete keine Fehler oder Warnungen.
+
+Ausgabe von `bash scripts/test.sh` unter Linux
+
+```text
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+Partie 42 · 110800 Schritte · 33001 Ereignisse · 0:1 · 4BA5FE083226788E81729C1C7768D2F5CA9D635B440715042064B5848F02E563
+Test Run Successful.
+Total tests: 1479
+     Passed: 1479
+ Total time: 59.6681 Seconds
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -911,7 +931,7 @@ Entwicklungsmessung · gesperrt · 538 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 59 von 73 Kriterien in 4U erfüllt | Tore, Remis, Auswärtssiege, Schüsse, Fouls, Ecken, Strafstösse und deren Verwertung, Strafraumschüsse, Standardtore, Musterhäufigkeit, Stärkedifferenz über 35, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
+| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4V läuft | Tore, Remis, Auswärtssiege, Schüsse, Fouls, Ecken, Strafstösse und deren Verwertung, Strafraumschüsse, Standardtore, Musterhäufigkeit, Stärkedifferenz über 35, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

@@ -507,6 +507,42 @@ namespace FootballLegacy.Simulation
 
         private readonly BallPhysics.Segment[] ballPath = new BallPhysics.Segment[BallPhysics.MaxSegments];
 
+        // Ein Kopf im direkten Flugweg kann vor den Händen am Ball sein.
+        // Für einen zusätzlichen Ausfallschritt innerhalb von 50 ms fehlt
+        // die Zeit. Weiter entfernte Spieler bleiben für das Luftduell dabei.
+        private bool EarlierHeader(MatchPlayer keeper, ReadOnlySpan<BallPhysics.Segment> path)
+        {
+            var end = new BallPhysics.Segment(Ball, 0, 0);
+            foreach (var segment in path)
+            {
+                segment.Apply(Ball);
+                if (!Keeping.CanReach(keeper, Ball, false, segment.Duration, segment.Remaining, out var gloves))
+                    continue;
+
+                long first = gloves.Projection;
+                int x = 0, y = 0, z = 0;
+                foreach (var p in Players)
+                {
+                    if (p.Keeper || !p.Active || Tick < nextTouch[p.Index] ||
+                        p.Index == Ball.LastTouch && Ball.Age < 5) continue;
+                    var head = BallPhysics.ClosestPoint(Ball, p, segment.Duration);
+                    if (head.Projection <= first || head.Height < 1560 ||
+                        Math.Abs(head.DX) > CloseContact || Math.Abs(head.DY) > CloseContact ||
+                        head.DX * head.DX + head.DY * head.DY > CloseContact * CloseContact ||
+                        head.Height > Duels.HeaderReach(p, Ball.Age, out _)) continue;
+                    first = head.Projection;
+                    x = p.X + head.DX;
+                    y = p.Y + head.DY;
+                    z = head.Height;
+                }
+                if (first == gloves.Projection) break;
+                Ball.X = x; Ball.Y = y; Ball.Z = z;
+                return true;
+            }
+            end.Apply(Ball);
+            return false;
+        }
+
         private void AdvanceBall()
         {
             if (caught && owner >= 0)
@@ -529,7 +565,13 @@ namespace FootballLegacy.Simulation
                 if (gk.Active && (gk.Index != Ball.LastTouch || Ball.Age >= 5) && InBox(1 - defending, Ball.X, Ball.Y) &&
                     Math.Abs(gk.X - Ball.X) < 2500 && Math.Abs(gk.Y - Ball.Y) < 4500)
                 {
-                    var save = Keeping.TrySave(gk, Ball, PenaltyInFlight(), random, ballPath.AsSpan(0, count));
+                    var path = ballPath.AsSpan(0, count);
+                    if (Ball.Action == Cross && EarlierHeader(gk, path))
+                    {
+                        ReceiveBall(defending, MatchMath.Length(Ball.VX, Ball.VY));
+                        return;
+                    }
+                    var save = Keeping.TrySave(gk, Ball, PenaltyInFlight(), random, path);
                     if (save != SaveResult.Miss)
                     {
                         if (Ball.Action == Shoot) Log(gk, EventKind.Save, true);
@@ -553,6 +595,11 @@ namespace FootballLegacy.Simulation
                 Block(fromX, fromY, fromZ)) return;
             if (exit != BallExit.None) { Out(exit); return; }
             if (owner >= 0 || Ball.Z > 3250) return;
+            ReceiveBall(defending, speed);
+        }
+
+        private void ReceiveBall(int defending, int speed)
+        {
             MatchPlayer nearest = null, opponent = null;
             int best = 1500, other = 1500;
             for (int i = 0; i < 22; i++)
