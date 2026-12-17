@@ -52,7 +52,7 @@ namespace FootballLegacy.Simulation.Tests
             {
                 int Score(int speed) => WideDelivery(side, wing, 86100, speed, width).Options[(int)MatchAction.Cross];
                 // Aus derselben Position braucht der abgewandte Läufer
-                // braucht mehr Zeit, um vor der Landung noch umzudrehen.
+                // mehr Zeit, um vor der Landung noch umzudrehen.
                 return Score(220) - Score(-220);
             }
             Assert.That(Difference(16000), Is.GreaterThan(Difference(31000)));
@@ -66,22 +66,24 @@ namespace FootballLegacy.Simulation.Tests
             Assert.That(Score(220), Is.EqualTo(Score(-220)));
         }
 
-        [TestCase(0, 1)]
-        [TestCase(1, -1)]
-        public void CrossChoiceCanYieldToAnOpenPassBackWhenTheRunnerTurnsAway(int side, int wing)
+        [TestCase(0, 1, 2)]
+        [TestCase(1, -1, 1)]
+        public void CrossChoiceCanYieldToAnOpenPassBackWhenTheRunnerTurnsAway(int side, int wing, int seed)
         {
-            for (ulong seed = 1; seed <= 32; seed++)
-            {
-                var towards = WideDelivery(side, wing, 81000, 220, outlet: true, seed: seed);
-                var away = WideDelivery(side, wing, 81000, -220, outlet: true, seed: seed);
-                Assert.That(away.Options[(int)MatchAction.Foot], Is.EqualTo(towards.Options[(int)MatchAction.Foot]));
-                if (towards.Action != MatchAction.Cross || away.Action != MatchAction.Foot) continue;
-                Assert.That(towards.Receiver, Is.EqualTo(side * 11 + 9));
-                Assert.That(towards.AimX, Is.EqualTo(side == 0 ? 87800 : 17200));
-                Assert.That(away.Receiver, Is.EqualTo(side * 11 + 3));
-                return;
-            }
-            Assert.Fail("Kein Wechsel von der Flanke auf den Läufer zum freien Rückpass.");
+            var towards = WideDelivery(side, wing, 81000, 220, outlet: true, seed: (ulong)seed);
+            var away = WideDelivery(side, wing, 81000, -220, outlet: true, seed: (ulong)seed);
+            int pass = towards.Options[(int)MatchAction.Foot];
+            int forward = towards.Options[(int)MatchAction.Cross];
+            int retreat = away.Options[(int)MatchAction.Cross];
+            TestContext.Progress.WriteLine($"Flügel {side}/{wing} · Flanke {forward} oder {retreat} · Fusspass {pass}");
+            Assert.That(away.Options[(int)MatchAction.Foot], Is.EqualTo(pass));
+            Assert.That(forward, Is.GreaterThan(pass));
+            Assert.That(retreat, Is.LessThan(pass));
+            Assert.That(towards.Action, Is.EqualTo(MatchAction.Cross));
+            Assert.That(towards.Receiver, Is.EqualTo(side * 11 + 9));
+            Assert.That(towards.AimX, Is.EqualTo(side == 0 ? 87800 : 17200));
+            Assert.That(away.Action, Is.EqualTo(MatchAction.Foot));
+            Assert.That(away.Receiver, Is.EqualTo(side * 11 + 3));
         }
     }
 }
