@@ -1568,6 +1568,24 @@ Zusatz 2242 500 bestanden 30 von 30. Erfolge in 13, 21, 23, 26 328 383 432 500
 Entwicklungsmessung · gesperrt · 588 s
 ```
 
+### Mac-Prüflauf 4AP · 17. Dezember 2026
+
+Der Projektinhaber hat den Lauf von `bash scripts/build-mac.command --test` mit Unity 6000.7.0f1 auf Apple Silicon, macOS 26.6.2 und 16 GB RAM übermittelt. Nach 82 Sekunden sind 1 839 .NET-Tests und zehn EditMode-Tests bestanden. Der Build meldet null Fehler und null Warnungen. Alle Testnamen einschliesslich ihrer Häufigkeiten stimmen mit dem Linux-Archivlauf überein. Die zwei Meldungen zu abweichenden Zusatznachweisen gehören zu den erwarteten Importtests.
+
+**QS-02.** Die SHA-256-Werte der Referenzpartie und der Standardwelt stimmen unter .NET auf beiden Plattformen und in Unity auf dem Mac überein. Der Lauf erstellt keine App und keine DMG. Die [Abnahme 4AP](Abnahme-E1/Runde-38/README.md), die persönliche Sichtung und QS-05 auf dem Referenzgerät mit 8 GB bleiben offen.
+
+```text
+Partie 42 · 111760 Schritte · 32566 Ereignisse · 3:1 · 9AB342D0095791F1FBD38BDA7310C3E436B006DAF42F311C1D1910A713D469EB
+Der Testlauf war erfolgreich.
+Gesamtzahl Tests: 1839
+     Bestanden: 1839
+ Gesamtzeit: 15.0082 Sekunden
+Unity EditMode · Passed · 10 bestanden · 0 nicht bestanden
+Standardwelt Unity · Aufbau 1160 ms · Speichern 350 ms · Laden 724 ms · 3917730 Bytes · SHA-256 252BCFF20D88CD0F30191FA58BFB21D35287E0335E4AC9A356EA32771C33523E
+Match Unity · Startwert 42 · 3:1 · 452 ms · Verlauf 9AB342D0095791F1FBD38BDA7310C3E436B006DAF42F311C1D1910A713D469EB
+Tests abgeschlossen · Dauer 82 s
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1575,7 +1593,7 @@ Entwicklungsmessung · gesperrt · 588 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 4AP erreicht 64 von 73 Kriterien | Muster, Ecken, Standardtore, torlose Partien und Ergebnisquoten verfehlt. Mindestens 10 000 Ligapartien, persönliche Sichtung und Mac-Prüfung offen. |
+| 4 Engine-Abnahme | Gesperrt, 4AP erreicht 64 von 73 Kriterien | Muster, Ecken, Standardtore, torlose Partien und Ergebnisquoten verfehlt. Mindestens 10 000 Ligapartien und persönliche Sichtung offen. Mac-Tests für 4AP bestanden. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
