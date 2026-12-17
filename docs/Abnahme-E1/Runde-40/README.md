@@ -92,7 +92,7 @@ Voll- und Schnelllauf ergeben dasselbe 6:0 mit 112 880 Schritten, 32 640 Ereigni
 - Im Projekt, beim Commit und im entpackten Archiv bestehen je 1 906 .NET-Tests unter Linux x64. Mit der ursprünglichen Git-Versionsangabe ist der Neubau der Simulation bytegleich. Die statische Unity-Prüfung für 6000.7.0f1 erfasste 233 Dateien ohne Fehler, Warnungen oder ungeprüfte Dateien.
 - **ME-80, ME-81 und ME-83.** Voll- und Schnelllauf stimmen in beiden Ligareihen überein. Alle 30 Szenen bestehen bei je 100 Versuchen ab 42, 1042 und 2242 sowie bei 500 ab 2242. Die letzten 500 enthalten die ersten 100 ab 2242. Hinzu kommen 500 Stärkespiele, 100 Pressingpaare, 51 Attribute, neun Anweisungen und 27 Taktiken mit je 100 Partien. Der höchste Wert liegt bei 53 Siegen aus 100 Spielen.
 - **ME-82.** Alle 200 Zielschritte aus 157 verschiedenen Partien mit 459 Toren wurden technisch reproduziert. Die persönliche Sichtung bleibt offen. Der interaktive Vergleich zeigt je Version 86 Schritte in Partie 53 und wurde bei neun Fensterbreiten geprüft.
-- **QS-02.** Für 4AQ bestätigte der Mac 1 867 .NET- und zehn Unity-Tests in 81 Sekunden. Für 4AR steht der Mac-Test aus. Die Befehle für den Mac sind in der Projektanleitung aufgeführt. Unter Linux wurden die Startargumente und die Konsolentests geprüft.
+- **QS-02.** Für 4AQ bestätigte der Mac 1 867 .NET- und zehn Unity-Tests in 81 Sekunden. In 4AR bestanden auf dem Mac alle 1 906 .NET-Tests und zehn Unity-EditMode-Tests in 66 Sekunden. Die Prüfsummen für Standardwelt und Referenzpartie stimmen mit den Linux-Ergebnissen überein. Die Befehle für den Mac sind in der Projektanleitung aufgeführt. Unter Linux wurden die Startargumente und die Konsolentests geprüft.
 
 ## Nächste Prüfung
 

@@ -1646,7 +1646,7 @@ Tests abgeschlossen · Dauer 81 s
 - **ME-07, ME-80 und ME-83.** [Ballannahme und Kontrollblick](Abnahme-E1/Runde-40/README.md) vergleicht `a9ea6ef` und `4552986`. Die Hauptreihe erreicht 63 statt 64 von 73 Kriterien. Remis und torlose Partien erreichen die Vorgabe neu. Heimsiege und beide Strafstosswerte verfehlen sie neu. Voll- und Schnelllauf stimmen für alle 792 Ligapartien der beiden getrennten Reihen überein. Unter 27 Taktiken liegt die höchste Siegquote bei 53 %.
 - **ME-10 bis ME-12, ME-21, ME-22 und ME-24.** [24 Paarungen](Abnahme-E1/Runde-40/Annahme.md) zeigen 22 erste Abweichungen bei der Ballmitnahme und zwei zurückgehaltene Pässe. Bei [Rückpässen im Angriffsdrittel](Abnahme-E1/Runde-40/LigaPass.md) mit weniger als 2,5 m Gegnerabstand am Ziel erreicht ein kleinerer Anteil den vorgesehenen Spieler. Bezogen auf angenommene Zuspiele dieser Gruppe sinkt der Anteil gegnerischer Ballgewinne von 26,15 auf 25,49 % und von 26,16 auf 24,86 %. Über alle Abstände steigt er leicht.
 - **ME-81 und ME-82.** Im Projekt, beim Commit und im entpackten Archiv bestehen jeweils 1 906 .NET-Tests. Alle 30 Szenen bestehen in vier Reihen. 200 technische Wiedergaben aus 157 verschiedenen Partien stimmen überein. Die Aufzeichnung zu Startwert 53 lässt sich im Prüfarchiv schrittweise vergleichen. Die Projektanleitung enthält den Startbefehl für das sichtbare Match-Labor und einen separaten Szenentest.
-- **Offen.** 10 statt 17 von 72 Mannschaftssaisons liegen über der Mustergrenze. Vollständiger Abnahmelauf mit mindestens 10 000 Ligapartien, persönliche Sichtung und Mac-Test 4AR stehen aus. Als Nächstes Entstehung und Ausführung von Standards prüfen, insbesondere direkte Freistösse bei Team 2. Die Karriere bleibt gesperrt.
+- **Offen.** 10 statt 17 von 72 Mannschaftssaisons liegen über der Mustergrenze. Der Abnahmelauf mit mindestens 10 000 Ligapartien und die persönliche Sichtung der 200 Szenen stehen aus. Als Nächstes Entstehung und Ausführung von Standards prüfen, insbesondere direkte Freistösse bei Team 2. Die Karriere bleibt gesperrt.
 
 ```text
 Partie 42 · 112880 Schritte · 32640 Ereignisse · 6:0 · 86E921483F3091FADC9F2BF45B71F35BBDB5F8DDCEC115B7DC4A853854E360E1
@@ -1664,6 +1664,25 @@ Zusatz 2242 500 bestanden 30 von 30. Erfolge in 13, 21, 23, 26 328 383 432 500
 Entwicklungsmessung · gesperrt · 530 s
 ```
 
+### Mac-Prüflauf 4AR · 17. Dezember 2026
+
+**QS-02.** Auf dem Mac des Projektinhabers bestand 4AR (`18402f1`) alle 1 906 .NET-Tests und zehn Unity-EditMode-Tests in insgesamt 66 Sekunden. Der Build mit macOS 26.6.2 auf Apple Silicon meldete null Fehler und null Warnungen. Namen und Häufigkeiten der .NET-Testfälle stimmen mit dem Lauf aus dem entpackten Linux-Archiv überein. Die Standardwelt und die Referenzpartie liefern unter .NET auf beiden Plattformen und unter Unity 6000.7.0f1 auf dem Mac dieselben SHA-256-Werte.
+
+Die beiden Meldungen «Fehler im Match-Labor» bestätigen die erwartete Ablehnung eines abweichenden Builds und abweichender Daten. Die Anzeige 5/43 stammt aus der einzelnen Testpartie des dritten [Importtests](../dotnet/Simulation.Tests/Lab/LabConsistencyTests.cs). Alle drei Fälle bestanden. Die [Entwicklungsmessung 4AR](Abnahme-E1/Runde-40/README.md) bleibt bei 63 von 73 Kriterien. Für QS-05 steht die Messung auf dem Referenzgerät mit 8 GB RAM aus. Der getestete Mac hat 16 GB RAM.
+
+```text
+SHA-256 Standardwelt 252BCFF20D88CD0F30191FA58BFB21D35287E0335E4AC9A356EA32771C33523E
+Partie 42 · 112880 Schritte · 32640 Ereignisse · 6:0 · 86E921483F3091FADC9F2BF45B71F35BBDB5F8DDCEC115B7DC4A853854E360E1
+Der Testlauf war erfolgreich.
+Gesamtzahl Tests: 1906
+     Bestanden: 1906
+ Gesamtzeit: 14.6478 Sekunden
+Unity EditMode · Passed · 10 bestanden · 0 nicht bestanden
+Standardwelt Unity · Aufbau 954 ms · Speichern 300 ms · Laden 558 ms · 3917730 Bytes · SHA-256 252BCFF20D88CD0F30191FA58BFB21D35287E0335E4AC9A356EA32771C33523E
+Match Unity · Startwert 42 · 6:0 · 402 ms · Verlauf 86E921483F3091FADC9F2BF45B71F35BBDB5F8DDCEC115B7DC4A853854E360E1
+Tests abgeschlossen · Dauer 66 s
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1671,7 +1690,7 @@ Entwicklungsmessung · gesperrt · 530 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 4AR erreicht 63 von 73 Kriterien | Heim- und Auswärtssiege, Fouls, Ecken, Strafstösse, Verwertung, Standardtore und Muster verfehlt. Mindestens 10 000 Ligapartien, persönliche Sichtung und Mac-Prüfung offen. |
+| 4 Engine-Abnahme | Gesperrt, 4AR erreicht 63 von 73 Kriterien | Heim- und Auswärtssiege, Fouls, Ecken, Strafstösse, Verwertung, Standardtore und Muster verfehlt. Mac-Test bestanden. Mindestens 10 000 Ligapartien und persönliche Sichtung offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
