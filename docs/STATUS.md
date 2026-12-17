@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die Korrektur 4AQ liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die [Korrektur 4AQ](Abnahme-E1/Runde-39/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1592,6 +1592,29 @@ Tests abgeschlossen · Dauer 82 s
 - Bei der letzten Kontrolle vor dem Abspiel wird die Entfernung eines sichtbaren Gegners hinter dem Empfänger erst nach seiner Bewegung beurteilt. Dies gilt für beide Passrichtungen. Ein zusätzlicher Test zeigte im ersten Entwurf, dass die Prüfung des Torhüterzuspiels noch mit dem Feldspielertempo rechnete. Zwei der vier neuen Fälle scheiterten. Prüfung und Ausführung nutzen jetzt dieselbe Geschwindigkeitsformel. Die erste Messung wurde abgebrochen und der korrigierte Build neu gemessen.
 - Alle 30 gezielt ausgewählten Fälle einschliesslich der 28 neuen Tests bestehen. Bei einer Bewegung in die Rückpassbahn sinkt die Wertung im ersten Test von 48 auf 31 Punkte. Bei einer Bewegung aus der Bahn steigt sie von 70 auf 74. Die Referenzpartie mit Startwert 42 und den Teams 1 und 2 endet 2:1. Voll- und Schnelllauf stimmen in allen 111 440 Schritten und 32 977 Ereignissen überein. Ein zweiter Lauf bestätigt die Referenz.
 
+### Entwicklungsmessung 4AQ · 17. Dezember 2026
+
+- **ME-07, ME-80 und ME-83.** [Rückpässe unter Gegnerdruck](Abnahme-E1/Runde-39/README.md) vergleicht `3f97ab8` und `a9ea6ef`. 64 von 73 Kriterien sind in der Hauptreihe erfüllt. Bei allen 792 Ligapartien der beiden getrennten Reihen stimmen Voll- und Schnelllauf überein. Der höchste Wert der 27 Taktiken liegt bei 49 Siegen aus 100 Partien.
+- **ME-10 bis ME-12.** Bei [acht eingefrorenen Spielsituationen](Abnahme-E1/Runde-39/Rueckpass.md) ändern sich zwölf von 16 Bewertungen der Bodenpässe. Die acht Aktionsentscheide bleiben gleich. Im [Angriffsdrittel](Abnahme-E1/Runde-39/LigaPass.md) erreicht der Rückpass den vorgesehenen Spieler in 81,27 statt 80,30 % und 81,76 statt 80,86 % der Fälle. Bei weniger als 2,5 m zwischen Gegner und Zielpunkt sinkt die Quote in beiden Reihen. Nach erfolgreicher Annahme folgt etwas häufiger ein gegnerischer Ballgewinn.
+- **ME-81 und ME-82.** 1 867 .NET-Tests bestehen im Projekt, beim Commit und aus dem entpackten Quellarchiv. Alle 30 Szenen treffen in vier Reihen die Erwartungen. Die 200 technischen Wiedergaben aus 157 Spielen stimmen überein. [Startwerte 61 und 53](Abnahme-E1/Runde-39/Sicht.md) zeigen eine gelungene und eine abgefangene Abgabe. Im Prüfarchiv lassen sich beide Abläufe schrittweise vergleichen.
+- **Offen.** 17 von 72 Mannschaftssaisons überschreiten die Mustergrenze. Fouls und Ecken liegen in beiden Reihen unter der Vorgabe. Der Lauf über mindestens 10 000 Ligapartien, die persönliche Sichtung der 200 Szenen und der Mac-Test für 4AQ stehen aus. Als Nächstes die Beobachtung naher Gegner und die Ballannahme nach Rückpässen prüfen. Die Karriere bleibt gesperrt.
+
+```text
+Partie 42 · 111440 Schritte · 32977 Ereignisse · 2:1 · D5F3F88DCD06F541588A60BFB83315307E8D0AE55A5436A504B2D08DDAB3AC0D
+Test Run Successful.
+Total tests: 1867
+     Passed: 1867
+ Total time: 1.4337 Minutes
+Ligapartien 396 je Modus · identische Verläufe. 500 identische Paarungen für den Stärketest in 4AP und 4AQ.
+27 Taktiken à 100 Spiele, 100 Pressingpaare, 51 Attribute, 9 Anweisungen. Sichtprüfung offen.
+Prüfzeilen {'verfehlt': 8, 'erfüllt': 64, 'offen': 1}
+4AQ · 200 technische Wiedergaben, 157 verschiedene Partien, 438 Tore, 0 abweichende Verläufe.
+Szenen 42 100 bestanden 30 von 30. Erfolge in 13, 21, 23, 26 70 78 87 100
+Kontrollgruppe 2242 100 bestanden 30 von 30. Erfolge in 13, 21, 23, 26 61 77 81 100
+Zusatz 2242 500 bestanden 30 von 30. Erfolge in 13, 21, 23, 26 328 383 432 500
+Entwicklungsmessung · gesperrt · 536 s
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1599,7 +1622,7 @@ Tests abgeschlossen · Dauer 82 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Auswertung von 4AQ läuft | Vergleich mit 4AP, mindestens 10 000 Ligapartien und persönliche Sichtung offen. |
+| 4 Engine-Abnahme | Gesperrt, 4AQ erreicht 64 von 73 Kriterien | Remis, Auswärtssiege, Fouls, Ecken, torlose Spiele, Standardtore und Muster verfehlt. Mindestens 10 000 Ligapartien, persönliche Sichtung und Mac-Prüfung offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
