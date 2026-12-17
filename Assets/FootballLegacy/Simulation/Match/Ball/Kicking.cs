@@ -531,12 +531,26 @@ namespace FootballLegacy.Simulation
             if (restart == Restart.ThrowIn) return Math.Min(680 + skill * 7, 350 + distance / 58);
             if (restart == Restart.GoalKick) return Math.Min(1420, 880 + distance / 100);
             if (restart == Restart.Corner) return Math.Min(1150, 710 + distance / 100);
-            if (actor.Keeper && action == Lead) return Math.Min(980, 420 + distance / 60);
             if (action is Dribble or Hold)
             {
                 int touch = 4 * (20 - skill) + 3 * (20 - actor.Skill(FirstTouch));
                 return action == Hold ? 40 + pace / 3 + touch / 3 : pace + 76 + touch;
             }
+            return action switch
+            {
+                Switch => AerialSpeed(distance, false),
+                Cross => AerialSpeed(distance, true),
+                Clear => 1340,
+                _ => PassSpeed(actor, distance, action, surface)
+            };
+        }
+
+        internal static int PassSpeed(MatchPlayer actor, int distance, MatchAction action, PitchSurface surface) =>
+            actor.Keeper && action == Lead ? Math.Min(980, 420 + distance / 60) :
+            GroundSpeed(distance, action, surface);
+
+        internal static int GroundSpeed(int distance, MatchAction action, PitchSurface surface)
+        {
             // Längere Zuspiele verlieren über die gesamte Strecke Tempo. Auf
             // stumpfem Rasen muss besonders bei langen Pässen stärker gespielt werden.
             int resistance = surface == PitchSurface.Poor ? distance / 190 :
@@ -545,9 +559,6 @@ namespace FootballLegacy.Simulation
             if (distance < 13500) ground -= (13500 - distance) / 74;
             return action switch
             {
-                Switch => AerialSpeed(distance, false),
-                Cross => AerialSpeed(distance, true),
-                Clear => 1340,
                 Through => ground + 140,
                 Lead => ground + 65,
                 _ => ground

@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die [Korrektur 4AP](Abnahme-E1/Runde-38/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4AQ liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1586,6 +1586,12 @@ Match Unity · Startwert 42 · 3:1 · 452 ms · Verlauf 9AB342D0095791F1FBD38BDA
 Tests abgeschlossen · Dauer 82 s
 ```
 
+### Korrektur 4AQ · Rückpässe und Gegnerdruck · 17. Dezember 2026
+
+- **ME-10, ME-11 und ME-12.** Auf 4AP scheiterten zwölf von 18 ausgewählten Tests. Für einen Fusspass oder Laufpass mit Ziel hinter dem Passgeber beginnt die Risikobewertung jetzt am beobachteten Ball. Sie berücksichtigt die noch erforderliche Zeit bis zur Abgabe, das gebremste oder fortgeschriebene Ziel und die nominelle Geschwindigkeit auf dem jeweiligen Rasen. Der Spieler rechnet die zuletzt beobachtete Gegnerbewegung über Annahme und Pass zusammen höchstens 14 Schritte weiter. Die tatsächliche Annahme bleibt offen.
+- Bei der letzten Kontrolle vor dem Abspiel wird die Entfernung eines sichtbaren Gegners hinter dem Empfänger erst nach seiner Bewegung beurteilt. Dies gilt für beide Passrichtungen. Ein zusätzlicher Test zeigte im ersten Entwurf, dass die Prüfung des Torhüterzuspiels noch mit dem Feldspielertempo rechnete. Zwei der vier neuen Fälle scheiterten. Prüfung und Ausführung nutzen jetzt dieselbe Geschwindigkeitsformel. Die erste Messung wurde abgebrochen und der korrigierte Build neu gemessen.
+- Alle 30 gezielt ausgewählten Fälle einschliesslich der 28 neuen Tests bestehen. Bei einer Bewegung in die Rückpassbahn sinkt die Wertung im ersten Test von 48 auf 31 Punkte. Bei einer Bewegung aus der Bahn steigt sie von 70 auf 74. Die Referenzpartie mit Startwert 42 und den Teams 1 und 2 endet 2:1. Voll- und Schnelllauf stimmen in allen 111 440 Schritten und 32 977 Ereignissen überein. Ein zweiter Lauf bestätigt die Referenz.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1593,7 +1599,7 @@ Tests abgeschlossen · Dauer 82 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 4AP erreicht 64 von 73 Kriterien | Muster, Ecken, Standardtore, torlose Partien und Ergebnisquoten verfehlt. Mindestens 10 000 Ligapartien und persönliche Sichtung offen. Mac-Tests für 4AP bestanden. |
+| 4 Engine-Abnahme | Gesperrt, Auswertung von 4AQ läuft | Vergleich mit 4AP, mindestens 10 000 Ligapartien und persönliche Sichtung offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

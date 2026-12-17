@@ -12,8 +12,8 @@ namespace FootballLegacy.Simulation
 
         // Alle Optionen verwenden dieselbe Skala. Pro Passart bleibt der beste
         // sichtbare Adressat stehen, auch wenn am Ende ein Dribbling gewinnt.
-        private static void DecideOnBall(MatchPlayer p, DecisionRole role, TeamPlan plan,
-            int tick, int scoreDifference, SimulationRandom rng, int tacticalTick, bool release)
+        private void DecideOnBall(MatchPlayer p, DecisionRole role, TeamPlan plan,
+            int tick, int scoreDifference, SimulationRandom rng, int tacticalTick, bool release, int preparation)
         {
             int depth = Depth(p, p.X), wide = Math.Abs(p.Y - Centre);
             int ownThreat = Threat(depth, wide);
@@ -191,7 +191,9 @@ namespace FootballLegacy.Simulation
                 // Das Passrisiko bezieht sich auf dasselbe erreichbare Ziel wie die Ausführung.
                 int fx = Math.Clamp(mate.X + mate.VX * braking, 0, Length);
                 int fy = Math.Clamp(mate.Y + mate.VY * braking, 0, 2 * Centre);
-                int block = LaneRisk(p, fx, fy, steps);
+                int block = (fx - p.X) * p.Direction < 0
+                    ? ReturnRisk(p, fx, fy, MatchAction.Foot, surface, preparation)
+                    : LaneRisk(p, fx, fy, steps);
                 Offer(MatchAction.Foot, service - block, fx, fy, i);
 
                 int lx = Math.Clamp(mate.X + Math.Clamp(mate.VX * steps, -4800, 4800), 0, Length);
@@ -200,7 +202,10 @@ namespace FootballLegacy.Simulation
                 {
                     // Der Torhüter koordiniert den Abwurf in den Lauf mit einem Zuruf.
                     int call = p.Keeper ? (p.Skill(Communication) - 10) / 2 : 0;
-                    Offer(Lead, service + movement / 36 + call - LaneRisk(p, lx, ly, steps), lx, ly, i);
+                    int laneToRunner = !p.Keeper && (lx - p.X) * p.Direction < 0
+                        ? ReturnRisk(p, lx, ly, Lead, surface, preparation)
+                        : LaneRisk(p, lx, ly, steps);
+                    Offer(Lead, service + movement / 36 + call - laneToRunner, lx, ly, i);
                 }
 
                 if (forward > 2300 && receiverDepth < 99000)
@@ -534,10 +539,26 @@ namespace FootballLegacy.Simulation
             return Kicking.FlightSteps(distance, Kicking.AerialSpeed(distance, cross));
         }
 
+        // Beim Rückpass kann sich der Weg hinter dem Ballführenden noch
+        // während der Annahme öffnen oder schliessen. Der Spieler kennt
+        // seinen frühesten Abspielzeitpunkt und den Ball am eigenen Fuss.
+        private static int ReturnRisk(MatchPlayer p, int x, int y, MatchAction action,
+            PitchSurface surface, int preparation)
+        {
+            ref var ball = ref p.Vision.Ball;
+            int distance = MatchMath.Length(x - ball.X, y - ball.Y);
+            int flight = Kicking.FlightSteps(distance, Kicking.GroundSpeed(distance, action, surface));
+            return ProjectedLaneRisk(p, x, y, flight, 0, -1, true, Math.Min(14, preparation));
+        }
+
         // Abstand zum nächsten Punkt des Passsegments. Gegner können den
         // Empfänger decken oder vor ihm in der Flugbahn stehen.
         private static int LaneRisk(MatchPlayer p, int x, int y, int flight = 0, int landingHeight = 0,
-            int shotTick = -1, bool fromBall = false)
+            int shotTick = -1, bool fromBall = false) =>
+            ProjectedLaneRisk(p, x, y, flight, landingHeight, shotTick, fromBall, 0);
+
+        private static int ProjectedLaneRisk(MatchPlayer p, int x, int y, int flight,
+            int landingHeight, int shotTick, bool fromBall, int preparation)
         {
             int originX = fromBall ? p.Vision.Ball.X : p.X, originY = fromBall ? p.Vision.Ball.Y : p.Y;
             int dx = x - originX, dy = y - originY;
@@ -554,7 +575,10 @@ namespace FootballLegacy.Simulation
             {
                 ref var opponent = ref p.Vision.Contacts[i];
                 if (!opponent.Known) continue;
-                int ox = opponent.X - originX, oy = opponent.Y - originY;
+                // Annahme und Ballflug teilen sich den bisherigen Horizont
+                // von 14 Schritten für die beobachtete Gegnerbewegung.
+                int ox = opponent.X - originX + opponent.VX * preparation;
+                int oy = opponent.Y - originY + opponent.VY * preparation;
                 long along = (long)ox * dx + (long)oy * dy;
                 if (along <= 0) continue;
                 along = Math.Min(along, lengthSquared);
@@ -569,7 +593,7 @@ namespace FootballLegacy.Simulation
                     // Zeit mehr für einen zusätzlichen Schritt.
                     int lead = crossing
                         ? Math.Min(4, ((int)(along / shotDistance) - MatchEngine.GroundBlockRadius) / 1250)
-                        : Math.Min(14, (int)(flight * along / lengthSquared));
+                        : Math.Min(14 - preparation, (int)(flight * along / lengthSquared));
                     if (!crossing) ox += opponent.VX * lead;
                     oy += opponent.VY * lead;
                     along = Math.Clamp((long)ox * dx + (long)oy * dy, 0, lengthSquared);

@@ -203,15 +203,18 @@ namespace FootballLegacy.Simulation
             int dx = p.AimX - Ball.X, dy = p.AimY - Ball.Y;
             int length = MatchMath.Length(dx, dy);
             if (length < 2500) return false;
-            int speed = 410 + length / 52;
+            int flight = Kicking.FlightSteps(length, Kicking.PassSpeed(p, length, p.Action, setup.Surface));
             for (int i = 11 * (1 - p.Side); i < 11 * (2 - p.Side); i++)
             {
                 var q = Players[i];
                 if (!q.Active || !PitchVision.Visible(p, q.X, q.Y)) continue;
                 int x = q.X - Ball.X, y = q.Y - Ball.Y;
                 int along = (int)(((long)x * dx + (long)y * dy) / length);
-                if (along < 100 || along > length + 1550) continue;
-                int time = Math.Min(12, along / speed);
+                if (along < 100) continue;
+                // Auch ein Gegner hinter dem Ziel kann dem Pass entgegenlaufen.
+                // Nur bis zur Ankunft des Balls vorausblicken und erst dann
+                // entscheiden, ob der Gegner zu weit hinter dem Empfänger ist.
+                int time = Math.Min(12, Math.Min(along, length) * flight / length);
                 x += time * q.VX;
                 y += time * q.VY;
                 long projected = (long)x * dx + (long)y * dy;
