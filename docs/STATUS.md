@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die [Korrektur 4AL](Abnahme-E1/Runde-34/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4AM liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1452,6 +1452,12 @@ Bericht/report.md · 396 Partien je Modus · 64/73 Kriterien erfüllt · gesperr
 Entwicklungsmessung · gesperrt · 608 s
 ```
 
+### Korrektur 4AM · Stellung zum Ball beim Vollspann · 17. Dezember 2026
+
+- **ME-14, ME-21, ME-22 und ME-32.** Vier der elf auffälligen Vollspanntore von Team 10 aus Serie 3 von 4AL kamen aus einer seitlichen Lage hinter dem Standbein. Für einen flachen Ball mehr als 11 cm hinter und mindestens 27 cm neben der Standachse greift der Feldspieler beim freien Abschluss zur Innenseite. Direkt hinter dem Standbein bleibt die seitliche Vorlage erhalten.
+- Beim flachen Vollspann aus dem Spiel nimmt zwischen 45 cm und 1,25 m Abstand der zusätzliche Schlagimpuls gleichmässig ab. Der Anteil aus dem Anlauf bleibt erhalten. Die Wahl hängt weder vom Verein noch vom Ergebnis ab. Alle Grenzwerte der Abnahme bleiben bestehen.
+- Sechs von acht neuen Tests schlugen in 4AL fehl. In 4AM bestehen alle 367 ausgewählten Tests. Die Referenzpartie mit Startwert 42, Heim 1 und Gast 2 endet in beiden Modi 1:1 mit 110 760 Schritten und 32 045 identischen Ereignissen. Zwei Durchläufe bestätigen die Referenz. Drei ergänzende Reihen bestehen je 30 von 30 Szenen.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1459,7 +1465,7 @@ Entwicklungsmessung · gesperrt · 608 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 4AL erreicht 64 von 73 Kriterien | Muster, Tore, Ecken und weitere Zielwerte verfehlt. Mindestens 10 000 Ligapartien, persönliche Sichtung und Mac-Prüfung offen. |
+| 4 Engine-Abnahme | Gesperrt, Auswertung von 4AM läuft | Vergleich mit 4AL, mindestens 10 000 Ligapartien und persönliche Sichtung offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

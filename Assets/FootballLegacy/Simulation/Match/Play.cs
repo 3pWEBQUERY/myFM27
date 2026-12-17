@@ -173,14 +173,13 @@ namespace FootballLegacy.Simulation
         {
             int dx = p.AimX - Ball.X, dy = p.AimY - Ball.Y;
             int length = MatchMath.Length(dx, dy);
-            if (length == 0 || Ball.Z >= 490) return false;
+            if (length == 0 || Ball.Z >= Kicking.LowShotLimit) return false;
             int x = Ball.X - p.X, y = Ball.Y - p.Y;
             // Innerhalb der eigenen Standfläche genügt das Umsetzen
             // des Standbeins. Es gibt keine vorgelagerte Flugstrecke.
             if (x * x + y * y < GroundBlockRadius * GroundBlockRadius) return false;
-            int behind = -(x * dx + y * dy) / length;
-            int across = (dx * y - dy * x) / length;
-            if (behind <= 110 || Math.Abs(across) >= GroundBlockRadius) return false;
+            var (behind, across) = Kicking.Stance(p, Ball, dx, dy, length);
+            if (behind <= Kicking.StandTolerance || Math.Abs(across) >= GroundBlockRadius) return false;
 
             int side = across == 0
                 ? (p.Profile.StrongFoot == FootballLegacy.Simulation.Foot.Left ? -1 : 1)
@@ -189,7 +188,7 @@ namespace FootballLegacy.Simulation
             int roll = side * ((510 - Math.Abs(across)) / steps + 10);
             // Die seitliche Bewegung allein liesse einen weit hinter
             // dem Schützen rollenden Ball auch beim nächsten Schritt zurück.
-            int forward = Math.Max(0, behind - 110) / steps;
+            int forward = (behind - Kicking.StandTolerance) / steps;
             Ball.VX = p.VX + (dx * forward - dy * roll) / length;
             Ball.VY = p.VY + (dy * forward + dx * roll) / length;
             Ball.Spin = Ball.Age = 0;

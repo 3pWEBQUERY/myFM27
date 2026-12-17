@@ -9,6 +9,18 @@ namespace FootballLegacy.Simulation
         internal const int DribbleTicks = 5;
         private const int PlacedSpeed = 1130;
 
+        internal const int LowShotLimit = 490;
+        internal const int StandTolerance = 110;
+        private const int MaxStretch = 800;
+
+        // Längs- und Querabstand zur Schussachse in Millimetern.
+        internal static (int Behind, int Across) Stance(MatchPlayer p, MatchBall ball,
+            int dx, int dy, int length)
+        {
+            int x = ball.X - p.X, y = ball.Y - p.Y;
+            return (-(x * dx + y * dy) / length, (dx * y - dy * x) / length);
+        }
+
         // Der Kontakt bestimmt ausschliesslich den neuen Impuls. Ab hier bewegt
         // sich der Ball frei, auch beim Dribbling und beim Abschirmen.
         internal static ShotKind Kick(MatchBall ball, MatchPlayer actor, MatchAction action,
@@ -23,13 +35,24 @@ namespace FootballLegacy.Simulation
             if (shot == ShotKind.Placed && restart == Restart.None && !actor.Keeper &&
                 KeeperCoversPlacement(actor, ball, distance, dx, dy))
                 shot = ShotKind.Power;
+            bool lowDrive = shot == ShotKind.Power && restart == Restart.None &&
+                !actor.Keeper && ball.Z < LowShotLimit;
+            if (lowDrive)
+            {
+                // Seitlich hinter dem Standbein ist die Schussbahn frei,
+                // zum Durchschwingen fehlt aber Platz. Mit der Innenseite
+                // führen, auch wenn der Torhüter diese Linie abdeckt.
+                var (behind, across) = Stance(actor, ball, dx, dy, distance);
+                if (behind > StandTolerance && Math.Abs(across) >= MatchEngine.GroundBlockRadius)
+                    shot = ShotKind.Placed;
+            }
             var primary = SkillFor(actor, action, shot, restart, distance);
             bool headedClearance = action == Clear && ball.Z >= 1100;
             bool headedPass = action == Lead && !actor.Keeper && restart == Restart.None && ball.Z >= 1100;
             if (headedClearance || headedPass) primary = Heading;
             int skill = actor.Skill(primary);
             int pace = MatchMath.Length(actor.VX, actor.VY);
-            int control = 0, setup = 0;
+            int control = 0, setup = 0, reach = 0;
             bool openFootShot = restart == Restart.None && action == Shoot && shot != ShotKind.Header && !actor.Keeper;
             int spread = Spread(actor, ball, headingX, headingY, pace, action, primary, pressure, surface, rain);
             // Beim freien Schuss eines Feldspielers wird der Grundfehler
@@ -56,7 +79,7 @@ namespace FootballLegacy.Simulation
                     int across = Math.Abs(actor.VX * headingY - actor.VY * headingX) / 1000;
                     spread += Math.Max(0, across - 65) * (28 - actor.Skill(Technique)) / 20;
                     // Ein weit vorgelegter Ball erzwingt einen gestreckten Kontakt.
-                    int reach = Math.Clamp(MatchMath.Distance(ball.X, ball.Y, actor) - 450, 0, 800);
+                    reach = Math.Clamp(MatchMath.Distance(ball.X, ball.Y, actor) - 450, 0, MaxStretch);
                     spread += openFootShot ? RangeError(actor, distance, reach) : StrikeError(skill, reach);
                     // Beim Anlauf in Schussrichtung stabilisiert das
                     // Standbein die Richtung des harten Schusses. Seitliche
@@ -101,6 +124,10 @@ namespace FootballLegacy.Simulation
                 int correction = 100 - pressure * stretch / 600;
                 speed = Math.Max(25, speed - Math.Max(0, lead) * correction / (100 * DribbleTicks));
             }
+            // Mit gestrecktem Bein sinkt der zusätzliche Impuls des
+            // Vollspanns bis auf das Niveau der Innenseite.
+            if (lowDrive && shot == ShotKind.Power)
+                speed -= (speed - PlacedSpeed) * reach / MaxStretch;
             // Beim freien Vollspann zählt zusätzlich die Bewegung des
             // Schützen entlang der Schussachse. Ein seitlicher Lauf erhöht
             // die Streuung, liefert aber keinen Vorwärtsimpuls.
