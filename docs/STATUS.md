@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die [Korrektur 4AM](Abnahme-E1/Runde-35/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4AN liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1474,6 +1474,13 @@ Bericht/report.md · 396 Partien je Modus · 63/73 Kriterien erfüllt · gesperr
 Entwicklungsmessung · gesperrt · 560 s
 ```
 
+### Korrektur 4AN · Erster Blick nach der Annahme · 17. Dezember 2026
+
+- **ME-10, ME-12 und ME-15.** Beim ersten Entscheid nach der Ballannahme im Angriffsdrittel lagen in 4AM freie Anspielstationen häufig ausserhalb des Sichtfelds. Bei 468 Annahmen von Team 2 mit deutlich vom Tor abgewandtem Körper, kürzlich beobachtetem freiem Ball und mindestens einem freien Mitspieler vor dem Ball sah der Empfänger in 191 Fällen eine solche Option.
+- Fehlt eine kürzlich beobachtete kurze Anspielstation vor dem Ball, nimmt ein Feldspieler bei neuer Ballkontrolle den nächsten Schulterblick vor, falls die Tormitte ausserhalb seines Sichtfelds liegt und er den freien Ball in den letzten 16 Schritten gesehen hat. Er blickt quer zur Körperachse in Richtung Tor. Eine ohnehin fällige Umschau bleibt erhalten. Der Blick hängt weder von unsichtbaren Spielern noch von der Mannschaft ab. Körperstellung, Laufwege und Passbewertung bleiben beim Blick selbst unverändert.
+- Im ersten Testaufbau lag der ankommende Ball in der Kontrollszene mit Blick nach vorne hinter dem Spieler. Die korrigierte Kontrollszene legt den Ball ins Blickfeld. Auf 4AM scheiterten danach sechs von zehn neuen Fällen. Die erste Umsetzung bestand 294 ausgewählte Tests. In der Zusatzprüfung der Szene 9 ab 2242 führte sie jedoch nur in einem von 100 Versuchen zum Schuss. Die Ligamessung dieser Vorprobe wurde abgebrochen.
+- Bei einem Doppelpass sah der Empfänger den Mitspieler unmittelbar vor dem Kontakt. Ein erneuter Schulterblick war unnötig. Zwei zusätzliche Tests zeigten den Fehler. 4AN erhält die Blickrichtung, wenn ein noch einschätzbarer Mitspieler mindestens 1,8 m weiter vorne und höchstens 18 m entfernt ist. Die Vorausschau endet nach drei Schritten zuzüglich Antizipation. Nach der Korrektur bestehen 298 gezielte Tests einschliesslich aller 14 neuen Fälle. Die Referenzpartie mit Startwert 42, Heim 1 und Gast 2 endet 2:1 und liefert in beiden Modi 111 360 Schritte und 33 374 identische Ereignisse. Eine Wiederholung bestätigt die Referenz.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1481,7 +1488,7 @@ Entwicklungsmessung · gesperrt · 560 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 4AM erreicht 63 von 73 Kriterien | Muster, Ecken, Standardtore und weitere Zielwerte verfehlt. Mindestens 10 000 Ligapartien, persönliche Sichtung und Mac-Prüfung offen. |
+| 4 Engine-Abnahme | Gesperrt, Auswertung von 4AN läuft | Vergleich mit 4AM, mindestens 10 000 Ligapartien und persönliche Sichtung offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

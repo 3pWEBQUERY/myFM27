@@ -174,6 +174,38 @@ namespace FootballLegacy.Simulation
             keeper.LookY = 1000 * y / distance;
         }
 
+        // Nach der Annahme mit dem Rücken zum Tor über die nähere
+        // Schulter schauen. Der Blick quer zur Körperachse hält auch
+        // den Rückpass im Sichtfeld. Es zählt nur die bisherige Sicht.
+        private void CheckInside(MatchPlayer p, int tick, int vision, int foresight)
+        {
+            int goal = p.Direction > 0 ? MatchMath.LengthMm : 0;
+            int dx = goal - p.X, dy = MatchMath.WidthMm / 2 - p.Y;
+            if (Math.Abs(dx) > MatchMath.LengthMm / 3 || Visible(p, goal, MatchMath.WidthMm / 2))
+                return;
+
+            // Ist die kurze Anspielstation vor dem Ball noch aus der
+            // letzten Beobachtung bekannt, genügt die normale Umschau.
+            // So bleibt beim Doppelpass der Blick auf der Annahmeseite.
+            int first = 11 * p.Side;
+            for (int i = first; i < first + 11; i++)
+            {
+                ref var mate = ref Contacts[i];
+                int age = tick - mate.SeenAt;
+                if (!mate.Known || age < 0 || age > foresight) continue;
+                var (x, y) = mate.RelativeTo(p, age);
+                if (x * p.Direction >= 1800 && MatchMath.Length(x, y) <= 18000)
+                    return;
+            }
+
+            int turn = Math.Sign(p.FacingX * dy - p.FacingY * dx);
+            if (turn == 0)
+                turn = p.Profile.StrongFoot == Foot.Left ? -1 : 1;
+            p.LookX = -turn * p.FacingY;
+            p.LookY = turn * p.FacingX;
+            NextScan = tick + 26 - (vision + 2) / 4;
+        }
+
         // Bei einer Spielfortsetzung beginnt eine neue Beobachtungsphase.
         // Ein während der Unterbrechung fälliger Schulterblick darf den
         // ersten Blick auf den ruhenden Ball nicht verdrängen.
@@ -229,7 +261,12 @@ namespace FootballLegacy.Simulation
             p.LookY = behind ? -p.FacingY : p.FacingY;
             if (p.LookX == 0 && p.LookY == 0) p.LookX = 1000 * p.Direction;
 
-            if (!p.Keeper && owner != p.Index && Owner >= 0 && AttackingSide == 1 - p.Side && Ball.Known &&
+            // Erst nach gesicherter Kontrolle eines kürzlich beobachteten
+            // freien Balls. Einen bereits fälligen Rundblick beibehalten.
+            if (!p.Keeper && owner == p.Index && !glance && Owner < 0 &&
+                Ball.Known && tick - Ball.SeenAt is >= 0 and <= 16 && ball.Action == MatchAction.Hold)
+                CheckInside(p, tick, vision, foresight);
+            else if (!p.Keeper && owner != p.Index && Owner >= 0 && AttackingSide == 1 - p.Side && Ball.Known &&
                 BallAction == MatchAction.Dribble)
                 WatchBreak(p, tick, foresight);
             else if (!glance && Owner < 0 && AttackingSide == 1 - p.Side && Ball.Known && BallAction == MatchAction.Cross)
