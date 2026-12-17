@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die Korrektur 4AP liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die [Korrektur 4AP](Abnahme-E1/Runde-38/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1545,6 +1545,29 @@ Die beiden Meldungen «Fehler im Match-Labor» und der Bericht mit 5 von 43 Krit
 - Nach der Korrektur stehen in den beiden gespiegelten Szenen 92 gegen 76 und 84 gegen 68 Punkte. Alle 567 gezielt ausgewählten Tests bestehen. Die Referenzpartie mit Startwert 42 und den Teams 1 und 2 endet 3:1. Voll- und Schnelllauf stimmen in allen 111 760 Schritten und 32 566 Ereignissen überein. Eine zweite Ausführung bestätigt die Prüfsumme.
 - Die beiden Rückpasstests verwenden die festen Startwerte 2 und 1. Sie prüfen jetzt beide Entscheidungsgrenzen ausdrücklich. In der ersten Szene bleibt der Fusspass bei 77 Punkten, während die Flanke je nach Laufrichtung 84 oder 68 erreicht. In der gespiegelten Szene lauten die Werte 74 gegenüber 88 oder 72. Mit der 4AO-Assembly scheitern weiterhin acht der zehn Fälle. Die 4AP-Assembly besteht alle zehn. Die Simulation ist für diesen Testschritt unverändert.
 
+### Entwicklungsmessung 4AP · 17. Dezember 2026
+
+- **ME-07, ME-80 und ME-83.** [Vergleich der Flankenwahl](Abnahme-E1/Runde-38/README.md) zwischen `ae9bc6f` und `3f97ab8`. Der Testschritt `e80ebbd` lässt die Simulation unverändert. In der Hauptreihe bestehen 64 von 73 Kriterien. Bei allen 792 Partien in zwei getrennten Reihen stimmen Voll- und Schnelllauf überein. Alle 27 Taktiken mit je 100 Spielen bleiben unter der Grenze von 60 Siegen. Der höchste Wert ist 50.
+- **ME-10 und ME-12.** Der Anteil der Flanken, die den vorgesehenen Spieler erreichen, steigt von 22,56 auf 23,92 % und von 23,12 auf 24,24 %. Nach [30 gleichen Rückgaben](Abnahme-E1/Runde-38/Wahl.md) ändert sich die letzte Aktionswahl einmal. Die [erneuten Flanken nach Ecken](Abnahme-E1/Runde-38/Flanken.md) erreichen in der Hauptreihe häufiger und in der Gegenprobe seltener den vorgesehenen Spieler.
+- **ME-81 und ME-82.** 1 839 Tests bestehen im Projekt, beim Commit und im entpackten Quellarchiv. Alle 30 Szenen treffen die Erwartungen in allen vier Reihen. Die 200 technischen Wiedergaben aus 157 verschiedenen Partien stimmen mit den aufgezeichneten Verläufen überein. [Partie 44](Abnahme-E1/Runde-38/Sicht.md) mit Heim 3 und Gast 10 zeigt in Schritt 7210 die geänderte Wahl, in Schritt 7226 die Annahme und in Schritt 7239 den Ballverlust.
+- **Offen.** 15 von 72 Teamsaisons überschreiten die Mustergrenze. Die Standardanteile liegen bei 22,91 und 24,69 %. Die Abnahme über mindestens 10 000 Ligapartien, die persönliche Sichtung und die Mac-Prüfung für 4AP stehen aus. Als Nächstes sind bei den acht sichtbaren Rückpassoptionen aus 4AO Passweg und Gegnerzugriff zusammen zu prüfen. Die Karriere bleibt gesperrt.
+
+```text
+Partie 42 · 111760 Schritte · 32566 Ereignisse · 3:1 · 9AB342D0095791F1FBD38BDA7310C3E436B006DAF42F311C1D1910A713D469EB
+Test Run Successful.
+Total tests: 1839
+     Passed: 1839
+ Total time: 33.9721 Seconds
+Ligapartien 396 je Modus · identische Verläufe. 500 identische Paarungen für den Stärketest in 4AO und 4AP.
+27 Taktiken à 100 Spiele, 100 Pressingpaare, 51 Attribute, 9 Anweisungen. Sichtprüfung offen.
+Prüfzeilen {'verfehlt': 8, 'erfüllt': 64, 'offen': 1}
+4AP · 200 technische Wiedergaben, 157 verschiedene Partien, 425 Tore, 0 abweichende Verläufe.
+Szenen 42 100 bestanden 30 von 30. Erfolge in 13, 21, 23, 26 70 78 87 100
+Kontrollgruppe 2242 100 bestanden 30 von 30. Erfolge in 13, 21, 23, 26 61 77 81 100
+Zusatz 2242 500 bestanden 30 von 30. Erfolge in 13, 21, 23, 26 328 383 432 500
+Entwicklungsmessung · gesperrt · 588 s
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1552,7 +1575,7 @@ Die beiden Meldungen «Fehler im Match-Labor» und der Bericht mit 5 von 43 Krit
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Auswertung von 4AP läuft | Vergleich mit 4AO, mindestens 10 000 Ligapartien und persönliche Sichtung offen. |
+| 4 Engine-Abnahme | Gesperrt, 4AP erreicht 64 von 73 Kriterien | Muster, Ecken, Standardtore, torlose Partien und Ergebnisquoten verfehlt. Mindestens 10 000 Ligapartien, persönliche Sichtung und Mac-Prüfung offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
