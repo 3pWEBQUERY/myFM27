@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die Korrektur 4AN liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die [Korrektur 4AN](Abnahme-E1/Runde-36/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1481,6 +1481,22 @@ Entwicklungsmessung · gesperrt · 560 s
 - Im ersten Testaufbau lag der ankommende Ball in der Kontrollszene mit Blick nach vorne hinter dem Spieler. Die korrigierte Kontrollszene legt den Ball ins Blickfeld. Auf 4AM scheiterten danach sechs von zehn neuen Fällen. Die erste Umsetzung bestand 294 ausgewählte Tests. In der Zusatzprüfung der Szene 9 ab 2242 führte sie jedoch nur in einem von 100 Versuchen zum Schuss. Die Ligamessung dieser Vorprobe wurde abgebrochen.
 - Bei einem Doppelpass sah der Empfänger den Mitspieler unmittelbar vor dem Kontakt. Ein erneuter Schulterblick war unnötig. Zwei zusätzliche Tests zeigten den Fehler. 4AN erhält die Blickrichtung, wenn ein noch einschätzbarer Mitspieler mindestens 1,8 m weiter vorne und höchstens 18 m entfernt ist. Die Vorausschau endet nach drei Schritten zuzüglich Antizipation. Nach der Korrektur bestehen 298 gezielte Tests einschliesslich aller 14 neuen Fälle. Die Referenzpartie mit Startwert 42, Heim 1 und Gast 2 endet 2:1 und liefert in beiden Modi 111 360 Schritte und 33 374 identische Ereignisse. Eine Wiederholung bestätigt die Referenz.
 
+### Entwicklungsmessung 4AN · 17. Dezember 2026
+
+- **ME-07, ME-80 und ME-83.** [Schulterblick und Ligavergleich](Abnahme-E1/Runde-36/README.md) zu `6bd9f73` und `7543b77`. In der Hauptreihe sind 64 von 73 Kriterien erfüllt, zuvor 63. Die zweite Reihe ist eine gesonderte Gegenprobe. Alle 792 Ligapartien liefern in beiden Modi identische Verläufe. ME-07 und ME-83 bleiben wirksam.
+- **ME-10, ME-12 und ME-15.** Der Empfänger schaut nach der Ballannahme über die Schulter, wenn ihm im Angriffsdrittel der Blick zum Tor und eine aktuelle kurze Anspielstation fehlen. In [27 direkt vergleichbaren Situationen](Abnahme-E1/Runde-36/Sicht.md) mit freier Option erkennt er diese 26-mal, zuvor elfmal. Acht von 72 Teamsaisons überschreiten die Mustergrenze, zuvor 17. Bei Team 2 ist es eine von sechs Saisons, zuvor alle sechs.
+- **ME-81 und ME-82.** Je 1 810 Tests bestanden im Projekt, beim Commit und aus dem Archiv. Alle 30 Szenen bestehen auch die Gegenproben. Die 200 technischen Wiedergaben erreichen die vorgesehenen Schritte. Bei Startwert 43, Heim 2, Gast 11, Zielschritt 4197 lässt sich der Pass von Heim Nr. 8 auf Nr. 11 in Schritt 4290 nachspielen.
+- **Offen.** 21,96 % bzw. 23,57 % der Tore fallen nach Standards. Das Ziel liegt bei 25–32 %. In 321 von 329 Abseitssituationen nach einer Klärung durch den Angriff im Anschluss an eine [Ecke](Abnahme-E1/Runde-36/Ecken.md) trifft es den Schützen selbst. Als Nächstes sind sein Laufweg und die Entscheidung bei der Weiterleitung zu prüfen. Die Abnahme über mindestens 10 000 Partien, die persönliche Sichtung und die Prüfung auf dem Mac stehen aus.
+
+```text
+Test Run Successful.
+Total tests: 1810
+     Passed: 1810
+ Total time: 1.2351 Minutes
+Bericht/report.md · 396 Partien je Modus · 64/73 Kriterien erfüllt · gesperrt.
+Entwicklungsmessung · gesperrt · 532 s
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1488,7 +1504,7 @@ Entwicklungsmessung · gesperrt · 560 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Auswertung von 4AN läuft | Vergleich mit 4AM, mindestens 10 000 Ligapartien und persönliche Sichtung offen. |
+| 4 Engine-Abnahme | Gesperrt, 4AN erreicht 64 von 73 Kriterien | Muster, Ecken, Standardtore, Strafstösse und Siegquoten verfehlt. Mindestens 10 000 Ligapartien, persönliche Sichtung und Mac-Prüfung offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
