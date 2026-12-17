@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die Korrektur 4AH liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4AI liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1352,6 +1352,20 @@ Total tests: 1699
  Total time: 1.1277 Minutes
 ```
 
+### Korrektur 4AI · Reaktionszeit beim Abfangen von Schüssen · 17. Dezember 2026
+
+- **ME-10, ME-11, ME-25 und ME-31.** Feldspieler konnten einen Schuss seitlich aus 74 cm Entfernung kontrollieren, selbst wenn er erst zwei Schritte unterwegs war oder ungesehen im Rücken vorbeiflog. Die bestehende Prüfung von Reaktionszeit und Sichtkontakt galt für Zuspiele und Klärungen. Sie gilt jetzt auch für die bewusste Ballannahme durch Feldspieler nach Schüssen. Körpernahe Kontakte, physische Blocks und die eigenständige Torwartreaktion bleiben erhalten.
+- **QS-01, QS-02 und ME-04.** Im ersten Lauf scheiterten sechs der 14 neuen Tests, bei hohen Schüssen zwei weitere von vier. Nach der Korrektur bestehen alle 232 gezielt ausgeführten Tests. Der Voll- und Schnelllauf der Referenzpartie mit Startwert 42, Heim 1 und Gast 2 stimmen bei 111 480 Schritten und 31 736 Ereignissen überein. Das Spiel endet 3 zu 0. Zwei unabhängige Wiederholungen ergeben `F0C771C5496301054C8C8450892A0E00C9F2F867C71A0EE315B1AF5ED2379EFF`. Die Unity-CLI meldet für 233 Dateien keine Fehler oder Warnungen.
+
+Ausgabe von `bash scripts/test.sh` unter Linux
+
+```text
+Test Run Successful.
+Total tests: 1717
+     Passed: 1717
+ Total time: 2.5248 Minutes
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1359,7 +1373,7 @@ Total tests: 1699
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Auswertung von 4AH läuft | Vergleich mit 4AG, Abnahme über mindestens 10 000 Partien und persönliche Sichtung offen. |
+| 4 Engine-Abnahme | Gesperrt, Auswertung von 4AH und 4AI läuft | Vergleich mit 4AG, Abnahme über mindestens 10 000 Partien und persönliche Sichtung offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

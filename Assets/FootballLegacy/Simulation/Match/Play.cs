@@ -620,7 +620,11 @@ namespace FootballLegacy.Simulation
                 // verfehlt. Die übrigen Spieler können noch zum Kopfball kommen.
                 if (Ball.Z >= 1100 && p.Keeper && p.Side == defending && InBox(1 - defending, Ball.X, Ball.Y)) continue;
                 int d = MatchMath.Distance(Ball.X, Ball.Y, p);
-                if (Ball.Action is MatchAction.Foot or Lead or Through or Clear or Switch or Cross)
+                // Auch ein Schuss erfordert Zeit für einen bewussten Schritt
+                // zum Ball. Körperblocks und Torwartparaden wurden auf der
+                // Flugstrecke bereits unabhängig davon geprüft.
+                if (Ball.Action is MatchAction.Foot or Lead or Through or Clear or Switch or Cross ||
+                    Ball.Action == Shoot && !p.Keeper)
                 {
                     if (Ball.Z < 1100 && Ball.Age <= 4 && Shielded(p)) continue;
                     // Nach einer Ablenkung reicht die Zeit weder für einen
