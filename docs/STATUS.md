@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die Korrektur 4AT liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die [Korrektur 4AT](Abnahme-E1/Runde-42/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1740,6 +1740,30 @@ Tests abgeschlossen · Dauer 72 s
 - **ME-52.** Ein gespielter Pass gilt erst bei regelkonformer Ballannahme als kontrollierter Raumgewinn. Ein abgefangenes Zuspiel, ein Pass ins Abseits oder ein Ausball für den Gegner können einen Rückpfiff auslösen. Die Frist bleibt bei 50 Schritten. Der Raumgewinn muss mehr als fünf Meter betragen. Ein Schuss verbraucht den Vorteil sofort. Bei einem Folgefoul der verteidigenden Mannschaft kann ein günstigerer Freistoss bestehen bleiben. Ein Strafstoss hat Vorrang, die Sanktionen bleiben für beide Vergehen wirksam.
 - **Tests.** Auf 4AS scheiterten 22 von 26 neuen Fällen zu Zweikämpfen und Kontaktort sowie 18 von 30 Fällen zum Vorteil. 4AT besteht alle 56 Fälle. Der Kopfballtest prüft die Entscheidungsfolge bei direkter Ballannahme des Torwarts im selben Schritt. Die Referenz mit Startwert 42, Heim 1 und Gast 2 endet 2:0 nach 110 800 Schritten. Voll- und Schnelllauf stimmen in 32 395 Ereignissen und in ihrer Prüfsumme überein.
 
+### Entwicklungsmessung 4AT · 17. Dezember 2026
+
+- **ME-80 und ME-83.** [Vergleich von 4AS und 4AT](Abnahme-E1/Runde-42/README.md) mit `64680c7` und `baa807b` bei gleichen Eingaben. 4AT erreicht 65 von 73 Kriterien nach 64 in 4AS. Im Prüfbau, beim Commit und aus dem entpackten Projekt bestehen jeweils 2 014 .NET-Tests. Die statische Unity-Prüfung von 233 Dateien meldet keine Fehler. Der Test auf dem Mac steht für diese Fassung aus.
+- **ME-26, ME-50 und ME-52.** Die [Foulauswertung](Abnahme-E1/Runde-42/Fouls.md) findet 1 560 lokal übereinstimmende Zweikämpfe. Bei 21 abgefangenen ersten Pässen über fünf Meter vor dem ursprünglichen Foulort pfeift 4AT alle 21 im Moment des Abfangens zurück. Ein Kontakt führt neu zum Strafstoss, zwei zum direkten Freistoss.
+- **ME-81 und ME-82.** Je 30 von 30 Szenen bestanden bei 42, 1042 und 2242. Alle 792 Ligapartien in zwei separaten Reihen haben identische Verläufe im Voll- und Schnelllauf. Die 200 technisch geprüften Szenen aus 157 verschiedenen Partien müssen persönlich gesichtet werden. [Einstiege für das Match-Labor](Abnahme-E1/Runde-42/README.md) zeigen die Strafraumlinie, zwei Rückpfiffe und die Tore der beiden Referenzpartien mit Startwert 42.
+- **ME-07.** Die Hauptreihe mit 396 Partien erfüllt die beiden Grenzwerte für Fouls und Strafstosshäufigkeit. Verfehlt sind sechs sportliche Zielwerte und der Mindestumfang. Bei den [Standards](Abnahme-E1/Runde-42/Standards.md) liegen 80,39 % bzw. 70,09 % verwandelte Strafstösse ausserhalb von 74 bis 80 %. In 16 von 72 Mannschaftssaisons wiederholt sich das häufigste Tormuster öfter als erlaubt. Die Gegenprobe unterschreitet zusätzlich die Untergrenzen für Tore je Partie und den Anteil torloser Spiele. Paket 5 bleibt gesperrt.
+- **Nächster Schritt 4AU.** Schusswahl und Torwartreaktion bei Strafstössen vergleichen, anschliessend Entstehung und Verwertung der Ecken sowie wiederkehrende Abschlusswege aus dem offenen Spiel untersuchen.
+
+```text
+Partie 42 · 110800 Schritte · 32395 Ereignisse · 2:0 · 31DEE52F971F14A5B5EFE4F83E9A565A92A95F8914359B8519B7EDBA065BF544
+Test Run Successful.
+Total tests: 2014
+     Passed: 2014
+ Total time: 1.4855 Minutes
+Ligapartien 396 je Modus · identische Verläufe. 500 identische Paarungen für den Stärketest in 4AS und 4AT.
+27 Taktiken à 100 Spiele, 100 Pressingpaare, 51 Attribute, 9 Anweisungen. Sichtprüfung offen.
+Prüfzeilen {'verfehlt': 7, 'erfüllt': 65, 'offen': 1}
+4AT · 200 technische Wiedergaben, 157 verschiedene Partien, 395 Tore, 0 abweichende Verläufe.
+Szenen 42 100 bestanden 30 von 30. Erfolge in 13, 21, 23, 26 70 78 87 100
+Kontrollgruppe 2242 100 bestanden 30 von 30. Erfolge in 13, 21, 23, 26 61 77 81 100
+Zusatz 2242 500 bestanden 30 von 30. Erfolge in 13, 21, 23, 26 328 383 431 500
+Entwicklungsmessung · gesperrt · 604 s
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1747,7 +1771,7 @@ Tests abgeschlossen · Dauer 72 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Auswertung von 4AT läuft | Vergleich mit 4AS, mindestens 10 000 Ligapartien und persönliche Sichtung offen. |
+| 4 Engine-Abnahme | Gesperrt, 4AT erreicht 65 von 73 Kriterien | Remis, Auswärtssiege, Ecken, Strafstossverwertung, Standardtore und Tormuster verfehlt. Mindestens 10 000 Ligapartien, persönliche Sichtung und Mac-Prüfung für 4AT offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
