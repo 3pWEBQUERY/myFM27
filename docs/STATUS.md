@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die Korrektur 4W liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die [Korrektur 4W](Abnahme-E1/Runde-21/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -965,6 +965,26 @@ Total tests: 1515
  Total time: 1.0423 Minutes
 ```
 
+### Entwicklungsmessung 4W · 17. Dezember 2026
+
+**[Kandidat 4W mit `e13d7f8`](Abnahme-E1/Runde-21/README.md) bleibt gesperrt.** 58 von 73 Kriterien sind erfüllt, 14 verfehlt und die menschliche Sichtprüfung ist offen. 4V erfüllte 63 Kriterien.
+
+- **Hauptmessung ab 42.** 396 Partien je Modus, 932 Tore, 56,34 % Strafraumabschlüsse. Der Strafraumanteil liegt im Zielbereich. Die Torzahl sinkt auf 2,354 pro Partie. Alle drei Ergebnisquoten verfehlen die Vorgaben. Für [20 Tore aus 19 Partien](Abnahme-E1/Runde-21/Tore-4W.md) gibt es Eingaben für den 2D-Debugger. Team 5 erzielt vier von 19 Toren aus demselben Muster.
+- **Gegenprobe ab 1042.** 396 weitere Partien je Modus mit 912 Toren und 56,22 % Strafraumabschlüssen. [40 Tore aus 34 Partien](Abnahme-E1/Runde-21/Tore-Gegenprobe.md) fallen in Gruppen über 15 %. Das Maximum bei Team 5 liegt bei fünf von 25 Toren. Voll- und Schnelllauf stimmen in beiden Reihen in Ergebnissen und Verläufen überein.
+- **Freistösse.** 510 von 6 036 direkten Freistössen der Hauptmessung liegen in der bisherigen Schusszone. Die 425 gewählten Pässe kommen an, aber nur 177 bringen innerhalb von zehn Sekunden einen Schuss. Es fallen 13 Tore. Ein getrennter Versuch mit direkter Ausführung in denselben 425 Situationen ergibt 54 Tore im gleichen Zeitfenster, davon 53 direkt. Die Wiederholung aus dem Quellarchiv ist bytegleich. Der Versuch zählt separat. Als Nächstes die erreichbare Schussbahn über die Mauer und den Druck beim anschliessenden Abschluss in die Entscheidung einbeziehen.
+- **Nachweise.** 1 515 Tests im Prüfbuild, beim Commit und aus dem Archiv bestanden. 30 von 30 Szenen bestanden. 27 Taktiken zu je 100 Partien, maximal 47 Siege. 51 Attribute, neun Anweisungen, 100 Pressingpaare, 500 Stärkespiele. Alle 200 Zielschritte aus 157 verschiedenen Partien mit 367 Toren technisch wiedergegeben. Die menschliche Prüfung von 200 Szenen, mindestens 10 000 Ligapartien je Modus, der Mac-Vergleich und die Leistungsmessung stehen aus. Kein Wechsel in Paket 5.
+
+Ausgaben des Archivtests und der Labormessung
+
+```text
+Test Run Successful.
+Total tests: 1515
+     Passed: 1515
+ Total time: 1.9421 Minutes
+Bericht/report.md · 396 Partien je Modus · 58/73 Kriterien erfüllt · gesperrt.
+Entwicklungsmessung · gesperrt · 599 s
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -972,7 +992,7 @@ Total tests: 1515
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4W läuft | Torzahl, Ecken, Strafstösse, torlose Spiele, Strafraumanteil, Standardtore, Strafstossquote und Mustergrenze verfehlt. 10 000 Partien je Modus, menschliche Sichtprüfung, Mac-Vergleich und Gerätebudgets offen. |
+| 4 Engine-Abnahme | Gesperrt, 58 von 73 Kriterien in 4W erfüllt | Strafraumanteil erreicht. Torzahl, alle drei Ergebnisquoten, Schüsse, Fouls, rote Karten, Ecken, Strafstösse, torlose Spiele, Standardtore, Strafstossquote und Mustergrenze verfehlt. 10 000 Partien je Modus, menschliche Sichtprüfung, Mac-Vergleich und Gerätebudgets offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
