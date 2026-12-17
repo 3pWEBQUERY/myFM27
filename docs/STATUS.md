@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die Korrektur 4AB liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die [Korrektur 4AB](Abnahme-E1/Runde-26/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1162,6 +1162,24 @@ Total tests: 1617
  Total time: 1.0342 Minutes
 ```
 
+### Entwicklungsmessung 4AB · 17. Dezember 2026
+
+- [Messbericht, beide Vergleiche und Beispiele für den Debugger](Abnahme-E1/Runde-26/README.md) für `e2ee0b6`. 64 Kriterien erfüllt, 8 verfehlt, die persönliche Sichtprüfung ist offen. Die vollständige Testsuite besteht auch aus dem entpackten Archiv. Die strikte Unity-Projektprüfung umfasst 233 Dateien. Die Ausführung in Unity auf dem Mac steht aus.
+- Das Eins-gegen-eins liegt ab 1042 wieder im Korridor. Bei unveränderter Vorgabe erreicht 4AB 18 statt 9 Treffer in 100 Versuchen. Das Ligaergebnis reicht für eine Übernahme weiterhin nicht. Die Hauptreihe ergibt 919 Tore in 396 Partien. 7 von 36 Team-Saisons überschreiten den zulässigen Musteranteil. Die gesonderte Gegenprobe ergibt 932 Tore.
+- Team 3 erzielt in der zweiten Serie sechs Tore aus 168 Schüssen bei 17,488 erwarteten Toren. Alle sechs Muster sind verschieden und liegen jeweils bei 16,67 %. Die nächste Untersuchung muss klären, warum vor allem aussichtsreiche Schüsse dieses Teams so häufig abgewehrt werden. Eine Torwartberührung unmittelbar vor einem Tor ist im Ereignisprotokoll als Abwehr erfasst und darf beim Vergleich nicht als verhindertes Tor gezählt werden.
+- ME-07 und ME-83 bleiben gesperrt. Die 200 technischen Wiedergaben sind reproduzierbar. Die persönliche Beurteilung und der Lauf über mindestens 10 000 Partien stehen aus. Abgeschlossene Saisons mit verletzter Mustergrenze verhindern bereits jetzt eine Freigabe.
+
+Auszug aus dem Archivtest und dem Match-Labor
+
+```text
+Test Run Successful.
+Total tests: 1617
+     Passed: 1617
+ Total time: 1.9330 Minutes
+Bericht/report.md · 396 Partien je Modus · 64/73 Kriterien erfüllt · gesperrt.
+Entwicklungsmessung · gesperrt · 632 s
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1169,7 +1187,7 @@ Total tests: 1617
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4AB läuft | Die Gegenprobe verfehlt zusätzlich das Eins-gegen-eins. 10 000 Partien und 200 persönliche Sichtprüfungen stehen aus. |
+| 4 Engine-Abnahme | Gesperrt, 64 von 73 Kriterien in 4AB erfüllt | Die Gegenprobe im Eins-gegen-eins besteht wieder. Torquote, Remis, Fouls, Ecken, Standardtore, Strafstösse und Muster liegen ausserhalb der Vorgaben. 10 000 Partien und die persönliche Sichtprüfung stehen aus. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
