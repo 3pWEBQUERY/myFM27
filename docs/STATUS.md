@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die Korrektur 4V liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die [Korrektur 4V](Abnahme-E1/Runde-20/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -924,6 +924,27 @@ Total tests: 1479
  Total time: 59.6681 Seconds
 ```
 
+### Entwicklungsmessung 4V · 17. Dezember 2026
+
+**[Kandidat 4V mit `8048bb2`](Abnahme-E1/Runde-20/README.md) bleibt gesperrt.** 63 von 73 Kriterien sind erfüllt, 9 verfehlt und die menschliche Sichtprüfung ist offen. 4U erfüllte 59 Kriterien.
+
+- **Hauptmessung ab 42.** 396 Spiele je Modus, 941 Tore, 53,65 % Strafraumabschlüsse. Heim-, Remis- und Auswärtssiegquoten liegen im Zielbereich. Die 2,376 Tore pro Partie und der Strafraumanteil sind zu tief. In zehn Team-Saisons überschreiten zwölf Gruppen die Grenze von 15 %. Zu [41 Toren aus 35 Partien](Abnahme-E1/Runde-20/Tore-4V.md) liegen die Eingaben für den Debugger vor.
+- **Gegenprobe ab 1042.** 396 zusätzliche Partien je Modus, 985 Tore, 53,68 % Strafraumabschlüsse. [45 Tore aus 41 Partien](Abnahme-E1/Runde-20/Tore-Gegenprobe.md) gehören zu 14 Gruppen über 15 %. Bei Team 10 entstehen fünf von 17 Saisontoren nach demselben Eckballmuster. Beide Reihen stimmen zwischen Voll- und Schnelllauf in Ergebnissen und Verläufen überein.
+- **Kontakt und Schärfe.** Beim isolierten Vergleich der Flanken ändern sieben von 396 Paarungen ihren Verlauf. Die erste Abweichung ist jeweils ein Kopfballkontakt vor dem Torhüter. Die abschliessende Schussänderung bringt in 388 vergleichbaren ersten Abweichungen elf statt sieben Tore. Über alle 396 Spiele hinweg sind es 79 Tore weniger als im zweiten Zwischenstand. Der weitere Verlauf bleibt zu untersuchen.
+- **Freistösse.** In der Schusszone gab es 480 Schüsse bei 480 direkten Freistössen. Team 4 erzielte fünf von 20 Saisontoren mit demselben Vollspannmuster. Als Nächstes kurze Freistösse gegen die Mauer und sichtbare Passwege prüfen. Die E1-Regeln zur Mustergrenze bleiben unverändert.
+- **Nachweise.** 1 479 Tests im Prüfbuild, beim Commit und aus dem Archiv bestanden. 27 Taktiken zu je 100 Partien, maximal 46 Siege. 51 Attribute, neun Anweisungen, 100 Pressingpaare, 500 Stärkespiele. 200 Zielschritte aus 157 verschiedenen Partien mit 361 Toren technisch wiedergegeben. Menschlich beurteilt sind 0 von 200. Die Abnahme über mindestens 10 000 Partien je Modus, Mac-Vergleich und Leistungsmessungen bleiben offen. Kein Wechsel in Paket 5.
+
+Ausgaben des Archivtests und der Labormessung
+
+```text
+Test Run Successful.
+Total tests: 1479
+     Passed: 1479
+ Total time: 1.1118 Minutes
+Bericht/report.md · 396 Partien je Modus · 63/73 Kriterien erfüllt · gesperrt.
+Entwicklungsmessung · gesperrt · 573 s
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -931,7 +952,7 @@ Total tests: 1479
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4V läuft | Tore, Remis, Auswärtssiege, Schüsse, Fouls, Ecken, Strafstösse und deren Verwertung, Strafraumschüsse, Standardtore, Musterhäufigkeit, Stärkedifferenz über 35, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
+| 4 Engine-Abnahme | Gesperrt, 63 von 73 Kriterien in 4V erfüllt | Torzahl, Ecken, Strafstösse, torlose Spiele, Strafraumanteil, Standardtore, Strafstossquote und Mustergrenze verfehlt. 10 000 Partien je Modus, menschliche Sichtprüfung, Mac-Vergleich und Gerätebudgets offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
