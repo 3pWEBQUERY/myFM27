@@ -102,6 +102,21 @@ namespace FootballLegacy.Simulation
             return BallExit.None;
         }
 
+        // Der Kontaktschritt wurde bereits vollständig berechnet. Nur für die
+        // Statistik lassen wir den Ball ab diesem Endzustand ohne Spieler laufen.
+        internal static bool WouldEnterGoal(Segment end, int spin, BallExit exit, PitchSurface surface, BallExit goal)
+        {
+            if (exit != BallExit.None) return exit == goal;
+            var flight = new MatchBall { Spin = spin };
+            end.Apply(flight);
+            while (flight.VX != 0 || flight.VY != 0 || flight.VZ != 0 || flight.Z > Radius)
+            {
+                exit = Step(flight, surface);
+                if (exit != BallExit.None) return exit == goal;
+            }
+            return false;
+        }
+
         private static void Bounce(MatchBall ball, PitchSurface surface)
         {
             ball.Z = Radius;

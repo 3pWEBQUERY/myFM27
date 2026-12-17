@@ -21,6 +21,17 @@ namespace FootballLegacy.Simulation.Tests
         }
 
         [Test]
+        public void UncreditedKeeperContactDoesNotImproveEitherRating()
+        {
+            var stats = MatchRatings.Calculate(Starting, new[]
+            {
+                Event(10, EventKind.Shot, success: false), Event(12, EventKind.Save, success: false)
+            }, 20);
+            Assert.That((stats[9].Shots, stats[9].ShotsOnTarget, stats[9].RatingTenths), Is.EqualTo((1, 0, 60)));
+            Assert.That((stats[11].Saves, stats[11].RatingTenths), Is.EqualTo((0, 60)));
+        }
+
+        [Test]
         public void DirectGoalUsesSenderRecipientAndShotIncludingAnInterveningRun()
         {
             var stats = MatchRatings.Calculate(Starting, new[]

@@ -93,9 +93,12 @@ namespace FootballLegacy.Simulation.Tests
             Assert.That(Matches(13, Event(EventKind.Shot, success: false)), Is.False);
             Assert.That(Matches(13, Event(EventKind.Shot)), Is.True);
             Assert.That(Matches(23, Event(EventKind.Save, 1), Event(EventKind.Goal)), Is.False);
+            Assert.That(Matches(23, Event(EventKind.Save, 1, false), Event(EventKind.Goal)), Is.True);
+            Assert.That(Matches(23, Event(EventKind.Save, 1, false), Event(EventKind.Shot), Event(EventKind.Goal)), Is.False);
             Assert.That(Matches(25, Event(EventKind.Shot, shot: ShotKind.Header)), Is.True);
             Assert.That(Matches(25, Event(EventKind.Shot, shot: ShotKind.Power)), Is.False);
             Assert.That(Matches(26, Event(EventKind.Save, 1)), Is.True);
+            Assert.That(Matches(26, Event(EventKind.Save, 1, success: false)), Is.False);
             Assert.That(Matches(26, Event(EventKind.Goal), Event(EventKind.Save, 1)), Is.False);
         }
     }

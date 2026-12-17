@@ -147,7 +147,7 @@ namespace FootballLegacy.Simulation
                         sender = null;
                         break;
                     case EventKind.Save:
-                        p.Saves++;
+                        if (e.Success) p.Saves++;
                         sender = null;
                         break;
                     case EventKind.Touch:

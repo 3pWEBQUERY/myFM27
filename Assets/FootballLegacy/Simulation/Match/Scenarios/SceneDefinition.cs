@@ -127,12 +127,20 @@ namespace FootballLegacy.Simulation
         // ein Tor beendet die Situation, auch bei noch verbleibender Zeit.
         internal bool Matches(IReadOnlyList<MatchEvent> events, int offset)
         {
+            bool penaltyTouched = false;
             for (int i = offset; i < events.Count; i++)
             {
                 var e = events[i];
                 if (e.Kind == EventKind.Restart || e.Kind == EventKind.Period) break;
                 if (e.Kind == EventKind.Goal) return e.Side == Side && Objective == SceneObjective.Goal;
-                if (Restart == Restart.Penalty && e.Kind == EventKind.Save) break;
+                // Ein nur abgefälschter Strafstoss kann selbst noch ins Tor gehen.
+                // Ein Nachschuss gehört nicht mehr zum Versuch.
+                if (penaltyTouched && e.Kind == EventKind.Shot) break;
+                if (Restart == Restart.Penalty && e.Kind == EventKind.Save)
+                {
+                    if (e.Success) break;
+                    penaltyTouched = true;
+                }
                 if (e.Side != Side) continue;
                 bool hit = Objective switch
                 {
@@ -143,7 +151,7 @@ namespace FootballLegacy.Simulation
                     SceneObjective.Duel => e.Kind == EventKind.Duel,
                     SceneObjective.OnTarget => e.Kind == EventKind.Shot && e.Success,
                     SceneObjective.Header => e.Kind == EventKind.Shot && e.Shot == ShotKind.Header,
-                    SceneObjective.Save => e.Kind == EventKind.Save,
+                    SceneObjective.Save => e.Kind == EventKind.Save && e.Success,
                     _ => false
                 };
                 if (hit) return true;

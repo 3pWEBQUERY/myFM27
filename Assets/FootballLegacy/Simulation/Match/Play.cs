@@ -13,7 +13,7 @@ namespace FootballLegacy.Simulation
         private Restart lastRestart;
         private int lastRelease = -1;
         // Eine Abwehr ist noch kein kontrollierter Besitzwechsel.
-        private int attempt = -1, shooter = -1;
+        private int attempt = -1, shooter = -1, keeperContact = -1;
 
         internal int OffsideLine(int side)
         {
@@ -264,6 +264,7 @@ namespace FootballLegacy.Simulation
             if (action == Shoot)
             {
                 attempt = shotIndex = events.Count; shooter = p.Index;
+                keeperContact = -1;
                 xg = ExpectedGoals(105000 - Depth(p.Side, Ball.X), Math.Abs(Ball.Y - 34000),
                     Pressure(p), shot, restart);
                 var t = totals[p.Side];
@@ -570,11 +571,21 @@ namespace FootballLegacy.Simulation
                         ReceiveBall(defending, MatchMath.Length(Ball.VX, Ball.VY));
                         return;
                     }
+                    var end = new BallPhysics.Segment(Ball, 0, 0);
+                    int spin = Ball.Spin;
                     var save = Keeping.TrySave(gk, Ball, PenaltyInFlight(), random, path);
                     if (save != SaveResult.Miss)
                     {
-                        if (Ball.Action == Shoot) Log(gk, EventKind.Save, true);
-                        ResolveFlight(gk.Index, true);
+                        bool onTarget = false;
+                        if (Ball.Action == Shoot)
+                        {
+                            var goal = gk.Direction > 0 ? BallExit.LeftGoal : BallExit.RightGoal;
+                            onTarget = BallPhysics.WouldEnterGoal(end, spin, exit, setup.Surface, goal);
+                            // Auch ein Eingriff neben dem Tor bleibt im Verlauf sichtbar.
+                            keeperContact = events.Count;
+                            Log(gk, EventKind.Save, onTarget);
+                        }
+                        ResolveFlight(gk.Index, onTarget);
                         Ball.LastTouch = gk.Index;
                         if (save == SaveResult.Caught) Take(gk, true);
                         else
@@ -730,12 +741,19 @@ namespace FootballLegacy.Simulation
                 var t = totals[attack];
                 bool fromShot = attempt >= 0 && events[attempt].Side == attack;
                 var shot = fromShot ? events[attempt].Shot : ShotKind.None;
+                if (fromShot && keeperContact >= 0)
+                {
+                    // Derselbe Abschluss ist trotz Eingriff im Tor. Keine Parade,
+                    // auch wenn der ungestörte Flug das Tor getroffen hätte.
+                    events[keeperContact] = new MatchEvent(events[keeperContact], false);
+                }
                 if (fromShot && !events[attempt].Success && shotIndex < 0)
                 {
                     var e = events[attempt];
                     t.OnTarget++;
-                    events[attempt] = new MatchEvent(e.Tick, Players[shooter], e.Kind, true, e.X, e.Y,
-                        Ball.X, Ball.Y, 0, e.Action, e.Shot, e.Restart, e.XgMilli);
+                    events[attempt] = keeperContact >= 0 ? new MatchEvent(e, true)
+                        : new MatchEvent(e.Tick, Players[shooter], e.Kind, true, e.X, e.Y,
+                            Ball.X, Ball.Y, 0, e.Action, e.Shot, e.Restart, e.XgMilli);
                 }
                 var restart = Tick - setAt <= 200 ? buildRestart : Restart.None;
                 t.Goals++;

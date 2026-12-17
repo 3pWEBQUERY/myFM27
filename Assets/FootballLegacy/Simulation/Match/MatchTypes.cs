@@ -105,6 +105,14 @@ namespace FootballLegacy.Simulation
         public readonly MatchAction Action;
         public readonly ShotKind Shot;
 
+        // Nach einem Abpraller kann ein Treffer die Wertung ändern. Positionen,
+        // Personen und Kontaktzeit bleiben dabei die des ursprünglichen Ereignisses.
+        internal MatchEvent(MatchEvent original, bool success)
+        {
+            this = original;
+            Success = success;
+        }
+
         internal MatchEvent(int tick, MatchPlayer player, EventKind kind, bool success,
             int x, int y, int endX, int endY, int targetId = 0, MatchAction action = MatchAction.Hold,
             ShotKind shot = ShotKind.None, Restart restart = Restart.None, int xgMilli = 0, int awardedSide = -1)

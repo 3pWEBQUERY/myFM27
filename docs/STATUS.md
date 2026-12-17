@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die [Korrektur 4AC](Abnahme-E1/Runde-27/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4AD liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1223,6 +1223,22 @@ Bericht/report.md · 396 Partien je Modus · 64/73 Kriterien erfüllt · gesperr
 Entwicklungsmessung · gesperrt · 609 s
 ```
 
+### Korrektur 4AD · Schüsse aufs Tor und Paraden · 17. Dezember 2026
+
+- **ME-03, ME-41 und SPI-17.** Der physische Kontakt bleibt im Verlauf. Für die Schussstatistik wird die Flugbahn ohne weitere Spieler ab dem Ende des Kontaktschritts mit Drall, Platzoberfläche, Boden und Torrahmen fortgesetzt. Bereits im selben Schritt erreichte Austritte werden direkt ausgewertet. Die Abwehr eines Fehlschusses gibt keine Parade und keinen Notenbonus. Geht der Schuss nach der Berührung ins Tor, zählt er genau einmal für den Schützen. Die Wertung des Torwartkontakts wird dann zurückgenommen.
+- **ME-81.** Im Labor zählt die Parade nur mit erfolgreicher Wertung. In der Strafstossszene zählt ein unmittelbar ins Tor abgefälschter Abschluss. Ein Nachschuss gehört nicht mehr zu diesem Strafstoss. Alle Szenengrenzen bleiben unverändert.
+- **QS-01.** Die erste Kopfballszene löste bei 1,70 m keine Kopfballaktion aus. Der Test stellt jetzt eine erreichbare Flanke auf Kopfhöhe her. Vor der Korrektur scheiterten mit der bereinigten Ausgangslage 13 der 22 gezielt geprüften Fälle. Danach bestehen alle 22. Die unabhängige Kontrolle mit Startwert 42, Heim 12 und Gast 1 meldet in 4AC eine und in 4AD null Abweichungen bei drei Schüssen.
+- **ME-04 und QS-02.** In der separaten Referenzpartie mit Startwert 42, Heim 1 und Gast 2 bleiben Ergebnis, 110 760 Schritte und 31 877 Ereignisse erhalten. Die alte Prüfsumme wurde in einer Ereigniskopie allein durch Rücksetzen der Wertungen für Schuss 56554 und Kontakt 56576 wiederhergestellt. Die neue Referenz für Unity und .NET ist `5BFDAEBF67136BF3390F4180C76AB8F9DEDDC9A545005D35A1830C0E22A1C3BA`. Der Mac-Test steht aus.
+
+Ausgabe von `bash scripts/test.sh` unter Linux
+
+```text
+Test Run Successful.
+Total tests: 1653
+     Passed: 1653
+ Total time: 1.2673 Minutes
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1230,7 +1246,7 @@ Entwicklungsmessung · gesperrt · 609 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 64 von 73 Kriterien in 4AC erfüllt | Tore je Partie und Strafstösse liegen in der Hauptreihe im Zielbereich. Remis, Auswärtssiege, Fouls, Ecken, Standardtore, Kopfballtore und Muster verfehlen die Vorgaben. Torwartkontakte verfälschen die Schussstatistik. 10 000 Partien und die menschliche Sichtprüfung stehen aus. |
+| 4 Engine-Abnahme | Gesperrt, Auswertung von 4AD läuft | Die korrigierte Schussquote liegt in der Hauptreihe unter 32 %. Die Mustergrenze ist verletzt. 10 000 Partien und menschliche Sichtprüfung stehen aus. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

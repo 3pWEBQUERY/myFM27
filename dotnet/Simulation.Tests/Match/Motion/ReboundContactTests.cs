@@ -5,9 +5,10 @@ namespace FootballLegacy.Simulation.Tests
 {
     public sealed partial class FullMatchTests
     {
-        private MatchEngine ShotAtStationaryKeeper(int x, int y, int z, int vx, int vz, int keeperX, int keeperY)
+        private MatchEngine ShotAtStationaryKeeper(int x, int y, int z, int vx, int vz, int keeperX, int keeperY,
+            PitchSurface surface = PitchSurface.Dry)
         {
-            var game = Game();
+            var game = Data.Value.Create(new MatchSetup(42) { Surface = surface });
             game.SetScene(-1);
             foreach (var p in game.Players) p.Active = p.Index == 11;
             var keeper = game.Players[11];
