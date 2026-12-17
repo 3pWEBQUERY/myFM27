@@ -20,6 +20,20 @@ namespace FootballLegacy.Simulation
             int y = Centre + Math.Clamp(cover * (80 + skill) / 100, -3100, 3100);
             keeper.Speed = 170 + skill * 4;
 
+            // Eine hohe Flanke von der Grundlinie läuft vom Tor weg.
+            // Bis der Bogen erkennbar ist, die Ausgangstiefe halten, statt
+            // dem noch tiefen Ball rückwärts zum kurzen Pfosten zu folgen.
+            if (ball.Action == MatchAction.Cross && forward < 5500 && Math.Abs(lateral) > 20160 &&
+                keeper.Direction * ball.VX > 0 && lateral * ball.VY < 0 && ball.Z <= 2050 &&
+                ball.VZ > 0 && ball.Z + 6 * ball.VZ - 12 * 36 > 2050)
+            {
+                keeper.TargetX = goal + keeper.Direction * Math.Clamp((keeper.X - goal) * keeper.Direction, 950, 2200);
+                keeper.TargetY = Math.Clamp(keeper.Y, Centre - 3100, Centre + 3100);
+                return;
+            }
+            if (ball.Action == MatchAction.Cross && forward < 16500 && ball.Z > 2050 &&
+                ClaimHighCross(keeper, ball, goal)) return;
+
             if (ball.Action == MatchAction.Shoot && ball.Age >= 4 && keeper.Direction * ball.VX < -200)
             {
                 int flight = Math.Clamp((keeper.X - ball.X) / ball.VX, 0, 20);
@@ -129,6 +143,38 @@ namespace FootballLegacy.Simulation
             keeper.TargetY = y;
         }
 
+        // Bei einer hohen Hereingabe in den Torraum muss der Anlauf oft
+        // vor dem Sinkflug beginnen. Nur den beobachteten Flug fortsetzen.
+        private static bool ClaimHighCross(MatchPlayer keeper, MatchBall ball, int goal)
+        {
+            var flight = new MatchBall
+            {
+                X = ball.X, Y = ball.Y, Z = ball.Z, VX = ball.VX, VY = ball.VY, VZ = ball.VZ,
+                Spin = ball.Spin, Age = ball.Age, Action = MatchAction.Cross
+            };
+            int speed = 260 + keeper.Skill(CommandOfArea) * 10;
+            int highest = keeper.Profile.JumpReachCm * 10 + 365;
+            for (int steps = 1; steps <= 46 && flight.Z > 2050; steps++)
+            {
+                flight.Age++;
+                if (BallPhysics.Step(flight, PitchSurface.Dry) != BallExit.None) return false;
+                if (flight.VZ >= 0 || flight.Z > highest) continue;
+                int depth = (flight.X - goal) * keeper.Direction;
+                if (depth < 0 || depth > 5500 || Math.Abs(flight.Y - Centre) > 9160) continue;
+
+                // Derselbe Antritt, Richtungswechsel und Bremsweg wie im Spiel.
+                // Die Reichweite an diesem Punkt entscheidet nur über das Laufziel.
+                int x = goal + keeper.Direction * Math.Max(250, depth);
+                var runner = keeper.ProjectRun(x, flight.Y, speed, steps);
+                if (!CanReach(runner, flight, false, 0, 0, out _)) continue;
+                keeper.TargetX = x;
+                keeper.TargetY = flight.Y;
+                keeper.Speed = speed;
+                return true;
+            }
+            return false;
+        }
+
         // Direkte Laborprobe mit einem einzelnen, vollständig durchlaufenen Abschnitt.
         internal static SaveResult TrySave(MatchPlayer keeper, MatchBall ball, bool penalty, SimulationRandom rng) =>
             TrySegment(keeper, ball, penalty, rng, BallPhysics.Tick, 0);
@@ -150,9 +196,10 @@ namespace FootballLegacy.Simulation
             return SaveResult.Miss;
         }
 
-        private static SaveResult TrySegment(MatchPlayer keeper, MatchBall ball, bool penalty,
-            SimulationRandom rng, int duration, int remaining)
+        private static bool CanReach(MatchPlayer keeper, MatchBall ball, bool penalty,
+            int duration, int remaining, out (int X, int Y, int Height, int Reach) contact)
         {
+            contact = default;
             // Nächster Kontakt auf dem letzten Bewegungsabschnitt, auch wenn
             // ein schneller Schuss die Ebene des Torhüters schon gekreuzt hat.
             int dx = ball.X - keeper.X, dy = ball.Y - keeper.Y;
@@ -215,7 +262,7 @@ namespace FootballLegacy.Simulation
             if (oneOnOne && dx * keeper.Direction > 0 && ball.Age >= reaction &&
                 height <= stature * 3 && speed2 <= 230 * 230)
                 depth += Math.Min(stature, 65 + 6 * keeper.Skill(OneOnOnes));
-            if (Math.Abs(dx) > depth || height > vertical) return SaveResult.Miss;
+            if (Math.Abs(dx) > depth || height > vertical) return false;
             // Über Schulterhöhe teilen sich Höhe, Tiefe und Breite die
             // Streckung. Ein voller seitlicher Sprung kann nicht zugleich
             // die maximale Höhe erreichen. Darunter gilt die Bodenellipse.
@@ -225,8 +272,21 @@ namespace FootballLegacy.Simulation
             long horizontal = (long)dx * dx * 1000 / (depth * depth)
                 + (long)dy * dy * 1000 / (reach * reach);
             if (horizontal > 1000 || (long)lift * lift * 1000 > (1000 - horizontal) * overhead * overhead)
-                return SaveResult.Miss;
+                return false;
 
+            contact = (dx, dy, height, reach);
+            return true;
+        }
+
+        private static SaveResult TrySegment(MatchPlayer keeper, MatchBall ball, bool penalty,
+            SimulationRandom rng, int duration, int remaining)
+        {
+            if (!CanReach(keeper, ball, penalty, duration, remaining, out var contact)) return SaveResult.Miss;
+            var (dx, dy, height, reach) = contact;
+            int stature = keeper.Profile.HeightCm;
+            int shoulder = stature * 8;
+            int line = keeper.Direction > 0 ? keeper.X : MatchMath.LengthMm - keeper.X;
+            bool cross = ball.Action == MatchAction.Cross;
             ball.X = keeper.X + dx;
             ball.Y = keeper.Y + dy;
             ball.Z = height;

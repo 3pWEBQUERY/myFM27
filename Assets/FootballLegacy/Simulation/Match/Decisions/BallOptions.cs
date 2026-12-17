@@ -238,6 +238,9 @@ namespace FootballLegacy.Simulation
                     p.AimY = Centre - corner;
             }
 
+            if (p.Action == Shoot && !p.Keeper && depth >= Length - 16500 && wide <= 20160)
+                AimPastKeeper(p, tick, noise, fromBall);
+
             // Vor dem eigenen Tor die freie Seite wählen, wenn ein sichtbarer
             // Gegner die Klärung noch auf den ersten Metern abblocken könnte.
             if (p.Action == Clear && !behind && depth < 16700 &&
@@ -246,6 +249,32 @@ namespace FootballLegacy.Simulation
             if (p.Action == Dribble) Move(p, p.AimX, p.AimY, 150 + plan.Tempo);
             else if (p.Action == Hold) Move(p, p.X, p.Y, 0);
             else Move(p, p.AimX, p.AimY, p.Keeper ? 0 : 75);
+        }
+
+        // Im Strafraum kann der Torhüter die nähere Ecke mit einem Sprung
+        // erreichen, obwohl keine der beiden Schussbahnen direkt verstellt ist.
+        private static void AimPastKeeper(MatchPlayer p, int tick, int noise, bool fromBall)
+        {
+            ref var keeper = ref p.Vision.Contacts[11 * (1 - p.Side)];
+            int other = 2 * Centre - p.AimY;
+            if (!keeper.Known || keeper.SeenAt != tick || !PitchVision.Visible(p, p.AimX, p.AimY) ||
+                !PitchVision.Visible(p, p.AimX, other)) return;
+
+            int x = fromBall ? p.Vision.Ball.X : p.X;
+            int y = fromBall ? p.Vision.Ball.Y : p.Y;
+            int distance = (p.AimX - x) * p.Direction;
+            int along = (keeper.X - x) * p.Direction;
+            if (along <= 0 || along > distance) return;
+            // Beide Wege auf Höhe des Keepers vergleichen. Wie beim Block
+            // nur die ersten Schritte der beobachteten Querbewegung ansetzen.
+            int steps = Math.Min(4, Math.Max(0, along - MatchEngine.GroundBlockRadius) / 1250);
+            int offset = keeper.Y + keeper.VY * steps - y;
+            int currentGap = Math.Abs(offset - (p.AimY - y) * along / distance);
+            int otherGap = Math.Abs(offset - (other - y) * along / distance);
+            if (otherGap <= currentGap + 120 * noise) return;
+            int alternative = LaneRisk(p, p.AimX, other, shotTick: tick, fromBall: fromBall);
+            if (alternative <= 26 && alternative < LaneRisk(p, p.AimX, p.AimY, shotTick: tick, fromBall: fromBall))
+                p.AimY = other;
         }
 
         private static bool ClearanceBlocked(MatchPlayer p, int x, int y)

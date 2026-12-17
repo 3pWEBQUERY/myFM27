@@ -128,6 +128,22 @@ namespace FootballLegacy.Simulation
             p.LookY = 1000 * ly / length;
         }
 
+        // Beim Anlauf unter eine hohe Flanke kann die Laufrichtung quer zur
+        // Blickrichtung stehen. Den Blick nur nach dem zuletzt gesehenen Flug
+        // ausrichten. Eine unbemerkte Ablenkung verändert die Schätzung nicht.
+        private void TrackHighCross(MatchPlayer keeper, int tick, int foresight)
+        {
+            int age = tick - Ball.SeenAt;
+            if (keeper.VX == 0 && keeper.VY == 0) return;
+            if (age < 0 || age > foresight || Height <= 2050 ||
+                (keeper.Direction > 0 ? keeper.X : MatchMath.LengthMm - keeper.X) > 16500) return;
+            var (x, y) = Ball.RelativeTo(keeper, age);
+            if ((long)x * Ball.VX + (long)y * Ball.VY >= 0) return;
+            int distance = MatchMath.Length(x, y);
+            keeper.LookX = 1000 * x / distance;
+            keeper.LookY = 1000 * y / distance;
+        }
+
         // Bei einer Spielfortsetzung beginnt eine neue Beobachtungsphase.
         // Ein während der Unterbrechung fälliger Schulterblick darf den
         // ersten Blick auf den ruhenden Ball nicht verdrängen.
@@ -182,9 +198,11 @@ namespace FootballLegacy.Simulation
             p.LookY = behind ? -p.FacingY : p.FacingY;
             if (p.LookX == 0 && p.LookY == 0) p.LookX = 1000 * p.Direction;
 
-            if (!glance && !p.Keeper && Owner < 0 && AttackingSide == 1 - p.Side &&
-                Ball.Known && BallAction == MatchAction.Cross)
-                WatchCross(p, tick, foresight);
+            if (!glance && Owner < 0 && AttackingSide == 1 - p.Side && Ball.Known && BallAction == MatchAction.Cross)
+            {
+                if (p.Keeper) TrackHighCross(p, tick, foresight);
+                else WatchCross(p, tick, foresight);
+            }
 
             for (int i = 0; i < players.Length; i++)
             {

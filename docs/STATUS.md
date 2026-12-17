@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die [Korrektur 4T](Abnahme-E1/Runde-18/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4U liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -863,6 +863,26 @@ Bericht/report.md · 396 Partien je Modus · 60/73 Kriterien erfüllt · gesperr
 Entwicklungsmessung · gesperrt · 506 s
 ```
 
+### Korrektur 4U · Hohe Hereingaben und Stellung des Torhüters · 17. Dezember 2026
+
+- **ME-20, ME-40 bis ME-42 und ME-50.** Bei hohen Flanken in den Torraum berechnet der Torhüter die erste für ihn erreichbare Stelle im Sinkflug. Er prüft die beobachtete Flugbahn über höchstens 46 Schritte mit seinem eigenen Antritt, Abbremsen, Wendekreis und seiner Sprungreichweite. Die Probe verändert weder die laufende Partie noch den Zufallszustand. Der reguläre Kontakt bestimmt anschliessend, ob er den Ball erreicht, fängt oder abwehrt. Bei der nachgestellten Ecke aus Partie 44 gelangt der Torhüter in vier Spiegelungen bis zum Kopfballzeitpunkt an den Ball. Zuvor zielte er zunächst 217 mm weiter zurück.
+- **ME-10 und ME-40.** Beim hohen Abspiel von der Grundlinie weg hält der Torhüter zunächst seine Ausgangstiefe. Läuft er einer Flanke entgegen, kann er auf den zuletzt beobachteten Flug zurückblicken. Vier bestehende Tests zeigten eine unzulässige Änderung im Stand. Die Blickkorrektur gilt jetzt nur in Bewegung. Alle vier Tests blieben unverändert und sind grün.
+- **ME-10 und ME-12.** Bei einem bereits gewählten Schuss im Strafraum vergleicht der Schütze die seitlichen Abstände beider Bahnen zum aktuell sichtbaren Torhüter. Bei 66 cm Versatz entscheidet er sich in jeder Spiegelung 16 von 16 Mal für die freiere Ecke, zuvor 8 von 16 Mal. Ein blockierter Weg, eine nicht beobachtete Stellung oder ein zu kleiner Unterschied rechtfertigen keinen Wechsel.
+- **ME-04, ME-81 und QS-01.** 34 zusätzliche Testfälle. Im ersten Durchgang scheiterten vier zum Anlauf, zehn zur Ausgangslage und Sicht und sechs zur Schusswahl. Danach bestanden 99, 171 und 320 gezielte Tests mit Überschneidungen. Im vollständigen Vorlauf wich nur die Referenzpartie ab. Zwei unabhängige Ausführungen von Partie 42 mit Voll- und Schnelllauf stimmten in 110 920 Schritten und 32 382 Ereignissen überein. Alle 30 Szenen bestanden mit 100 Startwerten ab 42 und 500 ab 2242 sowie den ersten 100 dieser zweiten Reihe als Teilkontrolle. Die strikte Unity-Projektprüfung ergab keine Fehler oder Warnungen.
+
+Ausgabe von `bash scripts/test.sh` unter Linux
+
+```text
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+Partie 42 · 110920 Schritte · 32382 Ereignisse · 2:0 · 622404A6379F44E028C240D1C785E2F919B1C927AC2A4BF5A7955F6A924055CB
+Test Run Successful.
+Total tests: 1441
+     Passed: 1441
+ Total time: 1.1215 Minutes
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -870,7 +890,7 @@ Entwicklungsmessung · gesperrt · 506 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 60 von 73 Kriterien in 4T erfüllt | Tore, Heim- und Auswärtssiege, Fouls, rote Karten, Ecken, Strafstösse und deren Verwertung, Strafraumschüsse, Kopfballanteil, Musterhäufigkeit, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
+| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4U läuft | Tore, Heim- und Auswärtssiege, Fouls, rote Karten, Ecken, Strafstösse und deren Verwertung, Strafraumschüsse, Kopfballanteil, Musterhäufigkeit, vollständiger Lauf, Sichtprüfung und Nachweise auf dem Mac |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

@@ -3,6 +3,21 @@ using static FootballLegacy.Simulation.PlayerAttribute;
 
 namespace FootballLegacy.Simulation
 {
+    internal sealed partial class MatchPlayer
+    {
+        // Step verändert nur die Bewegungs- und Belastungswerte der Kopie.
+        // Sichtungen, Profil und Fähigkeiten bleiben beim Probelauf unverändert.
+        internal MatchPlayer ProjectRun(int x, int y, int speed, int steps)
+        {
+            var projected = (MatchPlayer)MemberwiseClone();
+            projected.TargetX = x;
+            projected.TargetY = y;
+            projected.Speed = speed;
+            for (int i = 0; i < steps; i++) Motion.Step(projected);
+            return projected;
+        }
+    }
+
     internal static class Motion
     {
         // Geschwindigkeiten in Millimetern pro 50 ms. Die Begrenzung des
