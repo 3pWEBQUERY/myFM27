@@ -78,17 +78,44 @@ namespace FootballLegacy.Simulation.Tests
             TestContext.Progress.WriteLine($"Abschirmen unter Druck · {carrier.Action}, Ziel {carrier.AimX}/{carrier.AimY}");
         }
 
-        [TestCase(89, 3, 2, 4047, 122)]
-        public void AFieldPlayerDoesNotPuntAtThePreviousShieldingPoint(
-            int seed, int home, int away, int tick, int player)
+        // Partie 89 (3 gegen 2) in 4X. Der Spieler will nach einem
+        // Dribbling abschirmen. Der nächste Kontakt ist acht Schritte
+        // vor dem nächsten geplanten Blick fällig. Frühere Paraden
+        // dieser Partie dürfen den Aufbau der Szene nicht beeinflussen.
+        [Test]
+        public void AFieldPlayerDoesNotPuntAtThePreviousShieldingPoint()
         {
-            var game = Data.Value.Create((ulong)seed, home, away);
-            while (game.Tick < tick - 1) game.Step();
-            var carrier = game.Players.Single(p => p.PersonId == player);
+            var game = Data.Value.Create(89, 3, 2);
+            var carrier = game.Players.Single(p => p.PersonId == 122);
+            var keeper = game.Players.Single(p => p.PersonId == 56);
+            foreach (var p in game.Players) p.Active = p == carrier;
+            carrier.X = carrier.TargetX = carrier.AimX = 95145;
+            carrier.Y = carrier.TargetY = carrier.AimY = 22801;
+            carrier.VX = carrier.VY = carrier.Speed = 0;
+            carrier.Action = MatchAction.Hold;
+            game.SetScene(carrier.Index);
+            carrier.NextThink = 76;
+            while (game.Tick < 67) game.Step();
+
+            // Ball, Laufrichtung und altes Ziel direkt vor Schritt 4047.
+            keeper.Active = true;
+            keeper.NextThink = 76;
+            (keeper.X, keeper.Y, keeper.VX, keeper.VY) = (102774, 31665, -14, -8);
+            carrier.Vision.Contacts[keeper.Index].See(102778, 31667, 26, 15, 65);
+            (carrier.X, carrier.Y, carrier.VX, carrier.VY) = (95553, 23062, 120, 77);
+            (carrier.FacingX, carrier.FacingY) = (996, 93);
+            (game.Ball.X, game.Ball.Y, game.Ball.Z) = (96319, 23754, 110);
+            game.Ball.Action = MatchAction.Dribble;
             Assert.That(game.Query().Owner, Is.EqualTo(carrier.Index));
+            Assert.That(carrier.Action, Is.EqualTo(MatchAction.Hold));
+            Assert.That((carrier.AimX, carrier.AimY), Is.EqualTo((95145, 22801)));
+
             game.Step();
+            TestContext.Progress.WriteLine($"Spieler 122 · {carrier.Action} · Ziel {carrier.AimX}/{carrier.AimY}");
             Assert.That(carrier.Action, Is.Not.EqualTo(MatchAction.Hold));
+            Assert.That(carrier.Action, Is.Not.EqualTo(MatchAction.Clear));
             Assert.That(MatchMath.Distance(carrier.AimX, carrier.AimY, carrier), Is.GreaterThan(1500));
+            Assert.That(carrier.Vision.Ball.SeenAt, Is.EqualTo(game.Tick));
         }
     }
 }

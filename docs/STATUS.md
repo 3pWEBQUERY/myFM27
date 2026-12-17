@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die [Korrektur 4AB](Abnahme-E1/Runde-26/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4AC liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1180,6 +1180,31 @@ Bericht/report.md · 396 Partien je Modus · 64/73 Kriterien erfüllt · gesperr
 Entwicklungsmessung · gesperrt · 632 s
 ```
 
+### Absicherung der Abschirmszene in 4AC · 17. Dezember 2026
+
+- **ME-04, ME-10, ME-12 und QS-01.** Die erste vollständige Prüfung ergibt 1 634 bestandene Tests und einen Fehler. Bei Startwert 89, Heim 3 und Gast 2, kommt es nach dem Schuss in Schritt 3181 zu einem anderen Verlauf. Torwart 109 berührt den Ball in 4AB bei 3192. In 4AC folgt bei 3195 die Spielfortsetzung ohne diese Parade. Der Test setzt den früheren Ballbesitz von Spieler 122 bei 4046 voraus. Bereits in 4AB dribbelte er dort, während die ursprüngliche Fehlerszene Abschirmen verlangte.
+- Die Prüfung stellt jetzt die Positionen von Spieler 122, Ball und Torwart sowie Blickrichtung und altes Ziel aus 4X unmittelbar vor dem Kontakt nach. Die erneute Entscheidung und der Zielabstand über 1 500 mm sind weiterhin erforderlich. Neu werden auch die Ausgangsaktion, der erneute Blick und das Ausbleiben einer Klärung geprüft. Gegen die alte Simulationsdatei 4X scheitert die Prüfung mit `Clear` zum alten Ziel 95145/22801. Mit 4AB und 4AC besteht sie. Alle acht Abschirmtests bestehen in 4AC. Die Simulation der laufenden Messung bleibt bytegleich.
+
+### Korrektur 4AC · Abtauchen bei flachen Schüssen und Fangen mit beiden Händen · 17. Dezember 2026
+
+- **ME-31 und ME-41.** In 4AB erreichte ein Torwart im Grenztest nach 400 ms seitlich 2 827 mm, unabhängig davon, ob der Ball auf Kniehöhe oder am Boden war. An den Fingerspitzen konnte er 20 von 160 harten Schüssen festhalten. In der Hauptreihe von 4AB wurden 2 240 Torwartkontakte nach Schüssen mit den vollständigen Spielverläufen abgeglichen.
+- **Modell.** Unter Kniehöhe kostet das Abtauchen einen Teil der verfügbaren Sprungzeit. Bei langer Flugzeit ist die volle seitliche Streckung weiterhin möglich. Bei Schüssen ausserhalb der Körperbreite bestimmen die Geschwindigkeit und der verbleibende Platz für die zweite Hand, wie sicher der Torwart fangen kann. Die Ablenkung folgt weiterhin dem physikalischen Kontakt. Passspiel, Flanken, Laufbewegung und Zufallsziehung bleiben bei dieser Entscheidung unverändert.
+- **QS-01 und QS-02.** 16 der 18 neuen Fälle scheiterten mit der bisherigen Simulationsdatei. Zwei erste Testfälle im freien Spiel erreichten nach 450 ms bereits die maximale Streckung bei halber Kniehöhe. Der Vergleich dreier Höhen prüft deshalb 400 ms und kontrolliert die maximale Streckung bei langer Flugzeit separat. In 4AC betragen die Reichweiten im Grenztest 2 155, 2 635 und 2 827 mm. Bei 160 Schüssen mit 23 m/s werden mittig unverändert 108 und an den Fingerspitzen null gefangen. Alle 328 gezielten Tests bestehen.
+- **ME-04.** Der Verlauf der Referenzpartie bleibt gegenüber 4AB unverändert. Zwei getrennte Läufe mit Startwert 42 und den Teams 1 und 2 ergaben 110 760 Schritte und 31 877 identische Ereignisse bei einem 1 zu 1. Die Ausführung in Unity auf dem Mac steht aus.
+
+Ausgabe von `bash scripts/test.sh` unter Linux
+
+```text
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+Partie 42 · 110760 Schritte · 31877 Ereignisse · 1:1 · 3D3CD5244EA385C55A1CA32376034A371A96E40E060D417C280FA37F7C1C0A42
+Test Run Successful.
+Total tests: 1635
+     Passed: 1635
+ Total time: 1.4731 Minutes
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1187,7 +1212,7 @@ Entwicklungsmessung · gesperrt · 632 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 64 von 73 Kriterien in 4AB erfüllt | Die Gegenprobe im Eins-gegen-eins besteht wieder. Torquote, Remis, Fouls, Ecken, Standardtore, Strafstösse und Muster liegen ausserhalb der Vorgaben. 10 000 Partien und die persönliche Sichtprüfung stehen aus. |
+| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4AC läuft | Die Gegenprobe im Eins-gegen-eins besteht wieder. Torquote, Remis, Fouls, Ecken, Standardtore, Strafstösse und Muster liegen ausserhalb der Vorgaben. 10 000 Partien und die persönliche Sichtprüfung stehen aus. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

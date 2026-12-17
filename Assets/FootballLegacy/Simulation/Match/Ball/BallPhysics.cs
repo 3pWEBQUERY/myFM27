@@ -6,7 +6,8 @@ namespace FootballLegacy.Simulation
 
     internal static class BallPhysics
     {
-        private const int Length = 105000, Width = 68000, Radius = 110;
+        private const int Length = 105000, Width = 68000;
+        internal const int Radius = 110;
         // Pfosten und Latte haben 120 mm Durchmesser. Angegeben sind die Achsen.
         private const int NearPost = 30280, FarPost = 37720, Bar = 2500, FrameRadius = Radius + 60;
         private const int GravityBefore = 12, GravityAfter = 13;

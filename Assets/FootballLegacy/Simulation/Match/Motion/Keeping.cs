@@ -234,6 +234,12 @@ namespace FootballLegacy.Simulation
             int dive = Math.Max(0, (ball.Age + preparation - reaction) * diveSpeed
                 - (int)(afterContact * diveSpeed / BallPhysics.Tick));
             int stature = keeper.Profile.HeightCm;
+            // Für einen flachen Schuss müssen die Hände erst unter
+            // Kniehöhe sinken. Dafür steht etwa die halbe seitliche
+            // Sprunggeschwindigkeit zur Verfügung. Bei langer Flugzeit
+            // bleibt genug Zeit für die volle Streckung.
+            if (ball.Action == MatchAction.Shoot)
+                dive = Math.Max(0, dive - 2 * Math.Max(0, stature * 3 - height));
             // Die Reaktionszeit bestimmt den Beginn des Sprungs. Auch
             // bei langem Anflug begrenzt die verbleibende Sprungkraft die Weite.
             int extensionLimit = (600 + keeper.Profile.JumpReachCm * 5) * (250 - Math.Max(0, keeper.Fatigue - 16)) / 250;
@@ -298,6 +304,17 @@ namespace FootballLegacy.Simulation
             int knee = stature * 3;
             if (ball.Action == MatchAction.Shoot && height < knee && Math.Abs(dy) > stature * 2)
                 grip -= (knee - height) * Math.Max(0, speed - 320) / 600;
+            // An der äusseren Hand fehlt die zweite Hand zum Sichern.
+            // Für einen harten Schuss braucht es hinter dem Ballrand
+            // noch Platz für die Schulterbreite. Bei langsamen Bällen
+            // genügt eine Hand. Ein Abpraller bleibt physisch im Spiel.
+            if (grip > 0 && ball.Action == MatchAction.Shoot && Math.Abs(dy) > stature * 2)
+            {
+                int margin = reach - Math.Abs(dy) - BallPhysics.Radius;
+                int support = Math.Clamp(margin * 1000 / (stature * 2), 0, 1000);
+                int impact = Math.Clamp((speed - 400) * 2, 0, 1000);
+                grip -= grip * (1000 - support) * impact / 1000000;
+            }
             if (cross) grip += 25 * keeper.Skill(ClaimingCrosses) - 300;
             if (rng.NextInt(0, 1000) < grip)
             {
