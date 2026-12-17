@@ -653,10 +653,17 @@ namespace FootballLegacy.Simulation
                     }
                 }
             }
+            if (exit != BallExit.None)
+            {
+                // Hier folgt keine Ballannahme mehr. Auch ein langsamer freier
+                // Ball kann vor der Linie noch einen Körper gestreift haben.
+                if (owner < 0 && BlockBeforeExit(fromX, fromY, fromZ, ballPath.AsSpan(0, count))) return;
+                Out(exit);
+                return;
+            }
             int speed = MatchMath.Length(Ball.VX, Ball.VY);
             if (owner < 0 && (speed > 930 || Ball.Action is Shoot or Cross && speed > 550) &&
                 Block(fromX, fromY, fromZ)) return;
-            if (exit != BallExit.None) { Out(exit); return; }
             if (owner >= 0 || Ball.Z > 3250) return;
             ReceiveBall(defending, speed);
         }

@@ -174,17 +174,26 @@ namespace FootballLegacy.Simulation
                 int bend = 10 + actor.Skill(Technique) / 2;
                 spin = Math.Sign(dy) * actor.Direction * bend;
                 curve = -spin * Math.Min(flight, bend) / 3;
-                if (restart is Restart.None or Restart.Penalty)
+                if (restart is Restart.None or Restart.Penalty or Restart.DirectFreeKick)
                 {
-                    // Die Drehung nimmt bei jedem Schritt ab. Höhe und
-                    // Vorhalt vor der Streuung mit dem freien Flug abstimmen.
+                    // Beim Freistoss bestimmt die Mauer die Höhe. Für den
+                    // seitlichen Vorhalt zählt die Bahn bis der ganze Ball
+                    // die Torlinie überquert hat, auch aus spitzem Winkel.
+                    bool freeKick = restart == Restart.DirectFreeKick;
+                    int aimX = dx;
+                    if (freeKick && (targetX == 0 || targetX == MatchMath.LengthMm))
+                        aimX += Math.Sign(dx) * (BallPhysics.Radius + 1);
+                    if (freeKick) shotLift = wallLift == 0 ? FreeKickLift(distance, speed) : wallLift;
+
+                    // Die Drehung nimmt bei jedem Schritt ab. Alle Korrekturen
+                    // liegen vor der Streuung des tatsächlichen Kontakts.
                     var probe = new MatchBall();
                     for (int pass = 0; pass < 3; pass++)
                     {
                         var (vx, vy) = ShotVelocity(headingX, headingY, curve, speed);
-                        var (across, z) = BallPhysics.FreeFlight(probe, vx, vy, shotLift, spin, dx, dy);
+                        var (across, z) = BallPhysics.FreeFlight(probe, vx, vy, shotLift, spin, aimX, dy);
                         curve -= across;
-                        shotLift += (rise - z) * speed / distance;
+                        if (!freeKick) shotLift += (rise - z) * speed / distance;
                     }
                 }
             }

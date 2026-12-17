@@ -199,8 +199,28 @@ namespace FootballLegacy.Simulation
         internal static bool CanReach(MatchPlayer keeper, MatchBall ball, bool penalty,
             int duration, int remaining, out (int X, int Y, int Height, int Reach, long Projection) contact)
         {
+            var nearest = BallPhysics.ClosestPoint(ball, keeper, duration);
+            if (ReachAt(keeper, ball, penalty, remaining, nearest, out contact)) return true;
+
+            // Bei schrägen Schüssen kann der nächste Punkt ausserhalb der
+            // Reichweitenellipse liegen. Auf Höhe des Keepers steht die
+            // volle seitliche Streckung zur Verfügung. Nur denselben
+            // Flugabschnitt prüfen, nie über einen Abpraller hinaus.
+            if (ball.Action != MatchAction.Shoot || ball.VX == 0 || ball.VY == 0) return false;
+            int past = (ball.X - keeper.X) * Math.Sign(ball.VX);
+            int speed = Math.Abs(ball.VX);
+            if (past < 0 || (long)past * BallPhysics.Tick > (long)speed * duration) return false;
+            int lateral = ball.Y - keeper.Y - (int)((long)ball.VY * past / speed);
+            int height = Math.Max(BallPhysics.Radius, ball.Z - (int)((long)ball.VZ * past / speed));
+            return ReachAt(keeper, ball, penalty, remaining, (0, lateral, height, past, speed), out contact);
+        }
+
+        private static bool ReachAt(MatchPlayer keeper, MatchBall ball, bool penalty, int remaining,
+            (int DX, int DY, int Height, long Projection, int Divisor) point,
+            out (int X, int Y, int Height, int Reach, long Projection) contact)
+        {
             contact = default;
-            var (dx, dy, height, projection, divisor) = BallPhysics.ClosestPoint(ball, keeper, duration);
+            var (dx, dy, height, projection, divisor) = point;
             int speed2 = ball.VX * ball.VX + ball.VY * ball.VY;
             bool cross = ball.Action == MatchAction.Cross;
             bool oneOnOne = ball.Action == MatchAction.Dribble || ball.Action == MatchAction.Hold;
@@ -272,7 +292,8 @@ namespace FootballLegacy.Simulation
             if (horizontal > 1000 || (long)lift * lift * 1000 > (1000 - horizontal) * overhead * overhead)
                 return false;
 
-            contact = (dx, dy, height, reach, projection);
+            // Beide Kontaktzeiten in den Einheiten von ClosestPoint zurückgeben.
+            contact = (dx, dy, height, reach, projection * speed2 / divisor);
             return true;
         }
 

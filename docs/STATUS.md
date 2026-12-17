@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die [Korrektur 4AR](Abnahme-E1/Runde-40/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4AS liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1683,6 +1683,14 @@ Match Unity · Startwert 42 · 6:0 · 402 ms · Verlauf 86E921483F3091FADC9F2BF4
 Tests abgeschlossen · Dauer 66 s
 ```
 
+### Korrektur 4AS · Freistoss, Torwart und Auslinie · 17. Dezember 2026
+
+- **ME-82.** Der Projektinhaber hat in 4AR eine Partie im Match-Labor gespielt. Startwert, Paarung, Ergebnis und Bewertung wurden nicht angegeben. Diese Rückmeldung belegt die Nutzung des Labors. Die vorgeschriebenen 200 Sichtproben je Build sind weiterhin offen.
+- **ME-30, ME-32 und ME-50.** Bei angeschnittenen direkten Freistössen berechnet der Schütze den seitlichen Vorhalt mit dem abnehmenden Drall bis zum vollständigen Torlinienübertritt. Die Höhe richtet sich weiterhin nach der Mauer. Die Streuung wird erst nach der Berechnung angewendet. Bei zehn Zielvorgaben in beiden Richtungen sinkt der grösste seitliche Fehler bei sauberem Kontakt von 563 auf 28 mm.
+- **ME-40, ME-41 und ME-50.** Bei einem schrägen Schuss kann der kürzeste Abstand zum Torwart ausserhalb seiner Reichweite liegen. Falls dieser Zugriff misslingt, wird die seitliche Reichweite beim Durchgang durch die Torwartebene geprüft. Der zweite Prüfpunkt muss im selben Flugabschnitt liegen. Für beide Punkte gelten die tatsächliche Ballhöhe, die verfügbare Sprungzeit und das Ende des Flugabschnitts. Die Prüfung erzeugt keinen zweiten Zufallsversuch.
+- **ME-01, ME-31 und ME-52.** Bei einem freien Ball prüft die Simulation auch langsame Kontakte vor dem Aus. Sie berücksichtigt jede Teilstrecke bis zum Boden, zum Rahmen oder zur Linie. Ein Kontakt mit einem Verteidiger kann den Ball im Feld halten oder ihn über die Grundlinie ablenken. Erst der tatsächliche Übertritt bestimmt die Spielfortsetzung.
+- **Regressionen.** Auf 4AR scheiterten sieben von 14 Freistosstests, acht von 14 Torwarttests und 14 von 24 Tests zum Aus. In 4AS bestehen alle 52 Fälle gemeinsam. Die Referenz mit Startwert 42 und den Teams 1 und 2 endet in beiden Modi 0:0 nach 109 800 Schritten mit 32 082 identischen Ereignissen. Der erste Unterschied zu 4AR ist die Parade des Gasttorwarts in Schritt 1771. Vier Schritte später folgt eine Ecke.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1690,7 +1698,7 @@ Tests abgeschlossen · Dauer 66 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 4AR erreicht 63 von 73 Kriterien | Heim- und Auswärtssiege, Fouls, Ecken, Strafstösse, Verwertung, Standardtore und Muster verfehlt. Mac-Test bestanden. Mindestens 10 000 Ligapartien und persönliche Sichtung offen. |
+| 4 Engine-Abnahme | Gesperrt, Auswertung von 4AS läuft | Vergleich mit 4AR, mindestens 10 000 Ligapartien und persönliche Sichtung offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
