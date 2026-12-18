@@ -1,12 +1,14 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 2 «Simulationskern» ist zum Quellstand `e0597e6` abgenommen.** Auf dem Mac bestanden alle 141 Tests. Unity und .NET auf dem Mac sowie .NET unter Linux erzeugten dieselbe Standardwelt. Paket 3 wartet auf «weiter».
+**Paket 2 «Simulationskern» ist zum Quellstand `e0597e6` abgenommen.** Auf dem Mac bestanden alle 141 Tests. Unity und .NET auf dem Mac sowie .NET unter Linux erzeugten dieselbe Standardwelt.
 
 **Härtung vom 18. Dezember 2026.** Nach einer Gesamtanalyse wurde der abgenommene Kern gehärtet und beschleunigt. Unter Linux bestanden 146 .NET-Tests bei unveränderter Standardwelt. Eine Match-Engine gibt es noch nicht, sie beginnt erst mit Paket 3.
 
 **Entscheide vom 18. Dezember 2026.** Der Projektinhaber hat alle 33 Punkte des [Messprotokolls](VORSCHLAG-ENGINE-E1.md) bestätigt. Damit sind F3, F5, F6, F7 und F13 geschlossen. Die Bestätigung ist kein «weiter» für Paket 3.
 
 **Startwelt nach F13.** Die Startwelt ist nach V28 bis V32 geändert. Unter Linux bestehen 178 .NET-Tests. Die Standardwelt hat die neue Prüfsumme `F9C4DD0E26BA07FA93FBDE7F47AD04343D3FE62E0E426312985D1157965E459F`. Der Mac- und Unity-Lauf für die Härtung und die neue Startwelt steht aus.
+
+**Paket 3 «Match-Engine und Labor» läuft.** Der Projektinhaber hat am 18. Dezember 2026 «direkt weiter» angeordnet. Sein Mac-Lauf vom selben Tag prüfte den Zweig `main` und nicht die neue Startwelt. Die Einzelheiten stehen im Abschnitt [Startwelt nach F13](#startwelt-nach-f13).
 
 ## Erledigt
 
@@ -329,6 +331,22 @@ Total tests: 178
 
 **Grenzen des Nachweises.** Die neue Startwelt ist nur unter Linux mit .NET geprüft. Unity hat diesen Quellstand weder kompiliert noch getestet. Der Unity-Test `WorldFactoryTests` erwartet bereits die neue Prüfsumme. Auf dem Mac soll `bash scripts/build-mac.command --test` 178 .NET-Tests, sechs Unity-Tests und die Prüfsumme `F9C4DD0E…E459F` bestätigen. Die Abnahme von Paket 2 bezieht sich weiterhin auf den Quellstand `e0597e6` mit der früheren Standardwelt.
 
+**Mac-Lauf vom 18. Dezember 2026.** Der Projektinhaber hat `bash scripts/build-mac.command --test` im Ordner `myFM27-main` ausgeführt. Dieser Ordner enthält den Zweig `main` mit dem Quellstand `5d96806`. Die Ausgabe zu `Simulation_net8.0_20261218180712.trx` zeigt 135 bestandene .NET-Tests, sechs bestandene Unity-Tests und die frühere Prüfsumme `252BCFF2…3523E`. Der Lauf bestätigt damit erneut den abgenommenen Stand von Paket 2. Er prüft weder die Härtung noch die neue Startwelt. Diese liegen auf dem Zweig `claude/determined-lovelace-vm84w9`. Erwartet sind dort 178 .NET-Tests und die Prüfsumme `F9C4DD0E…E459F`.
+
+```text
+Mac arm64 · macOS 26.6.2 · 17179869184 Bytes RAM
+Standardwelt inkl. Regeln und Prüfung 235 ms, speichern 192 ms, laden inkl. Prüfung 118 ms, roh 8421441 Bytes, komprimiert 3917730 Bytes.
+SHA-256 Standardwelt 252BCFF20D88CD0F30191FA58BFB21D35287E0335E4AC9A356EA32771C33523E
+Gesamtzahl Tests: 135
+     Bestanden: 135
+ Gesamtzeit: 5.0950 Sekunden
+Unity EditMode · Passed · 6 bestanden · 0 nicht bestanden
+Standardwelt Unity · Aufbau 1038 ms · Speichern 353 ms · Laden 532 ms · 3917730 Bytes · SHA-256 252BCFF20D88CD0F30191FA58BFB21D35287E0335E4AC9A356EA32771C33523E
+Tests abgeschlossen · Dauer 54 s
+```
+
+Der Projektinhaber hat danach angeordnet, direkt mit Paket 3 weiterzufahren. Die Engine entsteht auf der neuen Standardwelt. Weicht ein späterer Mac-Lauf von der Linux-Prüfsumme ab, sind alle Messungen auf dieser Welt zu wiederholen.
+
 **Folgen der Änderung.**
 
 - Ein Spielstand der früheren Standardwelt lässt sich nicht mehr laden. Im Experiment wurde sie mit dem Quellstand `d792491` gespeichert (3 917 730 Bytes) und mit dem neuen Stand geladen. Die Weltprüfung lehnte sie mit «Doppelter Spitzname.» ab. Eine Migration gibt es nicht. Spielstände entstanden bisher nur in Tests und wurden dort wieder gelöscht.
@@ -342,8 +360,8 @@ Total tests: 178
 | Paket | Stand | Ausstehender Nachweis |
 | --- | --- | --- |
 | 1 Projektgerüst | Abgenommen | Keiner |
-| 2 Simulationskern | Abgenommen zum Quellstand `e0597e6`. Härtung und Startwelt nach F13 nur unter Linux geprüft | Mac- und Unity-Lauf zum Quellstand `52a496f` mit 178 .NET-Tests, sechs Unity-Tests und der neuen Weltprüfsumme |
-| 3 Match-Engine und Labor | Wartet auf «weiter» | Vollsimulation, Rechenkern der Schnellsimulation, 30 Szenentests, 2D-Debugger, Geräte- und Build-Vergleich |
+| 2 Simulationskern | Abgenommen zum Quellstand `e0597e6`. Härtung und Startwelt nach F13 nur unter Linux geprüft | Mac- und Unity-Lauf auf dem Entwicklungszweig mit der neuen Weltprüfsumme. Der Lauf vom 18. Dezember prüfte `main` |
+| 3 Match-Engine und Labor | In Arbeit seit dem 18. Dezember 2026 | Vollsimulation, Rechenkern der Schnellsimulation, 30 Szenentests, 2D-Debugger, Geräte- und Build-Vergleich |
 | 4 Engine-Abnahme | Offen | Mindestens 10 000 Partien, Vergleich beider Simulationen, alle Grenzwerte und Sichtprüfung von 200 Szenen |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |

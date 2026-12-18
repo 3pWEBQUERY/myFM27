@@ -1,6 +1,6 @@
 # Football Legacy – Engine-Umfang und Messprotokoll für E1
 
-**Stand 18. Dezember 2026. Der Projektinhaber hat alle 33 Punkte dieses Vorschlags zu F3, F5, F6, F7 und F13 am 18. Dezember 2026 bestätigt.** Die Bestätigung ist kein «weiter». Paket 3 beginnt erst damit.
+**Stand 18. Dezember 2026. Der Projektinhaber hat alle 33 Punkte dieses Vorschlags zu F3, F5, F6, F7 und F13 am 18. Dezember 2026 bestätigt.** Paket 3 läuft seit dem «direkt weiter» des Projektinhabers vom selben Tag.
 
 Jeder Punkt trägt eine Kennung von V1 bis V33. Die Entscheide sind in [Plan](PLAN-E1.md) und [Status](STATUS.md) übernommen. Dieses Dokument ist das Messprotokoll für Paket 3 und 4. Bei V28 hat der Projektinhaber einen Widerspruch im Text entschieden. Die Stelle ist dort vermerkt.
 
@@ -433,4 +433,4 @@ Weil die Engine nach V15 auf jedem Gerät dieselbe Partie liefert, rechnen die s
 
 1. Die Entscheide stehen in Plan und Status. F3, F5, F6, F7 und F13 sind geschlossen.
 2. Die Startwelt ist nach V28 bis V32 mit Tests geändert. Messwerte, Folgen und den ausstehenden Mac-Lauf führt der [Status](STATUS.md#startwelt-nach-f13).
-3. Mit «weiter» beginnt Paket 3.
+3. Paket 3 läuft seit dem 18. Dezember 2026.

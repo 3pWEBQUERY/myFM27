@@ -388,7 +388,7 @@ Die Nummern F1–F13 bezeichnen Planungsfragen, keine zusätzlichen PRD-IDs. Ein
 
 ### Engine vor den Paketen 3 und 4
 
-F3, F5, F6, F7 und F13 sind seit dem 18. Dezember 2026 [entschieden](#bestätigte-entscheide). Vor Paket 3 ist keine Frage mehr offen. Paket 3 beginnt mit dem «weiter» des Projektinhabers.
+F3, F5, F6, F7 und F13 sind seit dem 18. Dezember 2026 [entschieden](#bestätigte-entscheide). Vor Paket 3 ist keine Frage mehr offen. Der Projektinhaber hat Paket 3 am 18. Dezember 2026 mit «direkt weiter» gestartet.
 
 ### Saison, Verein und Oberfläche vor den Paketen 6 bis 8
 
