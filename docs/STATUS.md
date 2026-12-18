@@ -367,8 +367,8 @@ Das Paket läuft seit dem 18. Dezember 2026. Es ist noch nicht abgeschlossen. Di
 | 3.4 | Bewegung und Kondition (ME-03, ME-20, ME-27, ME-29) | Erledigt, Commit `39ddf25`. Antritt und Wendigkeit in 3.5 nachgestellt |
 | 3.5 | Spielkern mit Wahrnehmung, Entscheidungen, Aktionen, Zweikämpfen und Torhüter | Erledigt, Commit `d9a00cd` |
 | 3.6 | Regeln, Standards, Heimvorteil und KI-Trainer im Spiel | Erledigt, Commit `280e134` |
-| 3.7 | Ereignisdaten, Kennzahlen und Matchaufzeichnung | Erledigt |
-| 3.8 | Rechenkern der Schnellsimulation | Offen |
+| 3.7 | Ereignisdaten, Kennzahlen und Matchaufzeichnung | Erledigt, Commit `90be126` |
+| 3.8 | Rechenkern der Schnellsimulation | Erledigt |
 | 3.9 | Labor mit Massensimulation, 30 Szenen, HTML-Debugger und Build-Vergleich | Offen |
 | 3.10 | Dokumentation und Bericht | Offen |
 
@@ -723,6 +723,138 @@ Fünf von elf Korridoren aus Kapitel 27 sind in der Probe getroffen (Tore, Schü
 - Die Aufzeichnung trägt keine eigene Prüfsumme über ihre Bytes. Ein verfälschtes Attribut in einem Spielerprofil ergibt eine lesbare Aufzeichnung, die das Nachspielen dann nicht bestätigt.
 - Der Vergleich ganzer Partien zwischen Linux und dem Mac nach QS-02 und V33 steht aus. Die Prüfsummen dafür sind vorhanden, der Vergleich über 200 Partien folgt mit dem Labor in Schritt 3.9.
 - Ballbesitz und Laufleistung lassen sich nicht allein aus den Ereignissen berechnen. Sie stehen nur bei einer gerechneten Partie zur Verfügung.
+
+### Schritt 3.8 · Rechenkern der Schnellsimulation
+
+Fremde Partien lassen sich jetzt ohne Ballphysik rechnen. Neu sind `QuickMatch.cs` (543 Zeilen) und `MatchRules.Quick.cs` (83). Der Rechenkern liefert dasselbe `MatchResult` wie die Vollsimulation mit allen Daten nach V14. Seine 62 Stellgrössen stehen in `Match.txt`: 32 Einzelwerte und 30 Tabellen. Zusammen mit dem Spielkern sind es 536 Namen. Die Einbindung in den Saisonbetrieb gehört zu Paket 5 und ist durch ME-07 gesperrt.
+
+| Teil | PRD | Inhalt |
+| --- | --- | --- |
+| Ablauf | ME-02, V13 | Die Partie läuft als Folge von Angriffsphasen, vier je Spielminute. Jede Phase gehört einer Mannschaft und endet mit Foul, Abseits, Schuss, Ecke oder ohne Ereignis. Ein Endstand wird nie gezogen: Ein Tor entsteht nur aus einem Schuss mit Zone, Schütze und Wert der erwarteten Tore nach V18 |
+| Stärken | V13 | Je Spieler entstehen aus den Attributen die Fähigkeiten Aufbau, Torgefahr, Abwehr, Abschluss, Fernschuss, Kopfball, Torhüter, Strafstoss und Freistoss. Die Mannschaft zählt sie nach Position, Eignung für den Platz und Ermüdung zusammen. Der Ballbesitz folgt dem Aufbau, die Zahl der Schüsse dem Aufbau und der Torgefahr gegen die Abwehr des Gegners, das Tor dem Schützen gegen den Torhüter |
+| Anweisungen | V4, V13 | Alle zehn Teamanweisungen wirken. Die Tabelle unten nennt die Wirkung |
+| Heimrecht | ME-63 | Zuschauer stärken die Heimelf und verschieben die Schwelle des Schiedsrichters. Der fremde Platz schwächt die Gäste, die Anreise kostet sie Ausdauer wie in der Vollsimulation. Einen festen Bonus gibt es nicht |
+| Trainer | V13 | Beide Mannschaften führt derselbe Trainer nach den Regeln aus `Tactics.txt`: Mentalität nach Spielstand und Minute, Zeitspiel bei Führung, müde Feldspieler positionsgetreu ersetzen, fünf Wechsel in drei Fenstern, in der Verlängerung je eines mehr. Das Kennzeichen «KI-Trainer» liest der Rechenkern nicht. Eingriffe von der Seitenlinie lehnt er ab |
+| Regeln | ME-02 | Verwarnung, Gelb-Rot und Platzverweis mit leerem Platz, Feldspieler im Tor nach Platzverweis des Torhüters, Strafstoss, direkter Freistoss, Freistossflanke, Ecke, Verlängerung und Elfmeterschiessen mit fünf Schützen und anschliessend paarweiser Entscheidung |
+| Daten | V14 | Aufstellung, Wechsel, Tore mit Minute, Schütze, Vorlage und Art, Karten mit Minute, je Mannschaft Tore, Schüsse, Schüsse aufs Tor, erwartete Tore, Ballbesitz, Fouls, Ecken und Abseits, je Spieler Einsatz, Startelf, Minuten, Tore, Vorlagen, Schüsse, Karten und Note, bei Torhütern Gegentore und Spiele ohne Gegentor |
+
+Gerechnet wird ganzzahlig mit dem Zufallsgenerator der Simulation. Gleicher Startwert und gleiche Eingaben ergeben dieselbe Partie.
+
+| Anweisung | Wirkung der höchsten gegenüber der mittleren Stufe im Rechenkern |
+| --- | --- |
+| Mentalität | Torgefahr +24 %, Abwehr −12 % |
+| Tempo | Chancen +8 %, Aufbau −4 %, Ausdauerverlust +8 % |
+| Passlänge | Torgefahr +9 %, Aufbau −4 %, eigenes Abseits +25 % |
+| Breite | Anteil der Kopfbälle +25 % |
+| Spielaufbau | Anteil der Kopfbälle +15 % |
+| Zeitspiel | 8 % aller Phasen der Partie verstreichen, der Ball bleibt bei der Mannschaft, die auf Zeit spielt |
+| Pressinghöhe | Aufbau des Gegners −2 %, Torgefahr des Gegners +3 % |
+| Pressingintensität | Aufbau des Gegners −4 %, eigene Fouls +15 %, Ausdauerverlust +10 % |
+| Höhe der Abwehrlinie | Abseits des Gegners +35 %, Torgefahr des Gegners +7 % |
+| Zweikampfhärte | Eigene Fouls +25 %, Karten je Foul +30 %, Abwehr +5 % |
+
+Ein Abseits beendet einen Angriff: 70 % der zusätzlichen Abseitsstellungen gehen von den Schüssen ab. So halten sich Abseitsfalle und Raum hinter der Linie die Waage, ebenso direktes Spiel und Abseits bei langen Pässen. Die Gewichte je Position sind so gewählt, dass jeder Feldspieler dieselbe Hebelwirkung hat. Eine Formation verschiebt damit das Gewicht zwischen Angriff und Abwehr und ist nicht von sich aus stärker.
+
+**Tests.** 45 neue Testfälle in `QuickMatchTests` (31 Tests und 14 Fälle ungültiger Regeldaten), zusammen mit den bisherigen 495 von 495 bestanden in 1,80 Minuten. Die Ausgaben sind die echten Messzeilen des Laufs vom 18. Dezember 2026 unter Linux. Die Zeilen ohne Mengenangabe beruhen je Stufe auf 4 000 bis 20 000 Partien zweier Referenzmannschaften mit wechselndem Heimrecht.
+
+```text
+3000 Pokalpartien gleich starker Mannschaften: 659 nach 90 Minuten unentschieden, 659 mit Verlängerung, 394 in der Verlängerung entschieden, 265 Elfmeterschiessen, davon 101 mit mehr als fünf Treffern einer Seite
+Tore je Schuss des Gegners mit Torhüter 13.3 %; in 825 Partien mit Platzverweis des Torhüters bis zur 20. Minute 15.9 % (7418 Platzverweise des Torhüters in 20000 Partien)
+Abwehrlinie tief/hoch: Abseits des Gegners 1.48/3.10, Schüsse des Gegners 13.83/13.70; nur der Raum hinter der Linie 13.23/14.26, nur die Abseitsfalle 14.36/13.19
+Pressinghöhe tief/hoch: Ballbesitz 49.7/50.3 %; ohne Wirkung auf den Aufbau Schüsse des Gegners 13.55/13.99
+Rechenzeit 40 µs je Partie auf einem Kern (4000 Partien, 3.25 Tore je Partie); 144 Partien eines Spieltags aller Ligen: 5.8 ms
+Tore je 90 Minuten zu elft 1.85:1.74, nach dem Platzverweis eines Feldspielers 1.63:2.00 (3982 Fälle)
+Schüsse je Partie auf trockenem Platz 27.52, nassem 27.08, schlechtem 26.65
+Heimsieg/Remis/Auswärtssieg ohne Zuschauer 41.2/22.1/36.6 %, volles Stadion 46.0/21.4/32.6 %; Tore 1.86:1.76 und 1.97:1.65
+Verwarnungen je Foul Heim/Gäste ohne Zuschauer 15.8 %/15.7 %, volles Stadion 14.2 %/17.2 %
+Ausgangslage: Tore je Schuss 13.0 % gegen 13.2 %, Schüsse 13.74 gegen 13.86, Ballbesitz 49.9 %, Kopfballtore 0.166
+Abschluss 16: Tore je Schuss 14.1 %, Schüsse 13.74
+Torhüter 16: Tore je Schuss des Gegners 11.7 %, Schüsse des Gegners 13.85
+Abwehr 16: Schüsse des Gegners 11.50, eigene Schüsse 13.77
+Aufbau 16: Ballbesitz 52.6 %, eigene Schüsse 15.76
+Angriff 16: eigene Schüsse 14.87, Ballbesitz 49.9 %
+Kopfball 16: Kopfballtore 0.188
+Zweikampfhärte tief/hoch: eigene Fouls 7.19/12.03, Karten je Foul 13.0 %/20.9 %, Platzverweise 0.022/0.120; ohne zusätzliche Fouls Schüsse des Gegners 14.49/13.05
+Passlänge kurz/lang: eigenes Abseits 1.84/2.83, Ballbesitz 50.4/49.3 %, eigene Schüsse 13.90/13.50; ohne Kosten des Abseits 13.59/13.91
+Mentalität 0 bis 4, eigene Schüsse und Schüsse des Gegners: 11.94/12.01 12.85/12.89 13.70/13.76 14.58/14.63 15.43/15.42
+Siege/Niederlagen in % gegen das ausgewogene 4-4-2: 4-4-2 38.0/39.6; 4-3-3 38.2/39.2; 4-2-3-1 39.1/39.5; 3-5-2 37.0/39.6; 4-4-1-1 37.6/39.6; 5-4-1 36.9/40.2; Mentality=0 38.1/38.7; Mentality=1 38.9/39.3; Mentality=3 38.9/40.3; Mentality=4 38.9/40.5; Tempo=0 38.2/39.4; Tempo=2 38.5/39.8; PassLength=0 39.5/39.0; PassLength=2 37.0/40.5; Width=0 38.1/39.7; Width=2 38.1/39.6; BuildUp=0 38.1/39.6; BuildUp=2 38.0/39.6; TimeWasting=1 38.6/38.7; PressHeight=0 37.6/39.6; PressHeight=2 38.9/39.0; PressIntensity=0 38.2/39.7; PressIntensity=2 39.3/39.4; DefensiveLine=0 38.8/39.0; DefensiveLine=2 39.4/39.3; TackleHardness=0 38.0/39.6; TackleHardness=2 38.3/39.1;
+Beste Abweichung vom ausgewogenen 4-4-2: PassLength=0 mit 39.5 % Siegen, schwächste: 5-4-1 mit 36.9 %
+380 Ligapartien der Schnellsimulation: 9671 Schüsse, 3610 aufs Tor, 1196 Tore, 1110.4 erwartete Tore
+Pressingintensität tief/hoch: eigene Fouls 8.41/10.82, Ballbesitz 49.4/50.4 %, mittlere Minute der Wechsel 74.0/62.0
+Je Einsatz in der Startelf Abwehr/Mittelfeld/Angriff: Schüsse 0.61/1.16/2.03, Tore 0.068/0.123/0.282, Vorlagen 0.039/0.099/0.082, Verwarnungen 0.151/0.163/0.089; Schüsse der Torhüter 0
+Erwartete Tore je Schuss 0.114, Tore je Schuss 0.132; nur beste Zone 0.458, nur Distanz 0.017
+Tore der 380 Ligapartien: 889 aus dem Spiel, 250 nach Standards, 57 Strafstösse, 203 Kopfballtore
+Ausdauer 4/20: Wechsel 5.00/0.00, mittlere Minute 61.0/0.0, Siege 35.7/39.8 %, Schüsse 13.37/14.04
+Tempo tief/hoch: Schüsse 13.33/14.03, Ballbesitz 50.6/49.3 %, mittlere Minute der Wechsel 72.0/63.0
+Tore des rechten Verteidigers in 20000 Partien: ohne besondere Stärke 1522, als bester Strafstossschütze 3383 (davon 1860 Strafstösse), als bester Freistossschütze 2676; Strafstosstore des ersten Feldspielers ohne besondere Stärke 1733
+Wechsel 2768 in 760 Einsätzen von Mannschaften, 3.64 je Mannschaft
+Einsätze 11128, mittlere Note 6.46, Spiele ohne Gegentor 161 von 760 Torhütern, Platzverweise 38
+Schüsse für und gegen die Formation, Siege/Niederlagen in % gegen ein ausgewogenes 4-4-2: 4-4-2 13.74:13.79 37.7/40.2; 4-3-3 13.65:13.60 38.1/39.8; 4-2-3-1 14.13:14.04 38.8/39.9; 3-5-2 12.24:12.49 36.9/40.5; 4-4-1-1 13.71:13.72 37.6/40.2; 5-4-1 12.30:12.57 36.9/40.4;
+Mittlere Minute der Wechsel der Gäste ohne Anreise 68.0, mit 800 km 64.0; Heimelf 68.0 und 68.0
+38000 Partien der Schnellsimulation gegen 380 der Vollsimulation: Tore 3.23 (3.23), Heimsiege 44.5 % (44.7), Auswärtssiege 33.1 % (35.3), Schüsse 25.92 (26.05), aufs Tor 9.87 (9.97), Fouls 20.81 (20.80), Gelb 3.23 (3.23), Rot 0.13 (0.14), Ecken 4.90 (4.94), Abseits 4.22 (4.21)
+Siegquote der stärkeren Mannschaft nach Unterschied: 0 → 38.8 % 10 → 49.3 % 20 → 61.1 % 30 → 60.7 % 40 → 70.7 % 60 → 79.6 % 80 → 91.5 % 100 → 94.9 % 120 → 97.0 %
+Zeitspiel aus/ein: eigene Schüsse 13.73/12.74, Schüsse des Gegners 13.78/12.68, Fouls beider 19.20/17.75, Ballbesitz 49.9/53.8 %, Siege/Niederlagen 38.3/39.7 und 38.8/39.0 %
+Kopfballtore aus dem Spiel je Partie: Breite eng/breit 0.130/0.222, Spielaufbau Zentrum/Flügel 0.148/0.199
+
+Total tests: 495
+     Passed: 495
+ Total time: 1.7953 Minutes
+```
+
+**Vergleich mit der Vollsimulation nach ME-02.** Bezug sind die 380 Paarungen der obersten Liga von England, je einmal voll simuliert. Die Schnellsimulation rechnet dieselben Paarungen je 200-mal. Geeicht ist sie an den Ligawerten.
+
+| Wert je Partie | Vollsimulation (380) | Schnellsimulation (76 000) |
+| --- | ---: | ---: |
+| Tore | 3,23 | 3,22 |
+| Heimsieg / Remis / Auswärtssieg in % | 44,7 / 20,0 / 35,3 | 44,4 / 22,2 / 33,4 |
+| Schüsse | 26,05 | 25,91 |
+| Schüsse aufs Tor | 9,97 | 9,86 |
+| Erwartete Tore | 3,00 | 2,97 |
+| Fouls | 20,80 | 20,80 |
+| Verwarnungen | 3,23 | 3,24 |
+| Platzverweise | 0,14 | 0,13 |
+| Ecken | 4,94 | 4,90 |
+| Abseits | 4,21 | 4,22 |
+| Wechsel | 7,65 | 7,28 |
+| Tore nach Standards | 0,94 | 0,86 |
+| Kopfballtore | 0,56 | 0,55 |
+| Strafstosstore | 0,192 | 0,194 |
+| Ballbesitz der Heimelf in % | 50,5 | 51,0 |
+| Streuung der Tordifferenz je Mannschaft | 1,437 | 0,416 |
+
+Tore und Heimsiege liegen innerhalb der Grenzen von V23 (±0,05 Tore, ±1 Prozentpunkt). Die Auswärtssiege weichen um 1,9 Prozentpunkte ab und liegen damit ausserhalb. Der Nachweis nach V23 über 41 040 und 410 400 Partien gehört zur Abnahme in Paket 4.
+
+**Rechenzeit.** 40 µs je Partie auf einem Kern des Linux-Containers, 18 µs je Partie bei vier Kernen. 144 Partien eines Spieltags aller Ligen brauchen damit rund 6 ms Rechenkern. Das Budget von 1,5 Sekunden gilt für den ganzen Spieltag auf dem Referenzgerät. Die Messung auf dem Mac steht aus.
+
+**Mit den neuen Tests gefundene und behobene Fehler.**
+
+- Torhüter schossen aufs Tor: 34 Schüsse in 380 Ligapartien. Die Auswahl des Schützen bei Kopfbällen und Fernschüssen rechnete das Abwehr- und Aufbaugewicht des Torhüters mit. Der Torhüter schiesst und köpft nicht mehr.
+- Formationen mit mehr Verteidigern waren ohne Gegenwert stärker. Ein 5-4-1 gab gegen dasselbe 4-4-2 nur 12,50 Schüsse zu und kam selbst auf 14,38. Die Gewichte je Position sind neu berechnet. Jetzt lässt das 5-4-1 12,57 Schüsse zu und kommt auf 12,30.
+- Zeitspiel schadete nur der eigenen Mannschaft, sie gewann noch 33,5 % der Partien. Jetzt verstreicht Zeit der Partie für beide.
+- Abseits kostete nichts. Lange Pässe und eine hohe Abwehrlinie hatten damit nur Nachteile. Jetzt beendet ein Abseits einen Angriff, lange Pässe erhöhen die Torgefahr.
+- Negative Anteile und Promillewerte über dem Ganzen in den Regeldaten der Schnellsimulation wurden nicht abgelehnt.
+
+Die ersten beiden Fehler liessen Tests fehlschlagen. Die Schwächen bei Zeitspiel und Abseits zeigten die Messzeilen der neuen Tests, die zugehörigen Tests entstanden mit der Korrektur.
+
+**Hauptmangel der Vollsimulation, sichtbar geworden beim Eichen.** Die Vollsimulation reagiert auf Stärke und Formation sprunghaft. Das ist kein Rückschritt aus diesem Schritt, der Mangel besteht seit Schritt 3.5. Ohne Korrektur besteht die Abnahme nach V19 und V22 nicht.
+
+- Zwei Referenzmannschaften im 4-4-2, die Heimelf mit allen Attributen um zwei Punkte höher, je 48 Partien: Schüsse 21,9:5,1, Tore 2,71:0,54, 88 % Siege. Mit vier Punkten: Schüsse 40,0:2,1, Tore 6,08:0,15, 100 % Siege. Mit zwei Punkten tiefer: 8 % Siege. V19 verlangt höchstens 15 Prozentpunkte je Stufe.
+- Gleiche Referenzmannschaften, je 24 Partien gegen ein ausgewogenes 4-4-2: 4-3-3 mit hohem Pressing und hoher Linie 23,5:2,6 Schüsse und 83 % Siege, 4-3-3 ausgewogen 16,4:8,2 Schüsse und 63 % Siege, 5-4-1 ausgewogen 4,1:11,9 Schüsse und 13 % Siege, 5-4-1 mit den Anweisungen der Philosophie «Defence» 2,5:16,0 Schüsse. V22 erlaubt der besten Taktik höchstens 60 % Siege.
+- In der Liga folgen die Ergebnisse darum der Formation mehr als der Stärke. Mannschaft 181 (Stärke 169, 4-3-3 mit hohem Pressing) erzielt 3,45:0,26 Tore je Partie. Die drei Mannschaften mit 5-4-1 erzielen 0,18 bis 0,26 Tore und 1,9 bis 3,3 Schüsse je Partie. Die stärkste Mannschaft 187 (Stärke 179, 4-4-2) kommt auf 1,58:1,24 Tore.
+
+Der Rechenkern der Schnellsimulation bildet diese Ausschläge bewusst nicht nach. Er erfüllt die Form von V19 (Zeile «Siegquote der stärkeren Mannschaft») und kennt keine überlegene Einzelabweichung (Zeile «Beste Abweichung»).
+
+**Bekannte Mängel und Grenzen der Schnellsimulation.**
+
+- Sie ist nur an den Ligawerten geeicht. Die Tordifferenz je Mannschaft streut in der Vollsimulation mit 1,437 Toren je Partie, in der Schnellsimulation mit 0,416. Die Rangfolge der Mannschaften stimmt nur lose überein (Korrelation 0,39). Daraus folgen auch mehr Unentschieden und weniger Auswärtssiege. Nach der Korrektur der Vollsimulation ist neu zu eichen.
+- Der Test `TheLeagueFollowsTheFullSimulation` vergleicht mit festen Bezugswerten der Vollsimulation aus diesem Schritt. Ändert sich die Vollsimulation, misst das Labor den Bezug neu.
+- Die Grösse der Wirkungen von Anweisungen und Formationen ist ein Laborwert. Sie ist auf Ausgewogenheit eingestellt und noch nicht an der Vollsimulation geeicht, weil deren Taktikwirkung nicht belastbar ist.
+- Nicht abgebildet sind die Rollen mit Ball nach V1, Eigentore, Nachspielzeit, Verletzungen und das Wetter über den Platzzustand hinaus. Alle Ereignisse tragen die Nachspielzeit null.
+- Die Spielernote entsteht aus weniger Eingaben als in der Vollsimulation: Tore, Vorlagen, Schüsse, Fouls, Paraden, Karten, Gegentore und Ergebnis. Das Mittel liegt bei 6,46 gegenüber 6,54.
+- Die Wechsel liegen mit 7,28 je Partie unter den 7,65 der Vollsimulation, die Tore nach Standards mit 0,86 unter 0,94.
+- Nach einem Platzverweis des Torhüters kommt kein Ersatztorhüter. Der Trainer ersetzt wie in der Vollsimulation nur müde Feldspieler.
+- Die Siegquote steigt zwischen 20 und 30 Punkten Unterschied nicht (61,1 und 60,7 %). Der Profilgenerator vergibt bei beiden Unterschieden dieselben Grundwerte der Attribute, weil er ganzzahlig rechnet. Die Messregel von V19 lässt das zu.
+- `QuickProbeTests` und `ProbeTests` bleiben als ausdrücklich zu startende Diagnose im Testprojekt, bis das Labor in Schritt 3.9 sie ablöst.
 
 ## Stand der Arbeitspakete
 

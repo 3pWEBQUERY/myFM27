@@ -50,6 +50,7 @@ namespace FootballLegacy.Simulation.Match
             LoadBall();
             LoadMovement();
             LoadEngine();
+            LoadQuick();
             foreach (string name in tables.Keys)
                 throw new FormatException($"Unbekannter Wert «{name}».");
             using (var sha = System.Security.Cryptography.SHA256.Create())

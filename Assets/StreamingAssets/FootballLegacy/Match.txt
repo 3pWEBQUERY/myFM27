@@ -76,6 +76,42 @@ CornerSide|30|-45|0|-20|20|10
 # Erwartete Tore in Promille nach V18: sechs Zonen, Faktor Kopfball, direkter Freistoss, Strafstoss
 Xg|400|220|110|50|40|15|600|60|770
 
+# Schnellsimulation (V13). Gewicht je Position für Spielaufbau, Torgefahr, Abwehr, Schütze, Vorlage und Foul.
+# Reihenfolge: Tor, LV, IV, RV, LAV, RAV, DM, ZM, LM, RM, OM, LF, RF, HS, ST
+QuickBuildWeight|15|38|23|38|42|42|56|58|49|49|60|47|47|47|43
+QuickThreatWeight|0|23|8|23|36|36|16|27|60|60|65|92|92|92|100
+QuickStopWeight|14|54|70|54|46|46|49|43|31|31|22|15|15|15|14
+QuickShootWeight|0|2|2|2|3|3|3|6|8|8|10|12|12|16|20
+QuickAssistWeight|1|5|2|5|7|7|5|9|10|10|12|10|10|8|5
+QuickFoulWeight|1|9|10|9|8|8|12|9|6|6|5|4|4|4|5
+# Schnellsimulation: Wirkung der Teamanweisungen je Stufe in Promille
+QuickMentalityThreat|-240|-120|0|120|240
+QuickMentalityStop|120|60|0|-60|-120
+QuickTempoChance|-80|0|80
+QuickTempoBuild|40|0|-40
+QuickTempoDrain|-60|0|80
+QuickPassLengthBuild|30|0|-40
+QuickPassLengthThreat|-70|0|90
+QuickPassLengthOffside|-200|0|250
+QuickWidthHeader|-250|0|250
+QuickBuildUpHeader|-150|0|150
+QuickPressBuild|40|0|-40
+QuickPressFoul|-150|0|150
+QuickPressDrain|-80|0|100
+QuickPressHeightBuild|20|0|-20
+QuickPressHeightThreat|-30|0|30
+QuickLineOffside|-350|0|350
+QuickLineThreat|-70|0|70
+QuickHardnessFoul|-250|0|250
+QuickHardnessCard|-200|0|300
+QuickHardnessStop|-50|0|50
+# Schnellsimulation: Anteil der Schüsse je Zone nach V18 in Promille, aus dem Spiel und nach Standards oder per Kopf
+QuickZoneOpen|60|170|230|140|250|150
+QuickZoneSet|180|330|250|120|80|40
+# Schnellsimulation: Spielaufbau je Platzzustand in Promille, Ausdauerverlust je Minute in Millionsteln (Grundwert, Abzug je Punkt Ausdauer)
+QuickPitchBuild|0|-30|-60
+QuickDrain|9900|250
+
 # Heimvorteil (ME-63): Anreise in km und Kosten, Publikum auf Reaktion und Karten, Platzgewöhnung
 TravelCap|800
 TravelCost|3750
@@ -615,3 +651,37 @@ RateCleanSheet|300
 RateWin|200
 RateLoss|-200
 CleanSheetMinutes|60
+
+# Schnellsimulation (V13): Phasen je Minute, Wahrscheinlichkeiten je Phase in Millionsteln, Anteile in Promille. Geeicht an der Vollsimulation (ME-02)
+QuickPhases|4
+QuickPossession|150
+QuickChance|62000
+QuickChanceSlope|1200
+QuickCorner|8850
+QuickFoul|47000
+QuickFoulAttack|7000
+QuickFoulAggression|400
+QuickOffside|12750
+QuickOffsideCost|700
+QuickYellow|163
+QuickSecondYellow|350
+QuickRed|22
+QuickCrowdReferee|100
+QuickPenalty|12
+QuickFreeKickShot|80
+QuickFreeKickCross|110
+QuickFreeKickBlocked|300
+QuickCornerShot|350
+QuickCornerAfterShot|150
+QuickHeader|125
+QuickSetHeader|550
+QuickGoal|1155
+QuickFinishSlope|400
+QuickSaved|292
+QuickBlocked|240
+QuickPenaltySaved|800
+QuickAssist|550
+QuickTired|300
+QuickTimeWasting|80
+QuickCrowd|46
+QuickAwayPitch|20
