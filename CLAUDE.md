@@ -66,10 +66,12 @@ Football-Legacy/
 ├── docs/
 │   ├── PRD.md                  Verbindliche Spezifikation
 │   ├── NAMEN.md               Herkunft und Prüfung der Sperrliste
+│   ├── MESSPROTOKOLL-E1.md   Festgelegte Messverfahren und E1-Auswahl
+│   ├── SZENEN-E1.md           30 Prüfungen für ME-81
 │   ├── PLAN-E1.md              Pakete, IDs, Abnahme und Fragen
 │   └── STATUS.md               Stand und Nachweise
 ├── Assets/
-│   ├── StreamingAssets/FootballLegacy/  Weltdaten, Namen und Positionen
+│   ├── StreamingAssets/FootballLegacy/  Welt, Matchregeln, Szenen und Labortexte
 │   └── FootballLegacy/
 │       ├── Simulation/         Reines C# mit eigener .asmdef
 │       ├── Client/             Unity-Anbindung, Befehle, Abfragen und Cloud

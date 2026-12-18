@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="900" viewBox="0 0 1360 900" role="img" aria-labelledby="title desc">
+<title id="title">Die Entscheidung von Heim Nr. 9 im Vergleich</title>
+<desc id="desc">Bei Startwert 44 gewinnt in 4AO eine Flanke mit 70 zu 69 Punkten, in 4AP ein Laufpass mit 69 zu 56. Der Laufpass erreicht Nr. 7, der den Ball 0,65 Sekunden später verliert. Beide Ansichten verwenden gemessene Koordinaten der Partie.</desc>
+<rect width="1360" height="900" rx="20" fill="#0d1c26"/>
+<g font-family="Liberation Sans,Arial,sans-serif">
+<text x="50.0" y="47.0" font-size="16" font-weight="700" text-anchor="start" fill="#87f3ce">FOOTBALL LEGACY     /     MATCH-LABOR     /     ME-12</text>
+<text x="1310.0" y="47.0" font-size="18" font-weight="400" text-anchor="end" fill="#b4c9d4">Startwert 44     ·     Heim 3     ·     Gast 10     ·     Schritt 7210</text>
+<text x="50.0" y="99.0" font-size="41" font-weight="700" text-anchor="start" fill="#f3f7f9">Wie Heim Nr. 9 den Ball spielt</text>
+<text x="1310.0" y="96.0" font-size="20" font-weight="400" text-anchor="end" fill="#f3f7f9">Angriffsrichtung nach rechts  →</text>
+<text x="50.0" y="158.0" font-size="28" font-weight="700" text-anchor="start" fill="#f3f7f9">4AO   /   Flanke zu Nr. 10</text>
+<text x="50.0" y="193.0" font-size="20" font-weight="700" text-anchor="start" fill="#ffda77">Flanke 70   ·   Laufpass 69</text>
+<text x="650.0" y="193.0" font-size="17" font-weight="400" text-anchor="end" fill="#b4c9d4">37,5 × 30 m</text>
+<defs><clipPath id="feld0"><rect x="50" y="227" width="600" height="480" rx="12"/></clipPath></defs>
+<g clip-path="url(#feld0)">
+<rect x="50" y="227" width="60" height="480" fill="#145043"/>
+<rect x="110" y="227" width="60" height="480" fill="#165747"/>
+<rect x="170" y="227" width="60" height="480" fill="#145043"/>
+<rect x="230" y="227" width="60" height="480" fill="#165747"/>
+<rect x="290" y="227" width="60" height="480" fill="#145043"/>
+<rect x="350" y="227" width="60" height="480" fill="#165747"/>
+<rect x="410" y="227" width="60" height="480" fill="#145043"/>
+<rect x="470" y="227" width="60" height="480" fill="#165747"/>
+<rect x="530" y="227" width="60" height="480" fill="#145043"/>
+<rect x="590" y="227" width="60" height="480" fill="#165747"/>
+<polyline points="386.0,771.0 386.0,448.4 650.0,448.4" fill="none" stroke="#76a599" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<polyline points="562.0,771.0 562.0,624.4 650.0,624.4" fill="none" stroke="#76a599" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<polyline points="50.0,227.0 650.0,227.0 650.0,707.0" fill="none" stroke="#8cb8a7" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<circle cx="474.0" cy="771.0" r="3" fill="#76a599" stroke="none" stroke-width="1"/>
+<rect x="158.8" y="327.8" width="192" height="153.6" rx="3" stroke="#91c4b4" stroke-dasharray="6 6" fill="none"/>
+<text x="161.8" y="316.8" font-size="15" font-weight="400" text-anchor="start" fill="#c9ddda">Ausschnitt rechts</text>
+<polyline points="434.1,773.0 435.1,770.9 436.0,768.7 436.6,766.3 437.1,763.8 437.7,761.0 438.2,758.0 438.8,754.8 439.5,751.3 440.1,747.7 440.9,743.8 441.7,739.7 442.5,735.3 443.4,730.8 444.3,726.0 445.5,721.1 446.8,716.2 448.4,711.3 450.3,706.3 452.3,701.3 454.6,696.3 457.2,691.2 459.7,686.1 462.3,681.1 464.7,676.3 466.9,671.6 468.8,667.0 470.5,662.6 471.9,658.3" fill="none" stroke="#acbcff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6"/>
+<circle cx="471.9" cy="658.3" r="7" fill="#acbcff" stroke="none" stroke-width="1"/>
+<polyline points="242.2,435.8 251.5,444.2 260.6,452.5 269.6,460.7 278.5,468.8 287.4,476.8 296.1,484.7 304.8,492.5 313.3,500.2 321.7,507.9 330.1,515.5 338.4,523.0 346.5,530.4 354.6,537.8 362.6,545.0 370.6,552.2 378.4,559.3 386.2,566.3 394.0,573.3 401.6,580.2 409.2,587.1 416.8,593.9 424.2,600.6 431.6,607.2 439.0,613.8 446.3,620.4 453.3,626.7 459.4,632.1 465.4,637.5 471.4,642.9" fill="none" stroke="#193841" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<polyline points="242.2,435.8 251.5,444.2 260.6,452.5 269.6,460.7 278.5,468.8 287.4,476.8 296.1,484.7 304.8,492.5 313.3,500.2 321.7,507.9 330.1,515.5 338.4,523.0 346.5,530.4 354.6,537.8 362.6,545.0 370.6,552.2 378.4,559.3 386.2,566.3 394.0,573.3 401.6,580.2 409.2,587.1 416.8,593.9 424.2,600.6 431.6,607.2 439.0,613.8 446.3,620.4 453.3,626.7 459.4,632.1 465.4,637.5 471.4,642.9" fill="none" stroke="#ffda77" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<circle cx="102.8" cy="263.0" r="13" fill="#87f3ce" stroke="#112434" stroke-width="2"/>
+<text x="102.8" y="268.5" font-size="15" font-weight="700" text-anchor="middle" fill="#102833">6</text>
+<circle cx="228.8" cy="391.6" r="13" fill="#87f3ce" stroke="#112434" stroke-width="2"/>
+<text x="228.8" y="397.1" font-size="15" font-weight="700" text-anchor="middle" fill="#102833">7</text>
+<circle cx="254.0" cy="439.9" r="13" fill="#87f3ce" stroke="#112434" stroke-width="2"/>
+<text x="254.0" y="445.4" font-size="15" font-weight="700" text-anchor="middle" fill="#102833">9</text>
+<circle cx="297.3" cy="570.7" r="13" fill="#87f3ce" stroke="#112434" stroke-width="2"/>
+<text x="297.3" y="576.2" font-size="15" font-weight="700" text-anchor="middle" fill="#102833">10</text>
+<circle cx="312.5" cy="481.0" r="13" fill="#acbcff" stroke="#112434" stroke-width="2"/>
+<text x="312.5" y="486.5" font-size="15" font-weight="700" text-anchor="middle" fill="#102833">4</text>
+<circle cx="293.0" cy="415.7" r="13" fill="#acbcff" stroke="#112434" stroke-width="2"/>
+<text x="293.0" y="421.2" font-size="15" font-weight="700" text-anchor="middle" fill="#102833">5</text>
+<circle cx="115.2" cy="554.4" r="13" fill="#acbcff" stroke="#112434" stroke-width="2"/>
+<text x="115.2" y="559.9" font-size="15" font-weight="700" text-anchor="middle" fill="#102833">8</text>
+<circle cx="135.1" cy="331.6" r="13" fill="#acbcff" stroke="#112434" stroke-width="2"/>
+<text x="135.1" y="337.1" font-size="15" font-weight="700" text-anchor="middle" fill="#102833">9</text>
+<circle cx="242.2" cy="435.8" r="5" fill="white" stroke="#163338" stroke-width="2"/>
+<circle cx="471.4" cy="642.9" r="8" fill="#ffda77" stroke="#163338" stroke-width="2"/>
+<polyline points="478.4,635.9 497.4,596.9 567.4,596.9" fill="none" stroke="#f4f6ea" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="562.4" y="584.9" font-size="17" font-weight="700" text-anchor="end" fill="#f3f7f9">Gast Nr. 3</text>
+<text x="75.0" y="677.0" font-size="17" font-weight="700" text-anchor="start" fill="#f3f7f9">1,40 s bis zum Ballgewinn</text>
+</g>
+<text x="50.0" y="751.0" font-size="23" font-weight="700" text-anchor="start" fill="#f3f7f9">Gast Nr. 3 fängt die Flanke ab.</text>
+<text x="50.0" y="782.0" font-size="19" font-weight="400" text-anchor="start" fill="#b4c9d4">Der Gegner kontrolliert den Ball in Schritt 7250.</text>
+<text x="710.0" y="158.0" font-size="28" font-weight="700" text-anchor="start" fill="#f3f7f9">4AP   /   Laufpass zu Nr. 7</text>
+<text x="710.0" y="193.0" font-size="20" font-weight="700" text-anchor="start" fill="#ffda77">Flanke 56   ·   Laufpass 69</text>
+<text x="1310.0" y="193.0" font-size="17" font-weight="400" text-anchor="end" fill="#b4c9d4">Detail  12 × 9,6 m</text>
+<defs><clipPath id="feld1"><rect x="710" y="227" width="600" height="480" rx="12"/></clipPath></defs>
+<g clip-path="url(#feld1)">
+<rect x="710" y="227" width="60" height="480" fill="#145043"/>
+<rect x="770" y="227" width="60" height="480" fill="#165747"/>
+<rect x="830" y="227" width="60" height="480" fill="#145043"/>
+<rect x="890" y="227" width="60" height="480" fill="#165747"/>
+<rect x="950" y="227" width="60" height="480" fill="#145043"/>
+<rect x="1010" y="227" width="60" height="480" fill="#165747"/>
+<rect x="1070" y="227" width="60" height="480" fill="#145043"/>
+<rect x="1130" y="227" width="60" height="480" fill="#165747"/>
+<rect x="1190" y="227" width="60" height="480" fill="#145043"/>
+<rect x="1250" y="227" width="60" height="480" fill="#165747"/>
+<polyline points="1129.4,501.8 1126.2,508.2 1122.3,514.5 1117.8,520.4 1112.5,526.0 1106.5,531.2 1099.8,536.1 1092.4,540.6 1084.4,544.7 1075.8,548.4 1066.6,551.5 1056.8,554.1 1046.5,556.2 1036.0,557.4 1025.7,557.5 1015.2,556.5 1004.9,554.9 994.6,552.4" fill="none" stroke="#acbcff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6"/>
+<circle cx="994.6" cy="552.4" r="7" fill="#acbcff" stroke="none" stroke-width="1"/>
+<polyline points="970.8,564.5 964.8,547.4 958.9,530.6 953.0,514.2 947.4,498.1 941.8,482.2" fill="none" stroke="#193841" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<polyline points="970.8,564.5 964.8,547.4 958.9,530.6 953.0,514.2 947.4,498.1 941.8,482.2" fill="none" stroke="#ffda77" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<polyline points="941.8,482.2 942.8,486.9 943.8,491.2 944.6,495.4 945.4,499.3 946.0,502.9 946.7,506.4 947.3,509.5 947.9,512.4 948.4,515.0 948.8,517.5 949.2,519.6 949.5,521.5 949.5,521.5" fill="none" stroke="#ffab89" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 5"/>
+<circle cx="949.5" cy="521.5" r="6" fill="#ffab89" stroke="none" stroke-width="1"/>
+<circle cx="928.6" cy="426.4" r="17" fill="#87f3ce" stroke="#112434" stroke-width="2"/>
+<text x="928.6" y="431.9" font-size="18" font-weight="700" text-anchor="middle" fill="#102833">7</text>
+<circle cx="1006.8" cy="547.1" r="17" fill="#87f3ce" stroke="#112434" stroke-width="2"/>
+<text x="1006.8" y="552.6" font-size="18" font-weight="700" text-anchor="middle" fill="#102833">9</text>
+<circle cx="1129.4" cy="501.8" r="17" fill="#acbcff" stroke="#112434" stroke-width="2"/>
+<text x="1129.4" y="507.3" font-size="18" font-weight="700" text-anchor="middle" fill="#102833">5</text>
+<circle cx="970.8" cy="564.5" r="5" fill="white" stroke="#163338" stroke-width="2"/>
+<circle cx="941.8" cy="482.2" r="8" fill="#ffda77" stroke="#163338" stroke-width="2"/>
+<polyline points="934.8,475.2 902.8,442.2 811.8,442.2" fill="none" stroke="#f3f7f9" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="811.8" y="429.2" font-size="17" font-weight="700" text-anchor="start" fill="#f3f7f9">Annahme</text>
+<polyline points="941.5,527.5 904.5,576.5 799.5,576.5" fill="none" stroke="#ffab89" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="799.5" y="599.5" font-size="17" font-weight="700" text-anchor="start" fill="#ffab89">Ballverlust</text>
+<text x="735.0" y="677.0" font-size="17" font-weight="700" text-anchor="start" fill="#f3f7f9">0,20 s bis zur Annahme</text>
+</g>
+<text x="710.0" y="751.0" font-size="23" font-weight="700" text-anchor="start" fill="#f3f7f9">Nr. 7 nimmt den Pass an.</text>
+<text x="710.0" y="782.0" font-size="19" font-weight="400" text-anchor="start" fill="#b4c9d4">0,65 s später gewinnt Gast Nr. 5 den Zweikampf.</text>
+<polyline points="50.0,819.0 1310.0,819.0" fill="none" stroke="#314b58" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<circle cx="60.0" cy="856.0" r="7" fill="#87f3ce" stroke="none" stroke-width="1"/>
+<text x="76.0" y="862.0" font-size="17" font-weight="400" text-anchor="start" fill="#f3f7f9">Heim</text>
+<circle cx="170.0" cy="856.0" r="7" fill="#acbcff" stroke="none" stroke-width="1"/>
+<text x="186.0" y="862.0" font-size="17" font-weight="400" text-anchor="start" fill="#f3f7f9">Gast</text>
+<circle cx="277.0" cy="856.0" r="7" fill="#ffda77" stroke="none" stroke-width="1"/>
+<text x="293.0" y="862.0" font-size="17" font-weight="400" text-anchor="start" fill="#f3f7f9">Ballweg</text>
+<circle cx="412.0" cy="856.0" r="7" fill="#ffab89" stroke="none" stroke-width="1"/>
+<text x="428.0" y="862.0" font-size="17" font-weight="400" text-anchor="start" fill="#f3f7f9">Zweikampf</text>
+<text x="1310.0" y="862.0" font-size="17" font-weight="400" text-anchor="end" fill="#b4c9d4">Positionen bei Abgabe in Schritt 7222   ·   Gestrichelt ist der Laufweg des Gegners.</text>
+</g></svg>
