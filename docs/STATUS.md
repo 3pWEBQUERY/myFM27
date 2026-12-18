@@ -1834,6 +1834,24 @@ Entwicklungsmessung · gesperrt · 558 s
 - **QS-02 und ME-81.** 2 138 von 2 138 .NET-Tests und 30 von 30 Szenen ab Startwert 42 bestehen. Die beiden Ausführungen von Heim 1 gegen Gast 2 ergeben übereinstimmend 6:0 bei 112 680 Schritten und 32 654 Ereignissen. 4AW endet ebenfalls 6:0, hat aber einen anderen Verlauf. Die statische Prüfung des Unity-Projekts mit 233 Dateien ergibt keine Befunde.
 - **Grenzen des Vergleichs.** Dieser Zweig bleibt vom vollständigen Abnahmelauf 4AW getrennt. Ein Ergebnis oder eine Sichtprüfung des früheren Builds gilt ausschliesslich für dessen eigene Simulationsdatei.
 
+### Auswertung 4AX · 18. Dezember 2026
+
+- **ME-80, ME-81 und ME-83.** [396 Ligapartien je Modus](Abnahme-E1/Runde-46/README.md) mit identischen Eingaben für 4AW und 4AX. 118 Verläufe ändern sich zwischen den Builds. Innerhalb jedes Builds stimmen beide Modi überein. 30 Szenen zu je 100 Versuchen bestehen. Dazu kommen 500 Stärkespiele, 51 Attribute und neun Anweisungen.
+- **ME-07.** 64 Kriterien erfüllt, vier verfehlt und fünf offen. 20,71 % Remis, 33,59 % Auswärtssiege und 25 % statt höchstens 15 % für ein Muster. Sechs von 36 Mannschaftssaisons scheitern. Bei Team 2 in Saison 2 sind alle sechs verwandelten Strafstösse in beiden Versionen gleich. Die Zahl der sonstigen Tore sinkt von 13 auf zehn.
+- **Entscheid.** Keine Übernahme. 4AX hat keine eigene Messung über 10 000 Spiele. Die Überschreitung in der abgeschlossenen zweiten Saison bleibt auch bei mehr Saisons bestehen. Die Freigabe von 4AW wird getrennt geprüft. Unity auf dem Mac wurde zuletzt in 4AU ausgeführt.
+
+Auszug aus dem .NET-Lauf im entpackten Quellarchiv und dem getrennten Referenzlauf unter Linux.
+
+```text
+Test Run Successful.
+Total tests: 2138
+     Passed: 2138
+ Total time: 1.4898 Minutes
+
+Startwert 42 · 112680 Schritte · 32654 identische Ereignisse · 6:0 · Voll- und Schnelllauf
+2D32776F5E40E57720D8D69B8DE59C30C03F0809E13C7F65278E2AB98132B04C
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1841,7 +1859,7 @@ Entwicklungsmessung · gesperrt · 558 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 4AX im Vergleich zu 4AW | Messreihe der beiden Versionen, vollständiger Abnahmelauf des neuen Stands, Sichtung und Mac-Prüfung. |
+| 4 Engine-Abnahme | [Gesperrt in 4AX](Abnahme-E1/Runde-46/README.md) | Vier verfehlte Kriterien. Pressingreihe, Taktiksuche, persönliche Sichtung und Mac-Nachweis für 4AX offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
