@@ -5,6 +5,7 @@ namespace FootballLegacy.Simulation
     public sealed partial class MatchEngine
     {
         private Restart pending;
+        private const int CornerLaneWidth = 5500;
         private int detourUntil;
         private int kickerIndex, wait, stoppage, normalPreparation, preparationAtStart;
 
@@ -117,7 +118,7 @@ namespace FootballLegacy.Simulation
                 // Verteidiger steht jeweils zwischen Gegenspieler und Tor.
                 int d = front ? 97000 - (lane % 3) * 1300 : 55000 + lane * 5500;
                 tx = Depth(team, d + (p.Side == team ? 0 : 1150));
-                int width = front ? 23000 + lane * 5500 : 4500 + lane * 14000;
+                int width = front ? 23000 + lane * CornerLaneWidth : 4500 + lane * 14000;
                 ty = y == 0 ? width : MatchMath.WidthMm - width;
             }
             else if (type == Restart.GoalKick || type == Restart.Corner && p.Keeper)
@@ -318,6 +319,10 @@ namespace FootballLegacy.Simulation
                 // Das Vorzeichen des Versatzes folgt der Eckseite.
                 int x = Depth(team, random.NextInt(94700, 100000));
                 int y = 34000 + (Ball.Y == 0 ? 1 : -1) * random.NextInt(-6200, 6201);
+                // Vor der Flanke entlang der Torlinie ins Feld schauen.
+                p.LookX = 0;
+                p.LookY = Ball.Y == 0 ? 1000 : -1000;
+                y = OccupiedCornerLane(p, y);
                 int dx = x - Ball.X, dy = y - Ball.Y;
                 int distance = MatchMath.Length(dx, dy);
                 p.FacingX = dx * 1000 / distance;
@@ -329,7 +334,7 @@ namespace FootballLegacy.Simulation
                 for (int i = team * 11; i < (team + 1) * 11; i++)
                 {
                     var mate = Players[i];
-                    if (!mate.Active || mate == p || mate.Keeper) continue;
+                    if (!CornerRunner(p, mate)) continue;
                     int gap = MatchMath.Distance(x, y, mate);
                     if (gap >= nearest) continue;
                     nearest = gap;
@@ -369,9 +374,33 @@ namespace FootballLegacy.Simulation
                     return;
                 }
             }
-            int aim = 34000 + (random.NextInt(0, 2) == 0 ? -1 : 1) * random.NextInt(1000, 3001);
+            int aim = type == Restart.Penalty ? Kicking.PenaltyTarget(p, random)
+                : 34000 + (random.NextInt(0, 2) == 0 ? -1 : 1) * random.NextInt(1000, 3001);
             p.Receiver = -1;
             Send(p, MatchAction.Shoot, Depth(team, 105000), aim, type);
+        }
+
+        private bool CornerRunner(MatchPlayer taker, MatchPlayer mate) =>
+            mate.Active && mate != taker && !mate.Keeper && PitchVision.Visible(taker, mate.X, mate.Y) &&
+            InBox(team, mate.X, mate.Y);
+
+        // Führt ein Angreifer selbst aus, kann seine Spur leer bleiben.
+        // Den Vorhalt an der nächsten besetzten Spurgrenze spiegeln,
+        // bei grösseren Lücken höchstens bis zum Mitspieler verschieben.
+        private int OccupiedCornerLane(MatchPlayer taker, int y)
+        {
+            int nearest = int.MaxValue, target = y;
+            for (int i = team * 11; i < (team + 1) * 11; i++)
+            {
+                var mate = Players[i];
+                if (!CornerRunner(taker, mate)) continue;
+                int gap = Math.Abs(mate.Y - y);
+                if (gap <= CornerLaneWidth / 2) return y;
+                if (gap >= nearest) continue;
+                nearest = gap;
+                target = mate.Y + Math.Sign(y - mate.Y) * Math.Max(0, CornerLaneWidth - gap);
+            }
+            return target;
         }
 
         private MatchPlayer RestartTarget(MatchPlayer p, Restart type, bool quick)

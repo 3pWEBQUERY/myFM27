@@ -206,6 +206,31 @@ namespace FootballLegacy.Simulation
         }
 
         private readonly MatchBall rememberedBall = new MatchBall();
+        // Bei einem Strafstoss verfolgt der Keeper vom Schuss an den Ball.
+        // Der nächste Blick fällt auf den möglichen Beginn des Abdrucks.
+        // Für beide Spielformen zählt nur die sichtbare Bahn zur Torlinie.
+        private void WatchPenalty(MatchPlayer keeper)
+        {
+            var sight = keeper.Vision;
+            sight.Observe(keeper, Players, Ball, -1, team, Tick);
+            keeper.TargetX = keeper.Direction > 0 ? 0 : MatchMath.LengthMm;
+            keeper.TargetY = MatchMath.WidthMm / 2;
+            keeper.Speed = 0;
+            if (!sight.Ball.Known || sight.Ball.SeenAt != Tick) return;
+            int waitForFlight = Keeping.ReactionTime(keeper) - sight.BallAge;
+            if (waitForFlight > 0)
+            {
+                keeper.NextThink = Tick + waitForFlight;
+                return;
+            }
+            ref var seen = ref sight.Ball;
+            if (seen.VX * keeper.Direction >= 0) return;
+            int gap = keeper.TargetX - seen.X;
+            int crossing = seen.Y + (int)((long)gap * seen.VY / seen.VX);
+            keeper.TargetY = Math.Clamp(crossing, 30450, 37550);
+            keeper.Speed = 280 + 6 * keeper.Skill(PlayerAttribute.GoalPositioning);
+        }
+
         private void WatchPlay(MatchPlayer keeper)
         {
             var sight = keeper.Vision;
@@ -270,7 +295,9 @@ namespace FootballLegacy.Simulation
                 // eine neue Aktion samt Ziel gewählt werden.
                 bool release = p.Index == owner && !caught && Tick - controlSince > 3 * MatchMath.Hertz;
                 if (Tick < p.NextThink && !(release && Tick >= ready && p.Action == MatchAction.Hold)) continue;
-                if (p.Keeper && p.Index != owner)
+                if (p.Keeper && p.Side != team && PenaltyInFlight())
+                    WatchPenalty(p);
+                else if (p.Keeper && p.Index != owner)
                     WatchPlay(p);
                 else decisions.Think(p, Players, Ball, owner, team, plans[p.Side], Tick, score(p.Side),
                     random, TacticalTick, InFreeKickWall(p), release,

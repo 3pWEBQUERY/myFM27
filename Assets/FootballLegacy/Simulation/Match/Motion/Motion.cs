@@ -24,7 +24,7 @@ namespace FootballLegacy.Simulation
 
         // Geschwindigkeiten in Millimetern pro 50 ms. Die Begrenzung des
         // Beschleunigungsvektors gilt auch quer zur bisherigen Laufrichtung.
-        internal static void Step(MatchPlayer player, MatchBall receiving = null)
+        internal static void Step(MatchPlayer player, MatchBall receiving = null, bool shootout = false)
         {
             int dx = Math.Clamp(player.TargetX, 0, MatchMath.LengthMm) - player.X;
             int dy = Math.Clamp(player.TargetY, 0, MatchMath.WidthMm) - player.Y;
@@ -63,6 +63,8 @@ namespace FootballLegacy.Simulation
             player.VY = y - player.Y;
             player.X = x;
             player.Y = y;
+            // Das Elfmeterschiessen liegt ausserhalb der Spielzeit.
+            if (shootout) return;
             int covered = MatchMath.Length(player.VX, player.VY);
             player.Distance += covered;
             Load(player, covered);

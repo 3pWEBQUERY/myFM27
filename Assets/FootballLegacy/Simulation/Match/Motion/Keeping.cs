@@ -7,6 +7,9 @@ namespace FootballLegacy.Simulation
     {
         private const int Centre = MatchMath.WidthMm / 2;
 
+        internal static int ReactionTime(MatchPlayer keeper) =>
+            Math.Max(1, 6 + keeper.Reaction / 3 + keeper.Fatigue / 25 - keeper.Skill(Reflexes) / 4);
+
         internal static void Position(MatchPlayer keeper, MatchBall ball)
         {
             int goal = keeper.Direction > 0 ? 0 : MatchMath.LengthMm;
@@ -225,7 +228,7 @@ namespace FootballLegacy.Simulation
             bool cross = ball.Action == MatchAction.Cross;
             bool oneOnOne = ball.Action == MatchAction.Dribble || ball.Action == MatchAction.Hold;
             int reflex = keeper.Skill(Reflexes);
-            int reaction = Math.Max(1, 6 + keeper.Reaction / 3 + keeper.Fatigue / 25 - reflex / 4);
+            int reaction = ReactionTime(keeper);
             // Beim erkennbaren Ausholen kann der Keeper die Körperstellung
             // vorwegnehmen. Bei einem Elfmeter bleibt die kurze Reaktionszeit.
             int preparation = !penalty && ball.Action == MatchAction.Shoot && ball.Age > 2

@@ -21,6 +21,16 @@ namespace FootballLegacy.Simulation
             return (-(x * dx + y * dy) / length, (dx * y - dy * x) / length);
         }
 
+        // Vom Pfosten her planen. Auf elf Meter entspricht der Grundfehler
+        // einer seitlichen Unsicherheit. Ein Drittel davon bleibt zusätzlich
+        // als Sicherheitsabstand. Der Kontakt selbst streut weiterhin frei.
+        internal static int PenaltyTarget(MatchPlayer taker, SimulationRandom rng)
+        {
+            int side = rng.NextInt(0, 2) == 0 ? -1 : 1;
+            int reserve = 11000 * BasicError(taker.Skill(Penalties)) / 3000;
+            return MatchMath.WidthMm / 2 + side * (rng.NextInt(1200, 3201) - reserve);
+        }
+
         // Der Kontakt bestimmt ausschliesslich den neuen Impuls. Ab hier bewegt
         // sich der Ball frei, auch beim Dribbling und beim Abschirmen.
         internal static ShotKind Kick(MatchBall ball, MatchPlayer actor, MatchAction action,
@@ -451,11 +461,15 @@ namespace FootballLegacy.Simulation
             if ((actor.VX * dx + actor.VY * dy) / range <= 55 ||
                 (actor.FacingX * dx + actor.FacingY * dy) / range <= 865) return false;
 
-            // Nur die gemeinsame Sichtung verwenden. Wie bei der Zielwahl
-            // die beobachtete Querbewegung höchstens vier Schritte fortsetzen.
+            // In den ersten vier Schritten verändert ein herauslaufender
+            // Torwart auch die Flugzeit und bei schrägem Schuss den Schnittpunkt.
+            // Nur die gemeinsam beobachtete Bewegung bis zur Torlinie ansetzen.
+            const int steps = 4;
+            depth = Math.Min(forward, depth + steps * keeper.VX * actor.Direction);
+            if (depth <= 0) return false;
             int flight = (int)((long)depth * range / forward) / PlacedSpeed;
             if (flight < 6) return false;
-            int gap = keeper.Y + 4 * keeper.VY - ball.Y - (int)((long)dy * depth / forward);
+            int gap = keeper.Y + steps * keeper.VY - ball.Y - (int)((long)dy * depth / forward);
 
             // Geschätzte Reichweite in mm mit Auftaktschritt und Sprung
             // nach zwei Schritten. Die Fähigkeiten des Torwarts kennt nur

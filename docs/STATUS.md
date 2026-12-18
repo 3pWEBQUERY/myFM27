@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die [Korrektur 4AT](Abnahme-E1/Runde-42/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4AU liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1764,6 +1764,13 @@ Zusatz 2242 500 bestanden 30 von 30. Erfolge in 13, 21, 23, 26 328 383 431 500
 Entwicklungsmessung · gesperrt · 604 s
 ```
 
+### Korrektur 4AU · Strafstösse, Ecken und Schusswahl · 18. Dezember 2026
+
+- **ME-40, ME-41 und ME-52.** Bei Strafstössen im Spiel und im Elfmeterschiessen beobachtet der Torwart ab dem Schuss den Ball. Die vorhandene Reaktionszeit aus Wahrnehmung, Reflexen und Müdigkeit bestimmt den nächsten Blick und den frühestmöglichen Abdruck. Für den ersten Schritt projiziert der Torwart die neu beobachtete Flugrichtung auf die Linie. Er kennt das Ziel des Schützen nicht. Die anschliessende Parade prüft den tatsächlichen Flug einschliesslich Effet und Abprallern. Im Elfmeterschiessen zählt die Bewegung ausserhalb der Spielzeit nicht zur Laufleistung und Belastung der Partie.
+- **ME-32 und ME-50.** Der Schütze wählt bei beiden Arten von Strafstössen denselben Sicherheitsabstand. Vom angestrebten seitlichen Abstand zur Tormitte zieht er ein Drittel der Grundstreuung auf elf Meter ab. Diese Annahme verändert das Ziel vor der Ausführung. Die Verwertung bleibt offen. Im freien Spiel berücksichtigt die Schusswahl beim gemeinsamen Blick auf Ball und Torwart auch dessen Bewegung in Längsrichtung über vier Schritte bis höchstens zur Torlinie.
+- **ME-33 und ME-50.** Bei Ecken wird der seitliche Vorhalt bei unbesetzter Spur an der nächsten besetzten Spurgrenze gespiegelt, höchstens bis zum Mitspieler. Nur für den Eckschützen sichtbare aktive Feldspieler im Strafraum kommen in Frage. Fehlt ein solcher Spieler, bleibt das ursprüngliche Ziel ohne festgelegten Empfänger bestehen. Die seitlichen Spuren ergeben sich aus dem bestehenden Abstand von 5,50 m.
+- **Tests.** Auf dem unveränderten 4AT-Stand scheiterten 17 von 21 neuen Strafstossfällen, 22 von 26 Eckballfällen und 12 von 14 Fällen zur Schusswahl. 4AU besteht alle 61 neuen Fälle zusammen. Die Referenzpartie mit Startwert 42, Heim 1 und Gast 2 endet 4:0 nach 111 800 Schritten. Voll- und Schnelllauf liefern dieselben 33 478 Ereignisse und dieselbe Prüfsumme. Ein Mac-Prüflauf für 4AT liegt nicht vor.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1771,7 +1778,7 @@ Entwicklungsmessung · gesperrt · 604 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 4AT erreicht 65 von 73 Kriterien | Remis, Auswärtssiege, Ecken, Strafstossverwertung, Standardtore und Tormuster verfehlt. Mindestens 10 000 Ligapartien, persönliche Sichtung und Mac-Prüfung für 4AT offen. |
+| 4 Engine-Abnahme | Gesperrt, Auswertung von 4AU läuft | Vergleich mit 4AT, mindestens 10 000 Ligapartien und persönliche Sichtung offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

@@ -46,6 +46,9 @@ namespace FootballLegacy.Simulation
             var keeper = shootoutKeepers[1 - team];
             if (shootoutShot == ShotKind.None) LaunchPenalty(taker, keeper);
 
+            if (Ball.LastTouch == taker.Index && Tick >= keeper.NextThink)
+                WatchPenalty(keeper);
+            Motion.Step(keeper, shootout: true);
             Ball.Age++;
             var exit = BallPhysics.Step(Ball, setup.Surface, ballPath, out int count);
             // Der Torhüter prüft auch den Flugabschnitt bis zum Linienübertritt.
@@ -98,6 +101,8 @@ namespace FootballLegacy.Simulation
             keeper.X = keeper.TargetX = 105000;
             keeper.Y = keeper.TargetY = 34000;
             keeper.Direction = -1;
+            keeper.Vision.Reset();
+            keeper.NextThink = Tick;
             keeper.LookX = keeper.FacingX = -1000;
             taker.Direction = 1;
             taker.X = taker.TargetX = Ball.X = 94000;
@@ -107,7 +112,7 @@ namespace FootballLegacy.Simulation
             Ball.LastTouch = taker.Index;
             Ball.Action = taker.Action = MatchAction.Shoot;
             taker.AimX = 105000;
-            taker.AimY = 34000 + (random.NextInt(0, 2) == 0 ? -1 : 1) * random.NextInt(1000, 3001);
+            taker.AimY = Kicking.PenaltyTarget(taker, random);
             shootoutShot = Kicking.Kick(Ball, taker, taker.Action, taker.AimX, taker.AimY,
                 0, setup.Surface, setup.Rain, Restart.Penalty, random);
         }
