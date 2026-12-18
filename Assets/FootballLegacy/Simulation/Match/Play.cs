@@ -581,6 +581,22 @@ namespace FootballLegacy.Simulation
             return false;
         }
 
+        // Wie bei der Mitnahme in Cushion zählen die ersten 0,2 Sekunden.
+        // Bereits verstrichene Zeit verbraucht einen Teil der Voraussicht.
+        private const int ControlTicks = 4;
+        private static bool WithinReachDuringControl(int x, int y, int vx, int vy, int remaining)
+        {
+            if ((long)x * x + (long)y * y <= StandingReach * StandingReach) return true;
+            if ((long)x * vx + (long)y * vy >= 0) return false;
+            for (int t = 1; t <= Math.Min(ControlTicks, remaining); t++)
+            {
+                x += vx;
+                y += vy;
+                if ((long)x * x + (long)y * y <= StandingReach * StandingReach) return true;
+            }
+            return false;
+        }
+
         // Ein flaches Zuspiel bei engem Gegnerkontakt direkt zur Seite
         // lenken. Die Entscheidung setzt eine Beobachtung dieses Zuspiels
         // voraus. Der letzte Blick lag vor dem aktuellen Physikschritt.
@@ -602,7 +618,7 @@ namespace FootballLegacy.Simulation
                 int elapsed = Tick - rival.SeenAt;
                 if (!rival.Known || elapsed < 0 || elapsed > p.Reaction) continue;
                 var (x, y) = rival.RelativeTo(p, Math.Min(elapsed, horizon));
-                if ((long)x * x + (long)y * y > StandingReach * StandingReach) continue;
+                if (!WithinReachDuringControl(x, y, rival.VX - p.VX, rival.VY - p.VY, horizon - elapsed)) continue;
 
                 // Bei einer gestreckten Annahme nicht durch das eigene
                 // Standbein spielen. Sonst zur näheren Seitenlinie klären.
@@ -657,9 +673,9 @@ namespace FootballLegacy.Simulation
                 if (!q.Known || Tick - q.SeenAt > 16) continue;
                 // Die letzte Sichtung bis 0,2 s nach der Annahme fortschreiben.
                 // X und Y können bereits eine ältere Schätzung enthalten.
-                var (rx, ry) = q.RelativeTo(p, Tick - q.SeenAt + 4);
-                int x = 4 * p.VX - rx;
-                int y = 4 * p.VY - ry;
+                var (rx, ry) = q.RelativeTo(p, Tick - q.SeenAt + ControlTicks);
+                int x = ControlTicks * p.VX - rx;
+                int y = ControlTicks * p.VY - ry;
                 int d = MatchMath.Length(x, y);
                 if (d >= closest) continue;
                 closest = d; dx = x; dy = y;
@@ -670,8 +686,8 @@ namespace FootballLegacy.Simulation
             // Derselbe Horizont wie für den Gegner. Der Restimpuls nach
             // dem Abbremsen kann den Ball bereits vom Gegner wegtragen
             // oder ihn trotz geschützter Ausgangslage vor dessen Fuss rollen.
-            int bx = Ball.X - p.X + 4 * (Ball.VX - p.VX);
-            int by = Ball.Y - p.Y + 4 * (Ball.VY - p.VY);
+            int bx = Ball.X - p.X + ControlTicks * (Ball.VX - p.VX);
+            int by = Ball.Y - p.Y + ControlTicks * (Ball.VY - p.VY);
             int gap = (bx * dx + by * dy) / closest;
             int push = Math.Clamp((420 - gap) / 17, 0, 25 + 2 * touch) * (1650 - closest) / 1100;
             Ball.VX += push * dx / closest;
