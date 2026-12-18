@@ -129,21 +129,27 @@ namespace FootballLegacy.Simulation
             Stop(sideOnBall, Restart.KickOff, 52500, 34000, kicker);
         }
 
-        internal void SetScene(int index, Restart restart = Restart.None)
+        internal void SetScene(int index, Restart restart = Restart.None) =>
+            SetScene(index, restart, index < 0 ? 9 : index);
+
+        internal void SetSceneFlight(int contact) => SetScene(-1, Restart.None, contact);
+
+        private void SetScene(int index, Restart restart, int contact)
         {
-            if (Tick != 0 || index < -1 || index >= 22 || (index < 0 && restart != Restart.None))
+            if (Tick != 0 || index < -1 || contact < 0 || contact >= Players.Length ||
+                (index < 0 && restart != Restart.None))
                 throw new ArgumentException("Ungültige Laborszene.");
-            owner = index; team = index < 0 ? 0 : index / 11;
+            owner = index; Ball.LastTouch = contact; team = contact / 11;
             pending = restart; kickerIndex = index; wait = 0;
             events.Clear();
             for (int i = 0; i < 22; i++) Players[i].NextThink = 0;
             if (index >= 0)
             {
-                Ball.LastTouch = index;
                 Ball.X = Players[index].X; Ball.Y = Players[index].Y;
                 ready = 4;
             }
-            else Ball.LastTouch = 9;
+            // Im Flug zählt die Ballposition bei Szenenbeginn, nicht der Standort des Passgebers.
+            attackZone = AttackZone(Ball.Y);
         }
 
         public MatchFrame Query() => new MatchFrame(this, totals, owner, colors);

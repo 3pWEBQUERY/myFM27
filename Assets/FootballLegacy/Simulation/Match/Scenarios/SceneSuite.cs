@@ -91,14 +91,13 @@ namespace FootballLegacy.Simulation
             }
             if (scene.Flight is { } flight)
             {
-                engine.SetScene(-1);
                 var ball = engine.Ball;
                 (ball.X, ball.Y, ball.Z) = (flight.X, flight.Y, flight.Z);
                 (ball.VX, ball.VY, ball.VZ) = (flight.VX, flight.VY, flight.VZ);
-                ball.LastTouch = scene.Contact;
                 ball.Action = flight.Action;
                 ball.Age = 1;
                 ball.Spin = 0;
+                engine.SetSceneFlight(scene.Contact);
             }
             else engine.SetScene(scene.Contact, scene.Restart);
             return engine;

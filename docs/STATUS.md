@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4BA liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4BB liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1868,6 +1868,13 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 - **Gegenversuch.** Die ersten zwölf Ligaspiele zeigen in beiden Versionen fünf Wechsel auf Positionen, die von der Stammposition des ausgewechselten Spielers abweichen. Bei vier dieser fünf ist die Aufgabe in 4BA die natürliche Position des Ersatzspielers, zuvor bei keinem. Im fünften Fall steigt die Eignung von «Unfamiliar» auf «Competent». Vier der zwölf Partien ändern ihren Verlauf. Beide Modi stimmen in allen zwölf Spielen je Fassung samt Einzelereignissen überein.
 - **Technik.** Alle sechs neuen Prüfungen zeigten vor der Korrektur den Fehler. Danach bestehen 34 gezielte und 2 199 .NET-Tests der vollständigen Suite. Die statische Unity-Prüfung über 233 Dateien bleibt ohne Befund. Der Referenzlauf mit Startwert 42 bleibt bei 1:1 und 32 384 Ereignissen. Mac und Sichtung sind offen.
 
+### 4BB · Direkte Eigentore und Startzustand im Labor · 18. Dezember 2026
+
+- **Kontrolle 4BA.** In den [drei Saisons](Abnahme-E1/Runde-49/README.md) bleiben vier von 36 Mannschaftssaisons über der Mustergrenze. Sechs waren es in 4AZ. Die Höchstquote bleibt bei 20 %. Die beiden weiteren verfehlten Kennzahlen sind Standardtore mit 23,43 % und verwandelte Strafstösse mit 72,64 %.
+- **ME-50 und ME-52.** Nach direktem Übertritt ins eigene Tor ohne weitere Berührung gibt es bei den geprüften Spielfortsetzungen eine Ecke für den Gegner. Ein kontrolliertes Eigentor nach einem eigenen Freistoss zählt nicht als gegnerisches Standardtor. Eine Ablenkung ohne Wechsel der Ballkontrolle erhält die Zuordnung zum angreifenden Team. Sieben von 14 neuen Tests scheiterten vor der Korrektur.
+- **ME-81.** Das Labor setzt beim Start das Drittel anhand der Ballposition und bei vorgegebener Flugbahn die zuletzt spielende Seite anhand des letzten Kontakts. Sechs von sieben neuen Tests wiesen den Fehler nach. Im isolierten Vergleich auf Basis von 4AY mit Startwert 42 waren vor der Änderung 25 der 30 Startdrittel falsch, danach keines. In 3 380 Schritten mit 936 Ereignissen stimmen sämtliche Verläufe und Szenenergebnisse überein. Der Originalkatalog enthält keinen Gastpass im Flug. Dafür gibt es zwei eigene Gegenproben. Szenenvorgaben und F3 sind unverändert.
+- **Technik.** 2 220 .NET-Tests bestanden. Statische Unity-Prüfung mit 233 Dateien ohne Befund. Startwert 42 mit Heim 1 und Gast 2 bleibt bei 1:1 mit 110 760 Schritten und 32 384 Ereignissen. Die Mac-Prüfung und die persönliche Sichtung stehen aus.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1875,7 +1882,7 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt · 4BA | KI-Wechsel nach aktueller Formation geprüft. 4AZ verfehlt das Musterziel bereits in drei vollständigen Saisons. |
+| 4 Engine-Abnahme | Gesperrt · 4BB | Korrekte Zuordnung nach Standards und beim Start von Szenen. Die 15-%-Grenze gilt unverändert pro Mannschaft und Saison. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

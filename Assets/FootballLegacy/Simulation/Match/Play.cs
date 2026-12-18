@@ -866,8 +866,12 @@ namespace FootballLegacy.Simulation
         private void Out(BallExit exit)
         {
             int last = Ball.LastTouch / 11;
+            int attack = (Ball.X > 52500) == (Direction(0) > 0) ? 0 : 1;
             bool goal = exit == BallExit.RightGoal || exit == BallExit.LeftGoal;
-            if (goal && lastRestart is Restart.IndirectFreeKick or Restart.ThrowIn or Restart.DropBall && lastRelease == Ball.LastTouch)
+            // Ohne weiteren Kontakt führt der direkte Weg ins eigene Tor
+            // bei jeder Spielfortsetzung zum Eckstoss für den Gegner.
+            if (goal && lastRestart != Restart.None && lastRelease == Ball.LastTouch &&
+                (last != attack || lastRestart is Restart.IndirectFreeKick or Restart.ThrowIn or Restart.DropBall))
                 goal = false;
             // Bei einem sofortigen Ausball für den Gegner ist der Vorteil
             // verloren. Ein eigener Abschluss hat ihn bereits aufgebraucht.
@@ -881,7 +885,6 @@ namespace FootballLegacy.Simulation
                 Stop(1 - last, Restart.ThrowIn, Math.Clamp(Ball.X, 0, 105000), Ball.Y < 0 ? 0 : 68000);
                 return;
             }
-            int attack = (Ball.X > 52500) == (Direction(0) > 0) ? 0 : 1;
             if (goal)
             {
                 if (advantageUntil > Tick && advantageSide != attack) { RecallAdvantage(); return; }
@@ -902,7 +905,9 @@ namespace FootballLegacy.Simulation
                         : new MatchEvent(e.Tick, Players[shooter], e.Kind, true, e.X, e.Y,
                             Ball.X, Ball.Y, 0, e.Action, e.Shot, e.Restart, e.XgMilli);
                 }
-                var restart = Tick - setAt <= 200 ? buildRestart : Restart.None;
+                // Ein Eigentor nach eigenem Aufbau ist kein gegnerischer Standard.
+                // Ein blosses Abfälschen wechselt die aufbauende Seite nicht.
+                var restart = team == attack && Tick - setAt <= 200 ? buildRestart : Restart.None;
                 t.Goals++;
                 if (Period == 2) t.SecondHalfGoals++;
                 if (shot == ShotKind.Header) t.HeaderGoals++;
