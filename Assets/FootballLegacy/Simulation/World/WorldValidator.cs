@@ -32,6 +32,8 @@ namespace FootballLegacy.Simulation
                     "Ungültige Startnation.");
 
             var clubNames = new HashSet<(int, string)>();
+            var nicknames = new HashSet<(int, string)>();
+            var colours = new HashSet<(int, uint, uint)>();
             var stadiums = new HashSet<int>();
             foreach (var club in world.Clubs)
             {
@@ -41,6 +43,9 @@ namespace FootballLegacy.Simulation
                 Name(club.Place);
                 Name(club.Stadium.Name);
                 Require(clubNames.Add((club.NationId, NameBlocklist.Fingerprint(club.Name))), "Doppelter Vereinsname.");
+                Require(nicknames.Add((club.NationId, NameBlocklist.Fingerprint(club.Nickname))), "Doppelter Spitzname.");
+                Require(colours.Add((club.NationId, club.Design.PrimaryColor, club.Design.SecondaryColor)),
+                    "Doppeltes Farbpaar.");
                 Require(ClubId(club.RivalId) && club.RivalId != club.Id && world.Club(club.RivalId).NationId == club.NationId
                     && world.Club(club.RivalId).RivalId == club.Id, "Ungültige Rivalität.");
                 Require(club.Founded > 0 && club.Founded <= world.Season.StartYear && club.Fans > 0 &&

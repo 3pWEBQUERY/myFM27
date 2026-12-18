@@ -42,6 +42,16 @@ namespace FootballLegacy.Simulation.Tests
         [TestCase("first|Goalkeeper", "first|Unknown")]
         [TestCase("reserve|Goalkeeper", "reserve|Striker")]
         [TestCase("2026-07-01", "2026-02-29")]
+        [TestCase("age|27|10|16|23", "age|27|12|16|23")]
+        [TestCase("age|27|10|16|23", "age|33|10|16|23")]
+        [TestCase("age|27|10|16|23", "age|27|10|23|16")]
+        [TestCase("age|27|10|16|23", "age|27|10|15|23")]
+        [TestCase("age|27|10|16|23", "age|27|10|16")]
+        [TestCase("age|27|10|16|23", "# ohne Alter")]
+        [TestCase("agecurve|4|24|31|2", "agecurve|4|31|24|2")]
+        [TestCase("agecurve|4|24|31|2", "agecurve|11|24|31|2")]
+        [TestCase("agecurve|4|24|31|2", "agecurve|4|24|31|-2")]
+        [TestCase("agecurve|4|24|31|2", "# ohne Alterskurve")]
         public void InvalidGenerationRulesFailBeforeTheFirstDraw(string before, string after)
         {
             string Read(string filename) => File.ReadAllText(Path.Combine(DirectoryPath, filename));

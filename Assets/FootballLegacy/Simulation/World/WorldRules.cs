@@ -42,6 +42,10 @@ namespace FootballLegacy.Simulation
         internal readonly Position[] First, Reserve;
         internal readonly Occupation[] Staff, Pool;
         internal readonly int ClubSpread, PlayerSpread, ReserveGap, FreeGap, FinanceSpread, FacilitySpread;
+        internal readonly int ProAge, ProAgeSpread, ReserveAgeFrom, ReserveAgeTo;
+        // Fester Ausgleich je Kaderart. Er hält die mittlere Stärke trotz Altersabschlag auf dem Wert des Vereins.
+        internal readonly int ProBalance, ReserveBalance;
+        private readonly int youngRate, primeFrom, primeTo, veteranRate;
         internal readonly int ClubCount;
         internal readonly CompetitionFormat LeagueFormat, CupFormat;
         internal readonly NameGenerator Names;
@@ -109,12 +113,38 @@ namespace FootballLegacy.Simulation
             FreeGap = Number(spread[4], 0, 100);
             FinanceSpread = Number(spread[5], 1, 50);
             FacilitySpread = Number(spread[6], 1, 10);
+            var age = ReadRow("age", 5);
+            ProAge = Number(age[1], 16, 42);
+            ProAgeSpread = Number(age[2], 0, 13);
+            ReserveAgeFrom = Number(age[3], 16, 42);
+            ReserveAgeTo = Number(age[4], ReserveAgeFrom, 42);
+            if (ProAge - ProAgeSpread < 16 || ProAge + ProAgeSpread > 42)
+                throw new FormatException("Ungültiges Alter der Profis.");
+            var curve = ReadRow("agecurve", 5);
+            youngRate = Number(curve[1], 0, 10);
+            primeFrom = Number(curve[2], 16, 42);
+            primeTo = Number(curve[3], primeFrom, 42);
+            veteranRate = Number(curve[4], 0, 10);
+            // Erwartungswert des Abschlags in der jeweiligen Altersverteilung, auf ganze Punkte gerundet.
+            int sum = 0, count = 0;
+            for (int up = 0; up <= ProAgeSpread; up++)
+                for (int down = 0; down <= ProAgeSpread; down++, count++)
+                    sum += AgePenalty(ProAge + up - down);
+            ProBalance = (2 * sum + count) / (2 * count);
+            sum = 0;
+            for (int year = ReserveAgeFrom; year <= ReserveAgeTo; year++) sum += AgePenalty(year);
+            count = ReserveAgeTo - ReserveAgeFrom + 1;
+            ReserveBalance = (2 * sum + count) / (2 * count);
 
             string[] codes = { "CH","DE","AT","EN","ES","IT","FR","NL" };
             Countries = codes.Select(code => new Country(ReadRow(code, 10), Names)).ToArray();
             while (reader.ReadLine() is string rest)
                 if (rest.Trim().Length != 0 && !rest.TrimStart().StartsWith("#", StringComparison.Ordinal))
                     throw new FormatException("Überzählige Weltregel.");
+            // Jeder Spitzname wird je Nation nur einmal vergeben.
+            foreach (var country in Countries)
+                if (country.Languages.Any(l => Names.NicknameCount(l) < country.Divisions.Sum(d => d.Clubs)))
+                    throw new FormatException($"Zu wenige Spitznamen für «{country.Code}».");
             ClubCount = Countries.Sum(c => c.Divisions.Sum(d => d.Clubs));
             if (sizes[0] < ClubCount * (First.Length + Reserve.Length + Staff.Length) + 100 ||
                 sizes[1] <= sizes[0] || sizes[2] <= sizes[1])
@@ -123,6 +153,9 @@ namespace FootballLegacy.Simulation
 
         internal int PersonCount(DatabaseSize size) => size <= DatabaseSize.Large
             ? sizes[(int)size] : throw new ArgumentOutOfRangeException(nameof(size));
+
+        internal int AgePenalty(int age) => age < primeFrom ? youngRate * (primeFrom - age)
+            : age > primeTo ? veteranRate * (age - primeTo) : 0;
 
         private static Position[] Squad(string[] row)
         {

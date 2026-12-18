@@ -58,6 +58,16 @@ namespace FootballLegacy.Simulation
                 foreach (string field in Fields)
                     if (!language.Value.ContainsKey(field))
                         throw new FormatException($"Im Sprachraum «{language.Key}» fehlt «{field}».");
+
+            // Spitznamen sind fertige Namen. Gesperrte entfallen, bevor der erste gezogen wird.
+            var nicknames = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var language in languages.Values)
+            {
+                foreach (string choice in language["nickname"])
+                    if (!nicknames.Add(NameBlocklist.Fingerprint(choice)))
+                        throw new FormatException($"Doppelter Spitzname «{choice}».");
+                language["nickname"] = Array.FindAll(language["nickname"], choice => !blocklist.Contains(choice));
+            }
         }
 
         private static bool ValidCharacters(string text)
@@ -72,7 +82,21 @@ namespace FootballLegacy.Simulation
 
         public string Person(string language, SimulationRandom rng) => Generate(language, "person", rng);
         public string Place(string language, SimulationRandom rng) => Generate(language, "place", rng);
-        public string Nickname(string language, SimulationRandom rng) => Generate(language, "nickname", rng);
+
+        internal int NicknameCount(string language) => Entries(language)["nickname"].Length;
+
+        // Zieht ohne Zurücklegen. Der Aufrufer führt je Nation die vergebenen Spitznamen.
+        public string Nickname(string language, SimulationRandom rng, ISet<string> taken)
+        {
+            if (rng == null) throw new ArgumentNullException(nameof(rng));
+            if (taken == null) throw new ArgumentNullException(nameof(taken));
+            var free = Array.FindAll(Entries(language)["nickname"], choice => !taken.Contains(choice));
+            if (free.Length == 0)
+                throw new InvalidOperationException($"Alle Spitznamen in «{language}» sind vergeben oder gesperrt.");
+            string name = free[rng.NextInt(0, free.Length)];
+            taken.Add(name);
+            return name;
+        }
 
         public string Club(string language, string place, SimulationRandom rng)
             => Generate(language, "club", rng, place);
@@ -87,12 +111,15 @@ namespace FootballLegacy.Simulation
             return Generate(language, isCup ? "cup" : tier == 1 ? "first" : "second", rng);
         }
 
+        private Dictionary<string, string[]> Entries(string language)
+            => language != null && languages.TryGetValue(language, out var entries) ? entries
+                : throw new ArgumentException($"Unbekannter Sprachraum «{language}».", nameof(language));
+
         private string Generate(string language, string kind, SimulationRandom rng, string place = null)
         {
             if (rng == null)
                 throw new ArgumentNullException(nameof(rng));
-            if (!languages.TryGetValue(language, out var entries))
-                throw new ArgumentException($"Unbekannter Sprachraum «{language}».", nameof(language));
+            var entries = Entries(language);
             if ((kind == "club" || kind == "stadium") && string.IsNullOrWhiteSpace(place))
                 throw new ArgumentException("Ortsname fehlt.", nameof(place));
 

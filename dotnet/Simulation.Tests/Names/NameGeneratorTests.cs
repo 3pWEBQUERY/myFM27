@@ -99,6 +99,67 @@ namespace FootballLegacy.Simulation.Tests
             Assert.Throws<ArgumentOutOfRangeException>(() => names.Competition("fr", false, 0, rng));
             Assert.Throws<ArgumentOutOfRangeException>(() => names.Competition("fr", false, 3, rng));
             Assert.Throws<ArgumentException>(() => names.Stadium("de", " ", rng));
+            Assert.Throws<ArgumentException>(() => names.Nickname("xx", rng, new HashSet<string>()));
+            Assert.Throws<ArgumentException>(() => names.NicknameCount("xx"));
+            Assert.Throws<ArgumentNullException>(() => names.Nickname("de", rng, null!));
+        }
+
+        [TestCaseSource(nameof(Languages))]
+        public void NicknamesAreDrawnWithoutReplacementUntilTheSupplyIsExhausted(string language)
+        {
+            var names = new NameGenerator(Data, NoMatches);
+            int supply = names.NicknameCount(language);
+            Assert.That(supply, Is.AtLeast(48));
+            var rng = new SimulationRandom(2026);
+            var replay = new SimulationRandom(2026);
+            var taken = new HashSet<string>(StringComparer.Ordinal);
+            var repeated = new HashSet<string>(StringComparer.Ordinal);
+            var drawn = new List<string>();
+            for (int i = 0; i < supply; i++)
+            {
+                drawn.Add(names.Nickname(language, rng, taken));
+                Assert.That(names.Nickname(language, replay, repeated), Is.EqualTo(drawn[i]));
+            }
+            Assert.That(drawn.Distinct().Count(), Is.EqualTo(supply));
+            Assert.That(taken, Is.EquivalentTo(drawn));
+            Assert.Throws<InvalidOperationException>(() => names.Nickname(language, rng, taken));
+            // Eine andere Nation beginnt mit dem vollen Vorrat.
+            Assert.That(drawn, Does.Contain(names.Nickname(language, rng, new HashSet<string>(StringComparer.Ordinal))));
+        }
+
+        [Test]
+        public void BlockedNicknamesLeaveTheSupplyBeforeTheFirstDraw()
+        {
+            var original = new NameGenerator(Data, NoMatches);
+            string blocked = original.Nickname("nl", new SimulationRandom(5), new HashSet<string>(StringComparer.Ordinal));
+            var names = new NameGenerator(Data, new NameBlocklist(NameBlocklist.Fingerprint(blocked)));
+            Assert.That(names.NicknameCount("nl"), Is.EqualTo(original.NicknameCount("nl") - 1));
+            Assert.That(names.NicknameCount("de"), Is.EqualTo(original.NicknameCount("de")));
+            var taken = new HashSet<string>(StringComparer.Ordinal);
+            var rng = new SimulationRandom(5);
+            for (int i = names.NicknameCount("nl"); i > 0; i--)
+                Assert.That(names.Nickname("nl", rng, taken), Is.Not.EqualTo(blocked));
+            Assert.Throws<InvalidOperationException>(() => names.Nickname("nl", rng, taken));
+        }
+
+        [Test]
+        public void TheSameNicknameInTwoLanguagesOrSpellingsIsRejected()
+        {
+            string first = new NameGenerator(Data, NoMatches).Nickname("de", new SimulationRandom(1), new HashSet<string>());
+            // Die Schweiz zieht aus drei Sprachräumen. Derselbe Spitzname darf deshalb in keinem zweiten stehen.
+            string Append(string language, string nickname)
+            {
+                string section = "";
+                return string.Join("\n", Data.Split('\n').Select(line =>
+                {
+                    if (line.StartsWith("[", StringComparison.Ordinal)) section = line.Trim();
+                    return section == "[" + language + "]" && line.StartsWith("nickname=", StringComparison.Ordinal)
+                        ? line.TrimEnd('\r') + "|" + nickname : line;
+                }));
+            }
+            Assert.DoesNotThrow(() => new NameGenerator(Append("fr", "Les Feuilles de Givre"), NoMatches));
+            Assert.Throws<FormatException>(() => new NameGenerator(Append("fr", first), NoMatches));
+            Assert.Throws<FormatException>(() => new NameGenerator(Append("de", first.ToUpperInvariant()), NoMatches));
         }
 
         [Test]
@@ -121,7 +182,7 @@ namespace FootballLegacy.Simulation.Tests
             (names, language, rng) => names.Competition(language, true, 0, rng),
             (names, language, rng) => names.Competition(language, false, 1, rng),
             (names, language, rng) => names.Competition(language, false, 2, rng),
-            (names, language, rng) => names.Nickname(language, rng)
+            (names, language, rng) => names.Nickname(language, rng, new HashSet<string>())
         };
 
         private static string[] DrawAll(NameGenerator names, string language, SimulationRandom rng)

@@ -11,6 +11,11 @@ pool|Player=65|Coach=12|Scout=5|Doctor=3|Agent=5|Referee=7|Journalist=3
 # Streubreite Vereinsstärke, individuelle Stärke, Reserveabstand, Abstand freie Spieler,
 # Streubreiten Finanzkraft und Infrastruktur
 spread|20|16|24|35|18|4
+# Alter der Profis und der vereinslosen Spieler als Mitte und Streubreite, Alter der Reserve von–bis
+age|27|10|16|23
+# Abschlag auf die Stärke nach Alter. Punkte je Jahr unter dem ersten Alter ohne Abschlag,
+# erstes und letztes Alter ohne Abschlag, Punkte je Jahr darüber
+agecurve|4|24|31|2
 # Land, gewichtete Sprachräume, anschliessend je Liga Vereine, Stärke (1–200),
 # Finanzkraft (1–100) und Infrastruktur (1–20). Modellwerte für fiktive Vereine.
 CH|de,de,de,fr,it|12|112|38|12|12|91|23|9

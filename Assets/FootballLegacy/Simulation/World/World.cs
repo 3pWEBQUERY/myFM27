@@ -80,6 +80,9 @@ namespace FootballLegacy.Simulation
             (Founded, RivalId, Fans, Philosophy) = (founded, rivalId, fans, philosophy);
             (FinancialPower, Infrastructure, Stadium, Design) = (financialPower, infrastructure, stadium, design);
         }
+
+        internal Club WithRival(int rivalId) => new Club(Id, NationId, Name, Place, Nickname, Founded, rivalId,
+            Fans, Philosophy, FinancialPower, Infrastructure, Stadium, Design);
     }
 
     public sealed class Team

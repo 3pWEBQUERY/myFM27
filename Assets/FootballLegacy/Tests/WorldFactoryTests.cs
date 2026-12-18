@@ -28,7 +28,7 @@ namespace FootballLegacy.Tests
             Assert.That(world.Clubs.Count, Is.EqualTo(288));
             Assert.That(world.Persons.Count, Is.EqualTo(80000));
             var fingerprint = await Task.Run(() => world.Fingerprint());
-            Assert.That(fingerprint, Is.EqualTo("252BCFF20D88CD0F30191FA58BFB21D35287E0335E4AC9A356EA32771C33523E"));
+            Assert.That(fingerprint, Is.EqualTo("F9C4DD0E26BA07FA93FBDE7F47AD04343D3FE62E0E426312985D1157965E459F"));
 
             try
             {
