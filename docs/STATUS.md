@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die Korrektur 4AV liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die [Korrektur 4AV](Abnahme-E1/Runde-44/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1808,6 +1808,11 @@ Entwicklungsmessung · gesperrt · 558 s
 - **Regression.** Die acht ersten zusätzlichen Tests scheiterten auf 4AU. Drei historische Rücklaufproben verwenden ihre ursprünglichen Ballimpulse, Kontaktzeiten und Abseitslinien, damit geänderte Kopfballduelle den Test des Eckschützen nicht verdecken. Zusätzlich wird der erste Kopfballrückpass je Mannschaft und Eckseite aus der festen Eckenreihe mit allen 22 Spielern geprüft. 19 von 19 gezielten und 2 091 von 2 091 .NET-Tests bestehen. Die statische Unity-Prüfung meldet bei 233 Dateien keine Befunde.
 - **Messung.** 2 376 gleiche Ecken ergeben 656 angekommene Flanken, 425 Abschlüsse, 403 Kopfballabschlüsse und 64 Tore. Im Vergleichsstand 4AU waren es 557, 380, 356 und 66. Mehr Kontakte und Abschlüsse belegen hier keine höhere Torausbeute. Die Referenzpartie 42 mit Heim 1 und Gast 2 endet 3:0. Die beiden Ausführungen stimmen in 111 240 Schritten und 33 022 Ereignissen überein.
 
+### Entwicklungsmessung 4AV · 18. Dezember 2026
+
+- **ME-80, ME-81 und ME-83.** Die [Messung zu 4AV](Abnahme-E1/Runde-44/README.md) mit 396 Spielen pro Modus, 500 Stärkespielen und 30 Szenen zu je 100 Versuchen ergibt 65 erfüllte, drei verfehlte und fünf offene Kriterien. Keine Abweichung zwischen Voll- und Schnelllauf. Die 51 Attribute und neun Anweisungen bestehen. Pressingpaare, Taktiksuche und persönliche Sichtung sind in dieser Zwischenmessung offen.
+- **ME-07.** Bei 21,88 % Standardtoren und fünf Mannschaftssaisons über der Mustergrenze liegt keine Freigabe vor. Die auffälligste Wiederholung sind zwei gleichartige Strafstosstore unter neun Treffern. Die 396 festgelegten Partien bleiben eine Entwicklungsmessung. Als Nächstes folgen die Abwehrkontakte in 4AW und der Lauf mit 10 032 Partien je Modus.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1815,7 +1820,7 @@ Entwicklungsmessung · gesperrt · 558 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4AV läuft | Abwehrkontakte in 4AW, Mindestumfang der Abnahme, Sichtung und Mac-Prüfung offen. |
+| 4 Engine-Abnahme | Gesperrt, Zwischenmessung 4AV mit 65 von 73 Kriterien | Abwehrkontakte in 4AW, Mindestumfang der Abnahme, Sichtung und Mac-Prüfung offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
