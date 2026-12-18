@@ -42,9 +42,24 @@ namespace FootballLegacy.Simulation
             int distance = MatchMath.Length(dx, dy);
             int headingX = dx * 1000 / distance, headingY = dy * 1000 / distance;
             var shot = action == Shoot ? Shot(actor, restart, distance, dx, dy, ball.Z, pressure) : ShotKind.None;
-            if (shot == ShotKind.Placed && restart == Restart.None && !actor.Keeper &&
-                KeeperCoversPlacement(actor, ball, distance, dx, dy))
-                shot = ShotKind.Power;
+            if (restart == Restart.None && !actor.Keeper && shot is (ShotKind.Placed or ShotKind.Power))
+            {
+                int? opening = PlacementMargin(actor, ball, distance, dx, dy);
+                if (shot == ShotKind.Placed && opening <= 0) shot = ShotKind.Power;
+                else if (shot == ShotKind.Power && distance > 13500 &&
+                    opening > BallPhysics.Radius + distance * BasicError(actor.Skill(Finishing)) * 3 / 2000)
+                {
+                    // Bei erkennbar offener Ecke kann der Schütze den
+                    // Vorwärtsimpuls seiner eigenen Vorlage mitnehmen.
+                    int stretch = Math.Clamp(MatchMath.Distance(ball.X, ball.Y, actor) - 450, 0, MaxStretch);
+                    int steady = RollingStride(actor, ball, headingX, headingY);
+                    if (RollingControl(actor, ball, headingX, headingY, stretch, pressure) > 0)
+                    {
+                        int required = Math.Max(0, (distance - 13500) / 50 - steady / 2);
+                        shot = RunningFinish(actor, distance, dx, dy, pressure, required);
+                    }
+                }
+            }
             bool lowDrive = shot == ShotKind.Power && restart == Restart.None &&
                 !actor.Keeper && ball.Z < LowShotLimit;
             if (lowDrive)
@@ -325,6 +340,14 @@ namespace FootballLegacy.Simulation
         private static int StrikeError(int skill, int reach) =>
             9 * (20 - skill) + reach * (25 - skill) / 58;
 
+        private static int RollingStride(MatchPlayer p, MatchBall ball, int dx, int dy)
+        {
+            int stride = (p.VX * dx + p.VY * dy) / 1000;
+            int along = (ball.VX * dx + ball.VY * dy) / 1000;
+            int across = Math.Abs(ball.VX * dy - ball.VY * dx) / 1000;
+            return Math.Clamp(Math.Min(along, stride) - across, 0, 120);
+        }
+
         // Rollt die eigene Vorlage in Schussrichtung im Schritt mit, lässt
         // sich der Kontakt führen. Querdrall des Balls ist davon unabhängig.
         // Ein Ball quer zum Lauf oder ausserhalb des Schritts nimmt den Vorteil.
@@ -332,10 +355,7 @@ namespace FootballLegacy.Simulation
         {
             if (ball.LastTouch != p.Index || ball.Action is not (Dribble or Hold) ||
                 ball.Age <= 0 || ball.Z > 450 || reach == 800 || pressure >= 100) return 0;
-            int stride = (p.VX * dx + p.VY * dy) / 1000;
-            int along = (ball.VX * dx + ball.VY * dy) / 1000;
-            int across = Math.Abs(ball.VX * dy - ball.VY * dx) / 1000;
-            int steady = Math.Clamp(Math.Min(along, stride) - across, 0, 120);
+            int steady = RollingStride(p, ball, dx, dy);
             int mismatch = MatchMath.Length(ball.VX - p.VX, ball.VY - p.VY);
             int pace = Math.Clamp(300 - mismatch, 0, 200);
             int precision = (20 + 2 * p.Skill(FirstTouch)) * steady * pace / (120 * 200);
@@ -477,32 +497,32 @@ namespace FootballLegacy.Simulation
 
         // Bei geradem Anlauf kann der Schütze die Flugzeit verkürzen,
         // wenn der Torwart das anvisierte Ziel mit einem Sprung abdeckt.
-        private static bool KeeperCoversPlacement(MatchPlayer actor, MatchBall ball, int range, int dx, int dy)
+        private static int? PlacementMargin(MatchPlayer actor, MatchBall ball, int range, int dx, int dy)
         {
             ref var keeper = ref actor.Vision.Contacts[11 * (1 - actor.Side)];
             if (!keeper.Known || !actor.Vision.Ball.Known || keeper.SeenAt != actor.Vision.Ball.SeenAt)
-                return false;
+                return null;
             int forward = dx * actor.Direction;
             int depth = (keeper.X - ball.X) * actor.Direction;
-            if (depth <= 0 || depth > forward) return false;
+            if (depth <= 0 || depth > forward) return null;
             if ((actor.VX * dx + actor.VY * dy) / range <= 55 ||
-                (actor.FacingX * dx + actor.FacingY * dy) / range <= 865) return false;
+                (actor.FacingX * dx + actor.FacingY * dy) / range <= 865) return null;
 
             // In den ersten vier Schritten verändert ein herauslaufender
             // Torwart auch die Flugzeit und bei schrägem Schuss den Schnittpunkt.
             // Nur die gemeinsam beobachtete Bewegung bis zur Torlinie ansetzen.
             const int steps = 4;
             depth = Math.Min(forward, depth + steps * keeper.VX * actor.Direction);
-            if (depth <= 0) return false;
+            if (depth <= 0) return null;
             int flight = (int)((long)depth * range / forward) / PlacedSpeed;
-            if (flight < 6) return false;
+            if (flight < 6) return null;
             int gap = keeper.Y + steps * keeper.VY - ball.Y - (int)((long)dy * depth / forward);
 
             // Geschätzte Reichweite in mm mit Auftaktschritt und Sprung
             // nach zwei Schritten. Die Fähigkeiten des Torwarts kennt nur
             // die anschliessende physische Parade.
             int reach = 950 + Math.Min(1800, (flight - 2) * 200);
-            return Math.Abs(gap) <= reach;
+            return Math.Abs(gap) - reach;
         }
 
         private static PlayerAttribute SkillFor(MatchPlayer actor, MatchAction action,

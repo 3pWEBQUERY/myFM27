@@ -7,9 +7,10 @@ namespace FootballLegacy.Simulation
         private Restart pending;
         private const int CornerLaneWidth = 5500;
         private int detourUntil, supportDetourUntil;
-        // Nur die zuletzt von diesem Schützen anvisierte Person zählt.
+        // Schütze und anvisierter Kopfballspieler der letzten Ecke.
+        // Nach einem kurzen Zuspiel bleibt die Kopfballposition leer.
         // Der tatsächliche Abnehmer oder Ausgang der Ecke bleibt ohne Einfluss.
-        private readonly (int Taker, int Runner)[] lastCornerCross = new (int, int)[2];
+        private readonly (int Taker, int Runner)[] lastCornerDelivery = new (int, int)[2];
         private int cornerSupport = -1, cornerRebound = -1;
         private int kickerIndex, wait, stoppage, normalPreparation, preparationAtStart;
 
@@ -133,42 +134,78 @@ namespace FootballLegacy.Simulation
         private void PrepareCornerOptions()
         {
             cornerSupport = cornerRebound = -1;
-            var last = lastCornerCross[team];
-            if (!PreferShortCorner() && (plans[team].Passing > 50 || last.Runner == 0 ||
-                last.Taker != Players[kickerIndex].PersonId)) return;
+            var last = lastCornerDelivery[team];
+            if (!PreferShortCorner())
+            {
+                if (plans[team].Passing > 50) return;
+                if (last.Taker == Players[kickerIndex].PersonId)
+                {
+                    // Ein kurzer Empfänger steht bei einer Folgeecke oft
+                    // noch am Flügel. Das ist kein erneutes Hinterlaufen.
+                    if (last.Runner == 0) return;
+                }
+                else
+                {
+                    // Ohne eigene letzte Flanke bietet sich der bereits
+                    // aufgerückte Spieler am ballnahen Flügel an. Es zählt
+                    // seine Position beim Aus, vor dem Ordnen der Teams.
+                    int nearest = int.MaxValue;
+                    for (int i = team * 11 + 1; i <= team * 11 + 5; i++)
+                    {
+                        var p = Players[i];
+                        if (!p.Active || i == kickerIndex || p.Keeper ||
+                            Depth(team, p.X) < MatchMath.LengthMm * 2 / 3 ||
+                            Math.Abs(p.Y - Ball.Y) >= 34000 - 20160) continue;
+                        int distance = MatchMath.Distance(Ball.X, Ball.Y, p);
+                        if (distance >= nearest) continue;
+                        nearest = distance;
+                        cornerSupport = i;
+                    }
+                    if (cornerSupport < 0) return;
+                }
+            }
             int available = 0;
             for (int i = team * 11 + 1; i <= team * 11 + 5; i++)
             {
                 if (!Players[i].Active || i == kickerIndex || Players[i].Keeper) continue;
                 available++;
                 if (cornerSupport < 0) cornerSupport = i;
-                else cornerRebound = i;
+                else if (i != cornerSupport) cornerRebound = i;
             }
             if (available < 4) cornerRebound = -1;
             if (available < 3) cornerSupport = -1;
         }
 
-        // Nach der Aufstellung die Deckung des letzten Ziels neu prüfen.
-        // Es zählen ausschliesslich Kontakte aus dem Blick vor der Abgabe.
-        private bool LastCornerRunnerMarked(MatchPlayer taker)
+        // Der Schütze prüft sein letztes Flankenziel. Bei einem
+        // aufgerückten Mitspieler ohne eigene vorherige Flanke behält ein
+        // freier Abnehmer in den drei zentralen Spuren Vorrang.
+        private bool CornerTargetsMarked(MatchPlayer taker)
         {
-            var last = lastCornerCross[team];
-            if (last.Taker != taker.PersonId || last.Runner == 0) return false;
-            int first = team * 11;
+            var last = lastCornerDelivery[team];
+            bool repeat = last.Taker == taker.PersonId;
+            int first = team * 11, marked = 0;
             for (int i = first + 1; i < first + 11; i++)
             {
                 ref var runner = ref taker.Vision.Contacts[i];
-                if (!runner.Known || runner.SeenAt != Tick || Players[i].PersonId != last.Runner ||
-                    !InBox(team, runner.X, runner.Y)) continue;
-                // Beide Spieler können vor dem Kopfball zum Ball springen.
-                int rival = (1 - team) * 11;
-                for (int j = rival; j < rival + 11; j++)
-                {
-                    ref var marker = ref taker.Vision.Contacts[j];
-                    if (marker.Known && marker.SeenAt == Tick &&
-                        MatchMath.Length(marker.X - runner.X, marker.Y - runner.Y) <= 2 * Duels.FirstHeaderRange)
-                        return true;
-                }
+                if (!runner.Known || runner.SeenAt != Tick || !InBox(team, runner.X, runner.Y)) continue;
+                if (repeat ? Players[i].PersonId != last.Runner : Math.Abs(runner.Y - 34000) > CornerLaneWidth)
+                    continue;
+                if (!CornerMarkerSeen(taker, runner.X, runner.Y)) return false;
+                marked++;
+            }
+            return marked >= (repeat ? 1 : 2);
+        }
+
+        private bool CornerMarkerSeen(MatchPlayer taker, int x, int y)
+        {
+            // Beide Spieler können vor dem Kopfball zum Ball springen.
+            int rival = (1 - team) * 11;
+            for (int j = rival; j < rival + 11; j++)
+            {
+                ref var marker = ref taker.Vision.Contacts[j];
+                if (marker.Known && marker.SeenAt == Tick &&
+                    MatchMath.Length(marker.X - x, marker.Y - y) <= 2 * Duels.FirstHeaderRange)
+                    return true;
             }
             return false;
         }
@@ -450,11 +487,11 @@ namespace FootballLegacy.Simulation
                     p.FacingX = 0;
                     p.FacingY = Ball.Y == 0 ? 1000 : -1000;
                     p.Vision.Observe(p, Players, Ball, owner, team, Tick);
-                    if ((PreferShortCorner() || plans[team].Passing == 50 && LastCornerRunnerMarked(p)) &&
+                    if ((PreferShortCorner() || plans[team].Passing == 50 && CornerTargetsMarked(p)) &&
                         decisions.OpenCornerPass(p, support, Tick))
                     {
                         var mate = p.Vision.Contacts[support];
-                        lastCornerCross[team] = default;
+                        lastCornerDelivery[team] = (p.PersonId, 0);
                         p.Receiver = support;
                         Motion.Face(p, mate.X, mate.Y);
                         p.Vision.OwnCorner = (Tick, Ball.Y, MatchAction.Foot);
@@ -488,7 +525,7 @@ namespace FootballLegacy.Simulation
                     nearest = gap;
                     p.Receiver = i;
                 }
-                lastCornerCross[team] = (p.PersonId, p.Receiver < 0 ? 0 : Players[p.Receiver].PersonId);
+                lastCornerDelivery[team] = (p.PersonId, p.Receiver < 0 ? 0 : Players[p.Receiver].PersonId);
                 p.Vision.OwnCorner = (Tick, Ball.Y, MatchAction.Cross);
                 Send(p, MatchAction.Cross, x, y, type);
                 if (support >= 0) DecisionEngine.SupportCorner(p, Ball.Y, MatchAction.Cross);

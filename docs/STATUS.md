@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4BM liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4BN liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1900,6 +1900,13 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 - **Erste Saison.** 132 Spiele je Modus mit identischen Verläufen, alle 30 Szenenreihen bestanden. 386 Tore, zwei von zwölf Mannschaften über 15 %. Bei Team 3 sind drei von 19 Treffern direkte Kopfballtore nach Ecken derselben Seite. Team 4 erzielt vier von 25 Toren aus schnellen zentralen Angriffen mit Vollspann. Das Maximum sinkt für diese Saison von 22,22 % bei 4BC auf 16,00 %. Bereits diese Saison schliesst eine Freigabe aus.
 - **Wirkung und Grenzen.** Die [zwölf festgelegten Partien](Abnahme-E1/Runde-52/Aktionen.md) enthalten 30 kurze unter 100 Ecken gegenüber null von 81 auf 4BC. Gleiche Passart und Zielzone sinken von 23,00 auf 22,61 %. Die mittlere Zeit bis zum Pass bleibt gerundet bei 1,19 Sekunden. Diese Diagnose misst keine Abnahme. Der Mac-Test und die persönliche Sichtprüfung bleiben offen.
 
+### 4BN · Eckball nach einem Vorstoss und platzierter Schuss nach dem Dribbling · 18. Dezember 2026
+
+- **Ausgangspunkt.** Im zusätzlichen Lauf mit 4BM über 396 Spiele je Modus überschreiten vier der 36 Mannschaftssaisons die Grenze. Das Maximum liegt bei 5 von 27 Toren. Alle vier zentralen Vollspanntore von Team 4 in der ersten Saison und beide Spiele mit den drei gleichartigen Eckballtoren von Team 3 liessen sich mit identischen Prüfsummen nachspielen.
+- **Änderung.** Ohne vorherige eigene Flanke kann ein bereits aufgerückter Spieler bei neutraler Passvorgabe kurz anbieten. Der Schütze sucht ihn bei enger Deckung der sichtbaren zentralen Abnehmer und freier Passbahn. Im freien Spiel berücksichtigt der Schütze bei offenem Torwinkel für die Innenseite den kontrollierten Vorwärtslauf der eigenen Vorlage. Den Abstand zur beobachteten Reichweite des Torhüters prüft er einschliesslich Ballradius und Schussungenauigkeit.
+- **Tests.** Vorab scheiterten sechs von elf neuen Eckballtests und vier von acht Abschlusstests. Beide Gruppen bestehen mit den Änderungen. Im ersten Kompilierlauf des kombinierten Entwurfs kollidierten zwei lokale Namen. Nach der Korrektur bestehen 2 315 von 2 315 .NET-Tests, die statische Unity-Prüfung meldet bei 235 Dateien keinen Fehler und keine Warnung. Referenz 42 mit Heim 1 und Gast 2 endet 3:1 mit 111 920 Schritten und 32 337 übereinstimmenden Ereignissen.
+- **Erste Saison.** 132 Spiele pro Modus mit identischen Verläufen, 356 Tore und 30 bestandene Szenenreihen. Team 2 mit vier Mustern zu je 2 von 13 Toren und Team 5 mit einem Muster zu 4 von 26 liegen bei je 15,38 %. Im [Vergleich der zwölf Partien](Abnahme-E1/Runde-53/Aktionen.md) gibt es 30 kurze von 85 Ecken. Bei der Passart in derselben Zielzone sinkt die Wiederholungsquote gegenüber 4BC von 23,00 auf 22,79 %. Die erste Saison verletzt F3. Vollständige Messung, persönliche Sichtprüfung und Mac-Prüfung stehen zu diesem Zeitpunkt noch aus.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1907,7 +1914,7 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt · 4BM | ME-19 mit 2 296 Tests geprüft. Erste Saison mit zwei Überschreitungen, höchstens 16,00 %. |
+| 4 Engine-Abnahme | Gesperrt · 4BN | ME-19 · 2 315 .NET-Tests, 30 Szenenreihen. Erste Saison mit 15,38 % bei zwei Teams. ME-07 bleibt aktiv. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
