@@ -384,7 +384,8 @@ namespace FootballLegacy.Simulation
             ResolveFlight(p.Index, false);
             attempt = shooter = -1;
             offsideMask = 0; lastRestart = Restart.None; lastRelease = -1;
-            if (p.Side != team)
+            bool interception = p.Side != team;
+            if (interception)
             {
                 team = p.Side; attackStart = Tick; attackPasses = 0; attackZone = AttackZone(Ball.Y);
                 buildRestart = Restart.None;
@@ -439,8 +440,8 @@ namespace FootballLegacy.Simulation
                 Send(p, header ? Shoot : Clear, Depth(p.Side, aimX), aimY, Restart.None);
                 return;
             }
-            // Beim direkten Kopfball braucht Send noch die Flugzeit der Flanke.
-            Ball.Age = 0;
+            // Bis zur Entscheidung über eine Direktklärung bleibt die
+            // Flugzeit für den Abgleich mit der letzten Beobachtung erhalten.
             // Bei einer flachen Hereingabe im Rückwärtslauf lässt sich
             // der Ball vor dem nahen Pfosten direkt nach aussen ablenken.
             // Der tatsächliche Austritt entscheidet über die Spielfortsetzung.
@@ -453,6 +454,8 @@ namespace FootballLegacy.Simulation
                 Send(p, Clear, Depth(p.Side, 0), wide, Restart.None);
                 return;
             }
+            if (interception && !hands && !p.Keeper && ClearFirstTouch(p)) return;
+            Ball.Age = 0;
             int touch = p.Skill(p.Keeper ? PlayerAttribute.Footwork : PlayerAttribute.FirstTouch);
             int divisor = 8 + touch;
             // Die Annahme nimmt das Tempo des Spielers mit. Der erste Kontakt
@@ -498,6 +501,43 @@ namespace FootballLegacy.Simulation
                 if (!rival.Known || age > 3 + p.Skill(PlayerAttribute.Anticipation)) continue;
                 var (dx, dy) = rival.RelativeTo(p, age);
                 if ((long)dx * dx + (long)dy * dy <= 1500L * 1500) return true;
+            }
+            return false;
+        }
+
+        // Ein flaches Zuspiel bei engem Gegnerkontakt direkt zur Seite
+        // lenken. Die Entscheidung setzt eine Beobachtung dieses Zuspiels
+        // voraus. Der letzte Blick lag vor dem aktuellen Physikschritt.
+        private bool ClearFirstTouch(MatchPlayer p)
+        {
+            if (Ball.Z >= 1100 || !InBox(1 - p.Side, Ball.X, Ball.Y) ||
+                Ball.Action is not (Cross or Switch or Through or Lead or MatchAction.Foot)) return false;
+            var view = p.Vision;
+            int age = Tick - view.Ball.SeenAt;
+            if (!view.Ball.Known || view.Owner >= 0 || view.AttackingSide != 1 - p.Side ||
+                view.BallAction != Ball.Action || age < 0 || age > p.Reaction ||
+                view.BallAge + age + 1 != Ball.Age) return false;
+
+            int horizon = 3 + p.Skill(PlayerAttribute.Anticipation);
+            int first = (1 - p.Side) * 11;
+            for (int i = first; i < first + 11; i++)
+            {
+                ref var rival = ref view.Contacts[i];
+                int elapsed = Tick - rival.SeenAt;
+                if (!rival.Known || elapsed < 0 || elapsed > p.Reaction) continue;
+                var (x, y) = rival.RelativeTo(p, Math.Min(elapsed, horizon));
+                if ((long)x * x + (long)y * y > StandingReach * StandingReach) continue;
+
+                // Bei einer gestreckten Annahme nicht durch das eigene
+                // Standbein spielen. Sonst zur näheren Seitenlinie klären.
+                int lateral = Ball.Y - p.Y;
+                int flank = Math.Abs(lateral) > Motion.BodyRadius ? Math.Sign(lateral)
+                    : Ball.Y == 34000 ? -Math.Sign(y) : Math.Sign(Ball.Y - 34000);
+                if (flank == 0) flank = p.Direction;
+                int ahead = (Ball.X - p.X) * p.Direction < -Motion.BodyRadius ? 0 : 16000;
+                p.Receiver = -1;
+                Send(p, Clear, Ball.X + p.Direction * ahead, 34000 + flank * 34000, Restart.None);
+                return true;
             }
             return false;
         }

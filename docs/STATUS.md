@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die Korrektur 4AW liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4AY liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1847,6 +1847,13 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 4269335CC2DE836AC933F03088826333FB5484A03F60ED2282F2C97B2F35AA9D
 ```
 
+### 4AY · Erster Kontakt bei der Abwehr eines Zuspiels · 18. Dezember 2026
+
+- **ME-10 bis ME-12, ME-21, ME-26 und ME-33.** In 192 nachgespielten Partien aus 4AW stimmen die gespeicherten Verläufe für alle 214 untersuchten Treffer. 110 folgen auf einen direkt gewonnenen Zweikampf. 88 Verteidiger verlieren den Ball vor dem frühesten zulässigen zweiten Kontakt. 67 dieser Verluste entstehen im eigenen Strafraum.
+- **Korrektur.** Bei einem gegnerischen Zuspiel unter 1,10 m Höhe kann der Feldspieler im eigenen Strafraum mit dem ersten Kontakt zur Seite klären. Er muss die aktuelle Flugbahn und den Gegner in Zweikampfreichweite rechtzeitig gesehen haben. Reaktionszeit und Antizipation begrenzen die Schätzung. Hohe Bälle, Schüsse, Mitspielerzuspiele und Torhüter behalten die bisherige Behandlung. Den Impuls berechnet dieselbe Ballphysik wie bei anderen Klärungen.
+- **Nachspiel.** Bei Startwert 984 mit Heim 4 und Gast 12 ab Zielschritt 107859 fängt Spieler 590 in Schritt 107913 den Steilpass ab. In 4AW erfolgte die Balleroberung des Gegners drei Schritte später und in 107955 das Tor. In 4AY klärt Spieler 590 im selben Schritt wie die Annahme. In 107938 erreicht der Ball Mitspieler 593. Das Ergebnis dieser Partie ist kein Zielwert.
+- **Technik.** Von 22 neuen Prüfungen scheiterten 16 vor der Änderung. Alle 22 und alle 2 145 .NET-Tests bestehen. Statische Unity-Prüfung mit 233 Dateien ohne Befund. Referenz 42 mit Heim 1 gegen Gast 2 wie in 4AW bei 6:0, 112 720 Schritten und 33 633 Ereignissen. Ausführung im Mac-Editor und persönliche Sichtung offen.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1854,7 +1861,7 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | [Gesperrt in 4AW](Abnahme-E1/Runde-45/README.md) | 3 Kriterien verfehlt. Persönliche Sichtung und Mac-Nachweis für diesen Build offen. |
+| 4 Engine-Abnahme | Gesperrt · 4AY | Vergleich der Ligaserien mit 4AW, Freistösse im Strafraum und weitere Abnahme offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
