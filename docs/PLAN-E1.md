@@ -376,6 +376,8 @@ Die Nummern F1–F13 bezeichnen Planungsfragen, keine zusätzlichen PRD-IDs. Ein
 
 ### Engine vor den Paketen 3 und 4
 
+Zu F3, F5, F6, F7 und F13 liegt seit dem 18. Dezember 2026 ein [Vorschlag mit 33 Einzelpunkten](VORSCHLAG-ENGINE-E1.md) vor. Er ist noch nicht bestätigt. Die Fragen bleiben bis dahin offen.
+
 **F3 · Saisonprüfung im Labor.** Kapitel 11.9 begrenzt ein Angriffsmuster auf 15 % der Tore je Mannschaft und Saison. ME-19 ist E2 und der Ligabetrieb folgt erst in Paket 6. Wie wird ein Muster abgegrenzt und darf Paket 4 diese Grenze an Saisonserien im Labor messen? Wie zählen Teams mit weniger als sieben Toren, bei denen schon ein einzelnes Tor die Grenze überschreitet, oder mit null Toren? Bestätigst du die Trennung zwischen E1-Matchzielen und den 30-Saisons-Korridoren aus Kapitel 27, die Kapitel 28 E3 zuweist?
 
 **F5 · Umfang der Engine.** Welche 16 der 45 Rollen, vier Schussarten, Passarten, Anweisungen, Laufbewegungen, Regeln und Kennzahlen bilden den E1-Kern von TAK-03 bis TAK-05, ME-13, ME-15, ME-16, ME-32, ME-33, ME-52 und DAT-02? Welche der 30 Formationsvorlagen sollen als Testeingaben dienen? Gilt der Test mit +5 Punkten für alle 51 Attribute gemäss 11.9 oder für eine definierte Teilmenge gemäss ME-05?

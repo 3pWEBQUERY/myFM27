@@ -246,6 +246,7 @@ Für die weitere Arbeit sind folgende Punkte offen.
 
 - **F3** betrifft die Prüfung der Angriffsmuster je Mannschaft und Saison vor dem Saisonbetrieb in Paket 6.
 - **F5–F11** betreffen Grenzen der E1-Funktionen, Messverfahren, Wettbewerbsregeln, Vereinsführung und Kontodienste. Der [Fragenkatalog](PLAN-E1.md#offene-fragen) nennt die ausstehenden Entscheide.
+- **Vorschlag zur Engine.** Für F3, F5, F6, F7 und F13 liegt ein [Vorschlag mit 33 Einzelpunkten](VORSCHLAG-ENGINE-E1.md) vor. Er enthält Umfang, Messprotokoll, 30 Szenen und die Änderungen der Startwelt. Zielwerte mit der Kennzeichnung E sind eigene Festlegungen ohne Messgrundlage. Der Vorschlag ist nicht bestätigt und ersetzt kein «weiter».
 - **F13** betrifft die Startwelt. Sollen Stärke und Alter der Profis gekoppelt, Spitznamen je Nation eindeutig, Farbpaare je Liga verschieden und Vereine am selben Ort Rivalen werden? Jede dieser Änderungen ergibt eine neue Standardwelt mit neuer Prüfsumme und braucht einen neuen Mac-Lauf.
 - **Sitzung.** Eine Abfrage wartet, solange ein Befehl läuft. Lange Abläufe wie der Tagesfortschritt müssen in Paket 6 in kurze Befehle zerlegt werden oder eine entkoppelte Ansicht erhalten, damit der Hauptthread frei bleibt.
 - **Spielstand.** Nach einem harten Absturz während des Speicherns bleibt die temporäre Datei im Zielordner liegen. Ein Aufräumen ist noch nicht gebaut. Der Austausch eines bestehenden Spielstands ist auf dem Mac mit .NET geprüft, unter Unity nur das erste Speichern.
