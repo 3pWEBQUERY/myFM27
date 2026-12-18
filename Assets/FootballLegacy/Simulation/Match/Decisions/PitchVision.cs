@@ -64,7 +64,7 @@ namespace FootballLegacy.Simulation
         internal int BallAge;
         internal int UnseenShotSteps;
         internal int NextScan, Owner = -1, AttackingSide = -1, Height, VerticalSpeed;
-        private bool started, missedBall, searchBehind;
+        private bool started, missedBall, searchBehind, keeperShoulder;
         private int direction;
 
         // Nach dem ruhenden Ball folgt die erste Beobachtung unmittelbar
@@ -74,13 +74,28 @@ namespace FootballLegacy.Simulation
             BallAge == Ball.SeenAt - release - 1;
 
         // Der Skalarprodukttest vermeidet Winkel, Wurzel und Gleitkomma.
-        internal static bool Visible(MatchPlayer p, int x, int y)
+        internal static bool Visible(MatchPlayer p, int x, int y) =>
+            InView(x - p.X, y - p.Y, p.LookX, p.LookY, p.ViewCos);
+
+        private static bool InView(int dx, int dy, int lx, int ly, int cos)
         {
-            int dx = x - p.X, dy = y - p.Y;
-            long dot = (long)dx * p.LookX + (long)dy * p.LookY;
+            long dot = (long)dx * lx + (long)dy * ly;
             if (dot >= 0) return true;
             long distanceSquared = (long)dx * dx + (long)dy * dy;
-            return dot * dot <= (long)p.ViewCos * p.ViewCos * distanceSquared;
+            return dot * dot <= (long)cos * cos * distanceSquared;
+        }
+
+        // Nach einem erfolgreichen Schulterblick im Stand den Ball nicht
+        // allein durch die Rückkehr zur Körperachse aus den Augen verlieren.
+        // Vor der neuen Sicht zählt nur die zuletzt beobachtete Flugbahn.
+        private bool KeepShoulderLook(MatchPlayer p, int tick, int memory, int foresight)
+        {
+            int age = tick - Ball.SeenAt;
+            if (p.VX != 0 || p.VY != 0 || !Ball.Known || AttackingSide != 1 - p.Side ||
+                age < 0 || age > memory) return false;
+            var (dx, dy) = Ball.RelativeTo(p, Math.Min(age, foresight));
+            return dx * p.Direction > 0 && InView(dx, dy, p.LookX, p.LookY, p.ViewCos) &&
+                !InView(dx, dy, p.FacingX, p.FacingY, p.ViewCos);
         }
 
         // Dieselbe Gefahrenzone gilt für die Blickrichtung und für den
@@ -238,7 +253,7 @@ namespace FootballLegacy.Simulation
             Owner = AttackingSide = -1;
             Height = VerticalSpeed = NextScan = BallAge = 0;
             BallAction = default;
-            started = missedBall = searchBehind = false;
+            started = missedBall = searchBehind = keeperShoulder = false;
         }
 
         internal void Observe(MatchPlayer p, MatchPlayer[] players, MatchBall ball, int owner,
@@ -278,8 +293,12 @@ namespace FootballLegacy.Simulation
                 behind = (long)x * p.FacingX + (long)y * p.FacingY < 0;
             }
             p.ViewCos = -260 - 9 * vision;
-            p.LookX = behind ? -p.FacingX : p.FacingX;
-            p.LookY = behind ? -p.FacingY : p.FacingY;
+            bool keep = keeperShoulder && !glance && owner != p.Index && KeepShoulderLook(p, tick, memory, foresight);
+            if (!keep)
+            {
+                p.LookX = behind ? -p.FacingX : p.FacingX;
+                p.LookY = behind ? -p.FacingY : p.FacingY;
+            }
             if (p.LookX == 0 && p.LookY == 0) p.LookX = 1000 * p.Direction;
 
             // Bis zum nächsten Blick kann sich der Körper bereits gedreht
@@ -367,6 +386,7 @@ namespace FootballLegacy.Simulation
                 if (!Ball.Known) Owner = AttackingSide = -1;
                 else if (Owner == p.Index || Owner >= 0 && !Contacts[Owner].Known) Owner = -1;
             }
+            keeperShoulder = p.Keeper && (behind || keep) && Ball.Known && Ball.SeenAt == tick;
             started = true;
             p.Reaction = Math.Clamp(14 - (p.Skill(Concentration) + anticipation) / 4 +
                 p.Fatigue / 18 + delay, 4, 20);

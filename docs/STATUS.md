@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4BJ liegt auf `e1/paket-4bj-gesamtversuch`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4BL liegt auf `e1/paket-4bl-gesamttest`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1881,12 +1881,18 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 - **ME-15, ME-50 und ME-71.** Bei Strafstössen, Eckbällen und direkten Freistössen aus dem bisherigen Schussbereich hat die Fähigkeit für diesen Standard Vorrang vor der Nähe zum Ball. Bei Gleichstand für eine Ecke bleiben die fünf zum Kopfball aufrückenden Spieler nach Möglichkeit im Strafraum. Ansonsten entscheidet bei gleicher Eignung der kürzere Weg. Die Schützen müssen den Ball auf dem Platz erreichen. Ein bereits vorgegebener Schütze bleibt gesetzt.
 - **Vorversuch mit 4BA.** In 44 von 48 Eckballsituationen, 16 von 24 direkten Freistössen und sechs von 24 Strafstössen steht ein besserer Spezialist zur Verfügung. Der Versuch umfasst die zwölf Laborvereine mit gespiegelten Ausgangslagen. Alle Alternativen erreichen den Ort innerhalb der bestehenden Vorbereitungszeit. Eine bessere Torquote lässt sich daraus nicht ableiten.
 - **Gegenprobe.** Die Messdateien von 4BA und 4BC bestätigen je 96 von 96 erwarteten Ausführungen einschliesslich Schütze, Ankunft und Strafraumbesetzung. 68 Schützen ändern sich, 66 davon haben einen höheren Wert für den Standard. Bei direkten Freistössen entstehen 18 Schüsse und sechs Pässe statt 24 Schüssen.
-- **Technik.** Zehn von 14 neuen Tests schlugen vorher fehl. Alle 14 und die vollständige Suite mit 2 234 .NET-Tests bestehen. Statische Unity-Prüfung von 233 Dateien ohne Befund. Startwert 42 mit Heim 1 und Gast 2 ergibt 2:2 in 111 840 Schritten mit 32 703 identischen Ereignissen in beiden Modi. Die vollständige Ligamessung läuft. Mac und persönliche Sichtprüfung sind offen.
+- **Technik.** Zehn von 14 neuen Tests schlugen vorher fehl. Alle 14 und die vollständige Suite mit 2 234 .NET-Tests bestehen. Statische Unity-Prüfung von 233 Dateien ohne Befund. Startwert 42 mit Heim 1 und Gast 2 ergibt 2:2 in 111 840 Schritten mit 32 703 identischen Ereignissen in beiden Modi. Die Messreihe von 4BC wird getrennt im Prüfarchiv ausgewertet. Mac und persönliche Sichtprüfung sind offen.
 
 ### 4BJ · Gemeinsame Prüfung von 4BG, 4BH und 4BI · 18. Dezember 2026
 
 - **ME-10 bis ME-13, ME-15, ME-16, ME-33, ME-40, ME-41 und ME-50.** Die Flankensicherung, die kurze Ecke und die Reaktion ab erster Sicht sind zusammen mit dem Blick des zurücklaufenden Torhüters und der Blockade kurzer Pässe aktiv. Die 80 zusätzlichen Tests gegenüber 4BC stammen aus den Einzelversuchen. Alle 2 314 .NET-Prüfungen bestehen. Die statische Unity-Prüfung ergibt für 233 Dateien keinen Befund.
 - **Ligavergleich.** Alle 132 Verläufe der ersten Saison ändern sich gegenüber 4BC. Beide Modi bleiben untereinander identisch. 30 von 30 Szenen mit je 100 Durchgängen bestehen. 452 Tore bedeuten 3,424 je Spiel. Der Anteil der Standardtore liegt bei 21,90 %. Drei von zwölf Mannschaften überschreiten 15 %. Team 3 erzielt vier seiner 20 Tore per direktem Kopfball nach einer Ecke derselben Seite. Keine Freigabe, keine persönliche Sichtprüfung und kein Mac-Lauf.
+
+### 4BL · Alle sechs Einzelversuche gemeinsam · 18. Dezember 2026
+
+- **ME-10 bis ME-13, ME-15, ME-16, ME-33, ME-40, ME-41 und ME-50.** Stand 4BJ mit dem Blick eines stehenden Torhüters nach 4BK. Die Änderung bewahrt die bisherige Blickrichtung, wenn er so den erwarteten gegnerischen Ball im Sichtfeld behält. Bei einem fälligen Rundblick gilt die bisherige Suche. In 4BK scheiterten vorher sechs von acht neuen Prüfungen. Hier bestehen alle 2 322 .NET-Tests einschliesslich aller 88 Tests der Einzelversuche ab 4BD. Die statische Unity-Prüfung hat 233 Dateien ohne Befund erfasst.
+- **Saison.** 132 Ligapartien pro Modus, 30 bestandene Szenenreihen mit je 100 Startwerten. Die Verläufe aller 132 Partien unterscheiden sich von 4BC, zwischen den beiden Modi besteht kein Unterschied. Eine Mannschaft überschreitet 15 %. Team 2 erzielt drei von 16 Treffern über schnelle zentrale Angriffe mit Vollspann (18,75 %, Startwerte 43, 55 und 83). Es fallen 482 Tore, 3,652 je Partie. Der Anteil der Standardtore beträgt 23,44 %. Die erste abgeschlossene Saison schliesst die Abnahme dieses Standes aus. Der vollständige Lauf im Prüfarchiv gehört zu 4BC.
+- **Referenz.** Heim 1 gegen Gast 2, Startwert 42, endet 9:0 in 114 280 Schritten mit 31 828 Ereignissen. Alle neun Treffer wurden in beiden Modi nachgespielt. Der Spielstand belegt die Reproduzierbarkeit und ist kein Sollwert. Der Mac-Test und die persönliche Sichtung sind offen. Die Entwicklungsversuche bleiben ausserhalb des freigegebenen Codes.
 
 ## Stand der Arbeitspakete
 
@@ -1895,7 +1901,7 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt · 4BJ | Gemeinsamer Versuch mit 2 314 Tests. Drei von zwölf Mannschaften überschreiten die Mustergrenze. |
+| 4 Engine-Abnahme | Gesperrt · 4BL | Alle 2 322 Tests bestehen. Ein Team über 15 % und 3,652 Tore pro Spiel in der ersten Saison. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
