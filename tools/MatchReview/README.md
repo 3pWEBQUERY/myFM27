@@ -9,7 +9,7 @@ Die Anwendung setzt keine Urteile. Zwischenstände lassen sich herunterladen und
 Nur das Labor aus dem zu dieser Sichtprüfung gehörenden Prüfarchiv verwenden. Das folgende Beispiel geht vom entpackten Projektordner aus. Das Prüfarchiv muss als eigener Ordner daneben liegen. Das Werkzeug benötigt die .NET-8-Laufzeit und legt im Projekt unter `Build/` eine neue Arbeitskopie an. Bericht, Eingabedaten und Originalvorlage bleiben unverändert.
 
 ```bash
-messung="../Football-Legacy-E1-Paket-4AW-Pruefberichte/4AW"
+messung="../Football-Legacy-E1-Paket-4BC-Pruefberichte/4BC"
 bash tools/MatchReview/Uebernehmen.sh "$messung" "$HOME/Downloads/review.json"
 ```
 
@@ -20,7 +20,7 @@ Das Labor gleicht die Prüfsummen, die Anzahl und die Reihenfolge aller Einträg
 Das ist nur für die technische Kontrolle nötig. Der Messordner muss die beiden ursprünglichen DLLs, die Spieldaten unter `Assets/StreamingAssets/FootballLegacy` und den unveränderten Lauf unter `Bericht/` enthalten. Den folgenden Befehl mit .NET SDK 8 und Python ab 3.9 im Projektordner starten. Die Zahl begrenzt die parallelen Aufgaben.
 
 ```bash
-messung="../Football-Legacy-E1-Paket-4AW-Pruefberichte/4AW"
+messung="../Football-Legacy-E1-Paket-4BC-Pruefberichte/4BC"
 bash tools/MatchReview/Erstellen.sh "$messung" 2
 ```
 
