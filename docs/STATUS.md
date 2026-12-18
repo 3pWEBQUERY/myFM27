@@ -362,8 +362,8 @@ Das Paket läuft seit dem 18. Dezember 2026. Es ist noch nicht abgeschlossen. Di
 | Schritt | Inhalt | Stand |
 | --- | --- | --- |
 | 3.1 | Festkomma-Rechenkern nach V15 | Erledigt, Commit `71cd612` |
-| 3.2 | Matchdaten und Eingaben nach V1, V4, V9, V10 und V15 | Erledigt |
-| 3.3 | Ballphysik und Tor (ME-01, ME-30, ME-31) | Offen |
+| 3.2 | Matchdaten und Eingaben nach V1, V4, V9, V10 und V15 | Erledigt, Commit `2f8e8b2` |
+| 3.3 | Ballphysik und Tor (ME-01, ME-30, ME-31) | Erledigt |
 | 3.4 | Bewegung und Kondition (ME-03, ME-20, ME-27, ME-29) | Offen |
 | 3.5 | Spielkern mit Wahrnehmung, Entscheidungen, Aktionen, Zweikämpfen und Torhüter | Offen |
 | 3.6 | Regeln, Standards, Heimvorteil und KI-Trainer im Spiel | Offen |
@@ -415,6 +415,25 @@ Total tests: 221
  Total time: 21.9358 Seconds
 Results File: /home/user/myFM27/Build/Tests/Simulation_net8.0_20261218172931.trx
 ```
+
+### Schritt 3.3 · Ballphysik und Tor
+
+`Match/Ball.cs` rechnet den Ball als freien Körper mit Schwerkraft, Luftwiderstand, Effet, Aufsprung und Rollreibung (ME-30 ohne Wind). Trockener, nasser und schlechter Rasen haben eigene Werte für Rollreibung, Rücksprung und Tempoverlust beim Aufsetzen. Auf schlechtem Platz streut der Aufsprung und der rollende Ball verspringt gelegentlich. Pfosten und Latte sind Zylinder mit 12 cm Durchmesser. Nahe am Tor rechnet der Ball in Teilschritten von 4 cm und prallt an der Kontaktnormalen ab (ME-31). Ein Tor zählt nur, wenn der ganze Ball die Linie zwischen den Pfosten und unter der Latte überquert hat (ME-01). Alle Zahlen stehen in `Match.txt`. `Match/MatchRules.cs` lehnt fehlende, doppelte, unbekannte und ungültige Werte ab.
+
+Der Luftwiderstand folgt dem Widerstandsbeiwert 0,25 eines Fussballs: Verzögerung = 0,01326 · v². Die Rollreibung liegt im Bereich der Rollprüfung für Rasenplätze (4 bis 8 m Rollweite nach der Rampe).
+
+```text
+Flugweite: 36.76 m bei 25 m/s und 30 Grad (ohne Luft 55.22 m), 7.76 m bei 10 m/s (ohne Luft 8.84 m).
+Rollweite bei 3.74 m/s: trocken 4.96 m, nass 6.62 m, schlechter Platz 3.62 m.
+Rücksprung aus 2 m: trocken 0.62 m, nass 0.46 m, schlechter Platz 0.39 m.
+Effet bei 25 m/s: ohne 25.81 m gerade, voller Seitendrall 4.26 m Abweichung, halber 2.13 m, Vorwärtsdrall 16.93 m, Rückwärtsdrall 40.14 m.
+Pfosten bei 18 m/s: 210 Tore, 16 via Pfosten ins Tor, 40 zurück ins Feld, 14 via Pfosten ins Aus, 182 daneben.
+Pfosten bei 34 m/s: 210 Tore, 20 via Pfosten ins Tor, 38 zurück ins Feld, 12 via Pfosten ins Aus, 182 daneben.
+Latte bei 28 m/s: 124 Tore, 7 via Latte ins Tor, 21 zurück ins Feld, 7 via Latte über das Tor, 112 darüber.
+Schlechter Platz: 200 gleiche Bälle streuen seitlich über 4.51 m.
+```
+
+21 Tests decken Flug, Energieverlust bis zum Stillstand, Rollen, Aufsprung, Effet, Pfosten, Latte, Linienübertritt, Abprall von Körpern, Wiederholbarkeit und ungültige Daten ab. Zwei Erwartungen im ersten Testentwurf waren zu eng geschätzt (Flugweite mindestens 38 m, Lattentest ohne Luftwiderstand). Sie folgen jetzt der physikalischen Grundlage. Der Abprall von Spielern und Torhüter gehört zu Schritt 3.5, weil er die Spieler braucht.
 
 ## Stand der Arbeitspakete
 

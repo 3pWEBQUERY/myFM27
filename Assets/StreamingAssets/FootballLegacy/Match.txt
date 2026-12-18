@@ -1,0 +1,17 @@
+# Parameter der Match-Engine in E1. Jede Zeile: Name|Wert oder Name|Wert je Stufe.
+# Längen in Millimetern, Tempi in mm/s, Zeiten in Rechenschritten von 50 ms, Anteile in Promille,
+# Winkel in 65536 Teilen des Vollkreises. Mehrere Werte je Platzzustand stehen als trocken|nass|schlecht.
+#
+# Ball (ME-30, ME-31)
+Gravity|490
+BallDrag|1508000
+SpinDecay|985
+RollFriction|65|48|90
+BounceRestitution|600|520|480
+BounceKeep|760|880|700
+RollThreshold|700
+FrameRestitution|650
+BodyRestitution|350
+PoorScatter|600
+PoorBobble|25
+PoorBobbleLift|900
