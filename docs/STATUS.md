@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4BP liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4BQ liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1929,6 +1929,14 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 - **Einzelprüfung.** Bei der Nachprüfung von 4BP musste der Export den Wechsel des Schützen im Torschritt 85244 der Partie 131 berücksichtigen. Die Zuordnung wurde am Wechselereignis verifiziert. Für [zehn direkte Strafstosstore](Abnahme-E1/Runde-55/Strafstoesse.md) wurden beide Verläufe und die physischen Linienübertritte nachgespielt. Team 3 in Saison 27 erzielt 13 Tore, vier davon vom Punkt. Trotz aller drei Fusstechniken muss sich ein Muster bei diesen Torzahlen wiederholen.
 - **Offen.** Je Stand 200 ausgewählte Szenen mit je 161 Zuständen und null persönlichen Bewertungen. Die Wiedergabe wurde technisch geprüft. Mac-Editor, EditMode-Tests auf Apple Silicon und persönliche Sichtprüfung fehlen. Die Berechnung der Muster und die Grenzwerte bleiben unverändert. Paket 5 bleibt gesperrt.
 
+### 4BQ · Überzahl, Seitenwechsel und Tempo aus ME-18 · 18. Dezember 2026
+
+- **Umfang und Sicht.** Im Umkreis von 15 m zählen nur frisch beobachtete, nach der geschätzten Abseitslinie anspielbare Feldspieler als Hilfe. Bekannte Gegner bleiben ein Risiko. Eine freie diagonale Anspielstation im Zweigegen-eins gewinnt an Wert. Ein besetzter Flügel kann eine hohe Verlagerung auf die freie Gegenseite auslösen. Die Bewertung berücksichtigt den vorhergesagten Annahmeort.
+- **Tempo.** Der Test misst das tatsächliche Passereignis in beiden Richtungen. Der freie Vorwärtspass kam bei Überzahl nach 29 statt 44 Schritten. Beim Querpass in Unterzahl ohne Druck waren es 54 statt 44 Schritte. Bei direktem Druck entfällt die zusätzliche Wartezeit. Eine veraltete Sichtung, erkennbares Abseits und die Anweisung zum Zeitspiel verhindern die Beschleunigung.
+- **Tests.** Zuerst scheiterten alle sechs neuen Fälle. Nach zwei Korrekturen am Versuchsaufbau für Sicht und Reaktionszeit und vier zusätzlichen Schutzfällen bestanden 10/10. Die statische Projektprüfung erfasste 237 Dateien ohne Befund. Referenz 42 mit den Teams 1 und 2 ergab bei zwei Durchläufen je Modus 4:0, 111 840 Schritte und 33 366 identische Ereignisse.
+- **Messung.** 2354/2354 .NET-Tests bestanden in 50,1949 s. Über die ersten zwölf Ligapartien stieg die Anzahl erfolgreicher Seitenwechsel von 127 auf 385 bei 15 900 bzw. 15 827 Pässen aus dem Spiel. Die Erfolgsquote der hohen Verlagerungen betrug 69,68 % bzw. 69,50 %. Die Abgrenzungen stehen im [Messprotokoll](MESSPROTOKOLL-E1.md).
+- **Sperre.** Schon in den ersten 132 Partien je Modus mit 369 Toren und identischen Verläufen liegt Team 10 mit 5 von 33 Toren bei 15,1515 %. Die fünf Abschlüsse aus vier Partien wurden nachgespielt. Das feste Musterkriterium schliesst 4BQ aus. Der Diagnoselauf ersetzt keine Abnahme. Als Nächstes folgen die separat reproduzierten Fehler bei Körperkontakt und Torwartparaden. Paket 5 bleibt gesperrt.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1936,7 +1944,7 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt · 4BP | [67 von 73 Prüfzeilen](Abnahme-E1/Runde-55/README.md), fünf verfehlt und eine offen. 113 von 912 Mannschaftssaisons über 15 %. |
+| 4 Engine-Abnahme | Gesperrt · 4BQ | 2354/2354 Tests. Bei identischen Startwerten 385 gelungene Seitenwechsel in zwölf Partien. Eine Überschreitung bei zwölf Teams in der ersten Saison. Keine Freigabe. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

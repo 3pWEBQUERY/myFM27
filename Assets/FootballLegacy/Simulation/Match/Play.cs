@@ -68,7 +68,9 @@ namespace FootballLegacy.Simulation
             if (p.Action is Shoot or Clear or Cross || Depth(p.Side, p.X) > 73000) return false;
             var plan = plans[p.Side];
             int time = 65 - plan.Tempo / 2 + (plan.TimeWasting - 50) / 2;
-            if (Tick - controlSince >= time || Pressure(p) > 32) return false;
+            if (Pressure(p) > 32) return false;
+            time += DecisionEngine.TempoAdjustment(p, Tick, plan);
+            if (Tick - controlSince >= time) return false;
             // Nach einer langen Vorbereitung den nächsten offenen Lauf
             // früher bedienen. Annahme, Abseits und Passsperre gelten weiter.
             if (p.Action is Lead or Through && Tick - controlSince < MatchMath.Hertz &&

@@ -158,6 +158,7 @@ namespace FootballLegacy.Simulation
             Offer(Clear, clear, Depth(p, behind ? 0 : Math.Min(Length, depth + 47000)), p.Y < Centre ? 4400 : 63600);
 
             int line = ObservedLine(p);
+            var group = LocalNumbers(p, tick, line);
             int start = 11 * p.Side;
             for (int i = start; i < start + 11; i++)
             {
@@ -219,6 +220,10 @@ namespace FootballLegacy.Simulation
                     mate.SeenAt == tick && pressure < 16 && alignment > 0
                     ? 2 + (p.Skill(Flair) + p.Skill(Decisions)) / 5 : 0;
                 int change = variety > 0 && block <= 8 && p.Attack.NewLane(p, tick, fx, fy) ? variety : 0;
+                int extra = group.Seen > 0 && group.Own > group.Rivals && mate.SeenAt == tick &&
+                    i != start && forward >= 2300 && offside == 0 && receiverDepth <= line &&
+                    Nearby(p, mate.X, mate.Y) ? 3 + p.Skill(Teamwork) / 3 : 0;
+                if (extra > 0 && OpenOutlet(p, fx, fy, block)) change += extra;
                 Offer(MatchAction.Foot, service + change - block, fx, fy, i);
 
                 int lx = Math.Clamp(mate.X + Math.Clamp(mate.VX * steps, -4800, 4800), 0, Length);
@@ -231,6 +236,7 @@ namespace FootballLegacy.Simulation
                         ? ReturnRisk(p, lx, ly, Lead, surface, preparation)
                         : LaneRisk(p, lx, ly, steps);
                     int route = variety > 0 && laneToRunner <= 8 && p.Attack.NewLane(p, tick, lx, ly) ? variety : 0;
+                    if (extra > 0 && OpenOutlet(p, lx, ly, laneToRunner)) route += extra;
                     Offer(Lead, service + movement / 36 + call + route - laneToRunner, lx, ly, i);
                 }
 
@@ -250,7 +256,10 @@ namespace FootballLegacy.Simulation
                     // Ein hoher Seitenwechsel bindet den Empfänger länger
                     // als ein flacher Pass, besonders bei schwieriger Annahme.
                     int settle = 3 + (20 - p.Skill(Passing)) / 3;
-                    Offer(Switch, service + side / 3500 + 1 - settle - landing / 2, lx, ly, i);
+                    int relief = group.Seen >= 2 && group.Seen >= group.Own &&
+                        mate.SeenAt == tick && i != start && offside == 0 && receiverDepth <= line
+                        ? SwitchBenefit(p, lx, ly, landing, shortSupport) : 0;
+                    Offer(Switch, service + side / 3500 + 1 + relief - settle - landing / 2, lx, ly, i);
                 }
                 if (depth > 67500 && wide > 14000 && receiverDepth > 78000 && Math.Abs(mate.Y - Centre) < 15000)
                 {
