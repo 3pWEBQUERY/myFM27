@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die Korrektur 4AU liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die [Korrektur 4AU](Abnahme-E1/Runde-43/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1771,6 +1771,31 @@ Entwicklungsmessung · gesperrt · 604 s
 - **ME-33 und ME-50.** Bei Ecken wird der seitliche Vorhalt bei unbesetzter Spur an der nächsten besetzten Spurgrenze gespiegelt, höchstens bis zum Mitspieler. Nur für den Eckschützen sichtbare aktive Feldspieler im Strafraum kommen in Frage. Fehlt ein solcher Spieler, bleibt das ursprüngliche Ziel ohne festgelegten Empfänger bestehen. Die seitlichen Spuren ergeben sich aus dem bestehenden Abstand von 5,50 m.
 - **Tests.** Auf dem unveränderten 4AT-Stand scheiterten 17 von 21 neuen Strafstossfällen, 22 von 26 Eckballfällen und 12 von 14 Fällen zur Schusswahl. 4AU besteht alle 61 neuen Fälle zusammen. Die Referenzpartie mit Startwert 42, Heim 1 und Gast 2 endet 4:0 nach 111 800 Schritten. Voll- und Schnelllauf liefern dieselben 33 478 Ereignisse und dieselbe Prüfsumme. Ein Mac-Prüflauf für 4AT liegt nicht vor.
 
+### Entwicklungsmessung 4AU · 18. Dezember 2026
+
+- **ME-80 und ME-83.** [Vergleich 4AT mit 4AU](Abnahme-E1/Runde-43/README.md) mit `baa807b` und `9dec2cd` bei gleichen Eingaben. Die Hauptreihe erfüllt 63 von 73 Kriterien nach 65 in 4AT. Im Prüfbau, beim Commit und aus dem entpackten Projekt bestehen je 2 075 .NET-Tests mit identischen Namen und Häufigkeiten. Der Build meldet keine Fehler und keine Warnungen. Die statische Prüfung von 233 Dateien findet keine Auffälligkeiten. Ein echter Mac-Lauf für 4AU steht aus.
+- **ME-32, ME-40, ME-41 und ME-52.** Bei 67 von 84 auswertbaren Schüssen aufs Tor in der Hauptreihe beginnt der Torwart seinen ersten seitlichen Schritt mindestens 50 ms vor dem Eintreffen des Balls. In 4AT waren es 5 von 96. Die [Ligareihen](Abnahme-E1/Runde-43/Standards.md) ergeben 66 von 90 und 91 von 128 direkt verwandelte Strafstösse. Beide Reihen liegen unter 74 %. In der [Zusatzprobe](Abnahme-E1/Runde-43/Serientest.md) treffen bei gleicher Ausgangslage 10 000 von 13 200 Strafstössen. Diese Versuche zählen nicht zur Abnahme.
+- **ME-33 und ME-50.** In der [Eckprobe](Abnahme-E1/Runde-43/Eckprobe.md) ändern sich 792 von 2 376 Zielen. 194 statt 200 der geänderten Flanken erreichen Mitspieler. Die Anpassung verbessert den seitlichen Zielabstand. Für eine bessere Verwertung gibt es noch keinen sicheren Nachweis.
+- **ME-81 und ME-82.** Alle 30 Szenen bestehen ab 42, 1042 und 2242. In 792 Ligapartien zweier separater Reihen stimmen Voll- und Schnelllauf beim kompletten Verlauf überein. Die 200 technischen Wiedergaben umfassen 157 verschiedene Partien mit 401 Toren. Die persönliche Sichtung bleibt offen.
+- **ME-07.** Unentschieden, Auswärtssiege, Eckballzahl, Strafstosshäufigkeit, Anteil der Tore nach der Pause, Standardtore, Strafstossverwertung, Tormuster und der Mindestumfang verfehlen das Ziel. Bei den Tormustern liegen 13 von 72 Mannschaftssaisons über 15 %, zuvor 16. Die Gegenprobe verfehlt zusätzlich den Mindestwert für Tore je Spiel. Paket 5 bleibt gesperrt.
+- **Nächster Schritt 4AV.** Flugzeit und erreichbare Kopfballhöhe bei Ecken mit Laufwegen und Deckung abgleichen. Entstehung der Ecken und wiederkehrende Abschlusswege prüfen.
+
+```text
+Partie 42 · 111800 Schritte · 33478 Ereignisse · 4:0 · E2B38C08D0871FDD18BFEA8EA121A5AE5EE421E1AB456F849F58872BD8A2B1B9
+Test Run Successful.
+Total tests: 2075
+     Passed: 2075
+ Total time: 1.8286 Minutes
+Ligapartien 396 je Modus · identische Verläufe. 500 identische Paarungen für den Stärketest in 4AT und 4AU.
+27 Taktiken à 100 Spiele, 100 Pressingpaare, 51 Attribute, 9 Anweisungen. Sichtprüfung offen.
+Prüfzeilen {'verfehlt': 9, 'erfüllt': 63, 'offen': 1}
+4AU · 200 technische Wiedergaben, 157 verschiedene Partien, 401 Tore, 0 abweichende Verläufe.
+Szenen 42 100 bestanden 30 von 30. Erfolge in 13, 21, 23, 26 70 78 85 100
+Kontrollgruppe 2242 100 bestanden 30 von 30. Erfolge in 13, 21, 23, 26 61 77 79 100
+Zusatz 2242 500 bestanden 30 von 30. Erfolge in 13, 21, 23, 26 328 383 427 500
+Entwicklungsmessung · gesperrt · 558 s
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1778,7 +1803,7 @@ Entwicklungsmessung · gesperrt · 604 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Auswertung von 4AU läuft | Vergleich mit 4AT, mindestens 10 000 Ligapartien und persönliche Sichtung offen. |
+| 4 Engine-Abnahme | Gesperrt, 4AU erreicht 63 von 73 Kriterien | Acht sportliche Zielwerte verfehlt. Mindestens 10 000 Ligapartien, persönliche Sichtung und Mac-Prüfung für 4AU offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
