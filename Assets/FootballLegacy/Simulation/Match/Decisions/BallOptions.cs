@@ -107,14 +107,15 @@ namespace FootballLegacy.Simulation
                     lane = alternative;
                 }
             }
-            int face = p.Direction * p.FacingX;
-            // Eine Drehung im Strafraum oder ein Gegner direkt vorm
-            // Schussbein kostet die Zeit für einen sauberen Abschluss.
-            int turn = Math.Max(0, 770 - face) / 64;
+            // Für den Abschluss zählt wie bei Motion.OpenForShot die
+            // Drehung zur Tormitte, auch seitlich der Pfosten.
+            int facingGoal = (p.FacingX * (goal - p.X) + p.FacingY * (Centre - p.Y))
+                / Math.Max(1, distanceToGoal);
+            int shotTurn = TurnCost(facingGoal);
             int shooting = 90 - ShotDistanceCost(distanceToGoal)
                 - wide / 760 + role.Shoot - angleCost
                 + (p.Skill(Bravery) - 10) / 2 + risk - pressure * (24 - p.Skill(Composure)) / 42
-                - lane / 2 - Math.Max(0, lane - 26) * 3 - turn;
+                - lane / 2 - Math.Max(0, lane - 26) * 3 - shotTurn;
             // Das eigene Können aus der Distanz beeinflusst schon die
             // Auswahl der Aktion. Im Nahbereich bleibt es ohne Bedeutung.
             if (distanceToGoal > 18000 && !p.Keeper)
@@ -149,7 +150,10 @@ namespace FootballLegacy.Simulation
                 - runPressure - (plan.Tempo - 50) / 5 - obstruction / 2 + gainOnRun;
             Offer(Dribble, carry, carryX, carryY);
             int delay = 36 + (plan.TimeWasting - plan.Tempo) / 4 - pressure * 2 - urgency;
-            if (depth > 70000 && (turn > 10 || lane > 25))
+            // Zum Abschirmen zählt weiterhin die Stellung zur Spielrichtung.
+            // Ein spitzerer Torwinkel allein schützt den Ball nicht besser.
+            int face = p.Direction * p.FacingX;
+            if (depth > 70000 && (TurnCost(face) > 10 || lane > 25))
                 delay += pressure * 2 + p.Skill(Balance);
             Offer(Hold, delay, p.X, p.Y);
             int clear = 16 + pressure * 2 - depth / 750 - risk + (p.Keeper ? 10 : 0);
@@ -540,6 +544,8 @@ namespace FootballLegacy.Simulation
             }
             return (Duels.ChallengeReach + 950 - nearest) / 180;
         }
+
+        private static int TurnCost(int alignment) => Math.Max(0, 770 - alignment) / 64;
 
         private static int ShotDistanceCost(int distance) =>
             distance / 590 + Math.Max(0, distance - 17000) / 900;

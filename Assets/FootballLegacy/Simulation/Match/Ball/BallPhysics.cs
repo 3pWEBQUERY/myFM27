@@ -287,7 +287,10 @@ namespace FootballLegacy.Simulation
             internal void Floor(MatchBall ball)
             {
                 int time = (int)((long)(ball.Z - Radius) * Tick / -ball.VZ);
-                if (time <= Time) this = new Hit { Time = time, Ground = true };
+                // Ist der Ball im selben Moment vollständig draussen, endet
+                // das Spiel vor dem Rücksprung. Auf der Linie springt er weiter.
+                if (time < Time || time == Time && Exit == BallExit.None)
+                    this = new Hit { Time = time, Ground = true };
             }
 
             internal void Frame(MatchBall ball, int end)

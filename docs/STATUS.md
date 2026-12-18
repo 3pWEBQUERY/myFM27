@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4BT liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4BU liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1968,6 +1968,12 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 - **Grenzen.** 10,840 Schüsse und 4,397 Ecken je Mannschaft statt mindestens 11 bzw. 4,5. 126 von 912 Mannschaftssaisons überschreiten die zulässigen 15 %. Maximum 5/18 bei Team 4 in Saison 74. Team 2 erzielt in Saison 2 und 28 je [sechs verschiedene Tore](Abnahme-E1/Runde-59/Einzeltore.md). Allein ein Treffer je Kombination zählt dann 16,67 %. Bei den übrigen 124 Fällen treten die [Wiederholungen](Abnahme-E1/Runde-59/Spielgrenzen.md) 91-mal nur zwischen Spielen und 33-mal mindestens einmal innerhalb eines Spiels auf. Alle Fälle bleiben enthalten.
 - **Noch ausstehend.** Persönliche Prüfung 0/200. Die 200 Ausschnitte wurden aus 196 Partien ohne Abweichung rekonstruiert. Unity-EditMode und der Vergleich auf dem Mac sind für diese Version offen. Weitere Arbeiten müssen auf dem Platz ansetzen. Die Abnahmegrenzen, der Spielplan und die Startwerte bleiben fest. Kein Beginn von Paket 5.
 
+### 4BU · Linie und Körperstellung · 18. Dezember 2026
+
+- **ME-01, ME-12, ME-21, ME-30.** Bei zeitgleichem Aufsprung gilt ein vollständig übergetretener Ball als draussen. Der Schütze berücksichtigt die Drehung zur Tormitte. Die Bewertung des Abschirmens bleibt unabhängig davon. Die [Nachspiele](Abnahme-E1/Runde-60/README.md) zeigen den fehlenden Treffer auf beiden Seiten und die getrennten Drehkosten.
+- **Prüfung.** Der Zwischenstand verfehlte bei 2434/2435 Tests die Distanzschussszene mit Startwert 1042. Nach separaten Gegenproben zum Abschirmen 137/137 gezielte Prüfungen und 2437/2437 Tests insgesamt. Alle 30 Szenen unverändert. Fünf vollständige Nachspiele je Modus stimmen in jedem Ereignis überein. Die Referenzpartie 42 mit Heim 1 und Gast 2 endet 6:2.
+- **[Erste zwei Saisons](Abnahme-E1/Runde-60/Liga.md).** 264 Spiele je Modus, je 687 Tore. Die erste Saison blieb mit höchstens 14,29 % unter der Grenze. Die zweite verfehlte sie bei zwei Mannschaften, maximal 5 von 23 Toren nach direkten Freistössen. Keine Freigabe. Nächste Prüfung im Labor ist das Freilaufen im Rückraum bei gedeckter Spitze.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1975,7 +1981,7 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt · 4BT | [69/73 erfüllt](Abnahme-E1/Runde-59/README.md). 2417/2417 .NET-Tests. Schüsse, Ecken, Muster und 0/200 persönliche Bewertungen offen. |
+| 4 Engine-Abnahme | Gesperrt · 4BU | [4BU in Saison 2 ausgeschlossen](Abnahme-E1/Runde-60/Liga.md). 2437/2437 .NET-Tests. Letzter Gesamtlauf [4BT mit 69/73](Abnahme-E1/Runde-59/README.md). Schüsse, Ecken, Muster und 0/200 persönliche Bewertungen offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

@@ -23,6 +23,47 @@ namespace FootballLegacy.Simulation.Tests
             Assert.That(BallPhysics.Step(ball, PitchSurface.Dry), Is.Not.EqualTo(goal));
         }
 
+        [TestCase(-1, 1000, 34000, "LeftGoal")]
+        [TestCase(1, 1000, 34000, "RightGoal")]
+        [TestCase(-1, 500, 34000, "LeftGoal")]
+        [TestCase(1, 500, 34000, "RightGoal")]
+        [TestCase(-1, 1000, 40000, "LeftEnd")]
+        [TestCase(1, 1000, 28000, "RightEnd")]
+        public void GroundContactAtFullCrossingPreservesFirstExit(int dir, int distance, int y, string expected)
+        {
+            int end = dir > 0 ? 105000 : 0;
+            var ball = Ball(end + dir * (111 - distance), y, 110 + distance / 5, dir * 1000, vz: -188);
+            Span<BallPhysics.Segment> path = stackalloc BallPhysics.Segment[BallPhysics.MaxSegments];
+            var exit = BallPhysics.Step(ball, PitchSurface.Dry, path, out int count);
+            Assert.That(exit.ToString(), Is.EqualTo(expected));
+            Assert.That(count, Is.EqualTo(1));
+            Assert.That(path[0].Duration, Is.EqualTo(BallPhysics.Tick * distance / 1000));
+            Assert.That((ball.X, ball.Z), Is.EqualTo((end + dir * 111, 110)));
+        }
+
+        [TestCase(-1)]
+        [TestCase(1)]
+        public void LandingAtTheTouchlineReportsTheExitInTheSameStep(int dir)
+        {
+            int edge = dir > 0 ? 68000 : 0;
+            var ball = Ball(y: edge - dir * 889, z: 310, vy: dir * 1000, vz: -188);
+            Assert.That(BallPhysics.Step(ball, PitchSurface.Wet), Is.EqualTo(BallExit.Touchline));
+            Assert.That(ball.Y, Is.EqualTo(edge + dir * 111));
+        }
+
+        [TestCase(-1)]
+        [TestCase(1)]
+        public void GroundContactOneMillimetreBeforeFullCrossingStillBounces(int dir)
+        {
+            int end = dir > 0 ? 105000 : 0;
+            var ball = Ball(x: end - dir * 889, z: 310, vx: dir * 999, vz: -188);
+            Assert.That(BallPhysics.Step(ball, PitchSurface.Poor), Is.EqualTo(BallExit.None));
+            Assert.That(ball.X, Is.EqualTo(end + dir * 110));
+            Assert.That(ball.VZ, Is.Positive);
+            Assert.That(BallPhysics.Step(ball, PitchSurface.Poor),
+                Is.EqualTo(dir > 0 ? BallExit.RightGoal : BallExit.LeftGoal));
+        }
+
         [TestCase(85000, 34000, 110, 22000, 0, 0, "RightGoal")]
         [TestCase(6000, 34000, 110, -12000, 0, 0, "LeftGoal")]
         [TestCase(104000, 34000, 2850, 2400, 0, 0, "RightEnd")]
