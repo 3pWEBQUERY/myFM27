@@ -1,4 +1,5 @@
 using System;
+using System.Buffers.Binary;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -103,6 +104,54 @@ namespace FootballLegacy.Simulation.Tests
             var damaged = WorldSave.Encode(world);
             damaged[damaged.Length / 2] ^= 1;
             Assert.Throws<InvalidDataException>(() => WorldSave.Decode(damaged, rules));
+        }
+
+        [Test]
+        public void RandomlyDamagedContentIsEitherRejectedOrAValidWorldThatSavesUnchanged()
+        {
+            var sample = new WorldGenerator(rules).Generate(WorldStart.New(9), size: DatabaseSize.Small);
+            int coach = sample.Persons.First(p => p.Job == Occupation.Coach).Id, player = sample.Teams[0].PlayerIds[3];
+            sample.Records.SetCoach(coach, 1, 3, 100);
+            int match = sample.Records.AddMatch(3, 1, 1, 2, 2, 1, 99);
+            sample.Records.AddEvent(match, 10, 1, player, RecordedAction.Pass, 100, 100, RecordedResult.Success);
+            sample.Records.AddTransfer(2, player, 2, 1, 1000);
+            sample.Records.AddMessage(1, 1, 5, coach);
+            byte[] payload = WorldSave.Payload(sample);
+            Assert.That(WorldSave.Decode(payload, 2, rules).Fingerprint(), Is.EqualTo(sample.Fingerprint()));
+
+            // Kopf, Tabellenanfang und Karriereverlauf werden häufiger getroffen als die Personenmasse.
+            int[] edges = { -1, int.MaxValue, int.MinValue, 0, 1, 255, 256, 65535, 65536, 0x7fffff00 };
+            var random = new SimulationRandom(1);
+            int accepted = 0, rejected = 0;
+            for (int run = 0; run < 200; run++)
+            {
+                var copy = (byte[])payload.Clone();
+                for (int changes = random.NextInt(1, 4); changes > 0; changes--)
+                {
+                    int region = random.NextInt(0, 4);
+                    int at = region == 0 ? random.NextInt(0, 64) : region == 1 ? random.NextInt(0, 40000)
+                        : region == 2 ? random.NextInt(copy.Length - 200, copy.Length) : random.NextInt(0, copy.Length - 4);
+                    if (random.NextInt(0, 4) == 0 && at <= copy.Length - 4)
+                        BinaryPrimitives.WriteInt32LittleEndian(copy.AsSpan(at), edges[random.NextInt(0, edges.Length)]);
+                    else copy[at] = (byte)random.NextInt(0, 256);
+                }
+                if (random.NextInt(0, 10) == 0) Array.Resize(ref copy, random.NextInt(0, copy.Length));
+                World loaded;
+                try
+                {
+                    loaded = WorldSave.Decode(copy, 2, rules);
+                }
+                catch (InvalidDataException)
+                {
+                    rejected++;
+                    continue;
+                }
+                accepted++;
+                Assert.That(WorldSave.Payload(loaded).AsSpan().SequenceEqual(copy), Is.True, $"Lauf {run}");
+            }
+            TestContext.Out.WriteLine($"Beschädigte Spielstände: {rejected} abgelehnt, {accepted} als gültige Welt geladen und bytegleich gespeichert.");
+            Assert.That(rejected, Is.GreaterThan(100));
+            Assert.That(accepted, Is.GreaterThan(0));
         }
     }
 }

@@ -61,6 +61,35 @@ namespace FootballLegacy.Simulation.Tests.Storage
         }
 
         [Test]
+        public void DeclaredLengthBeyondTheReachOfThePackedDataIsRejectedBeforeAllocating()
+        {
+            var data = SaveContainer.Encode(new byte[] { 1, 2, 3 }, 1);
+            BinaryPrimitives.WriteInt32LittleEndian(data.AsSpan(8), 256 * 1024 * 1024);
+            SHA256.HashData(data.AsSpan(0, data.Length - 32)).CopyTo(data.AsSpan(data.Length - 32));
+            // Aufwärmen, damit nur die Arbeit des zweiten Aufrufs gezählt wird.
+            Assert.Throws<InvalidDataException>(() => SaveContainer.Decode(data, out _));
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            Assert.Throws<InvalidDataException>(() => SaveContainer.Decode(data, out _));
+            long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+            Assert.That(data.Length, Is.LessThan(64));
+            Assert.That(allocated, Is.LessThan(64 * 1024));
+        }
+
+        [TestCase(0)]
+        [TestCase(1)]
+        [TestCase(258)]
+        [TestCase(70000)]
+        [TestCase(16 * 1024 * 1024)]
+        public void ExtremelyCompressiblePayloadStaysReadable(int size)
+        {
+            var payload = new byte[size];
+            var data = SaveContainer.Encode(payload, 1);
+            Assert.That(payload.AsSpan().SequenceEqual(SaveContainer.Decode(data, out _)), Is.True);
+            TestContext.Out.WriteLine($"{size} Bytes Nullen, gepackt {data.Length - 48} Bytes.");
+        }
+
+        [Test]
         public void RejectsMissingDataAndInvalidModelVersions()
         {
             Assert.Throws<ArgumentNullException>(() => SaveContainer.Encode(null!, 1));

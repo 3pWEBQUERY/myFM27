@@ -114,7 +114,12 @@ namespace FootballLegacy.Simulation
         public static World Decode(byte[] data, WorldRules rules)
         {
             if (rules == null) throw new ArgumentNullException(nameof(rules));
-            byte[] payload = SaveContainer.Decode(data, out int version);
+            return Decode(SaveContainer.Decode(data, out int version), version, rules);
+        }
+
+        // Gegenstück zu Payload. Liest und prüft den entpackten Inhalt.
+        internal static World Decode(byte[] payload, int version, WorldRules rules)
+        {
             if (version > CurrentVersion) throw new InvalidDataException("Die Spielstandversion ist zu neu.");
             using var stream = new MemoryStream(payload, false);
             using var reader = new BinaryReader(stream, Utf8);

@@ -18,6 +18,8 @@ namespace FootballLegacy.Simulation
         // Auch wenig komprimierbare Nutzdaten haben Platz für DEFLATE-Blöcke.
         private const int MaxPacked = MaxPayload + MaxPayload / 100;
         internal const int MaxFileBytes = HeaderSize + MaxPacked + DigestSize;
+        // DEFLATE liefert je Treffer höchstens 258 Bytes und braucht dafür mindestens 2 Bit.
+        private const long MaxExpansion = 1032;
 
         public static byte[] Encode(byte[] payload, int version)
         {
@@ -51,8 +53,10 @@ namespace FootballLegacy.Simulation
             int length = BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(8));
             int packed = BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(12));
             int end = data.Length - DigestSize;
+            // Eine unerreichbare Nutzlänge wird abgelehnt, bevor Speicher dafür angefordert wird.
             if (version < 1 || length < 0 || length > MaxPayload ||
-                packed < 0 || packed > MaxPacked || packed != end - HeaderSize)
+                packed < 0 || packed > MaxPacked || packed != end - HeaderSize ||
+                length > packed * MaxExpansion)
                 throw new InvalidDataException("Ungültige Version oder Länge des Spielstands.");
 
             using var sha = SHA256.Create();
