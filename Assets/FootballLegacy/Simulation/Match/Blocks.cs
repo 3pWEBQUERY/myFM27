@@ -9,13 +9,13 @@ namespace FootballLegacy.Simulation
 
         // Die Teilstrecken enden an Boden, Torrahmen oder Linie. Ohne
         // Kontakt bleiben Reibung, Effet und Schwerkraft des Schritts erhalten.
-        private bool BlockOnPath(int x, int y, int z, ReadOnlySpan<BallPhysics.Segment> path)
+        private bool BlockOnPath(int x, int y, int z, ReadOnlySpan<BallPhysics.Segment> path, int exclude = -1)
         {
             var end = new BallPhysics.Segment(Ball, 0, 0);
             foreach (var segment in path)
             {
                 segment.Apply(Ball);
-                if (Block(x, y, z, precise: true)) return true;
+                if (Block(x, y, z, precise: true, exclude: exclude)) return true;
                 x = Ball.X; y = Ball.Y; z = Ball.Z;
             }
             end.Apply(Ball);

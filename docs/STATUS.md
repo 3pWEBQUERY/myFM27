@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4BY liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4BZ liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1997,6 +1997,11 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 - **ME-10, ME-12, ME-22, ME-26.** Die Abwehr kann innerhalb der ersten 0,2 Sekunden der Annahme einen erkennbaren Zugriff voraussehen. [Spiel 129 aus 4BX](Abnahme-E1/Runde-64/README.md) bei identischen Eingaben in beiden Modi nachgespielt. Die Klärung ins Seitenaus verhindert den direkten Ballverlust und den anschliessenden Treffer.
 - **ME-19, ME-80, ME-83.** 2500/2500 Tests und alle Szenenreihen bestanden. In 132 Partien je Modus 350 Tore, 11,2538 Schüsse und 4,2955 Ecken je Mannschaft und Partie. Zwei Mannschaften über der Grenze, Maximum 4/17. Keine Freigabe. Als Nächstes passive Körperkontakte beim Dribbling nach Zweikämpfen prüfen.
 
+### 4BZ · Passive Körperkontakte · 18. Dezember 2026
+
+- **ME-22, ME-24, ME-26, ME-31.** Die [isolierte Situation aus Spiel 45](Abnahme-E1/Runde-65/README.md) liefert für freie und kontrollierte Bälle denselben Kontakt bei 270 mm. Kein zweites Tackling. 2522/2522 Tests und 30/30 Szenenreihen bestanden.
+- **ME-19, ME-80, ME-83.** 314 Tore in 132 Partien je Modus. Je Mannschaft und Partie 10,7235 Schüsse und 4,4205 Ecken. Zwei Teams über der Mustergrenze. Vier Kopfballtore nach Ecke bei Team 12 in vier Partien. In 4CA die frühere Anspielstation bei der ersten Ecke prüfen.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -2004,7 +2009,7 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt · 4BY | [4BY in Saison 1 ausgeschlossen](Abnahme-E1/Runde-64/README.md). 2500/2500 .NET-Tests. Letzter Gesamtlauf [4BT mit 69/73](Abnahme-E1/Runde-59/README.md). Schüsse, Ecken, Muster und 0/200 persönliche Bewertungen offen. |
+| 4 Engine-Abnahme | Gesperrt · 4BZ | [4BZ in Saison 1 ausgeschlossen](Abnahme-E1/Runde-65/README.md). 2522/2522 .NET-Tests. Letzter Gesamtlauf [4BT mit 69/73](Abnahme-E1/Runde-59/README.md). Schüsse, Ecken, Muster und 0/200 persönliche Bewertungen offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

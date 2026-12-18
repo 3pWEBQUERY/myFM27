@@ -34,9 +34,13 @@ namespace FootballLegacy.Simulation.Tests
         [TestCase(1, 255)]
         [TestCase(0, -255)]
         [TestCase(1, -255)]
-        public void ExitBlockOffShinLeadsToCornerOnlyAfterBallCrosses(int side, int offset)
+        [TestCase(0, 255, true)]
+        [TestCase(1, 255, true)]
+        [TestCase(0, -255, true)]
+        [TestCase(1, -255, true)]
+        public void ExitBlockOffShinLeadsToCornerOnlyAfterBallCrosses(int side, int offset, bool possession = false)
         {
-            var game = AtBoundary(side, offset);
+            var game = AtBoundary(side, offset, possession);
             var b = game.Ball;
             game.Step();
             Assert.That(game.Events.Single().Kind, Is.EqualTo(EventKind.Touch));
@@ -52,9 +56,9 @@ namespace FootballLegacy.Simulation.Tests
 
         [TestCase(0, 270)]
         [TestCase(1, 271)]
-        [TestCase(0, 255, true)]
-        [TestCase(1, 255, true)]
-        public void ExitBlockRequiresOverlapAndALooseBall(int side, int offset, bool possession = false)
+        [TestCase(0, 270, true)]
+        [TestCase(1, 271, true)]
+        public void ExitBlockRequiresOverlapRegardlessOfPossession(int side, int offset, bool possession = false)
         {
             var game = AtBoundary(side, offset, possession);
             game.Step();

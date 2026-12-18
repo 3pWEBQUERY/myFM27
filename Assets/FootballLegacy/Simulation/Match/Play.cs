@@ -758,6 +758,14 @@ namespace FootballLegacy.Simulation
             int fromX = Ball.X, fromY = Ball.Y, fromZ = Ball.Z;
             var exit = BallPhysics.Step(Ball, setup.Surface, ballPath, out int count);
             if (owner >= 0 && MatchMath.Distance(Ball.X, Ball.Y, Players[owner]) > 1450) owner = -1;
+            // Ein Ball in Reichweite des Ballführers kann vor dem nächsten
+            // Fusskontakt einen anderen Körper treffen. Die Zweikampfpause
+            // sperrt nur den aktiven Zugriff. Freie Bälle folgen unten.
+            if (owner >= 0 && BlockOnPath(fromX, fromY, fromZ, ballPath.AsSpan(0, count), exclude: owner))
+            {
+                owner = -1;
+                return;
+            }
             // Beim Block wechselt die Ballkontrolle nicht. Im eigenen Strafraum
             // darf der Torhüter den unabsichtlich abgefälschten Ball dennoch greifen.
             bool returned = Ball.Action == Clear && reboundAt > 0 && Tick - reboundAt == Ball.Age &&
