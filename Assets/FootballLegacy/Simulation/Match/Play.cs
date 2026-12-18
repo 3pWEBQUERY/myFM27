@@ -68,15 +68,12 @@ namespace FootballLegacy.Simulation
             if (p.Action is Shoot or Clear or Cross || Depth(p.Side, p.X) > 73000) return false;
             var plan = plans[p.Side];
             int time = 65 - plan.Tempo / 2 + (plan.TimeWasting - 50) / 2;
-            if (Pressure(p) > 32) return false;
             time += DecisionEngine.TempoAdjustment(p, Tick, plan);
-            if (Tick - controlSince >= time) return false;
+            if (Tick - controlSince >= time || ObservedPressure(p)) return false;
             // Nach einer langen Vorbereitung den nächsten offenen Lauf
             // früher bedienen. Annahme, Abseits und Passsperre gelten weiter.
             if (p.Action is Lead or Through && Tick - controlSince < MatchMath.Hertz &&
                 DecisionEngine.EarlyRun(p, Tick, plan)) return false;
-            if (Depth(p.Side, p.X) < 35000 && p.Action is MatchAction.Foot or Lead &&
-                p.Receiver >= 0 && PressingRun(p)) return false;
             // Ohne direkten Gegner den Ball im eigenen Lauf halten. Ein
             // nahender Gegner beendet die Vorbereitung beim nächsten Kontakt.
             int dx = p.AimX - p.X, dy = p.AimY - p.Y;
@@ -97,20 +94,49 @@ namespace FootballLegacy.Simulation
             return true;
         }
 
-        // Gegen einen erkennbaren Pressinglauf früh abspielen. Bei einem
-        // bereits nahen Gegner ist die normale Druckprüfung ausreichend.
-        private bool PressingRun(MatchPlayer p)
+        // Bei der Vorbereitung zählt nur die eigene Beobachtung. Bei der
+        // Ausführung wirken weiterhin der tatsächliche Druck und die Kulisse.
+        private bool ObservedPressure(MatchPlayer p)
         {
+            bool anticipate = Depth(p.Side, p.X) < 35000 && p.Receiver >= 0 &&
+                p.Action is MatchAction.Foot or Lead;
             for (int i = 11 * (1 - p.Side); i < 11 * (2 - p.Side); i++)
             {
+                // Beim letzten Kontrollkontakt sieht der Spieler einen
+                // nahen Gegner vor sich auch zwischen zwei Rundblicken.
+                var rival = Players[i];
+                if (!rival.Active) continue;
+                int xNow = rival.X - p.X, yNow = rival.Y - p.Y;
+                bool visible = PitchVision.Visible(p, rival.X, rival.Y);
+                if (visible && Math.Abs(xNow) < 4021 && Math.Abs(yNow) < 4021 &&
+                    xNow * xNow + yNow * yNow < 4021 * 4021) return true;
+
                 ref var q = ref p.Vision.Contacts[i];
-                if (!q.Known || Tick - q.SeenAt > 14) continue;
-                var (dx, dy) = q.RelativeTo(p, Tick - q.SeenAt);
+                int age = Tick - q.SeenAt;
+                if (!q.Known || age < 0 || age > 14) continue;
+                var (dx, dy) = q.RelativeTo(p, age);
                 if (Math.Abs(dx) > 10000 || Math.Abs(dy) > 10000) continue;
+                if (!visible)
+                {
+                    // Am Blickfeldrand kann die erwartete Körpermitte
+                    // bereits sichtbar sein, der hintere Rand aber noch
+                    // verdeckt. Erst eine freie Körperbreite gibt Entwarnung.
+                    int backX = p.X + dx - p.LookX * Motion.BodyRadius / 1000;
+                    int backY = p.Y + dy - p.LookY * Motion.BodyRadius / 1000;
+                    if (PitchVision.Visible(p, backX, backY)) continue;
+                    if (dx * dx + dy * dy < 4021 * 4021) return true;
+                }
+                if (!anticipate) continue;
+
+                // Zwei gegeneinander sprintende Spieler können am Ende
+                // der Vorausschau bereits wieder weit auseinander liegen.
+                // Den nächsten gemeinsamen Schritt im Zeitfenster prüfen.
                 int vx = q.VX - p.VX, vy = q.VY - p.VY;
-                if (dx * vx + dy * vy >= 0) continue;
-                // Erreicht der Gegner bis zum nächsten Blick den Ball?
-                int x = dx + 14 * vx, y = dy + 14 * vy;
+                int closing = -(dx * vx + dy * vy);
+                if (closing <= 0) continue;
+                int speed2 = vx * vx + vy * vy;
+                int step = Math.Clamp((closing + speed2 / 2) / speed2, 1, 14);
+                int x = dx + step * vx, y = dy + step * vy;
                 if (x * x + y * y < 4200 * 4200) return true;
             }
             return false;
