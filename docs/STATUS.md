@@ -1827,6 +1827,26 @@ Entwicklungsmessung · gesperrt · 558 s
 - **Persönliche Entscheidung.** Alle Urteile sind anfangs offen. Ein Zwischenstand lässt sich lokal sichern und für denselben Lauf wieder laden. Der Export der endgültigen Datei verlangt 200 Urteile. Das Labor übernimmt sie nur in eine neue Kopie des passenden Protokolls. Es findet keine automatische Bewertung statt.
 - **Technische Prüfung.** An der 4AU-Stichprobe stimmen 157 vollständige Partien und 32 200 Zustände mit 708 400 Spielerpositionen überein. Der Export mit öffentlichen Abfragen erzeugt dieselbe Datei wie die Kontrollmessung. Sechs beschädigte Vorlagen und der Import einer leeren Sichtung werden abgewiesen. Der Chromium-Test unter Linux kontrolliert alle 200 Zielschritte und vier Fenstergrössen ohne externe Anfrage oder JavaScript-Fehler. 15 fehlerhafte Dateien, die letzten beiden Zustände beim Export und die Grenze von vier unplausiblen Szenen wurden ausschliesslich mit synthetischen Daten geprüft. Der Mac- und Safari-Test für 4AW steht aus.
 
+### Auswertung 4AW · 18. Dezember 2026
+
+- **ME-80, ME-81 und ME-83.** [Bericht mit allen Kriterien](Abnahme-E1/Runde-45/README.md) über 10 032 Paarungen der ersten Schweizer Liga und 500 separate Stärkespiele. Keine Abweichung bei Ergebnis oder Verlauf der 10 032 Paare. 30 Szenen zu je 100 Versuchen bestanden. Geprüft wurden 51 Attribute, neun Anweisungen, 100 Pressingpaare und 27 Taktiken zu je 100 Partien. Die höchste Siegquote beträgt 58 %.
+- **ME-07.** 69 von 73 Kriterien erfüllt, 3 verfehlt und 1 offen. 33,24 % Auswärtssiege, 23,58 % Standardtore und bis zu 36,36 % für ein Muster. 185 von 912 Mannschaftssaisons verfehlen die Mustergrenze. Das Maximum stammt aus vier Kopfballtoren nach Ecken von Verein 2 in Saison 62. Die vier Tore wurden mit Prüfung der ursprünglichen Verläufe nachgespielt.
+- **ME-82 und QS-02.** Die 200 gezogenen Szenen aus 196 Partien stehen im Prüfarchiv bereit. Der Export und der Browserdurchlauf bestätigen die Zuordnung. Alle persönlichen Urteile und der Mac-Test dieses Stands sind offen. Der letzte Mac-Nachweis betrifft 4AU.
+- **Nachprüfung.** Bei [214 Treffern nach zentralem Ballgewinn](Abnahme-E1/Runde-45/Mitte.md) in 192 erneut berechneten Partien stimmen die Verlaufsprüfsummen beider Modi. 151 Ballgewinne liegen höchstens 20 m vor der gegnerischen Torlinie. 87 Abschlüsse fallen binnen einer Sekunde ohne eigenen Pass. Die nächste technische Prüfung betrifft den Ballverlust vor der eigenen Abwehr und die sichtbaren Alternativen beim anschliessenden Abschluss.
+- **Versuch 4AX.** Der getrennte Zweig `e1/paket-4ax-fluegel` erreicht in 1 056 kontrollierten Freistössen 848 statt 601 eigene Ballkontakte. 2 138 .NET-Tests bestanden. In drei Saisons überschreiten sechs Mannschaftssaisons die Grenze, bei höchstens 25 %. Die Freistossänderung wurde nicht übernommen.
+
+Auszug aus dem .NET-Lauf im entpackten Quellarchiv und dem getrennten Referenzlauf unter Linux.
+
+```text
+Test Run Successful.
+Total tests: 2123
+     Passed: 2123
+ Total time: 59.5294 Seconds
+
+Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- und Schnelllauf
+4269335CC2DE836AC933F03088826333FB5484A03F60ED2282F2C97B2F35AA9D
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1834,7 +1854,7 @@ Entwicklungsmessung · gesperrt · 558 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Messung von 4AW läuft | 10 032 Ligapartien je Modus, ergänzende Versuche, persönliche Sichtung und Mac-Prüfung. |
+| 4 Engine-Abnahme | [Gesperrt in 4AW](Abnahme-E1/Runde-45/README.md) | 3 Kriterien verfehlt. Persönliche Sichtung und Mac-Nachweis für diesen Build offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
