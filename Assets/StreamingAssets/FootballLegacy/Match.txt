@@ -586,3 +586,32 @@ WatchdogTicks|300
 WhistleWait|200
 ShootoutDelay|200
 ShootoutLive|60
+
+# Ereignisdaten (DAT-01): Frist in Rechenschritten, in der ein Lauf als angespielt gilt, und Mindestlänge eines Laufs mit Ball in Metern
+RunServed|200
+CarryFrom|3
+
+# Spielernote (V14) in Tausendsteln einer Note: Ausgangswert und Wirkung je Aktion. Laborwerte, bis F10 den Spielbericht festlegt
+RateBase|6400
+RateGoal|800
+RateAssist|600
+RateOnTarget|80
+RateOffTarget|-40
+RatePass|3
+RatePassLost|-12
+RateBallWin|3
+RateTackle|10
+RateInterception|3
+RateClearance|30
+RateBlock|60
+RateAerial|30
+RateSave|150
+RateCarryLost|-12
+RateFoul|-50
+RateYellow|-300
+RateRed|-1500
+RateConceded|-100
+RateCleanSheet|300
+RateWin|200
+RateLoss|-200
+CleanSheetMinutes|60

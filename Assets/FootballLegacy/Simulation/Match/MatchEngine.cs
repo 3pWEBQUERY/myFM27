@@ -89,6 +89,7 @@ namespace FootballLegacy.Simulation.Match
                 Actors[i].Energy -= (int)((long)rules.EnergyCapacity * travel / 1_000_000);
             kickOffTeam = rng.NextInt(0, 2);
             StartPeriod(1);
+            ApplyCommands();
         }
 
         private int V(P parameter) => v[(int)parameter];
@@ -145,7 +146,6 @@ namespace FootballLegacy.Simulation.Match
         public bool Step()
         {
             if (Phase == MatchPhase.Finished) return false;
-            ApplyCommands();
             switch (Phase)
             {
                 case MatchPhase.Restart: RestartStep(); break;
@@ -154,7 +154,11 @@ namespace FootballLegacy.Simulation.Match
             }
             if (Phase != MatchPhase.Finished && Phase != MatchPhase.Shootout) Clock();
             Tick++;
-            return Phase != MatchPhase.Finished;
+            if (Phase == MatchPhase.Finished) return false;
+            // Nach jedem Rechenschritt sind alle Eingriffe bis zu diesem Schritt ausgeführt. So stimmt der Stand
+            // einer Aufzeichnung mitten im Spiel mit dem Nachspielen bis zu diesem Schritt überein (ME-04).
+            ApplyCommands();
+            return true;
         }
 
         public void Run()
@@ -183,6 +187,7 @@ namespace FootballLegacy.Simulation.Match
             BallStep();
             if (Possession >= 0) Teams[Possession].PossessionTicks++;
             Advantage();
+            TrackCarry(false);
             Watchdog();
         }
 

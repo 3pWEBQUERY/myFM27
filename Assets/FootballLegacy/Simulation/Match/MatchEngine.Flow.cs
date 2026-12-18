@@ -92,6 +92,7 @@ namespace FootballLegacy.Simulation.Match
         {
             FinishShot(EventOutcome.OffTarget);
             FailPass();
+            TrackCarry(true);
             (advantageUntil, Owner, Holder, kickReceiver, savePlane) = (-1, -1, -1, -1, 0);
             if (pendingCard != null)
             {

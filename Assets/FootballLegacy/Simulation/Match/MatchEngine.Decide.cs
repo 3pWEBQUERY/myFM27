@@ -396,7 +396,9 @@ namespace FootballLegacy.Simulation.Match
             {
                 actor.RunKindNow = (int)kind + 1;
                 actor.RunSince = Tick;
-                Emit(MatchEventType.Run, EventOutcome.None, actor, 255, (int)kind, x, y);
+                // Das Ergebnis lautet «nicht angespielt», bis ein Zuspiel den Läufer erreicht.
+                Emit(MatchEventType.Run, EventOutcome.Failed, actor, 255, (int)kind, x, y);
+                actor.RunEvent = Log.Count - 1;
             }
             actor.MoveTo(x, y, sprint ? Actor.Sprint : Actor.Run);
             actor.Watch(Ball.X, Ball.Y);

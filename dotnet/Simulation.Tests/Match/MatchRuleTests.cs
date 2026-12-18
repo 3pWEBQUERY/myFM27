@@ -694,12 +694,7 @@ namespace FootballLegacy.Simulation.Tests
         [Test]
         public void ALevelCupTieGoesToExtraTimeAndPenalties()
         {
-            var games = new MatchEngine[24];
-            System.Threading.Tasks.Parallel.For(0, games.Length, g =>
-            {
-                games[g] = MatchKit.Engine(100 + (ulong)g, needsWinner: true);
-                games[g].Run();
-            });
+            var games = MatchKit.Cup;
             int extra = 0, shootouts = 0;
             foreach (var game in games)
             {

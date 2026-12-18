@@ -13,6 +13,9 @@ namespace FootballLegacy.Simulation.Match
         private readonly Dictionary<string, int[]> tables = new Dictionary<string, int[]>(StringComparer.Ordinal);
         public TacticRules Tactics { get; }
         internal PlayerRules Players { get; }
+        // SHA-256 über Match.txt und Tactics.txt ohne Rücksicht auf Zeilenenden. Eine Matchaufzeichnung gilt nur
+        // für die Regeldaten, mit denen sie entstand (ME-04, ME-83).
+        public string Fingerprint { get; }
 
         public static MatchRules LoadDirectory(string directory)
         {
@@ -49,6 +52,9 @@ namespace FootballLegacy.Simulation.Match
             LoadEngine();
             foreach (string name in tables.Keys)
                 throw new FormatException($"Unbekannter Wert «{name}».");
+            using (var sha = System.Security.Cryptography.SHA256.Create())
+                Fingerprint = BitConverter.ToString(sha.ComputeHash(new UTF8Encoding(false).GetBytes(
+                    text.Replace("\r", "") + "\0" + tactics.Source.Replace("\r", "")))).Replace("-", "");
         }
 
         private int[] Take(string name, int count, int minimum, int maximum)

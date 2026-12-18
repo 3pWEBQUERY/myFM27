@@ -21,7 +21,7 @@ namespace FootballLegacy.Simulation.Match
 
         internal Intent Intent;
         internal int NextDecision, NextTouch, NextTackle, DownUntil, Mark = -1;
-        internal int RunKindNow, RunSince;
+        internal int RunKindNow, RunSince, RunEvent = -1;
 
         // Geplante Aktion am Ball.
         internal PlanKind Plan;

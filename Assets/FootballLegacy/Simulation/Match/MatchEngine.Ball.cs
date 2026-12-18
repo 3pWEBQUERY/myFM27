@@ -19,6 +19,8 @@ namespace FootballLegacy.Simulation.Match
         private bool shotLive, shotOnTarget, shotWood, backPass, headed, forcePass, penaltyDirect, overWall;
         private int deflectedEvent = -1, deflectedTaker = -1, deflectedTick, glancedOff = -1, glanceTick, blockKick = -1, blockTried;
         private RestartKind strikeRestart;
+        // Mannschaft, die den Ball zuletzt unter Kontrolle hatte, und der Spieler, der ihn eben vom Fuss verlor.
+        private int control = -1, releasedBy = -1;
         private int setPieceTick = -100_000, setPieceTeam = -1;
         private RestartKind setPieceKind;
         private readonly int[] candidates = new int[Actor.Players];
@@ -85,8 +87,10 @@ namespace FootballLegacy.Simulation.Match
             return Tick - kickTick >= V(P.CutReact) - actor.Skill(PlayerAttribute.Anticipation) * V(P.CutAnticipation) / 10;
         }
 
+        // Der Ballführende hat den Ball nicht mehr am Fuss. Nimmt er ihn selbst wieder auf, bleibt es dieselbe Ballführung.
         private void Release()
         {
+            releasedBy = Owner;
             Owner = -1;
             Predict();
         }
@@ -141,8 +145,20 @@ namespace FootballLegacy.Simulation.Match
                 }
                 else if (pass.Side != actor.Team) Emit(MatchEventType.Interception, EventOutcome.Won, actor);
             }
-            else if (lastTeam >= 0 && lastTeam != actor.Team && controlled && Possession != actor.Team)
-                Emit(MatchEventType.Recovery, EventOutcome.Won, actor);
+            // Ballgewinn (DAT-01): Die Mannschaft bringt einen Ball unter Kontrolle, den zuletzt der Gegner kontrolliert hat.
+            if (controlled)
+            {
+                if (control >= 0 && control != actor.Team) Emit(MatchEventType.Recovery, EventOutcome.Won, actor);
+                control = actor.Team;
+            }
+            // Ein Lauf ohne Ball gilt als angespielt, wenn das Zuspiel den Läufer erreicht.
+            if (received && actor.RunEvent >= 0 && Tick - Log[actor.RunEvent].Tick <= V(P.RunServed))
+            {
+                var run = Log[actor.RunEvent];
+                Log[actor.RunEvent] = run.With(EventOutcome.Completed, run.EndX * 1000, run.EndY * 1000, run.Other);
+            }
+            if (received) actor.RunEvent = -1;
+            releasedBy = -1;
             if (shotLive)
                 FinishShot(actor.Team == Log[shotEvent].Side ? EventOutcome.OffTarget : OnLine(actor) && shotOnTarget ? EventOutcome.OnTarget : EventOutcome.Blocked);
             if (!received && (Possession != actor.Team || controlled)) assistBy = -1;
@@ -216,13 +232,18 @@ namespace FootballLegacy.Simulation.Match
             // Annahme in die offene Stellung: Der gute erste Kontakt legt den Ball in die Spielrichtung vor.
             int open = pressure > V(P.OpenTouchSpace) * (M / 10) && Chance(V(P.OpenTouchBase) + touch * V(P.OpenTouchPoint)) ? V(P.OpenTouchPush) : 0;
             int away = FixedMath.Atan2(-actor.Y / 8, team.Dir * M);
+            // Wer den eigenen, zu weit vorgelegten Ball wieder aufnimmt, nimmt keinen neuen Ball an.
+            bool again = releasedBy == actor.Index;
             Arrive(actor, true);
             Ball.Kick(actor.VX + ex + (int)((long)FixedMath.Cos(away) * open >> 16), actor.VY + ey + (int)((long)FixedMath.Sin(away) * open >> 16),
                 Ball.Z > 0 || Ball.VZ != 0 ? Math.Max(0, -Ball.VZ / 4) : 0);
-            actor.Receptions++;
             bool close = error <= V(P.TouchClose);
-            if (close) actor.ReceptionsClose++;
-            Emit(MatchEventType.Reception, close ? EventOutcome.Clean : EventOutcome.Deflected, actor, 255, open > 0 ? 1 : 0, 0, 0, error);
+            if (!again)
+            {
+                actor.Receptions++;
+                if (close) actor.ReceptionsClose++;
+                Emit(MatchEventType.Reception, close ? EventOutcome.Clean : EventOutcome.Deflected, actor, 255, open > 0 ? 1 : 0, 0, 0, error);
+            }
             (Owner, ownerSince) = (actor.Index, Tick);
             // Hat ein Feldspieler den Pass angenommen, ist der Ball für den Torhüter wieder frei.
             if (!actor.Keeper) backPass = false;
@@ -672,6 +693,22 @@ namespace FootballLegacy.Simulation.Match
                 Log[deflectedEvent] = Log[deflectedEvent].WithValue(EventOutcome.Scored, Log[deflectedEvent].Value);
             }
             deflectedEvent = -1;
+            // Geht ein Zuspiel oder eine Flanke direkt ins Tor, zählt der Ball als Schuss aufs Tor (V17).
+            if (!own && credited < 0)
+            {
+                bool struck = passEvent >= 0 && Log[passEvent].Side == scoring.Index && Log[passEvent].Player == scorer.SquadIndex;
+                int fromX = struck ? Log[passEvent].X * 1000 : scorer.X, fromY = struck ? Log[passEvent].Y * 1000 : scorer.Y;
+                bool byHead = headed && scorer.Index == LastTouch, inside = Pitch.InArea(fromX, fromY, scoring.Dir);
+                int value = ExpectedGoals(fromX * scoring.Dir, fromY, byHead, false, false);
+                scoring.Shots++;
+                scorer.Shots++;
+                scoring.OnTarget++;
+                scorer.ShotsOnTarget++;
+                scoring.XgMillis += value;
+                if (inside) scoring.ShotsInBox++;
+                Log.Add(new MatchEvent(Tick, MatchEventType.Shot, EventOutcome.Scored, scoring.Index, scorer.SquadIndex, 255,
+                    (int)(byHead ? ShotKind.Header : ShotKind.Instep) | (inside ? 8 : 0), fromX, fromY, Ball.X, Ball.Y, value));
+            }
             int detail = 0;
             if (!own && headed && scorer.Index == LastTouch) { detail |= 1; scoring.HeadedGoals++; }
             if (Tick - setPieceTick <= V(P.SetPieceWindow) && setPieceTeam == scoring.Index) { detail |= 2; scoring.SetPieceGoals++; }

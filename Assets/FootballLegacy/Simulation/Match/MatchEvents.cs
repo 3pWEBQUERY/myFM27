@@ -9,7 +9,7 @@ namespace FootballLegacy.Simulation.Match
         PeriodStart, PeriodEnd, KickOff, Pass, Reception, Shot, Goal, Save, Block, Tackle, Foul, Card,
         Offside, Recovery, Interception, Clearance, AerialDuel, ShoulderDuel, TakeOn, Run, Touch,
         ThrowIn, GoalKick, Corner, FreeKick, Penalty, DropBall, Substitution, Tactic, OutOfPlay,
-        KeeperClaim, KeeperPunch, KeeperRelease, ShootoutKick, Advantage
+        KeeperClaim, KeeperPunch, KeeperRelease, ShootoutKick, Advantage, Carry
     }
 
     public enum PassKind : byte { Flat, High, Through, Cross, Back, Direct, Throw }

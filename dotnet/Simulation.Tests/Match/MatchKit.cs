@@ -114,6 +114,20 @@ namespace FootballLegacy.Simulation.Tests
 
         internal static MatchEngine[] Sample => sample.Value;
 
+        // 24 Pokalpartien zweier gleich starker Referenzmannschaften, die einen Sieger brauchen.
+        private static readonly Lazy<MatchEngine[]> cup = new Lazy<MatchEngine[]>(() =>
+        {
+            var games = new MatchEngine[24];
+            System.Threading.Tasks.Parallel.For(0, games.Length, g =>
+            {
+                games[g] = Engine(100 + (ulong)g, needsWinner: true);
+                games[g].Run();
+            });
+            return games;
+        });
+
+        internal static MatchEngine[] Cup => cup.Value;
+
         internal static MatchEngine Play(ulong seed, MatchSide home, MatchSide away, bool needsWinner = false, PitchState pitch = PitchState.Dry,
             IReadOnlyList<MatchCommand>? commands = null)
         {

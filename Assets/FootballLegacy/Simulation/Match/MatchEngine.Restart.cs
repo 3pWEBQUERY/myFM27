@@ -275,6 +275,8 @@ namespace FootballLegacy.Simulation.Match
             int dir = team.Dir, goalX = dir * Pitch.HalfLength, duration = Tick - restartSince;
             (Phase, breakOpen) = (MatchPhase.Play, false);
             touchTick = Tick;
+            // Wer die Spielfortsetzung ausführt, hat den Ball ohne Ballgewinn. Der Schiedsrichterball gehört niemandem.
+            (control, releasedBy) = (kind == RestartKind.DropBall ? -1 : restartTeam, -1);
             for (int i = 0; i < Actor.Players; i++)
             {
                 var actor = Actors[i];

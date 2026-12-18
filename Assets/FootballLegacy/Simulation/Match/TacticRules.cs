@@ -31,10 +31,13 @@ namespace FootballLegacy.Simulation.Match
         public int Windows { get; }
         public int ExtraTimeSubstitutions { get; }
         public int ExtraTimeWindows { get; }
+        // Der gelesene Text. Er geht in den Fingerabdruck der Regeldaten ein.
+        internal string Source { get; }
 
         public TacticRules(string text)
         {
             if (text == null) throw new ArgumentNullException(nameof(text));
+            Source = text;
             Formations = formations.AsReadOnly();
             BallRoles = ballRoles.AsReadOnly();
             GuardRoles = guardRoles.AsReadOnly();

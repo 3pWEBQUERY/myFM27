@@ -6,6 +6,29 @@ namespace FootballLegacy.Simulation.Match
     public sealed partial class MatchEngine
     {
         private int ownerSince;
+        private int carrier = -1, carrySquad, carryTick, carryX, carryY;
+
+        // Lauf mit Ball (DAT-01): vom ersten kontrollierten Kontakt bis zum Abspiel, Schuss oder Ballverlust.
+        // Festgehalten werden Start, Ende, Dauer und Ergebnis, sobald der Spieler den Ball nicht mehr führt.
+        private void TrackCarry(bool whistle)
+        {
+            if (carrier >= 0)
+            {
+                if (!whistle && (Owner == carrier || Owner < 0 && releasedBy == carrier && Phase == MatchPhase.Play)) return;
+                var actor = Actors[carrier];
+                if (actor != null && actor.SquadIndex == carrySquad && FixedMath.Length(actor.X - carryX, actor.Y - carryY) >= V(P.CarryFrom) * M)
+                {
+                    var outcome = whistle ? EventOutcome.Whistled
+                        : kicker == carrier && kickTick == Tick ? EventOutcome.Completed
+                        : Phase == MatchPhase.Restart && restartTeam == actor.Team ? EventOutcome.Won : EventOutcome.Lost;
+                    Log.Add(new MatchEvent(Tick, MatchEventType.Carry, outcome, actor.Team, actor.SquadIndex, 255, 0,
+                        carryX, carryY, actor.X, actor.Y, Tick - carryTick));
+                }
+                carrier = -1;
+            }
+            if (!whistle && Owner >= 0 && Actors[Owner] != null)
+                (carrier, carrySquad, carryTick, carryX, carryY) = (Owner, Actors[Owner].SquadIndex, Tick, Actors[Owner].X, Actors[Owner].Y);
+        }
         private int bestUtility, bestX, bestY, bestReceiver, bestFan;
         private PlanKind bestKind;
         private Actor considering;

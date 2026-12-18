@@ -19,6 +19,7 @@ namespace FootballLegacy.Simulation.Match
             pendingCard = null;
             (Phase, Owner, Holder, kickReceiver, savePlane, advantageUntil, backPass, penaltyDirect) = (MatchPhase.Play, -1, -1, -1, 0, -1, false, false);
             (Possession, LastTouch, lastTeam, kicker, assistBy) = (-1, -1, -1, -1, -1);
+            (control, releasedBy, carrier) = (-1, -1, -1);
             Tick = PeriodStart + minute * Pitch.TicksOfMinutes(1);
             (touchTick, kickTick, ownerSince, setPieceTick) = (Tick, Tick - 1000, Tick, -100_000);
             Ball.Place(0, 0);
@@ -63,7 +64,7 @@ namespace FootballLegacy.Simulation.Match
             var actor = Actors[side * Slots + slot] ?? throw new InvalidOperationException("Der Spieler steht nicht auf dem Feld.");
             Ball.Place(actor.X + Teams[side].Dir * (M / 2), actor.Y);
             (Owner, Holder, ownerSince) = (actor.Index, -1, Tick);
-            (Possession, LastTouch, lastTeam, touchTick) = (side, actor.Index, side, Tick);
+            (Possession, LastTouch, lastTeam, touchTick, control) = (side, actor.Index, side, Tick, side);
             Predict();
         }
 
@@ -73,7 +74,7 @@ namespace FootballLegacy.Simulation.Match
             Ball.Place(x * (M / 10), y * (M / 10));
             Ball.Z = Math.Max(0, z) * (M / 10);
             Ball.Kick(vx, vy, vz);
-            (Owner, Holder, Possession, LastTouch, lastTeam, touchTick) = (-1, -1, lastSide, -1, lastSide, Tick);
+            (Owner, Holder, Possession, LastTouch, lastTeam, touchTick, control) = (-1, -1, lastSide, -1, lastSide, Tick, lastSide);
             Predict();
         }
 

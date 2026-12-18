@@ -366,8 +366,8 @@ Das Paket läuft seit dem 18. Dezember 2026. Es ist noch nicht abgeschlossen. Di
 | 3.3 | Ballphysik und Tor (ME-01, ME-30, ME-31) | Erledigt, Commit `3795e7f` |
 | 3.4 | Bewegung und Kondition (ME-03, ME-20, ME-27, ME-29) | Erledigt, Commit `39ddf25`. Antritt und Wendigkeit in 3.5 nachgestellt |
 | 3.5 | Spielkern mit Wahrnehmung, Entscheidungen, Aktionen, Zweikämpfen und Torhüter | Erledigt, Commit `d9a00cd` |
-| 3.6 | Regeln, Standards, Heimvorteil und KI-Trainer im Spiel | Erledigt |
-| 3.7 | Ereignisdaten, Kennzahlen und Matchaufzeichnung | Offen |
+| 3.6 | Regeln, Standards, Heimvorteil und KI-Trainer im Spiel | Erledigt, Commit `280e134` |
+| 3.7 | Ereignisdaten, Kennzahlen und Matchaufzeichnung | Erledigt |
 | 3.8 | Rechenkern der Schnellsimulation | Offen |
 | 3.9 | Labor mit Massensimulation, 30 Szenen, HTML-Debugger und Build-Vergleich | Offen |
 | 3.10 | Dokumentation und Bericht | Offen |
@@ -558,7 +558,7 @@ Fünf von elf Korridoren aus Kapitel 27 sind in der Probe getroffen (Schüsse, S
 - Steilpässe sind mit etwa drei je Partie selten. Faustabwehren kommen in Partien kaum vor.
 - Der Torhüter wehrt 87 % der gehaltenen Schüsse ab und fängt nur 13 %. Im Gedränge lässt er noch jede vierte Flanke fallen.
 - Das Attribut Zweikampf wirkt schwach. Der Anteil sauberer Tacklings steigt von 32 % bei 4 auf 43 % bei 20.
-- Während einer freien Ballführung entstehen mehrere Annahme-Ereignisse hintereinander. Die Zählung der Annahmen ist dadurch zu hoch.
+- Behoben in Schritt 3.7: Während einer freien Ballführung entstanden mehrere Annahme-Ereignisse hintereinander. Die Zählung der Annahmen war dadurch zu hoch.
 - Beweglichkeit wirkt auf den Wendekreis im Lauf, nicht auf die Drehung im Stand.
 
 ### Schritt 3.6 · Regeln, Standards, Heimvorteil und KI-Trainer
@@ -646,6 +646,83 @@ Sechs von elf Korridoren aus Kapitel 27 sind in der Probe getroffen (Tore, Schü
 - Die KI-Trainer schöpfen die fünf Wechsel fast immer aus (114 Wechsel in 12 Partien). In der Stichprobe gab es keinen Wechsel in einer Verlängerung. Der zusätzliche Wechsel ist nur mit Befehlen geprüft.
 - In Ligapartien kamen weder Faustabwehren noch Schiedsrichterbälle vor. Beide sind nur in gestellten Szenen belegt.
 - Die Platzvertrautheit wirkt in jeder Partie für die Heimelf. Einen neutralen Platz kennt die Engine nicht, das hängt an F8.
+
+### Schritt 3.7 · Ereignisdaten, Kennzahlen und Matchaufzeichnung
+
+Eine voll simulierte Partie liefert jetzt vollständige Ereignisdaten, daraus berechnete Kennzahlen, ein Partieergebnis in der Form von V14 und eine Matchaufzeichnung aus Startwert und Eingaben. Neu sind `MatchStatistics.cs` (165 Zeilen), `MatchResult.cs` (284) und `MatchRecord.cs` (255). Der Spielkern erhielt die Ballkontrolle je Mannschaft, das Ereignis «Lauf mit Ball» und 25 neue Stellgrössen, zusammen sind es 504.
+
+| Teil | PRD | Inhalt | Testklasse |
+| --- | --- | --- | --- |
+| Ereignisdaten | DAT-01, V12 | Jeder Pass, Schuss, Zweikampf, Ballgewinn und Lauf steht mit Ort, Zeit, Spieler und Ergebnis im Ereignisprotokoll. Ein Ballgewinn entsteht genau dann, wenn die Kontrolle über den Ball die Mannschaft wechselt. Eine Annahme zählt einmal je Ballbesitz eines Spielers. Ein Lauf ohne Ball trägt das Ergebnis «angespielt» oder «nicht angespielt». Ein Lauf mit Ball ab 3 m trägt Start, Ende, Dauer und Ausgang | `MatchEventTests` (8) |
+| Kennzahlen | DAT-02, V8, V17, V18 | `MatchStatistics` zählt 49 Werte je Mannschaft aus den Ereignissen: Tore nach Halbzeit und Art, Schüsse, erwartete Tore und Schussqualität, Pässe nach Länge (bis 15 m, bis 30 m, darüber), Ballgewinne nach Spielfelddrittel in Spielrichtung, Pressingintensität als Pässe des Gegners je Defensivaktion, Fouls, Karten, Abseits, Ecken und Strafstösse. Ballbesitz und Laufleistung kommen aus dem Spielkern | `MatchStatisticsTests` (8) |
+| Partieergebnis | V14 | `MatchResult` hält Aufstellung, Wechsel, Tore mit Minute, Schütze, Vorlage und Art, Karten mit Minute, die Mannschaftswerte und je Spieler Einsatz, Startelf, Minuten, Tore, Vorlagen, Schüsse, Karten und Note. Torhüter tragen zusätzlich Gegentore und Spiele ohne Gegentor. Die Schnellsimulation liefert in Schritt 3.8 dieselbe Form | `MatchResultTests` (9) |
+| Matchaufzeichnung | ME-04, QS-02 | `MatchRecord` speichert Startwert, Platz, Zuschauer, Anreise, beide Kader mit Profilen, Taktik und alle Eingriffe. Das Nachspielen ergibt dieselbe Partie mit derselben Prüfsumme (SHA-256 über alle Ereignisse und den Stand von Ball und Spielern). Jede Szene lässt sich bis zu ihrem Rechenschritt wiederholen. Die Aufzeichnung ist an den Fingerabdruck der Regeldaten gebunden | `MatchRecordTests` (10) |
+
+Die Spielminute zählt ab 1 und nennt die Nachspielzeit getrennt («45+2»). Gespielte Minuten zählen ohne Nachspielzeit, ein eingesetzter Spieler hat mindestens eine Minute. Die Gewichte der Spielernote stehen als Daten in `Match.txt` und sind Laborwerte, bis F10 den Umfang des Spielberichts festlegt. Dasselbe gilt für die Regel, dass ein Spiel ohne Gegentor mindestens 60 Minuten Einsatz verlangt.
+
+**Tests.** 35 neue Testfälle in vier Klassen, zusammen mit den bisherigen 450 von 450 bestanden in 2,02 Minuten. Die Ausgaben sind die echten Messzeilen des Laufs vom 18. Dezember 2026 unter Linux.
+
+```text
+Ereignisse in acht Partien: 58890, im Mittel 7361 je Partie
+Pässe und Einwürfe in acht Partien: 13156, angekommen 10279
+Schüsse in acht Partien: 209, Tore 30, davon Eigentore 1
+Zweikämpfe in acht Partien: Tacklings 1912, Luftduelle 182, Rempler 2420
+Ballgewinne in acht Partien: 3856, eigenes Drittel 947, Mitte 2527, Angriffsdrittel 382; Wechsel der Kontrolle ohne Ballgewinn 0, Ballgewinn ohne Wechsel 0; saubere Tacklings im Stand 668, davon mit Ballgewinn 668
+Annahmen in acht Partien: 10529, davon wiederholt ohne Ballkontakt eines anderen 0
+Läufe ohne Ball in acht Partien, alle / angespielt: Depth 3587 / 442, ComeShort 9561 / 1690, Overlap 517 / 128, Box 1665 / 160
+Läufe mit Ball ab 3 m in acht Partien: 5467, im Mittel 8.3 m; mit Abspiel oder Schuss 3312, Ball verloren 2085, gefoult 67
+Acht Partien, ausgeführt von zugesprochen: Ecken 38 von 38, Strafstösse 3 von 3
+Pässe nach Länge in acht Partien: kurz 63.7 %, mittel 26.9 %, lang 9.4 %
+Schussqualität in acht Partien: 26.1 erwartete Tore aus 209 Schüssen, 0.125 je Schuss
+Pässe des Gegners je Defensivaktion in 12 Partien: Pressingintensität niedrig 3.46, hoch 3.02
+Acht Partien: 30 Tore, davon 16 mit Vorlage, 23 Karten, 57 Wechsel
+Karten in der Nachspielzeit in acht Partien: 2
+Noten in acht Partien ab 45 Minuten Einsatz: 176 Spieler, Mittel 6.54, Streuung 0.57, tiefste 5.5, höchste 8.8; Torschützen 7.52, übrige 6.42; Sieger 6.89, Verlierer 6.16; Tor 6.81, Abwehr 6.37, Mittelfeld 6.44, Angriff 6.88
+Spiele ohne Gegentor in acht Partien: 5 von 16 Torhütern
+Torhüterwechsel zur Pause, Startwert 69: Gegentore 2 und 1
+24 Pokalpartien: 3 mit Verlängerung, 1 mit Elfmeterschiessen
+Grösse der Matchaufzeichnung in acht Partien: 4337 bis 4337 Bytes
+Prüfsumme der ersten von acht Partien: 8E8107F38BDBFD155E61A3F3DB66CBCCF0209583F54E97F652E1D8408A3F9AA2
+Matchaufzeichnung mit Eingriffen: 3995 Bytes; je ein verfälschtes Byte: 3692 abgelehnt, 303 lesbar
+
+Total tests: 450
+     Passed: 450
+ Total time: 2.0171 Minutes
+```
+
+**Mit fehlschlagenden Tests gefundene und behobene Fehler.**
+
+- Annahmen wurden mehrfach gezählt. 892 von 11 442 Annahmen in acht Partien stammten vom selben Spieler, ohne dass ein anderer den Ball berührt hatte. Legt sich ein Spieler den Ball vor und holt ihn selbst wieder, ist das keine neue Annahme mehr. Der Mangel war in Schritt 3.5 vermerkt.
+- 2 123 Wechsel der Ballkontrolle hatten kein Ereignis «Ballgewinn». Der Spielkern führt jetzt die Mannschaft, die den Ball zuletzt kontrollierte. Jeder Wechsel erzeugt genau einen Ballgewinn.
+- Läufe ohne Ball hatten kein Ergebnis. Sie tragen jetzt «angespielt», wenn der Läufer den Ball innert zehn Sekunden erhält, sonst «nicht angespielt».
+- Läufe mit Ball standen nicht im Protokoll. Das neue Ereignis nennt Start, Ende, Dauer und Ausgang.
+- Ein Tor hatte keinen Schuss: Eine Flanke von der Mittellinie flog unberührt ins Tor. Ein Pass, der ins Tor geht, zählt jetzt als Schuss aufs Tor mit seinem Wert der erwarteten Tore.
+- Eine Aufzeichnung mitten im Spiel verlor einen geplanten Eingriff, der genau im aufgezeichneten Rechenschritt fällig war.
+- Eine Aufzeichnung unmittelbar nach einem Eingriff von der Seitenlinie liess sich nicht bestätigen, weil das Nachspielen den Eingriff erst einen Schritt später ausführte. Nach jedem Rechenschritt sind jetzt alle Eingriffe bis zu diesem Schritt ausgeführt. Der Verlauf bestehender Partien bleibt gleich.
+
+**Ligaprobe.** Dieselben 120 Partien wie in den Schritten 3.5 und 3.6.
+
+```text
+Tore 2.99 (2.6-3.0) | H/U/A 43/20/38 (42-46/23-27/28-33) | Schüsse je Team 12.6 (11-14) | aufs Tor 39% (32-38)
+Passquote 78.9% (78-86) | Fouls je Team 10.2 (10-13) | Gelb 3.34 (3.5-4.5) | Rot 0.12 (0.15-0.25)
+Ecken je Team 2.2 (4.5-5.5) | Elfmeter 0.16 (0.25-0.35) | Abseits je Team 2.4 (1.5-2.5) | xG 2.78 | Pässe 1629 | Tacklings 237 | Spielzeit 72.1
+Heim-Auswärts 0.19 Tore, Schüsse 13.7:11.5, im Strafraum 8.3:7.1, xG 1.50:1.27, Tore 1.59:1.40, Pässe 819:810, Passquote 78.8:79.1%, Besitz 50%
+Stärkeabstand 20+: 30 Spiele, Tordifferenz 1.37, Favorit siegt 53%, Remis 17%, Kantersiege 20%
+```
+
+Fünf von elf Korridoren aus Kapitel 27 sind in der Probe getroffen (Tore, Schüsse, Passquote, Fouls, Abseits). Der Anteil der Schüsse aufs Tor liegt neu mit 39 % knapp über dem Korridor, weil Tore aus einem Pass jetzt als Schuss aufs Tor zählen. Die übrigen Werte sind gegenüber Schritt 3.6 unverändert.
+
+**Bekannte Mängel der Daten und des Spielkerns.** Die Liste ergänzt die Mängel aus den Schritten 3.5 und 3.6 und geht in die Abnahme ein.
+
+- Der Ball wechselt in den acht Partien 482-mal je Partie die Mannschaft. Die Ligaprobe zeigt dazu 1 629 Pässe und 237 Tacklings je Partie. Das Spiel läuft überwiegend zwischen Mittelfeld und Angriff: Auf einen Platz im Angriff entfallen im Mittel 95 angekommene Pässe und 48 Ballgewinne je Partie, auf einen Platz in der Abwehr 23 Pässe und 6,5 Ballgewinne, auf den Torhüter 6 Pässe. Der Spielaufbau über die Abwehr fehlt weitgehend.
+- Die Pressingintensität liegt mit 3,0 bis 3,5 Pässen des Gegners je Defensivaktion sehr tief. Das folgt aus der hohen Zahl der Tacklings. Der Wert gilt wörtlich nach V8 für das ganze Feld, ohne Einschränkung auf eine Zone.
+- Als Lauf ohne Ball stehen nur Tiefenlauf, Entgegenkommen, Hinterlaufen und Lauf in den Strafraum im Protokoll. Freilaufen, Einrücken, Anlaufen und Verfolgen erzeugen kein Ereignis.
+- Eine Flanke von der Mittellinie in den Torraum kann unberührt ins Tor fliegen. Der Torhüter fängt sie nicht ab.
+- Die Gewichte der Spielernote sind an acht Partien und an der heutigen, ungleichen Ballverteilung eingestellt. Nach der Abnahme des Spielkerns müssen sie neu eingestellt werden. F10 ist offen.
+- Eine Aufzeichnung lässt sich nur mit denselben Regeldaten abspielen. Der Fingerabdruck umfasst `Match.txt` und `Tactics.txt`. Eine Migration älterer Aufzeichnungen gibt es nicht. `Positions.txt` gehört nicht dazu, weil der Spielkern die Datei nicht liest.
+- Die Aufzeichnung trägt keine eigene Prüfsumme über ihre Bytes. Ein verfälschtes Attribut in einem Spielerprofil ergibt eine lesbare Aufzeichnung, die das Nachspielen dann nicht bestätigt.
+- Der Vergleich ganzer Partien zwischen Linux und dem Mac nach QS-02 und V33 steht aus. Die Prüfsummen dafür sind vorhanden, der Vergleich über 200 Partien folgt mit dem Labor in Schritt 3.9.
+- Ballbesitz und Laufleistung lassen sich nicht allein aus den Ereignissen berechnen. Sie stehen nur bei einer gerechneten Partie zur Verfügung.
 
 ## Stand der Arbeitspakete
 
