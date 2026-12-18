@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4BO liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4BP liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1913,6 +1913,13 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 - **Prüfung.** Vor der Korrektur scheiterten vier der sechs neuen Tests. Danach bestanden alle 22 Prüfungen der Angriffsvariation und 2 321 von 2 321 .NET-Tests. Statische Unity-Prüfung ohne Befund bei 235 Dateien. Die Referenz 42, Heim 1, Gast 2 endet 3:1 nach 111 800 Schritten und 32 227 identischen Ereignissen.
 - **Erste Saison.** 132 Spiele je Modus, 350 Tore, alle Verläufe identisch und 30 Szenenreihen bestanden. Zwei Teams über 15 %. Höchster Wert bei Team 3 mit 4 von 19 Toren nach schnellen zentralen Angriffen mit Schlenzer, also 21,05 %. Der Fehler ist behoben. Die Häufung in dieser Saison ist gestiegen. Keine Freigabe, keine persönliche Sichtprüfung, kein Mac-Lauf.
 
+### 4BP · Eigener Rückpass und Blick vor dem Distanzschuss · 18. Dezember 2026
+
+- **Befund.** Die zwölf betroffenen Tore in der ersten Saison von 4BN stammen aus neun Partien. Der Nachlauf stimmt mit beiden Verlaufsprüfsummen überein. Zwei gleich gewertete Abschlüsse von Team 5 in Partie 146 erfolgten nach einem Schulterblick ohne erneute Sicht auf das Tor. In Spiel 69 holte sich der Absender den noch wegrollenden Ball auf 885 mm Distanz zurück.
+- **Korrektur.** Bei einem flach wegrollenden Zuspiel braucht der Passgeber wieder einen körpernahen Kontakt oder muss den Ball einholen. Ein eigener Abschluss nach einem Dribbling kann nach dem Schulterblick eine weitere Vorlage bis zum nächsten Entscheid auslösen. Erkennbare Zweikampfgefahr, kurze Distanz und die Dringlichkeit bei spätem Rückstand lassen direkte Schüsse zu. Der Ball bleibt während der Vorlage frei angreifbar.
+- **Tests.** Vorab scheiterten vier Rückpassfälle und zwei Prüfungen zum Schulterblick. Danach bestanden alle 23 gezielten und alle 2 344 .NET-Tests. Die separat nachgestellte Situation 69/98889 ergibt mit der isolierten Passkorrektur freien Ballbesitz bei unveränderten Positionen. Die statische Unity-Prüfung erfasst 235 Dateien ohne Befund. Referenzspiel 42 mit Heim 1 und Gast 2 endet 5:0 nach 112 320 Schritten und 32 021 übereinstimmenden Ereignissen.
+- **Erste Saison.** 352 Tore in 132 Spielen je Modus, identische Verläufe und alle 30 Szenenreihen im Ziel. Zwei Mannschaften übersteigen 15 %. Team 9 erzielt 3 von 19 Treffern mit demselben Muster und erreicht damit 15,79 %. Damit bleibt ME-07 aktiv. Keine persönliche Sichtprüfung und kein Mac-Test für diesen Stand.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1920,7 +1927,7 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt · 4BO | ME-19 · 2 321 .NET-Tests, 30 Szenenreihen. Erste Saison mit 21,05 % bei Team 3. ME-07 bleibt aktiv. |
+| 4 Engine-Abnahme | Gesperrt · 4BP | 2 344 .NET-Tests, 30 Szenenreihen. 15,79 % bei Team 9 in Saison 1. Keine Freigabe. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

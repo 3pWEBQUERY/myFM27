@@ -10,6 +10,9 @@ namespace FootballLegacy.Simulation
 
         internal static int EvaluationNoise(MatchPlayer p) => 3 + (20 - p.Skill(Decisions)) / 2 + p.Fatigue / 14;
 
+        internal static int Urgency(int scoreDifference, int tacticalTick) =>
+            scoreDifference < 0 ? Math.Clamp((tacticalTick - 84000) / 4200, 0, 5) : 0;
+
         // Alle Optionen verwenden dieselbe Skala. Pro Passart bleibt der beste
         // sichtbare Adressat stehen, auch wenn am Ende ein Dribbling gewinnt.
         private void DecideOnBall(MatchPlayer p, DecisionRole role, TeamPlan plan,
@@ -50,7 +53,7 @@ namespace FootballLegacy.Simulation
             // Abschluss in Kauf. Ein freier Abschluss aus kurzer Distanz
             // bietet bei jeder Spielstandslage dieselbe Chance.
             int instruction = (plan.Risk + plan.Mentality - 100) / 8;
-            int urgency = scoreDifference < 0 ? Math.Clamp((tacticalTick - 84000) / 4200, 0, 5) : 0;
+            int urgency = Urgency(scoreDifference, tacticalTick);
             int risk = instruction + (distanceToGoal < 11500 ? 0 : Math.Min(urgency, 12 - instruction));
             int resolve = scoreDifference < 0 ? p.Skill(Determination) / 2 : 0;
             int goal = Depth(p, Length);

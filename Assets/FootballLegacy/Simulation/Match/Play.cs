@@ -138,7 +138,18 @@ namespace FootballLegacy.Simulation
                 p.Speed = 40;
                 return;
             }
-            if (!caught && p.Action == Shoot && PrepareShootingLeg(p)) return;
+            if (!caught && p.Action == Shoot)
+            {
+                if (PrepareShootingLeg(p)) return;
+                if (CheckShotAfterDribble(p))
+                {
+                    // Der nächste Blick geschieht zum normalen Entscheidungszeitpunkt.
+                    // Die Vorlage kann der Gegner bereits vorher abfangen.
+                    p.Vision.CheckLaneAtNextLook(p);
+                    Send(p, Dribble, p.AimX, p.AimY, Restart.None);
+                    return;
+                }
+            }
             if (caught)
             {
                 if (p.Action == Dribble || p.Action == Hold)
@@ -171,6 +182,38 @@ namespace FootballLegacy.Simulation
                 }
             }
             Send(p, p.Action, p.AimX, p.AimY, Restart.None);
+        }
+
+        // Nach einem Schulterblick im Lauf erst das Ziel neu prüfen,
+        // sofern dafür Zeit bleibt. Bei einer Direktabnahme oder einem
+        // Abschluss aus kurzer Distanz kann die Gelegenheit sofort vergehen.
+        private bool CheckShotAfterDribble(MatchPlayer p)
+        {
+            if (p.Keeper || p.NextThink <= Tick || p.Vision.Owner != p.Index ||
+                Ball.Action != Dribble || Ball.LastTouch != p.Index || Ball.Z >= Kicking.LowShotLimit ||
+                p.VX * p.Direction <= 45 || PitchVision.Visible(p, p.AimX, p.AimY) ||
+                PitchVision.Visible(p, p.AimX, MatchMath.WidthMm - p.AimY) ||
+                MatchMath.Distance(p.AimX, MatchMath.WidthMm / 2, p) <= 13500 ||
+                DecisionEngine.Urgency(score(p.Side), TacticalTick) > 0)
+                return false;
+
+            // Die zuletzt erkannten Gegenspieler können die Vorlage
+            // bis zum nächsten Blick erreichen. Keine neuen Sichtdaten.
+            int horizon = 3 + p.Skill(PlayerAttribute.Anticipation);
+            for (int i = 11 * (1 - p.Side); i < 11 * (2 - p.Side); i++)
+            {
+                ref var q = ref p.Vision.Contacts[i];
+                if (!q.Known) continue;
+                int wait = Math.Min(MatchMath.Hertz, p.NextThink - Tick);
+                for (int t = 0; t <= wait; t++)
+                {
+                    var (x, y) = q.RelativeTo(p, Math.Min(horizon, Tick + t - q.SeenAt));
+                    int rx = x - p.VX * t, ry = y - p.VY * t;
+                    if ((long)rx * rx + (long)ry * ry <= Duels.ChallengeReach * Duels.ChallengeReach)
+                        return false;
+                }
+            }
+            return true;
         }
 
         // Ein flacher Schuss von hinter dem Standbein würde durch den
@@ -753,6 +796,15 @@ namespace FootballLegacy.Simulation
                 // verfehlt. Die übrigen Spieler können noch zum Kopfball kommen.
                 if (Ball.Z >= 1100 && p.Keeper && p.Side == defending && InBox(1 - defending, Ball.X, Ball.Y)) continue;
                 int d = MatchMath.Distance(Ball.X, Ball.Y, p);
+                // Nach einem Abspiel reicht ein Ausfallschritt nicht, solange der
+                // Ball schneller vom Passgeber wegrollt, als dieser nachsetzt.
+                if (passIndex >= 0 && i == lastRelease && i == Ball.LastTouch &&
+                    d > CloseContact && Ball.Z == BallPhysics.Radius && Ball.VZ == 0)
+                {
+                    int dx = Ball.X - p.X, dy = Ball.Y - p.Y;
+                    int away = dx * Ball.VX + dy * Ball.VY;
+                    if (away > 0 && away > dx * p.VX + dy * p.VY) continue;
+                }
                 // Auch ein Schuss erfordert Zeit für einen bewussten Schritt
                 // zum Ball. Körperblocks und Torwartparaden wurden auf der
                 // Flugstrecke bereits unabhängig davon geprüft.
