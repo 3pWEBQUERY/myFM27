@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4BC liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4BF liegt auf `e1/paket-4bf-torwartsicht`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1883,6 +1883,12 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 - **Gegenprobe.** Die Messdateien von 4BA und 4BC bestätigen je 96 von 96 erwarteten Ausführungen einschliesslich Schütze, Ankunft und Strafraumbesetzung. 68 Schützen ändern sich, 66 davon haben einen höheren Wert für den Standard. Bei direkten Freistössen entstehen 18 Schüsse und sechs Pässe statt 24 Schüssen.
 - **Technik.** Zehn von 14 neuen Tests schlugen vorher fehl. Alle 14 und die vollständige Suite mit 2 234 .NET-Tests bestehen. Statische Unity-Prüfung von 233 Dateien ohne Befund. Startwert 42 mit Heim 1 und Gast 2 ergibt 2:2 in 111 840 Schritten mit 32 703 identischen Ereignissen in beiden Modi. Die vollständige Ligamessung läuft. Mac und persönliche Sichtprüfung sind offen.
 
+### 4BF · Erste Sicht des Torhüters auf einen Abschluss · 18. Dezember 2026
+
+- **ME-10, ME-11 und ME-41.** Bei Startwert 137 nahm der Torhüter den Kopfball von Schritt 107976 erstmals in Schritt 107984 wahr. Die aktive Reichweite berücksichtigte trotzdem die gesamte Flugzeit. Nun zählt ab der ersten Sicht auch ein kurzer Blick zwischen zwei Entscheidungen. Der Körper kann den Ball weiterhin passiv ablenken. Strafstösse behalten ihre eigene Regel.
+- **Test und Folge.** Auf 4BC scheiterten 14 der 26 neuen Prüfungen, auf diesem Stand bestehen alle 26 und insgesamt 2 260 .NET-Tests. Alle 30 Szenen mit je 100 Versuchen bestehen. Die statische Unity-Prüfung erfasst 233 Dateien ohne Befund.
+- **Grenzen.** In der ersten Saison ändern sich 102 von 132 Partien. Zwei Mannschaften überschreiten die 15-%-Grenze. Das Maximum liegt bei Team 9 mit vier Toren von 22 (18,18 %). Mit 3,78 Toren pro Partie liegt diese Stichprobe deutlich über dem Korridor. Keine Freigabe, kein Mac-Lauf und keine persönliche Sichtung.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1890,7 +1896,7 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt · 4BC | Schützenwahl über 96 Lagen geprüft. Abnahme mit je 10 032 Partien im Vergleich mit 4AW gestartet. |
+| 4 Engine-Abnahme | Gesperrt · 4BF | Torwartreaktion ab der ersten Sicht, zwei Mannschaften der ersten Saison über 15 %. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

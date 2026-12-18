@@ -287,6 +287,18 @@ namespace FootballLegacy.Simulation
             Keeping.Position(keeper, rememberedBall);
         }
 
+        // Der Torhüter nimmt einen Schuss auch zwischen zwei Entscheidungen
+        // im aktuellen Blickfeld wahr. Nur bis zur ersten Sicht zählen.
+        // Ein späteres Wegschauen unterbricht die begonnene Reaktion nicht.
+        private void WatchShot()
+        {
+            var keeper = Players[(1 - team) * 11];
+            var sight = keeper.Vision;
+            if (Ball.Age == 0) sight.UnseenShotSteps = 0;
+            if (sight.UnseenShotSteps == Ball.Age && !PitchVision.Visible(keeper, Ball.X, Ball.Y))
+                sight.UnseenShotSteps++;
+        }
+
         private void LiveBall()
         {
             if (advantageUntil > 0 && !PlayAdvantage()) return;
@@ -309,6 +321,7 @@ namespace FootballLegacy.Simulation
                     random, TacticalTick, InFreeKickWall(p), release,
                     p.Index == owner ? Math.Max(0, ready - Tick) : 0);
             }
+            if (owner < 0 && Ball.Action == MatchAction.Shoot) WatchShot();
             foreach (var p in Players)
             {
                 if (!p.Active) continue;
@@ -328,6 +341,8 @@ namespace FootballLegacy.Simulation
                 var carrier = Players[owner];
                 if (Tick >= duelAfter && Challenge(carrier)) return;
                 if (Tick >= ready && lastOwner == owner) Play(carrier);
+                // Ein Abschluss aus dem Lauf beginnt erst nach der Bewegung.
+                if (owner < 0 && Ball.Action == MatchAction.Shoot) WatchShot();
             }
             AdvanceBall();
         }

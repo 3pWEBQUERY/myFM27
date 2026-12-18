@@ -231,7 +231,10 @@ namespace FootballLegacy.Simulation
             int reaction = ReactionTime(keeper);
             // Beim erkennbaren Ausholen kann der Keeper die Körperstellung
             // vorwegnehmen. Bei einem Elfmeter bleibt die kurze Reaktionszeit.
-            int preparation = !penalty && ball.Action == MatchAction.Shoot && ball.Age > 2
+            bool shot = !penalty && ball.Action == MatchAction.Shoot;
+            int unseen = shot ? keeper.Vision.UnseenShotSteps : 0;
+            bool prepared = shot && unseen == 0 && ball.Age > 2;
+            int preparation = prepared
                 ? 2 + keeper.Skill(Anticipation) / 4 + keeper.Skill(GoalPositioning) / 5 : 0;
             // Bei einem nahen freien Durchbruch vor dem Strafraum kann der
             // Keeper vor dem Schuss nur einen Teil der Ecke antizipieren.
@@ -253,8 +256,12 @@ namespace FootballLegacy.Simulation
             // Der Sprung endet beim Kontakt. Nach einem Linienübertritt
             // fehlt zusätzlich der nicht mehr gespielte Rest des Schritts.
             long afterContact = remaining + projection * BallPhysics.Tick / divisor;
+            int elapsed = ball.Age - unseen;
+            // Bei verdeckter Abgabe fehlt jede Vorbereitung. Bis zur Reaktion
+            // kann der Schuss nur am Körper abprallen, auch mitten im Schritt.
+            if (unseen > 0 && (elapsed < reaction || elapsed == reaction && afterContact > 0)) return false;
             int diveSpeed = 158 + 4 * reflex;
-            int dive = Math.Max(0, (ball.Age + preparation - reaction) * diveSpeed
+            int dive = Math.Max(0, (elapsed + preparation - reaction) * diveSpeed
                 - (int)(afterContact * diveSpeed / BallPhysics.Tick));
             int stature = keeper.Profile.HeightCm;
             // Für einen flachen Schuss müssen die Hände erst unter
@@ -267,12 +274,14 @@ namespace FootballLegacy.Simulation
             // bei langem Anflug begrenzt die verbleibende Sprungkraft die Weite.
             int extensionLimit = (600 + keeper.Profile.JumpReachCm * 5) * (250 - Math.Max(0, keeper.Fatigue - 16)) / 250;
             int reach = 210 + stature + Math.Min(dive, extensionLimit);
-            if (!penalty && ball.Action == MatchAction.Shoot && ball.Age > 2)
+            // Beim sichtbaren Ausholen kann der Auftaktschritt sofort beginnen.
+            // Bei später Sicht bleiben dafür nur die vollen Schritte nach der
+            // Reaktion. Bei langem Flug bleibt die maximale Weite erreichbar.
+            int steps = unseen == 0 ? ball.Age : elapsed - reaction - (afterContact > 0 ? 1 : 0);
+            if (shot && steps > 2)
             {
-                // Beim Ausholen des Schützen kann sich der Keeper mit
-                // frischen Beinen durch einen kurzen Auftaktschritt lösen.
                 int pushOff = 12 * Math.Clamp(36 - keeper.Fatigue, 0, 20);
-                reach += 190 + pushOff + keeper.Skill(Reflexes) * 10 + Math.Min(500, Math.Max(0, ball.Age - 9) * 70);
+                reach += 190 + pushOff + keeper.Skill(Reflexes) * 10 + Math.Min(500, Math.Max(0, steps - 9) * 70);
             }
             if (penalty) reach += keeper.Skill(SavingPenalties) * 26;
             if (oneOnOne) reach += keeper.Skill(OneOnOnes) * 24;

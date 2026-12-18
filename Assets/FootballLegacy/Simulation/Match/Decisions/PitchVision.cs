@@ -62,6 +62,7 @@ namespace FootballLegacy.Simulation
         internal int CrowdNoise;
         internal MatchAction BallAction;
         internal int BallAge;
+        internal int UnseenShotSteps;
         internal int NextScan, Owner = -1, AttackingSide = -1, Height, VerticalSpeed;
         private bool started, missedBall, searchBehind;
         private int direction;
