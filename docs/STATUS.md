@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4CA liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4CB liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -2007,6 +2007,12 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 - **ME-04, ME-19, ME-50, ME-80 bis ME-83.** Bei der ersten Ecke zählt auch das eigene letzte Flankenziel im vorherigen Spiel. 264 gespeicherte Vereinszustände durch Wiederholung und Vergleich mit der Abgabe geprüft. Kurze erste Ecken ab Spieltag zwei in 115 von 239 Fällen gegenüber 48 von 238 in 4BZ. Die unabhängige Nachzählung hat 13 eigene Python-Tests.
 - **Abnahme.** [132 Partien je Modus](Abnahme-E1/Runde-66/README.md), 335 Tore und gleiche Verläufe zwischen beiden Modi. Team 9 mit 4/22 und Team 6 mit 7/40 über der Grenze. 2536/2536 .NET-Tests und 30/30 Szenenreihen bestanden. 200 offene Ausschnitte technisch geprüft. 0 persönliche Bewertungen. Die bisherige vollständige Messung gehört zu 4BT. Der aktuelle Stand bleibt gesperrt.
 
+### 4CB · Zu weite Vorlage und Vergleich der Erinnerung · 18. Dezember 2026
+
+- **Annahme und Wahrnehmung.** Vier von acht neuen Tests zeigen den Fehler in 4CA. In Spiel 47 kann der Verteidiger den Ball jetzt bei Schritt 30780 am Fuss kontrollieren. 265/265 gezielte Tests und 2544/2544 .NET-Tests bestanden. 239 Dateien statisch geprüft. Unity-Editor offen.
+- **ME-19, ME-80, ME-83.** [Erste Saison](Abnahme-E1/Runde-67/README.md) mit 365 Toren, drei Mannschaften über 15 %. Höchstwert bei Team 10 mit 6 von 25. 30/30 Szenenreihen bestanden, 200 technisch geprüfte Ausschnitte ohne Wertung. In Partie 117 den Zeitpunkt der Klärung nach der Annahme untersuchen.
+- **Getrennte Diagnose.** Im [Paarvergleich](Abnahme-E1/Runde-67/Paarprobe.md) über 396 Spiele pro Reihe und Modus stimmen die ersten sechs Begegnungen jeder Saison überein. In den weiteren 378 Partien ändern sich 352 Verläufe. Sechs von 36 Mannschaftssaisons mit Erinnerung und sieben ohne Erinnerung überschreiten die Grenze. Kein Nachweis für eine systematische Verbesserung.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -2014,7 +2020,7 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt · 4CA | [4CA in Saison 1 ausgeschlossen](Abnahme-E1/Runde-66/README.md). 2536/2536 .NET-Tests. Letzter Gesamtlauf [4BT mit 69/73](Abnahme-E1/Runde-59/README.md). Schüsse, Ecken, Muster und 0/200 persönliche Bewertungen offen. |
+| 4 Engine-Abnahme | Gesperrt · 4CB | [4CB in Saison 1 ausgeschlossen](Abnahme-E1/Runde-67/README.md). 2544/2544 .NET-Tests. Letzter Gesamtlauf [4BT mit 69/73](Abnahme-E1/Runde-59/README.md). Schüsse, Ecken, Muster und 0/200 persönliche Bewertungen offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

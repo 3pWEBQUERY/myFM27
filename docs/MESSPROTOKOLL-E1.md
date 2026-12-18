@@ -51,3 +51,9 @@ Für F3 bleiben alle Grenzen und Nenner unverändert. Jede vollständige Saison 
 ### 4CA · Erster Eckball eines Schützen im neuen Spiel
 
 Zu ME-19 die letzte eigene lange Ecke des vorigen Spiels berücksichtigen, sofern die letzte eigene Ecke eine Flanke mit vorgesehenem Empfänger war. Keine Annahme über dessen heutigen Standort, die frühere Deckung oder die nächste Abwehr. Nur einen aktuell eingesetzten, als Abnehmer vorgesehenen Mitspieler berücksichtigen. Die aktuelle Taktik und die sichtbare Deckung bei Ausführung entscheiden über eine kurze Alternative. Eine kurze Ecke oder eine Begegnung ohne eigene Ecke hinterlässt keine Flankenerinnerung. Kein Übertrag einer kurzfristigen Folgeaktion. Als Gegenprobe die ersten sechs Paarungen ohne Vorgeschichte mit 4BZ vergleichen. Unveränderte Szenenreihen und alle bisherigen Grenzen einschliesslich F3 beibehalten.
+
+### 4CB · Paarvergleich der taktischen Erinnerung
+
+Zusätzlich zur Ausschlussprüfung folgt eine getrennte Diagnose auf derselben 4CB-Assembly. Vor dem Vergleich stehen die ersten drei Schweizer Laborsaisons fest. Je Protokoll die 396 Spiele ab 42 mit vier Threads und 100 Versuchen je Szene durchführen. Einmal gilt die volle taktische Erinnerung, einmal der Kontrollschalter `--independent`. Die Reihen unterscheiden sich nur in dieser Eingabe. Jeweils die ersten sechs Spiele pro Saison müssen übereinstimmen. Die erste Saison mit Erinnerung muss den Ausschlusslauf vollständig reproduzieren.
+
+Getrennt je Saison berichten, wie viele Mannschaften 15 % überschreiten. Zusätzlich Torzahl, Schüsse und Ecken pro Mannschaft und Partie, geänderte Verläufe und häufigste Muster ausweisen. Weder ein Mittelwert noch die Kontrollserie kann eine einzelne Überschreitung ausgleichen. Der Vergleich ist explorativ. Auch drei Laborsaisons sind kein vollständiger Abnahmelauf und kein Nachweis für den Karrierebetrieb.

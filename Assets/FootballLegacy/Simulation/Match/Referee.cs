@@ -39,9 +39,49 @@ namespace FootballLegacy.Simulation
                 Ball.Y + Ball.VY - defender.Y - defender.VY, StandingReach, out _);
         }
 
+        // Eine zu weite Vorlage kann schon am Fuss des Gegners liegen,
+        // während beide Spieler noch ausser Zweikampfreichweite sind.
+        // Ohne rechtzeitig beobachtete Flugbahn bleibt nur der Körperblock.
+        private bool CollectExposedTouch(MatchPlayer carrier)
+        {
+            if (Ball.Action is not (MatchAction.Hold or MatchAction.Dribble) ||
+                Ball.Z != BallPhysics.Radius || Ball.VZ != 0 ||
+                MatchMath.Distance(Ball.X, Ball.Y, carrier) <= StandingReach ||
+                MatchMath.Length(Ball.VX, Ball.VY) > 270) return false;
+
+            int first = (1 - carrier.Side) * 11;
+            MatchPlayer receiver = null;
+            int closest = CloseContact * CloseContact + 1;
+            for (int i = first; i < first + 11; i++)
+            {
+                var q = Players[i];
+                int dx = Ball.X - q.X, dy = Ball.Y - q.Y;
+                if (!q.Active || Tick < q.NextChallenge || Tick < nextTouch[i] ||
+                    Math.Abs(dx) > CloseContact || Math.Abs(dy) > CloseContact) continue;
+                int square = dx * dx + dy * dy;
+                if (square >= closest || MatchMath.Distance(carrier.X, carrier.Y, q) <= StandingReach ||
+                    !WithinTackleReach(q, dx, dy, CloseContact, out _) ||
+                    !PitchVision.Visible(q, Ball.X, Ball.Y)) continue;
+
+                ref var seen = ref q.Vision.Ball;
+                int age = Tick - seen.SeenAt;
+                if (!seen.Known || age < 0 || age > 3 + q.Skill(PlayerAttribute.Anticipation)) continue;
+                var (x, y) = seen.RelativeTo(q, age);
+                if (!WithinTackleReach(q, x, y, StandingReach, out _)) continue;
+                int ex = dx - x, ey = dy - y;
+                if (ex * ex + ey * ey > CloseContact * CloseContact) continue;
+                closest = square;
+                receiver = q;
+            }
+            if (receiver == null) return false;
+            Take(receiver);
+            return true;
+        }
+
         private bool Challenge(MatchPlayer carrier)
         {
             if (caught) return false;
+            if (CollectExposedTouch(carrier)) return true;
             MatchPlayer tackler = null;
             int aggression = plans[1 - carrier.Side].Tackling;
             int nearest = SlideReach;
