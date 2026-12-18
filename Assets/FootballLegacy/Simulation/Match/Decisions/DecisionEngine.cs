@@ -377,6 +377,49 @@ namespace FootballLegacy.Simulation
             return false;
         }
 
+        // Ist der kurze Pfosten gedeckt, kann ein nachrückender
+        // Spielmacher den Rückraum für die flache Ablage freihalten.
+        private static bool OfferCutback(MatchPlayer p, int tick, int bx, int by)
+        {
+            var view = p.Vision;
+            if (p.Role is not (5 or 7) || bx < Length - 11000 || Math.Abs(by - Centre) < 14000 ||
+                view.Ball.SeenAt != tick || view.Owner < 0 || view.Owner / 11 != p.Side) return false;
+
+            // Am Strafraumrand bereits gut positionierte Spieler bleiben
+            // anspielbar, statt zur Grundposition zurückzulaufen.
+            int depth = Depth(p, p.X);
+            int x = Depth(p, Math.Max(Length - 16500, depth));
+            int y = Centre + (by - Centre) / 6;
+            int distance = MatchMath.Distance(x, y, p);
+            if (depth > Length - 14000 || distance > 9000 || !PitchVision.Visible(p, x, y)) return false;
+
+            // Bei ruhender Projektion entspricht ein Wert über 22 einem
+            // Gegner innerhalb einer Zweikampfweite der möglichen Ablage.
+            if (LaneRisk(p, x, y, fromBall: true) > 22) return false;
+            int opponents = 11 * (1 - p.Side);
+            bool marked = false;
+            for (int i = 0; i < view.Contacts.Length; i++)
+            {
+                ref var q = ref view.Contacts[i];
+                if (!q.Known) continue;
+                int gap = MatchMath.Length(q.X - x, q.Y - y);
+                if (gap <= 4500) return false;
+                if (i / 11 != p.Side || i == view.Owner) continue;
+                if (gap < distance) return false;
+                if (q.SeenAt != tick || Depth(p, q.X) < Length - 11000 ||
+                    Math.Abs(q.Y - Centre) > 9500 || (by - Centre) * (q.Y - Centre) <= 0) continue;
+                for (int j = opponents; j < opponents + 11; j++)
+                {
+                    ref var rival = ref view.Contacts[j];
+                    if (rival.Known && rival.SeenAt == tick &&
+                        MatchMath.Length(q.X - rival.X, q.Y - rival.Y) <= 3000) marked = true;
+                }
+            }
+            if (!marked) return false;
+            Move(p, x, y, 150 + 3 * p.Skill(OffTheBall));
+            return true;
+        }
+
         private static void Attack(MatchPlayer p, DecisionRole role, TeamPlan plan, int tick,
             int home, int bx, int by)
         {
@@ -394,6 +437,7 @@ namespace FootballLegacy.Simulation
                 Move(p, Depth(p, x), y, 198 + 4 * p.Skill(WorkRate));
                 return;
             }
+            if (OfferCutback(p, tick, bx, by)) return;
             // Laufstart zeitlich staffeln, damit nicht alle Anspielstationen zugleich
             // nach vorne verschwinden. Ein tiefer Mitspieler bietet sich kurz an.
             int phase = (tick / 10 * 7 + p.Index % 11 * 13) % 100;
