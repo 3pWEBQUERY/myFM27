@@ -10,7 +10,7 @@
 
 ## Bestätigte Entscheide
 
-- **ME-19** ist als einzige vorgezogene Funktion aus E2 zur Umsetzung und erneuten Prüfung in Paket 4 freigegeben. Das Musterkriterium gilt weiterhin für jede volle Mannschaftssaison.
+- **ME-19 und Teile von ME-18** sind für Paket 4 freigegeben. Ab 4BQ kommen Überzahl, Seitenwechsel und Tempowechsel hinzu. Weitere Änderungen zur Verwaltung von Führungen oder zum Risiko bei Rückstand bleiben E2. Das Musterkriterium gilt weiterhin für jede volle Mannschaftssaison.
 
 - **F1** ist geklärt. Der Rechenkern der Schnellsimulation entsteht in Paket 3 für den vollständigen Vergleich in Paket 4. Paket 5 integriert ihn für fremde Partien. ME-07 gilt weiterhin.
 - **F2** ist geklärt. E1 liefert eine interne, unsignierte .dmg ohne Notarisierung. Die automatische lokale Signatur der App durch Unity ist ausdrücklich erlaubt.
