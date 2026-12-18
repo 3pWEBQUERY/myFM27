@@ -158,6 +158,7 @@ namespace FootballLegacy.Simulation
                     FacingX = old.Direction * 1000,
                     Speed = old.Speed
                 };
+                Register(Players[i]);
                 ApplyAwayConditions(Players[i]);
                 SetShape(side);
                 used[side, c.Substitute] = true;

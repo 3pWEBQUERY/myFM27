@@ -113,10 +113,15 @@ namespace FootballLegacy.Simulation
         public bool AwayCoach { get; set; } = true;
         public TeamPlan Home { get; set; } = new TeamPlan();
         public TeamPlan Away { get; set; } = new TeamPlan();
+        public TacticalHistory HomeHistory { get; set; } = TacticalHistory.Empty;
+        public TacticalHistory AwayHistory { get; set; } = TacticalHistory.Empty;
         public MatchSetup(ulong seed, int homeId = 1, int awayId = 2) => (Seed, HomeId, AwayId) = (seed, homeId, awayId);
         internal MatchSetup Copy()
         {
             if (Surface > PitchSurface.Poor || Home == null || Away == null) throw new ArgumentException(nameof(MatchSetup));
+            if (HomeHistory == null || AwayHistory == null) throw new ArgumentException(nameof(MatchSetup));
+            HomeHistory.CheckClub(HomeId);
+            AwayHistory.CheckClub(AwayId);
             var copy = (MatchSetup)MemberwiseClone();
             copy.Home = Home.Copy(); copy.Away = Away.Copy();
             return copy;

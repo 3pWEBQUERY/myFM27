@@ -1,6 +1,6 @@
 # Daten für die persönliche Sichtung
 
-Der Exporter spielt jede in der Stichprobe enthaltene Partie genau einmal bis zum Abpfiff. Für jeden der 200 ausgelosten Schritte speichert er die abgefragten Originalpositionen der vorhergehenden und folgenden vier Sekunden im Abstand von 50 ms. An der Grenze einer Partie kann das Fenster kürzer sein. Die Wiedergabe prüft Spielstand und vollständige Verlaufsprüfsumme. Die Vorlage mit 200 offenen Entscheidungen bleibt unverändert.
+Der Exporter spielt jede in der Stichprobe enthaltene Partie genau einmal bis zum Abpfiff. Für jeden der 200 ausgelosten Schritte speichert er die abgefragten Originalpositionen der vorhergehenden und folgenden vier Sekunden im Abstand von 50 ms. An der Grenze einer Partie kann das Fenster kürzer sein. Die Wiedergabe prüft Spielstand und vollständige Verlaufsprüfsumme. Bei Ligareihen mit taktischer Erinnerung ab 4BX lädt sie die gespeicherten Ausgangszustände beider Vereine und vergleicht nach Abpfiff die beiden Folgezustände mit `run.json`. Dafür muss sie die früheren Spieltage nicht erneut simulieren. Ältere Messungen lassen sich mit den damaligen DLLs und unabhängigen Partien wiedergeben. Die Vorlage mit 200 offenen Entscheidungen bleibt unverändert.
 
 ## Aufruf
 

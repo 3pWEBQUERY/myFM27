@@ -1,10 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4BW liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
-
-## In Arbeit
-
-4BX prüft die freigegebene Erinnerung aus dem vorigen Ligaspiel für ME-19. Messverfahren vorab festgehalten. Bis zur Messung bleibt 4BW der letzte untersuchte Stand.
+**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4BX liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1990,6 +1986,12 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 - **Archiv und Sichtung.** Der Stand mit Code-Commit `61eb9fc` bestand alle 2463 Tests im Projekt, beim Commit und im entpackten Projekt. Die Vorschau von 4BW enthält 200 Ausschnitte aus 103 Spielen. Alle 32 200 Zustände und 708 400 Spielerpositionen wurden abgeglichen. Die Vorschau ist keine Abnahmeprüfung.
 - **Offen.** Die Messung bleibt bei unabhängigen Partieeingaben. Eine Übernahme früherer Aktionen aus anderen Spieltagen würde das Laborprotokoll erweitern. Keine Änderung an den Grenzen oder am Umfang der Muster. Persönliche Bewertungen, Unity-EditMode und Gerätevergleich für 4BW ausstehend. Kein Beginn von Paket 5.
 
+### 4BX · Erinnerung an das vorige Spiel · 18. Dezember 2026
+
+- **ME-04, ME-19, ME-80 bis ME-83.** Personen- und vereinsgebundene Pass- und Schusserinnerung, verknüpfte Spieltage und geprüfter Aufzeichnungsexport mit Wiedergabe im Editor. Alle 132 isolierten Spiele wie in 4BW. Mit Erinnerung ändern sich 99 der 126 Partien nach dem Auftakt.
+- **Abnahme.** [Erste Saison](Abnahme-E1/Runde-63/README.md) mit 346 Toren je Modus. Alle Verläufe identisch zwischen den Modi. Vier Teams über der Grenze, höchster Anteil 5/16. Elf Partien mit den ausgewählten Toren einzeln geprüft. 2480/2480 .NET-Tests und 30/30 Szenenreihen bestanden. 200 unbewertete Sichtproben. Unity-Editor auf dem Mac offen.
+- **Nächste Untersuchung.** Der Abwehrspieler berücksichtigt einen anlaufenden sichtbaren Gegner beim Abfangen eines flachen Passes erst bei bestehender Zweikampfreichweite. In vier nachgespielten Fällen von 4BT wäre die Gefahr bereits während der Annahme absehbar.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1997,7 +1999,7 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt · 4BW | [4BW in Saison 1 ausgeschlossen](Abnahme-E1/Runde-62/README.md). 2463/2463 .NET-Tests. Letzter Gesamtlauf [4BT mit 69/73](Abnahme-E1/Runde-59/README.md). Schüsse, Ecken, Muster und 0/200 persönliche Bewertungen offen. |
+| 4 Engine-Abnahme | Gesperrt · 4BX | [4BX in Saison 1 ausgeschlossen](Abnahme-E1/Runde-63/README.md). 2480/2480 .NET-Tests. Letzter Gesamtlauf [4BT mit 69/73](Abnahme-E1/Runde-59/README.md). Schüsse, Ecken, Muster und 0/200 persönliche Bewertungen offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

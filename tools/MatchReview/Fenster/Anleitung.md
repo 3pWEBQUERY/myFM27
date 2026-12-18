@@ -8,7 +8,9 @@ Die mitgelieferte HTML-Datei im Browser öffnen. Sie enthält sämtliche Schritt
 4. Regelmässig «Zwischenstand sichern» wählen und den Download im Browser prüfen. Beim Schliessen der Seite bleiben nur heruntergeladene Dateien erhalten. Mit «Laden» einen Stand desselben Laufs fortsetzen. Das Laden ersetzt die bisherigen Bewertungen nach Bestätigung.
 5. Nach 200 Einzelurteilen «review.json» herunterladen. Bis zu vier unplausible Szenen erlauben das Bestehen der Sichtprüfung. Die übrigen Abnahmekriterien werden gesondert geprüft. Die Datei gehört ausschliesslich zu dem unter «Lauf» aufgeführten Messprotokoll. Für den Laborimport die Originalmessung aufbewahren und die vollständige Datei in einer Arbeitskopie des zugehörigen Berichts unter dem Namen `review.json` verwenden.
 
-Die HTML-Datei erlaubt die Beobachtung der aufgezeichneten Bewegungen. Für die zugrunde liegenden Entscheidungen einschliesslich Sichtfeldern und bewerteten Optionen im Unity-Match-Labor «Ganze Partie» wählen, Startwert, Heim-ID, Gast-ID und Zielschritt aus der Szene übernehmen und «Neu starten» anklicken.
+Für Sichtfelder und bewertete Optionen die Partie im Unity-Match-Labor wiederholen. Bei Ligareihen mit taktischer Erinnerung ab 4BX die zugehörige `.flrp`-Datei über «Aufzeichnung öffnen …» laden und zum Zielschritt der Szene springen. Mit dem Befehl [`replay`](../../MatchLab/README.md#taktische-erinnerung-in-ligareihen) lässt sich die Datei aus dem Originallauf erzeugen. Der Spielindex steht in der entsprechenden Zeile von `review.md` und beginnt bei null.
+
+Für unabhängige Partien aus früheren Laborläufen in der damaligen Version «Ganze Partie» wählen, Startwert, Heim-ID, Gast-ID und Zielschritt aus der Szene übernehmen und «Neu starten» anklicken.
 
 ## Technische Wiederholung
 

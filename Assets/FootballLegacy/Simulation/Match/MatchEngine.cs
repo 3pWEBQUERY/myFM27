@@ -59,6 +59,7 @@ namespace FootballLegacy.Simulation
                 {
                     int id = rosters[side][i];
                     var player = new MatchPlayer(11 * side + i, factory.World.Person(id).Profile, id);
+                    Register(player);
                     Players[player.Index] = player;
                     totals[side].Strength += player.Profile.Ability;
                 }

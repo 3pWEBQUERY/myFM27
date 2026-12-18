@@ -7,7 +7,31 @@ namespace FootballLegacy.Simulation
     public sealed partial class MatchEngine
     {
         private const int ReplayMagic = 0x50524C46; // FLRP
-        private const int ReplayVersion = 1;
+        private const int HistoryVersion = 2;
+
+        private static bool HasHistory(MatchSetup input) =>
+            input.HomeHistory.ClubId != 0 || input.AwayHistory.ClubId != 0;
+
+        private static void WriteHistory(BinaryWriter writer, MatchSetup input)
+        {
+            if (!HasHistory(input)) return;
+            foreach (var history in new[] { input.HomeHistory, input.AwayHistory })
+            {
+                byte[] bytes = Convert.FromBase64String(history.ToString());
+                writer.Write(checked((ushort)bytes.Length));
+                writer.Write(bytes);
+            }
+        }
+
+        private static TacticalHistory ReadHistory(BinaryReader reader)
+        {
+            int length = reader.ReadUInt16();
+            if (length > TacticalHistory.MaxChars * 3 / 4)
+                throw new InvalidDataException("Taktische Erinnerung ist zu gross.");
+            var bytes = reader.ReadBytes(length);
+            if (bytes.Length != length) throw new EndOfStreamException();
+            return TacticalHistory.Parse(Convert.ToBase64String(bytes));
+        }
 
         // ME-04. Keine Momentaufnahmen, nur Startbedingungen und Befehle.
         public byte[] Record()
@@ -27,6 +51,7 @@ namespace FootballLegacy.Simulation
             writer.Write((byte)setup.Surface);
             WritePlan(writer, setup.Home);
             WritePlan(writer, setup.Away);
+            WriteHistory(writer, setup);
             writer.Write(inputs.Count);
             foreach (var input in inputs)
             {
@@ -40,7 +65,7 @@ namespace FootballLegacy.Simulation
                     writer.Write((byte)input.Substitute);
                 }
             }
-            return SaveContainer.Encode(stream.ToArray(), ReplayVersion);
+            return SaveContainer.Encode(stream.ToArray(), HasHistory(setup) ? HistoryVersion : 1);
         }
 
         public static MatchEngine Replay(MatchFactory factory, byte[] record)
@@ -50,7 +75,7 @@ namespace FootballLegacy.Simulation
             using var reader = new BinaryReader(new MemoryStream(bytes, false));
             try
             {
-                if (version != ReplayVersion || reader.ReadInt32() != ReplayMagic)
+                if ((version != 1 && version != HistoryVersion) || reader.ReadInt32() != ReplayMagic)
                     throw new InvalidDataException("Unbekanntes Format der Matchaufzeichnung.");
                 var world = factory.World;
                 if (reader.ReadUInt64() != world.Seed || reader.ReadByte() != (world.Start.IsStandard ? 1 : 0)
@@ -71,6 +96,12 @@ namespace FootballLegacy.Simulation
                 setup.Surface = (PitchSurface)reader.ReadByte();
                 setup.Home = ReadPlan(reader);
                 setup.Away = ReadPlan(reader);
+                if (version == HistoryVersion)
+                {
+                    setup.HomeHistory = ReadHistory(reader);
+                    setup.AwayHistory = ReadHistory(reader);
+                    if (!HasHistory(setup)) throw new InvalidDataException("Leere taktische Vorgeschichte.");
+                }
                 if (!fingerprint.AsSpan().SequenceEqual(ReplayContext(factory, setup)))
                     throw new InvalidDataException("Die Kader oder Spielregeln weichen von der Aufnahme ab.");
                 int count = reader.ReadInt32();
@@ -154,6 +185,7 @@ namespace FootballLegacy.Simulation
                     factory.World.Person(playerId).Profile.Write(writer);
                 }
             }
+            WriteHistory(writer, setup);
             using var sha = SHA256.Create();
             return sha.ComputeHash(stream.GetBuffer(), 0, checked((int)stream.Length));
         }

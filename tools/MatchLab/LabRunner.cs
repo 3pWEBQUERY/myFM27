@@ -26,7 +26,8 @@ public static class LabRunner
         return Convert.ToHexString(hash.GetHashAndReset());
     }
 
-    public static Run Measure(ulong seed, int count, int repetitions, int threads, bool extraStrength)
+    public static Run Measure(ulong seed, int count, int repetitions, int threads, bool extraStrength,
+        bool tacticalMemory = true)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(count);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(repetitions);
@@ -43,20 +44,48 @@ public static class LabRunner
         var games = new Game[count];
         int completed = 0;
         var timer = Stopwatch.StartNew();
-        Parallel.For(0, games.Length, parallel, i =>
+        var history = new TacticalHistory[Fixture.Teams + 1];
+        void Play(int i)
         {
             var input = Fixture.At(seed, i);
-            var full = factory.Create(input.Seed, input.Home, input.Away).Run();
-            var fast = factory.Create(input.Seed, input.Home, input.Away).Run(true);
-            games[i] = new Game(input, Snapshot(full.Home), Snapshot(full.Away), fast.Home.Goals,
+            var setup = new MatchSetup(input.Seed, input.Home, input.Away)
+            {
+                HomeHistory = history[input.Home],
+                AwayHistory = history[input.Away]
+            };
+            var fullEngine = factory.Create(setup);
+            var fastEngine = factory.Create(setup);
+            var full = fullEngine.Run();
+            var fast = fastEngine.Run(true);
+            var game = new Game(input, Snapshot(full.Home), Snapshot(full.Away), fast.Home.Goals,
                 fast.Away.Goals, full.TraceHash, fast.TraceHash);
+            if (tacticalMemory)
+            {
+                var home = fullEngine.NextHistory(0);
+                var away = fullEngine.NextHistory(1);
+                game = game with { History = GameHistory.Create(game, setup.HomeHistory.ToString(),
+                    setup.AwayHistory.ToString(), home.ToString(), away.ToString()) };
+                game.CheckEnd(fastEngine);
+                history[input.Home] = home;
+                history[input.Away] = away;
+            }
+            games[i] = game;
             if (count >= Criteria.MinimumGames)
             {
                 int pairs = Interlocked.Increment(ref completed);
                 if (pairs % 500 == 0 || pairs == count)
                     Console.WriteLine($"Ligaspiele je Modus · {pairs}/{count} in {timer.ElapsedMilliseconds} ms");
             }
-        });
+        }
+
+        // Je Spieltag spielt jeder Verein genau einmal. Erst nach dem letzten Abpfiff
+        // dürfen die Mannschaften ihre Erinnerung in den nächsten Spieltag mitnehmen.
+        const int perRound = Fixture.Teams / 2;
+        for (int first = 0; first < games.Length; first += perRound)
+        {
+            if (first % Fixture.PerSeason == 0) Array.Fill(history, TacticalHistory.Empty);
+            Parallel.For(first, Math.Min(first + perRound, games.Length), parallel, Play);
+        }
         long matchTime = timer.ElapsedMilliseconds;
         timer.Restart();
         var scenes = suite.Run(factory, seed, repetitions).Select(s =>
@@ -75,7 +104,7 @@ public static class LabRunner
         long strengthTime = timer.ElapsedMilliseconds;
         if (data != DataDigest()) throw new InvalidDataException("Spieldaten während der Messung geändert.");
         return new Run(build, data, $"{RuntimeInformation.OSDescription} / {RuntimeInformation.ProcessArchitecture}",
-            seed, threads, matchTime, sceneTime, strengthTime, games, scenes, strength);
+            seed, threads, matchTime, sceneTime, strengthTime, games, scenes, strength, tacticalMemory);
     }
 
     private static Side Snapshot(TeamStats s) => new(

@@ -16,9 +16,11 @@ public static class RunFiles
         var resolver = new DefaultJsonTypeInfoResolver();
         resolver.Modifiers.Add(info =>
         {
-            if (info.Type == typeof(Run) || info.Type == typeof(Game) || info.Type == typeof(Fixture)
+            if (info.Type == typeof(GameHistory) || info.Type == typeof(Run) || info.Type == typeof(Game) || info.Type == typeof(Fixture)
                 || info.Type == typeof(Side) || info.Type == typeof(Scenario) || info.Type == typeof(StrengthProbe))
-                foreach (var prop in info.Properties) prop.IsRequired = true;
+                foreach (var prop in info.Properties)
+                    // Altberichte ohne die beiden Felder beschreiben unabhängige Spiele.
+                    prop.IsRequired = prop.Name is not ("history" or "tacticalMemory");
         });
         return new JsonSerializerOptions
         {
@@ -110,12 +112,24 @@ public static class RunFiles
             || run.Games is not { Length: > 0 } || run.Scenes == null || run.StrengthProbes == null
             || run.Threads < 1 || run.MatchMilliseconds < 0 || run.SceneMilliseconds < 0 || run.ProbeMilliseconds < 0)
             throw new InvalidDataException("Unvollständige Angaben zum Lauf.");
+        var history = new string[Fixture.Teams + 1];
         for (int i = 0; i < run.Games.Length; i++)
         {
             var g = run.Games[i];
             if (g == null || g.Input != Fixture.At(run.Seed, i) || !Digest(g.TraceHash) || !Digest(g.FastTraceHash)
                 || g.FastHome < 0 || g.FastAway < 0 || !ValidTeam(g.Home) || !ValidTeam(g.Away))
                 throw new InvalidDataException($"Fehlende oder widersprüchliche Messwerte in Partie {i}.");
+            if ((g.History != null) != run.TacticalMemory)
+                throw new InvalidDataException($"Abweichendes Erinnerungsprotokoll in Partie {i}.");
+            if (g.History is { } states)
+            {
+                if (i % Fixture.PerSeason == 0) Array.Fill(history, "");
+                states.ReadSetup(g);
+                if (history[g.Input.Home] != states.HomeBefore || history[g.Input.Away] != states.AwayBefore)
+                    throw new InvalidDataException($"Unterbrochene taktische Erinnerung in Partie {i}.");
+                history[g.Input.Home] = states.HomeAfter;
+                history[g.Input.Away] = states.AwayAfter;
+            }
         }
         var ids = new HashSet<int>();
         foreach (var s in run.Scenes)

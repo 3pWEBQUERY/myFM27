@@ -8,11 +8,14 @@ public sealed record Difference(string Key, string Name, string Unit, decimal? B
 public sealed record Comparison(
     string BaselineBuild, string CandidateBuild, string DataSha256, ulong Seed,
     Report Baseline, Report Candidate, int Games, int ChangedTraces, ulong? FirstChangedSeed,
-    int ChangedFastTraces, int ChangedScenes, int ChangedStrengthProbes, Difference[] Differences)
+    int ChangedFastTraces, int ChangedScenes, int ChangedStrengthProbes, Difference[] Differences,
+    bool BaselineMemory, bool CandidateMemory, int? ChangedStarts, int? ChangedEnds)
 {
     public bool SameBuild => BaselineBuild == CandidateBuild;
-    public bool IdenticalTraces => ChangedTraces == 0 && ChangedFastTraces == 0;
-    public bool Passed => !SameBuild && Baseline.Passed && Candidate.Passed;
+    public bool SameProtocol => BaselineMemory == CandidateMemory;
+    public bool IdenticalTraces => SameProtocol && ChangedTraces == 0 && ChangedFastTraces == 0
+        && ChangedStarts is null or 0 && ChangedEnds is null or 0;
+    public bool Passed => SameProtocol && !SameBuild && Baseline.Passed && Candidate.Passed;
 
     public static Comparison Between(Evaluation baseline, Evaluation candidate)
     {
@@ -47,8 +50,16 @@ public sealed record Comparison(
         int probes = a.StrengthProbes.Zip(b.StrengthProbes).Count(pair => pair.First != pair.Second);
         var differences = baseline.Report.Criteria.Join(candidate.Report.Criteria, x => x.Key, x => x.Key,
             (x, y) => new Difference(x.Key, x.Name, x.Unit, x.Actual, y.Actual, y.Actual - x.Actual)).ToArray();
+        int? starts = null, ends = null;
+        if (a.TacticalMemory && b.TacticalMemory)
+        {
+            var pairs = a.Games.Zip(b.Games, (x, y) => (Left: x.History!, Right: y.History!));
+            starts = pairs.Count(p => p.Left.HomeBefore != p.Right.HomeBefore || p.Left.AwayBefore != p.Right.AwayBefore);
+            ends = pairs.Count(p => p.Left.HomeAfter != p.Right.HomeAfter || p.Left.AwayAfter != p.Right.AwayAfter);
+        }
         return new Comparison(a.BuildSha256, b.BuildSha256, a.DataSha256, a.Seed, baseline.Report, candidate.Report,
-            a.Games.Length, changed.Length, changed.Length == 0 ? null : changed[0], changedFast, scenes, probes, differences);
+            a.Games.Length, changed.Length, changed.Length == 0 ? null : changed[0], changedFast, scenes, probes, differences,
+            a.TacticalMemory, b.TacticalMemory, starts, ends);
     }
 }
 
@@ -71,6 +82,9 @@ public static class Reports
             "angegebenen Tick prüfen. Besonders auf Stillstand bei freiem Ball, Durchlaufen von Gegnern und " +
             "ausbleibende Torhüterreaktion achten. Nur im Feld `plausible` den Wert `true` oder `false` einsetzen. " +
             "Ohne Beobachtung den Wert `null` belassen.\n");
+        if (run.TacticalMemory)
+            builder.AppendLine("Für die Wiederholung die gespeicherte taktische Erinnerung aus `run.json` laden. " +
+                "Startwert und Vereins-IDs allein reichen ab dem zweiten Spieltag nicht aus.\n");
         builder.AppendLine("| Nr. | Spielindex | Startwert | Heim-ID | Gast-ID | Tick |");
         builder.AppendLine("|---:|---:|---:|---:|---:|---:|");
         int index = 0;
@@ -85,8 +99,9 @@ public static class Reports
     private static string Metadata(Evaluation evaluation)
     {
         var run = evaluation.Run;
+        string protocol = run.TacticalMemory ? "Taktische Erinnerung je Saison" : "Unabhängige Ligaspiele";
         return $"Simulation `{run.BuildSha256}`  \nDaten `{run.DataSha256}`  \nLauf `{evaluation.Report.RunSha256}`  \n" +
-            $"{run.Platform} · {run.Threads} Threads · Startwert {run.Seed}  \n" +
+            $"{run.Platform} · {run.Threads} Threads · Startwert {run.Seed} · {protocol}  \n" +
             $"{run.Games.Length} Ligapartien je Modus in {run.MatchMilliseconds} ms zusammen, " +
             $"{run.Scenes.Length} Szenenreihen in {run.SceneMilliseconds} ms, " +
             $"{run.StrengthProbes.Length} zusätzliche Stärkespiele in {run.ProbeMilliseconds} ms";
@@ -141,7 +156,14 @@ public static class Reports
         builder.AppendLine($"**{Status(c.Passed)}**\n");
         builder.AppendLine($"## Basis · {Status(c.Baseline.Passed)}\n\n{Metadata(baseline)}\n");
         builder.AppendLine($"## Kandidat · {Status(c.Candidate.Passed)}\n\n{Metadata(candidate)}\n");
-        builder.AppendLine("## Gleiche Eingaben · QS-02\n");
+        if (!c.SameProtocol)
+            builder.AppendLine("## Nur Diagnose · Wechsel der taktischen Erinnerung\n\n" +
+                "Die Messreihen verwenden unterschiedliche Eingaben. Keine Freigabe nach ME-83 und kein Nachweis für QS-02.\n");
+        else if (c.BaselineMemory)
+            builder.AppendLine($"## Gleiche Saisonstarts\n\nAbweichende taktische Erinnerung vor {c.ChangedStarts} " +
+                $"und nach {c.ChangedEnds} Partien.\n");
+        else
+            builder.AppendLine("## Gleiche Eingaben · QS-02\n");
         if (c.SameBuild) builder.AppendLine("Gleicher Build. Für ME-83 sind zwei unterschiedliche Builds erforderlich.\n");
         builder.AppendLine($"In {c.Games} Paaren unterscheiden sich {c.ChangedTraces} vollständige und " +
             $"{c.ChangedFastTraces} schnelle Verläufe. " +
@@ -155,7 +177,8 @@ public static class Reports
             builder.AppendLine($"| {Cell(d.Name)} | {(d.Unit == "%" ? "Prozentpunkte" : d.Unit)} | {Number(d.Baseline)} | {Number(d.Candidate)} | {Number(d.Change)} |");
         string path = Path.Combine(directory, "comparison.md");
         File.WriteAllText(path, builder.ToString());
-        Console.WriteLine($"{path} · {c.ChangedTraces}/{c.Games} Vollverläufe abweichend · {Status(c.Passed)}.");
+        string status = c.SameProtocol ? Status(c.Passed) : "nur Diagnose wegen Moduswechsel · gesperrt";
+        Console.WriteLine($"{path} · {c.ChangedTraces}/{c.Games} Vollverläufe abweichend · {status}.");
         return c.Passed;
     }
 }

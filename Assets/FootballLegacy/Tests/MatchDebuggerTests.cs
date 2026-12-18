@@ -119,6 +119,63 @@ namespace FootballLegacy.Tests
         }
 
         [Test]
+        public void RecordingCanBeReplacedRestartedAndClosedWithoutLosingTheCurrentScene()
+        {
+            var panel = new MatchDebuggerPanel(DirectoryPath);
+            var scenario = panel.Q<DropdownField>("scenario");
+            var target = panel.Q<TextField>("startTick");
+            var tick = panel.Q<Label>("tick");
+            var error = panel.Q<Label>("error");
+            var recording = panel.Q<Label>("recordingName");
+            foreach (var key in new[] { "openRecording", "closeRecording" })
+                Assert.That(panel.Q<Button>(key).text, Is.Not.Empty);
+            scenario.index = 2;
+            Assert.That(panel.Restart(), Is.True);
+            panel.Step();
+            var previous = tick.text;
+            var file = Path.Combine(Application.dataPath, "..", "Temp", System.Guid.NewGuid() + ".flrp");
+            try
+            {
+                var source = MatchFactory.LoadDirectory(DirectoryPath).Create(85, 3, 2);
+                File.WriteAllBytes(file, source.Record());
+                Assert.That(panel.OpenRecording(""), Is.False);
+                Assert.That(error.text, Is.Empty);
+                target.value = "-1";
+                Assert.That(panel.OpenRecording(file), Is.False);
+                Assert.That(tick.text, Is.EqualTo(previous));
+                target.value = "73";
+                Assert.That(panel.OpenRecording(file), Is.True);
+                Assert.That(recording.text, Is.EqualTo(Path.GetFileName(file)));
+                Assert.That(scenario.enabledSelf, Is.False);
+                Assert.That(target.enabledSelf, Is.True);
+                panel.Advance(20);
+                Assert.That(tick.text, Does.EndWith("73"));
+
+                File.WriteAllBytes(file, new byte[] { 0 });
+                Assert.That(panel.OpenRecording(file), Is.False);
+                Assert.That(error.text, Is.Not.Empty);
+                Assert.That(tick.text, Does.EndWith("73"));
+                target.value = "6";
+                Assert.That(panel.Restart(), Is.True);
+                panel.Advance(20);
+                Assert.That(error.text, Is.Empty);
+                Assert.That(tick.text, Does.EndWith("6"));
+                panel.TogglePlay();
+                panel.Advance(100);
+                Assert.That(tick.text, Does.EndWith("8"));
+                panel.CloseRecording();
+                panel.Advance(100);
+                Assert.That(recording.text, Is.Empty);
+                Assert.That(tick.text, Is.EqualTo(previous));
+                Assert.That(scenario.enabledSelf, Is.True);
+                Assert.That(scenario.index, Is.EqualTo(2));
+                Assert.That(panel.Q<TextField>("homeId").enabledSelf, Is.False);
+                Assert.That(target.value, Is.EqualTo("73"));
+            }
+            finally { File.Delete(file); }
+        }
+
+        [Test]
         public void InvalidSeedPreservesCurrentSceneAndAllLaboratoryScenesCanStart()
         {
             var panel = new MatchDebuggerPanel(DirectoryPath);

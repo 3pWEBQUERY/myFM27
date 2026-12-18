@@ -44,6 +44,17 @@
     padding: 10px 16px 12px 16px;
     align-items: flex-end;
 }
+#openRecording { margin-left: 14px; }
+#recording { align-items: flex-end; }
+#recordingName {
+    height: 30px;
+    margin-bottom: 0;
+    -unity-text-align: middle-left;
+    color: var(--accent);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
 .input { margin-right: 8px; }
 .input > Label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
 .seed { width: 184px; }

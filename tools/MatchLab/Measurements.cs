@@ -1,4 +1,6 @@
+using System.Text;
 using System.Text.Json.Serialization;
+using FootballLegacy.Simulation;
 
 namespace FootballLegacy.MatchLab;
 
@@ -30,7 +32,62 @@ public sealed record Side(
     long Distance, int Strength, string[] Patterns);
 
 public sealed record Game(Fixture Input, Side Home, Side Away, int FastHome, int FastAway,
-    string TraceHash, string FastTraceHash);
+    string TraceHash, string FastTraceHash,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] GameHistory? History = null)
+{
+    public MatchEngine Start(MatchFactory factory) =>
+        factory.Create(History?.ReadSetup(this) ?? new MatchSetup(Input.Seed, Input.Home, Input.Away));
+
+    public void CheckEnd(MatchEngine engine)
+    {
+        if (History != null && (engine.NextHistory(0).ToString() != History.HomeAfter ||
+                                engine.NextHistory(1).ToString() != History.AwayAfter))
+            throw new InvalidDataException($"Abweichender taktischer Folgezustand bei Startwert {Input.Seed}.");
+    }
+}
+
+// Die Prüfsumme bindet auch den letzten Folgezustand einer Saison an Paarung und beide Verläufe.
+public sealed record GameHistory(string HomeBefore, string AwayBefore, string HomeAfter, string AwayAfter, string Digest)
+{
+    public static GameHistory Create(Game game, string homeBefore, string awayBefore, string homeAfter, string awayAfter)
+    {
+        var f = game.Input;
+        var text = FormattableString.Invariant(
+            $"series-v1\n{f.Seed}\n{f.Home}\n{f.Away}\n{game.TraceHash}\n{game.FastTraceHash}\n{homeBefore}\n{awayBefore}\n{homeAfter}\n{awayAfter}");
+        return new GameHistory(homeBefore, awayBefore, homeAfter, awayAfter, LabRunner.Digest(Encoding.UTF8.GetBytes(text)));
+    }
+
+    internal MatchSetup ReadSetup(Game game)
+    {
+        var f = game.Input;
+        if (HomeBefore == null || AwayBefore == null || string.IsNullOrEmpty(HomeAfter) || string.IsNullOrEmpty(AwayAfter)
+            || this != Create(game, HomeBefore, AwayBefore, HomeAfter, AwayAfter))
+            throw new InvalidDataException($"Ungesicherte taktische Erinnerung bei Startwert {f.Seed}.");
+
+        static TacticalHistory Read(string text, int club)
+        {
+            var history = TacticalHistory.Parse(text);
+            history.CheckClub(club);
+            if (history.ToString() != text) throw new InvalidDataException("Nicht kanonische taktische Erinnerung.");
+            return history;
+        }
+
+        try
+        {
+            Read(HomeAfter, f.Home);
+            Read(AwayAfter, f.Away);
+            return new MatchSetup(f.Seed, f.Home, f.Away)
+            {
+                HomeHistory = Read(HomeBefore, f.Home),
+                AwayHistory = Read(AwayBefore, f.Away)
+            };
+        }
+        catch (ArgumentException error)
+        {
+            throw new InvalidDataException($"Ungültige taktische Erinnerung bei Startwert {f.Seed}.", error);
+        }
+    }
+}
 
 public sealed record Scenario(int Id, string Name, string Outcome, ulong FirstSeed, int Trials,
     int Successes, decimal Minimum, decimal Maximum, bool Passed, ulong? FirstHitSeed, ulong? FirstMissSeed);
@@ -39,7 +96,8 @@ public sealed record StrengthProbe(Fixture Input, int HomeStrength, int AwayStre
 
 public sealed record Run(string BuildSha256, string DataSha256, string Platform, ulong Seed, int Threads,
     long MatchMilliseconds, long SceneMilliseconds, long ProbeMilliseconds, Game[] Games,
-    Scenario[] Scenes, StrengthProbe[] StrengthProbes);
+    Scenario[] Scenes, StrengthProbe[] StrengthProbes,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool TacticalMemory = false);
 
 public sealed record Effect(
     [property: JsonRequired] string Name,

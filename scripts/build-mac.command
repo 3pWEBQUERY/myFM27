@@ -45,7 +45,7 @@ result=$(xmllint --nonet --xpath 'string(/test-run/@result)' "$out/editmode.xml"
 passed=$(xmllint --nonet --xpath 'count(//test-case[@result="Passed"])' "$out/editmode.xml")
 failed=$(xmllint --nonet --xpath 'count(//test-case[@result!="Passed"])' "$out/editmode.xml")
 printf 'Unity EditMode · %s · %s bestanden · %s nicht bestanden\n' "$result" "$passed" "$failed"
-[[ "$result" == Passed && "$passed" -ge 10 && "$failed" -eq 0 ]] || fail 'Unity-Tests unvollständig oder fehlgeschlagen.'
+[[ "$result" == Passed && "$passed" -ge 11 && "$failed" -eq 0 ]] || fail 'Unity-Tests unvollständig oder fehlgeschlagen.'
 
 grep -F 'Standardwelt Unity ·' "$out/editmode.log" || true
 grep -F 'Match Unity ·' "$out/editmode.log" || true

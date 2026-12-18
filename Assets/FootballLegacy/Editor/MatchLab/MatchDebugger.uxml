@@ -4,6 +4,7 @@
             <ui:VisualElement class="row grow">
                 <ui:Label name="title" class="heading" />
                 <ui:Label name="subtitle" class="muted" />
+                <ui:Button name="openRecording" class="control" />
             </ui:VisualElement>
             <ui:VisualElement name="homeChip" class="chip" />
             <ui:Label name="home" />
@@ -17,21 +18,30 @@
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement class="row controls">
-            <ui:VisualElement class="input grow">
-                <ui:Label name="scenarioLabel" />
-                <ui:DropdownField name="scenario" />
+            <ui:VisualElement name="setup" class="row grow">
+                <ui:VisualElement class="input grow">
+                    <ui:Label name="scenarioLabel" />
+                    <ui:DropdownField name="scenario" />
+                </ui:VisualElement>
+                <ui:VisualElement class="input seed">
+                    <ui:Label name="seedLabel" />
+                    <ui:TextField name="seed" />
+                </ui:VisualElement>
+                <ui:VisualElement class="input club">
+                    <ui:Label name="homeIdLabel" />
+                    <ui:TextField name="homeId" />
+                </ui:VisualElement>
+                <ui:VisualElement class="input club">
+                    <ui:Label name="awayIdLabel" />
+                    <ui:TextField name="awayId" />
+                </ui:VisualElement>
             </ui:VisualElement>
-            <ui:VisualElement class="input seed">
-                <ui:Label name="seedLabel" />
-                <ui:TextField name="seed" />
-            </ui:VisualElement>
-            <ui:VisualElement class="input club">
-                <ui:Label name="homeIdLabel" />
-                <ui:TextField name="homeId" />
-            </ui:VisualElement>
-            <ui:VisualElement class="input club">
-                <ui:Label name="awayIdLabel" />
-                <ui:TextField name="awayId" />
+            <ui:VisualElement name="recording" class="row grow">
+                <ui:VisualElement class="input grow">
+                    <ui:Label name="recordingLabel" />
+                    <ui:Label name="recordingName" />
+                </ui:VisualElement>
+                <ui:Button name="closeRecording" class="control" />
             </ui:VisualElement>
             <ui:VisualElement class="input jump">
                 <ui:Label name="startTickLabel" />

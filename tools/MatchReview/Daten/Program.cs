@@ -69,7 +69,7 @@ static void Export(string[] args)
         var recorded = run.Games[group.Key];
         var f = recorded.Input;
         Check(f.Seed <= 9007199254740991UL, "Startwert ausserhalb der exakten Ganzzahlen in JavaScript.");
-        var game = factory.Create(f.Seed, f.Home, f.Away);
+        var game = recorded.Start(factory);
         // Überlappende Sichtfenster teilen sich dieselben abgefragten Zustände.
         var cache = new Dictionary<int, Frame>();
         foreach (int i in group.OrderBy(i => points[i].Tick))
@@ -99,6 +99,7 @@ static void Export(string[] args)
             scenes[i] = new Scene(f.Seed, f.Home, f.Away, tick, first, recorded.TraceHash, frames);
         }
         var result = game.Run();
+        recorded.CheckEnd(game);
         Check(result.TraceHash == recorded.TraceHash && result.Home.Goals == recorded.Home.Goals && result.Away.Goals == recorded.Away.Goals,
             $"Partie mit Index {group.Key} weicht vom aufgezeichneten Verlauf ab.");
     });
@@ -115,3 +116,21 @@ static void Export(string[] args)
 
 sealed record Frame(int[] Ball, int[] Score, int Owner, int[] Lines, int[][] Players);
 sealed record Scene(ulong Seed, int Home, int Away, int Tick, int First, string TraceHash, List<Frame> Frames);
+
+// Der Export wird gegen die beiden DLLs des jeweiligen Messordners kompiliert.
+// Erst ab 4BX hat Game eigene Methoden. Nur älteren DLLs fehlen sie.
+static class LegacyReplay
+{
+    public static MatchEngine Start(this Game game, MatchFactory factory)
+    {
+        if (typeof(Game).GetProperty("History") != null)
+            throw new InvalidDataException("Das Labor kann gespeicherte Startzustände nicht wiederherstellen.");
+        return factory.Create(game.Input.Seed, game.Input.Home, game.Input.Away);
+    }
+
+    public static void CheckEnd(this Game game, MatchEngine engine)
+    {
+        if (!engine.Finished || typeof(Game).GetProperty("History") != null)
+            throw new InvalidDataException($"Endzustand für Startwert {game.Input.Seed} konnte nicht geprüft werden.");
+    }
+}

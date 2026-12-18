@@ -14,7 +14,9 @@ namespace FootballLegacy.Editor.MatchLab
         private const string PathPrefix = "Assets/FootballLegacy/Editor/MatchLab/MatchDebugger";
         private static readonly int[] Speeds = { 1, 4, 16, 64 };
         private readonly MatchLabText text;
-        private readonly MatchPlayback replay;
+        private readonly MatchPlayback live;
+        private MatchPlayback replay;
+        private string previousTarget;
         private readonly MatchPitch pitch;
         private readonly TextField seed, homeId, awayId, startTick;
         private readonly DropdownField scenario, speed, player;
@@ -28,15 +30,15 @@ namespace FootballLegacy.Editor.MatchLab
         public MatchDebuggerPanel(string directory) :
             this(new MatchLabText(directory), new MatchPlayback(directory)) { }
 
-        internal MatchDebuggerPanel(MatchLabText text, MatchPlayback replay)
+        internal MatchDebuggerPanel(MatchLabText text, MatchPlayback initial)
         {
             this.text = text;
-            this.replay = replay;
+            live = replay = initial;
             style.flexGrow = 1;
             styleSheets.Add(Load<StyleSheet>(".uss"));
             Load<VisualTreeAsset>(".uxml").CloneTree(this);
             foreach (string key in new[] { "title", "subtitle", "home", "away", "scenarioLabel", "seedLabel",
-                "homeIdLabel", "awayIdLabel", "startTickLabel", "focus", "optionTitle" })
+                "homeIdLabel", "awayIdLabel", "startTickLabel", "focus", "optionTitle", "recordingLabel" })
                 this.Q<Label>(key).text = text[key];
 
             scenario = this.Q<DropdownField>("scenario");
@@ -56,8 +58,13 @@ namespace FootballLegacy.Editor.MatchLab
             speed.index = 0;
             speed.tooltip = text["speedTip"];
 
+            Bind("openRecording", () => OpenRecording(EditorUtility.OpenFilePanel(
+                text["recordingTitle"], "", "flrp"))).tooltip = text["recordingTip"];
+            Bind("closeRecording", CloseRecording).tooltip = text["closeRecordingTip"];
+            this.Q<Label>("recordingName").enableRichText = false;
+            SetSource(string.Empty);
             Bind("restart", () => Restart());
-            play = Bind("play", () => { replay.TogglePlay(); Refresh(); });
+            play = Bind("play", TogglePlay);
             step = Bind("step", Step);
             step.tooltip = text["stepTip"];
             owner = Bind("owner", () => SelectPlayer(replay.Frame.Owner));
@@ -159,15 +166,63 @@ namespace FootballLegacy.Editor.MatchLab
             }
         }
 
+        public bool OpenRecording(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return false;
+            if (!Number(startTick, out int tick)) return Error(text["tickError"]);
+            MatchPlayback imported;
+            try
+            {
+                imported = live.OpenRecording(path, tick);
+            }
+            catch (InvalidDataException) { return Error(text["recordingInvalid"]); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or
+                System.Security.SecurityException or ArgumentException or NotSupportedException)
+            {
+                return Error(text["recordingUnreadable"]);
+            }
+            if (replay == live) previousTarget = startTick.value;
+            replay = imported;
+            SetSource(Path.GetFileName(path));
+            ResetSelection();
+            return true;
+        }
+
+        public void CloseRecording()
+        {
+            if (replay == live) return;
+            replay = live;
+            startTick.value = previousTarget;
+            SetSource(string.Empty);
+            ResetSelection();
+        }
+
+        private void SetSource(string fileName)
+        {
+            bool active = replay != live;
+            this.Q("setup").style.display = active ? DisplayStyle.None : DisplayStyle.Flex;
+            this.Q("recording").style.display = active ? DisplayStyle.Flex : DisplayStyle.None;
+            scenario.SetEnabled(!active);
+            var nameLabel = this.Q<Label>("recordingName");
+            nameLabel.text = fileName;
+            nameLabel.tooltip = fileName;
+        }
+
         public bool Restart()
         {
+            if (!Number(startTick, out int tick)) return Error(text["tickError"]);
+            if (replay != live)
+            {
+                replay.RestartRecording(tick);
+                ResetSelection();
+                return true;
+            }
             int home = 1, away = 2;
             if (!ulong.TryParse(seed.value, NumberStyles.None, CultureInfo.InvariantCulture, out ulong value))
                 return Error(text["seedError"]);
             if (scenario.index == 0 && (!Number(homeId, out home) || !Number(awayId, out away) ||
                 home == away || home < 1 || away < 1 || home > replay.ClubCount || away > replay.ClubCount))
                 return Error(text.Format("clubError", replay.ClubCount));
-            if (!Number(startTick, out int tick)) return Error(text["tickError"]);
             replay.Restart(value, scenario.index, home, away, tick);
             EnableClubInputs();
             ResetSelection();
@@ -205,6 +260,12 @@ namespace FootballLegacy.Editor.MatchLab
             if (index < 0 || index >= replay.Frame.Players.Count) return;
             selected = index;
             player.SetValueWithoutNotify(player.choices[index]);
+            Refresh();
+        }
+
+        public void TogglePlay()
+        {
+            replay.TogglePlay();
             Refresh();
         }
 
