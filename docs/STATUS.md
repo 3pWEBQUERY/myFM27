@@ -1796,6 +1796,11 @@ Zusatz 2242 500 bestanden 30 von 30. Erfolge in 13, 21, 23, 26 328 383 427 500
 Entwicklungsmessung · gesperrt · 558 s
 ```
 
+### Mac-Prüfung 4AU · 18. Dezember 2026
+
+- **QS-02 und ME-82.** Auf dem Mac mit Apple Silicon und 16 GiB RAM bestehen 2 075 von 2 075 .NET-Tests in 15,1514 s und 10 von 10 Unity-Tests in EditMode mit 6000.7.0f1. Gesamtdauer 71 s. Der Abgleich mit dem Linux-Archiv ergibt identische Testnamen und Häufigkeiten. Die Prüfsummen von Standardwelt und Partie stimmen zwischen .NET und Unity überein.
+- **Rückmeldung aus dem Match-Labor.** Das von Hand beobachtete 4:0 stimmt mit der Referenzpartie überein. Die persönliche Bewertung der 200 ausgelosten Szenen der Abnahme ist weiterhin offen.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1803,7 +1808,7 @@ Entwicklungsmessung · gesperrt · 558 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 4AU erreicht 63 von 73 Kriterien | Acht sportliche Zielwerte verfehlt. Mindestens 10 000 Ligapartien, persönliche Sichtung und Mac-Prüfung für 4AU offen. |
+| 4 Engine-Abnahme | Gesperrt, 4AU erreicht 63 von 73 Kriterien | Acht sportliche Zielwerte verfehlt. Mindestens 10 000 Ligapartien und persönliche Sichtung offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
