@@ -146,6 +146,8 @@ namespace FootballLegacy.Simulation
                  MatchMath.Length(p.VX, p.VY) > WalkingSpeed))
                 gainOnRun = ApproachGain(p, tick, distanceToGoal, ownThreat, ref obstruction);
             int space = p.Keeper || depth < Halfway || depth > 89500 ? 0 : Math.Max(0, 12 - obstruction - pressure);
+            int incoming = PressureAtControl(p, tick, preparation);
+            runPressure = Math.Max(runPressure, incoming);
             int carry = 44 + (p.Skill(Flair) + control) / 2 + role.Carry + risk / 2 + space
                 - runPressure - (plan.Tempo - 50) / 5 - obstruction / 2 + gainOnRun;
             Offer(Dribble, carry, carryX, carryY);
@@ -156,7 +158,7 @@ namespace FootballLegacy.Simulation
             if (depth > 70000 && (TurnCost(face) > 10 || lane > 25))
                 delay += pressure * 2 + p.Skill(Balance);
             Offer(Hold, delay, p.X, p.Y);
-            int clear = 16 + pressure * 2 - depth / 750 - risk + (p.Keeper ? 10 : 0);
+            int clear = 16 + Math.Max(pressure, incoming) * 2 - depth / 750 - risk + (p.Keeper ? 10 : 0);
             bool behind = depth < 16700 && wide > 3900 && wide < 22500 && face < 600 && pressure > 6;
             if (behind) clear += pressure;
             Offer(Clear, clear, Depth(p, behind ? 0 : Math.Min(Length, depth + 47000)), p.Y < Centre ? 4400 : 63600);
@@ -613,6 +615,42 @@ namespace FootballLegacy.Simulation
             int risk = (4500 - (int)Math.Sqrt(nearest)) / 120;
             obstruction = contested ? Math.Max(obstruction, risk) : risk;
             return contested ? 0 : Math.Max(0, Math.Max(shotGain, gain));
+        }
+
+        // Zwischen der Annahme und der nächsten möglichen Ballberührung
+        // kann ein Gegner bis zum Ball gelangen. Für die kurze Vorschau
+        // zählt die Relativbewegung zum Ball, auch bei einem Rückwärtslauf.
+        private int PressureAtControl(MatchPlayer p, int tick, int preparation)
+        {
+            ref var ball = ref p.Vision.Ball;
+            if (preparation <= 0 || p.Keeper || p.Vision.BallAction != Hold ||
+                !ball.Known || ball.SeenAt != tick || p.Vision.Height > BallPhysics.Radius ||
+                Depth(p, ball.X) > 16500 || Math.Abs(ball.Y - Centre) > 20160) return 0;
+            int horizon = Math.Min(preparation, 3 + p.Skill(Anticipation));
+            int first = 11 * (1 - p.Side);
+            // Ein früherer erneuter Blick kann den Plan ändern. Der zweite
+            // Kontakt bleibt bis zur Ballkontrolle gesperrt. Die Reibung
+            // auf dem Platz kann den Rollweg bis dahin deutlich verkürzen.
+            forecast.X = ball.X; forecast.Y = ball.Y; forecast.Z = p.Vision.Height;
+            forecast.VX = ball.VX; forecast.VY = ball.VY;
+            forecast.VZ = p.Vision.VerticalSpeed; forecast.Spin = 0;
+            int danger = 0;
+            for (int step = 1; step <= horizon; step++)
+            {
+                if (BallPhysics.Step(forecast, surface) != BallExit.None) break;
+                for (int i = first; i < first + 11; i++)
+                {
+                    ref var rival = ref p.Vision.Contacts[i];
+                    if (!rival.Known || rival.SeenAt != tick) continue;
+                    int dx = rival.X + step * rival.VX - forecast.X;
+                    int dy = rival.Y + step * rival.VY - forecast.Y;
+                    if (Math.Abs(dx) >= 3200 || Math.Abs(dy) >= 3200) continue;
+                    int distance = MatchMath.Length(dx, dy);
+                    if (distance < 3200 && distance < MatchMath.Length(rival.X - ball.X, rival.Y - ball.Y))
+                        danger = Math.Max(danger, (7000 - distance) / 250);
+                }
+            }
+            return danger;
         }
 
         private static (int Now, int Running) Pressure(MatchPlayer p, int tick)
