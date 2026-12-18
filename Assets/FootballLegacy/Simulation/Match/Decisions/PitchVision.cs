@@ -100,8 +100,11 @@ namespace FootballLegacy.Simulation
             ref var runner = ref Contacts[Owner];
             int age = tick - runner.SeenAt;
             if (!runner.Known || age < 0 || age > foresight || runner.SeenAt != Ball.SeenAt) return;
-            var (dx, dy) = runner.RelativeTo(p, age);
-            if (!CentralBreak(p, p.X + dx, p.Y + dy, runner.VX) ||
+            // Beim Rückwärtslaufen sichert der Torhüter den erwarteten Ball,
+            // der Feldspieler behält den Lauf des Gegners im Blick.
+            var threat = p.Keeper ? Ball : runner;
+            var (dx, dy) = threat.RelativeTo(p, age);
+            if (!CentralBreak(p, p.X + dx, p.Y + dy, threat.VX) ||
                 Visible(p, p.X + dx, p.Y + dy)) return;
 
             // Von den beiden Blickrichtungen quer zum Laufweg diejenige
@@ -302,8 +305,8 @@ namespace FootballLegacy.Simulation
             if (!p.Keeper && owner == p.Index && !glance && Owner < 0 &&
                 Ball.Known && tick - Ball.SeenAt is >= 0 and <= 16 && ball.Action == MatchAction.Hold)
                 CheckInside(p, tick, vision, foresight);
-            else if (!p.Keeper && owner != p.Index && Owner >= 0 && AttackingSide == 1 - p.Side && Ball.Known &&
-                BallAction == MatchAction.Dribble)
+            else if ((!p.Keeper || !glance && p.VX * p.Direction < 0) && owner != p.Index &&
+                Owner >= 0 && AttackingSide == 1 - p.Side && Ball.Known && BallAction == MatchAction.Dribble)
                 WatchBreak(p, tick, foresight);
             else if (!glance && Owner < 0 && AttackingSide == 1 - p.Side && Ball.Known && BallAction == MatchAction.Cross)
             {

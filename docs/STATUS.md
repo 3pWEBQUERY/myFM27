@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4BF liegt auf `e1/paket-4bf-torwartsicht`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4BH liegt auf `e1/paket-4bh-torwartblick`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1889,6 +1889,12 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 - **Test und Folge.** Auf 4BC scheiterten 14 der 26 neuen Prüfungen, auf diesem Stand bestehen alle 26 und insgesamt 2 260 .NET-Tests. Alle 30 Szenen mit je 100 Versuchen bestehen. Die statische Unity-Prüfung erfasst 233 Dateien ohne Befund.
 - **Grenzen.** In der ersten Saison ändern sich 102 von 132 Partien. Zwei Mannschaften überschreiten die 15-%-Grenze. Das Maximum liegt bei Team 9 mit vier Toren von 22 (18,18 %). Mit 3,78 Toren pro Partie liegt diese Stichprobe deutlich über dem Korridor. Keine Freigabe, kein Mac-Lauf und keine persönliche Sichtung.
 
+### 4BH · Blick beim Zurücklaufen des Torhüters · 18. Dezember 2026
+
+- **ME-10, ME-11, ME-40 und ME-41.** Versuch auf Basis von 4BF. Beim Zurücklaufen orientiert sich der Torhüter am zuletzt gesehenen Ball eines gefährlichen Dribblings. Nur die Blickrichtung ändert sich. Ein fälliger Rundblick, ein unbekannter Ball oder eine abgelaufene Beobachtung bleiben davon ausgenommen.
+- **Gegenprobe.** Bei Startwert 42, Heim 12, Gast 1 blickt Torhüter 584 in Schritt 33168 wieder in Richtung Ball. Der Schuss in Schritt 33170 bleibt unverändert. In 4BF fiel ein Tor in Schritt 33185. Mit der Korrektur erreicht er den Ball in Schritt 33181. Vorher scheiterten zwei von sechs gezielten Fällen. Danach bestehen alle sechs sowie 422 weitere Prüfungen.
+- **Messung.** Alle 2 266 .NET-Prüfungen bestehen. Die statische Unity-Prüfung erfasst 233 Dateien ohne Befund. In 132 Spielen je Modus ändern sich 130 Verläufe gegenüber 4BC. Alle 30 Szenenreihen bestehen. Drei Mannschaften überschreiten die Grenze, maximal fünf von 29 Toren bei Team 2 (17,24 %). Mit 472 Toren in 132 Partien sind es 3,576 je Spiel. Keine Freigabe, keine persönliche Sichtprüfung, kein Mac-Lauf.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1896,7 +1902,7 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt · 4BF | Torwartreaktion ab der ersten Sicht, zwei Mannschaften der ersten Saison über 15 %. |
+| 4 Engine-Abnahme | Gesperrt · 4BH | Reaktion beim Rückwärtslauf untersucht. Drei von zwölf Mannschaften überschreiten die Mustergrenze. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
