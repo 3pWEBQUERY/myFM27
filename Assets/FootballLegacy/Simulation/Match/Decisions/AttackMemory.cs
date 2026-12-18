@@ -32,19 +32,25 @@ namespace FootballLegacy.Simulation
         internal readonly struct Previous
         {
             internal readonly Release Pass, Shot;
-            internal Previous(Release pass, Release shot) => (Pass, Shot) = (pass, shot);
+            internal readonly int CornerTarget;
+            internal Previous(Release pass, Release shot, int cornerTarget) =>
+                (Pass, Shot, CornerTarget) = (pass, shot, cornerTarget);
             internal byte Flags => (byte)((Pass.Direction == 0 ? 0 : Pass.Prepared ? 3 : 1) |
-                                          (Shot.Direction == 0 ? 0 : 4));
+                                          (Shot.Direction == 0 ? 0 : 4) | (CornerTarget == 0 ? 0 : 8));
         }
 
         private readonly Previous prior;
         private Release pass, shot;
+        private int cornerTarget;
+
+        internal int PreviousCornerTarget => prior.CornerTarget;
+        internal void RecordCorner(int intendedRunner) => cornerTarget = intendedRunner;
 
         internal AttackMemory(Previous previous) : this() => prior = previous;
 
         // Frische Kontakte werden genau einmal weitergereicht. Eingelesene
         // Kontakte bleiben bei der Ausgabe grundsätzlich unberücksichtigt.
-        internal Previous Current() => new Previous(Normalize(pass), Normalize(shot));
+        internal Previous Current() => new Previous(Normalize(pass), Normalize(shot), cornerTarget);
 
         private static Release Normalize(Release r)
         {

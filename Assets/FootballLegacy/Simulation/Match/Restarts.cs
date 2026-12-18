@@ -130,13 +130,36 @@ namespace FootballLegacy.Simulation
             return plan.Passing < 50 || plan.TimeWasting > 50 && plan.Mentality < 50;
         }
 
+        // Am ersten Eckball darf der Schütze das eigene Flankenziel aus
+        // dem letzten Spiel erkennen. Der aktuelle Einsatz und die Rolle
+        // vor dem Tor sind Voraussetzung. Die Deckung wird neu beobachtet.
+        private (int Taker, int Runner) CornerReference(MatchPlayer taker)
+        {
+            var last = lastCornerDelivery[team];
+            int target = taker.Attack.PreviousCornerTarget;
+            if (last.Taker != 0 || target == 0) return last;
+            for (int i = team * 11 + 6; i < team * 11 + 11; i++)
+            {
+                var mate = Players[i];
+                if (mate.Active && !mate.Keeper && mate.PersonId == target)
+                    return (taker.PersonId, target);
+            }
+            return last;
+        }
+
+        private void RememberCorner(MatchPlayer taker, int intendedRunner)
+        {
+            lastCornerDelivery[team] = (taker.PersonId, intendedRunner);
+            taker.Attack.RecordCorner(intendedRunner);
+        }
+
         // Die fünf Abnehmer vor dem Tor behalten ihre Laufwege. Neben dem
         // kurzen Angebot besetzt ein weiterer Spieler den Rückraum für eine
         // Kopfballablage oder einen zweiten Ball. Zwei Spieler sichern ab.
         private void PrepareCornerOptions()
         {
             cornerSupport = cornerRebound = -1;
-            var last = lastCornerDelivery[team];
+            var last = CornerReference(Players[kickerIndex]);
             if (!PreferShortCorner())
             {
                 if (plans[team].Passing > 50) return;
@@ -183,7 +206,7 @@ namespace FootballLegacy.Simulation
         // freier Abnehmer in den drei zentralen Spuren Vorrang.
         private bool CornerTargetsMarked(MatchPlayer taker)
         {
-            var last = lastCornerDelivery[team];
+            var last = CornerReference(taker);
             bool repeat = last.Taker == taker.PersonId;
             int first = team * 11, marked = 0;
             for (int i = first + 1; i < first + 11; i++)
@@ -540,7 +563,7 @@ namespace FootballLegacy.Simulation
                         decisions.OpenCornerPass(p, support, Tick))
                     {
                         var mate = p.Vision.Contacts[support];
-                        lastCornerDelivery[team] = (p.PersonId, 0);
+                        RememberCorner(p, 0);
                         p.Receiver = support;
                         Motion.Face(p, mate.X, mate.Y);
                         p.Vision.OwnCorner = (Tick, Ball.Y, MatchAction.Foot);
@@ -574,7 +597,7 @@ namespace FootballLegacy.Simulation
                     nearest = gap;
                     p.Receiver = i;
                 }
-                lastCornerDelivery[team] = (p.PersonId, p.Receiver < 0 ? 0 : Players[p.Receiver].PersonId);
+                RememberCorner(p, p.Receiver < 0 ? 0 : Players[p.Receiver].PersonId);
                 p.Vision.OwnCorner = (Tick, Ball.Y, MatchAction.Cross);
                 Send(p, MatchAction.Cross, x, y, type);
                 if (support >= 0) DecisionEngine.SupportCorner(p, Ball.Y, MatchAction.Cross);

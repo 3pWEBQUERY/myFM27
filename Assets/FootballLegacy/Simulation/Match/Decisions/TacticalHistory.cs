@@ -9,7 +9,7 @@ namespace FootballLegacy.Simulation
     // Partie verlassen die Engine. Alle Koordinaten zeigen in Angriffsrichtung.
     public sealed class TacticalHistory
     {
-        private const byte Version = 1;
+        private const byte CornerVersion = 2;
         private const int MaxPlayers = 22;
         internal const int MaxChars = 1024;
         private readonly SortedDictionary<int, AttackMemory.Previous> players = new SortedDictionary<int, AttackMemory.Previous>();
@@ -43,7 +43,8 @@ namespace FootballLegacy.Simulation
             if (ClubId == 0) return "";
             using var stream = new MemoryStream();
             using var writer = new BinaryWriter(stream);
-            writer.Write(Version);
+            // Nur eine tatsächlich erinnerte Flanke benötigt das neue Format.
+            writer.Write(players.Values.Any(p => p.CornerTarget != 0) ? CornerVersion : (byte)1);
             writer.Write(ClubId);
             writer.Write(checked((byte)players.Count));
             foreach (var pair in players)
@@ -52,6 +53,7 @@ namespace FootballLegacy.Simulation
                 writer.Write(pair.Value.Flags);
                 if (pair.Value.Pass.Direction != 0) Write(writer, pair.Value.Pass);
                 if (pair.Value.Shot.Direction != 0) Write(writer, pair.Value.Shot);
+                if (pair.Value.CornerTarget != 0) writer.Write(pair.Value.CornerTarget);
             }
             return Convert.ToBase64String(stream.ToArray());
         }
@@ -80,7 +82,8 @@ namespace FootballLegacy.Simulation
             try
             {
                 using var reader = new BinaryReader(new MemoryStream(Convert.FromBase64String(text), false));
-                if (reader.ReadByte() != Version) throw Invalid();
+                int version = reader.ReadByte();
+                if (version != 1 && version != CornerVersion) throw Invalid();
                 int clubId = reader.ReadInt32(), count = reader.ReadByte();
                 if (clubId <= 0 || count > MaxPlayers) throw Invalid();
                 var result = new TacticalHistory(clubId);
@@ -88,11 +91,17 @@ namespace FootballLegacy.Simulation
                 for (int i = 0; i < count; i++)
                 {
                     int id = reader.ReadInt32(), flags = reader.ReadByte();
-                    if (id <= previousId || flags == 0 || flags > 7 || (flags & 3) == 2) throw Invalid();
+                    if (id <= previousId || flags == 0 || flags > (version == CornerVersion ? 15 : 7) || (flags & 3) == 2) throw Invalid();
                     previousId = id;
                     var pass = (flags & 1) != 0 ? Read(reader, (flags & 2) != 0) : default;
                     var shot = (flags & 4) != 0 ? Read(reader, false) : default;
-                    result.players.Add(id, new AttackMemory.Previous(pass, shot));
+                    int corner = 0;
+                    if ((flags & 8) != 0)
+                    {
+                        corner = reader.ReadInt32();
+                        if (corner <= 0 || corner == id) throw Invalid();
+                    }
+                    result.players.Add(id, new AttackMemory.Previous(pass, shot, corner));
                 }
                 if (result.ToString() != text) throw Invalid();
                 return result;

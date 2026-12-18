@@ -138,7 +138,7 @@ Bei gestaffelten IDs gilt nur der bezeichnete E1-Anteil. Wo «Kern», «Basis» 
 
 ## 4 Abnahme der Match-Engine
 
-Die [erste Saison mit den Teilen von ME-18](Abnahme-E1/Runde-56/README.md), die [Nachprüfung der Abwehrkontakte](Abnahme-E1/Runde-57/README.md) und die Gesamtläufe von [4BS](Abnahme-E1/Runde-58/README.md) und [4BT](Abnahme-E1/Runde-59/README.md) sind getrennt zu beurteilen. Die Diagnosen für [4BU](Abnahme-E1/Runde-60/README.md), [4BV](Abnahme-E1/Runde-61/README.md) und [4BW](Abnahme-E1/Runde-62/README.md) weisen bereits in den ersten Saisons Überschreitungen nach. Die Freigabe erfordert alle Nachweise an derselben Fassung.
+Die [erste Saison mit den Teilen von ME-18](Abnahme-E1/Runde-56/README.md), die [Nachprüfung der Abwehrkontakte](Abnahme-E1/Runde-57/README.md) und die Gesamtläufe von [4BS](Abnahme-E1/Runde-58/README.md) und [4BT](Abnahme-E1/Runde-59/README.md) sind getrennt zu beurteilen. Die Diagnosen für [4BU](Abnahme-E1/Runde-60/README.md), [4BV](Abnahme-E1/Runde-61/README.md) und [4BW](Abnahme-E1/Runde-62/README.md) weisen bereits in den ersten Saisons Überschreitungen nach. Die Serien mit Erinnerung [4BX](Abnahme-E1/Runde-63/README.md), [4BY](Abnahme-E1/Runde-64/README.md), [4BZ](Abnahme-E1/Runde-65/README.md) und [4CA](Abnahme-E1/Runde-66/README.md) scheitern ebenfalls in Saison 1. Die Freigabe erfordert alle Nachweise an derselben Fassung.
 
 | ID | Ergebnis und Prüfung |
 | --- | --- |

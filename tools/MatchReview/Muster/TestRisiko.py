@@ -1,0 +1,189 @@
+"""Ausführen mit python3 -IB TestRisiko.py. Ausschliesslich synthetische Daten."""
+from base64 import b64encode
+from collections import Counter
+import struct
+from fractions import Fraction
+from hashlib import sha256
+from itertools import combinations
+import json
+from pathlib import Path
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import Risiko as risk
+
+PAT = "None/direkt/1/schnell/Placed"
+
+
+def sample():
+    games = []
+    for i in range(132):
+        home, away = risk.fixture(i)
+        side = dict(goals=1, patterns=[PAT])
+        games.append(dict(input=dict(seed=42+i, home=home, away=away),
+                          home=side.copy(), away=side.copy(), fastHome=1, fastAway=1,
+                          traceHash="C"*64, fastTraceHash="C"*64))
+    run = dict(seed=42, buildSha256="A"*64, dataSha256="B"*64, games=games)
+    text = ("1 volle Saisons, 0 Restspiele. In 12 Fällen lag ein Team über 15 %, "
+            "in 0 Fällen erzielte es 1–6 Tore, in 0 Fällen kein Tor. "
+            f"Maximum in Saison 1 bei Team 12 (22 von 22, {PAT}).")
+    report = dict(criteria=[
+        dict(key="games", actual=132, min=10000, max=None, complete=True, passed=False),
+        dict(key="patterns", actual=100, min=0, max=15, detail=text, complete=True, passed=False)])
+    return run, report
+
+
+def check(run, report):
+    raw = json.dumps(run).encode()
+    report.setdefault("runSha256", sha256(raw).hexdigest().upper())
+    return risk.diagnose(raw, json.dumps(report).encode())
+
+
+def history_text(version, players, club=4):
+    data = bytearray(struct.pack("<BiB", version, club, len(players)))
+    for player, flags, target in players:
+        data.extend(struct.pack("<iB", player, flags))
+        for mask in (1, 4):
+            if flags & mask:
+                data.extend(struct.pack("<iii", 104999, 67777, 32000))
+        if target is not None:
+            data.extend(struct.pack("<i", target))
+    return b64encode(data).decode()
+
+
+class Memory(unittest.TestCase):
+    def test_known_flags(self):
+        for flag in (1, 3, 4, 5, 7):
+            risk.state(history_text(1, [(3, flag, None)]), 4)
+        for flag in (8, 9, 11, 12, 13, 15):
+            with self.subTest(flag=flag):
+                risk.state(history_text(2, [(3, flag, 900001)]), 4)
+
+    def test_mixed_targets(self):
+        risk.state(history_text(2, [(3, 4, None), (9, 8, 12), (12, 15, 9), (13, 1, None)]), 4)
+        largest = history_text(2, [(i, 15, 2147483647) for i in range(1, 23)])
+        risk.state(largest, 4)
+        with self.assertRaises(ValueError):
+            risk.state(largest + "A"*52, 4)
+
+    def test_corner_requires_version_two_and_valid_target(self):
+        for version, entries in [(2, []), (2, [(3, 7, None)]), (3, [(3, 8, 9)]),
+                                 (1, [(3, 8, 9)]), (1, [(3, 15, 9)]), (1, [(3, 1, 9)]),
+                                 (2, [(3, 8, 3)]), (2, [(3, 12, 0)]), (2, [(3, 15, -1)]),
+                                 (2, [(3, 8, None)]), (2, [(3, 10, 9)]), (2, [(3, 14, 9)]),
+                                 (2, [(3, 24, 9)]), (2, [(3, 0, None), (9, 8, 3)])]:
+            with self.subTest(version=version, entries=entries), self.assertRaises(ValueError):
+                risk.state(history_text(version, entries), 4)
+
+
+class Enumeration(unittest.TestCase):
+    def test_small_population(self):
+        for population in ("aaabbcdefgh", "abcdefghi", "aabbbcc", "aaaaaaa"):
+            sizes = range(1, len(population)+1)
+            expected = risk.probabilities(Counter(population).values(), sizes)
+            for n in sizes:
+                # Gleichnamige Tore bleiben durch ihren Index unterscheidbar.
+                outcomes = [100*max(Counter(sample).values()) > 15*n
+                            for sample in combinations(population, n)]
+                self.assertEqual(expected[n], Fraction(sum(outcomes), len(outcomes)))
+        self.assertEqual(risk.probabilities([2]+[1]*7, [7])[7], Fraction(7, 12))
+
+    def test_exact_threshold(self):
+        self.assertEqual(risk.probabilities([3]+[1]*17, [20])[20], 0)
+        self.assertEqual(risk.probabilities([4]+[1]*16, [20])[20], 1)
+        self.assertEqual(risk.probabilities([1]*7, [6, 7]), {6: 1, 7: 0})
+
+    def test_invalid_draw(self):
+        for freq, n in [([4], 0), ([4], -1), ([4], 5), ([0, 4], 1), ([True], 1)]:
+            with self.subTest(freq=freq, n=n), self.assertRaises(ValueError):
+                risk.probabilities(freq, [n])
+
+
+class Source(unittest.TestCase):
+    def test_schedule(self):
+        pairs = [risk.fixture(i) for i in range(132)]
+        self.assertEqual(set(pairs), {(h, a) for h in range(1, 13)
+                                      for a in range(1, 13) if h != a})
+        self.assertEqual(pairs[:6], [(12, 1), (2, 11), (3, 10), (4, 9), (5, 8), (6, 7)])
+        self.assertEqual(pairs[66:], [(a, h) for h, a in pairs[:66]])
+
+    def test_one_season(self):
+        text = check(*sample())
+        self.assertIn("12 von 12", text)
+        self.assertIn("keine zusätzliche Aussage", text)
+
+    def test_undefined(self):
+        run, report = sample()
+        for game in run["games"]:
+            game.update(home=dict(goals=0, patterns=[]), away=dict(goals=0, patterns=[]),
+                        fastHome=0, fastAway=0)
+        row = report["criteria"][1]
+        row.update(actual=None, complete=False,
+                   detail="1 volle Saisons, 0 Restspiele. In 0 Fällen lag ein Team über 15 %, "
+                          "in 0 Fällen erzielte es 1–6 Tore, in 12 Fällen kein Tor.")
+        self.assertIn("Ohne Tore und damit undefiniert | 12", check(run, report))
+
+    def test_reject_broken_inputs(self):
+        for change in [lambda g: g.pop(), lambda g: g.clear(),
+                       lambda g: g[0]["input"].update(home=1),
+                       lambda g: g[12]["input"].update(seed=13),
+                       lambda g: g[1]["home"].update(goals=True),
+                       lambda g: g[0]["away"].update(patterns=[]),
+                       lambda g: g[2]["home"].update(patterns=[PAT+" "]),
+                       lambda g: g[3].update(fastAway=0),
+                       lambda g: g[4].update(fastTraceHash="D"*64),
+                       lambda g: g[5].update(history={})]:
+            run, report = sample()
+            change(run["games"])
+            with self.assertRaises(ValueError):
+                check(run, report)
+
+    def test_reject_reports(self):
+        for change in [lambda r: r.update(runSha256="C"*64),
+                       lambda r: r["criteria"].append(r["criteria"][1]),
+                       lambda r: r["criteria"].pop(),
+                       lambda r: r["criteria"][0].update(actual=133),
+                       lambda r: r["criteria"][1].update(max=16),
+                       lambda r: r["criteria"][1].update(passed=True),
+                       lambda r: r["criteria"][1].update(actual=99),
+                       lambda r: r["criteria"][1].update(detail="")]:
+            run, report = sample()
+            change(report)
+            with self.assertRaises(ValueError):
+                check(run, report)
+
+    def test_history(self):
+        def chain(broken):
+            run, report = sample()
+            run["tacticalMemory"] = True
+            before = {}
+            for game in run["games"]:
+                ip = game["input"]
+                h, a = ip["home"], ip["away"]
+                words = {}
+                for side, club in (("home", h), ("away", a)):
+                    state = (history_text(1, [], club) if (ip["seed"] // 6) % 2
+                             else history_text(2, [(3, 8, 9)], club))
+                    words[side+"Before"] = before.get(club, "")
+                    words[side+"After"] = state
+                    before[club] = state
+                if broken and ip["seed"] == 48:
+                    words["homeBefore"] = ""
+                seq = ["series-v1", str(ip["seed"]), str(h), str(a), "C"*64, "C"*64,
+                       words["homeBefore"], words["awayBefore"], words["homeAfter"], words["awayAfter"]]
+                words["digest"] = sha256("\n".join(seq).encode()).hexdigest().upper()
+                game["history"] = words
+            return check(run, report)
+        self.assertIn("12 von 12", chain(False))
+        with self.assertRaisesRegex(ValueError, "Unterbrochene Erinnerung"):
+            chain(True)
+
+    def test_invalid_json(self):
+        for raw in [b'{"x":1,"x":2}', b'{"x":NaN}', b'{"x":Infinity}', b'[]']:
+            with self.assertRaises(ValueError):
+                risk.parse(raw)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
