@@ -22,7 +22,7 @@ Die Ligaserien von 4BS und 4BT verwenden dieselben 10 032 Paarungen, Startwerte 
 In 126 von 912 Mannschaftssaisons ist mindestens ein Muster zu häufig. Den höchsten Anteil hat Team 4 in Saison 74 mit 5 von 18 Toren aus schnellem, direktem Aufbau über das mittlere Drittel der Platzbreite und Abschluss mit der Innenseite. Die [Einstiegspunkte der Nachspiele](Beispiele.md) führen im Match-Labor direkt zu den Abschlüssen.
 
 - Team 2 erzielt in Saison 2 und 28 je [sechs Tore mit sechs verschiedenen Mustern](Einzeltore.md). Für jedes einzelne Tor gilt 1/6 = 16,67 %. Diese zwei Saisons verfehlen die vorab vereinbarte Grenze auch ohne eine Wiederholung. Die 124 anderen Überschreitungen enthalten echte Mehrfachzählungen desselben Musters.
-- In 93 der 126 Fälle liegen die gleich klassifizierten Treffer der auffälligen Muster in verschiedenen Partien. Eine Erinnerung innerhalb einer einzelnen Begegnung erfasst diese Wiederholungen nicht. Die unabhängigen Startbedingungen des Labors bleiben unverändert.
+- In [91 der 124 Fälle mit Wiederholungen](Spielgrenzen.md) liegen die Treffer der auffälligen Muster ausschliesslich in verschiedenen Partien. In den übrigen 33 kommt mindestens ein solches Muster im selben Spiel mehrfach vor. Eine Erinnerung innerhalb einer einzelnen Begegnung erfasst diese Wiederholungen nicht. Die unabhängigen Startbedingungen des Labors bleiben unverändert.
 - Bei [unveränderter Torfolge](Technik.md) würden selbst bei beliebiger Auswahl der vier Schussarten, davon drei beim Strafstoss, mindestens vier Fälle über 15 % bleiben. Bei festgelegter Kontakthöhe sind es mindestens 23. Diese Untergrenzen gelten für die gemessenen Tore. Sie treffen keine Vorhersage über einen anderen Build.
 
 ## Was bestanden ist

@@ -10,7 +10,9 @@ Für jede Mannschaft und jede der 76 Saisons werden alle ungeordneten Paare ihre
 | davon 1–13 Tore | 22 | 24 |
 | davon 14–19 Tore | 25 | 31 |
 | davon ab 20 Toren | 66 | 71 |
-| alle Treffer der auffälligen Muster in getrennten Spielen | 85 | 93 |
+| ohne Wiederholung | 0 | 2 |
+| Wiederholungen nur in getrennten Spielen | 85 | 91 |
+| mindestens eine Wiederholung im selben Spiel | 28 | 33 |
 | Muster mit Überschreitung | 127 | 153 |
 | davon Ecke, direkter Aufbau | 14 | 17 |
 | davon Ecke, kurzer Aufbau | 2 | 4 |
