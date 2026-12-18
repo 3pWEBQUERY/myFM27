@@ -2,6 +2,8 @@
 
 **Paket 2 «Simulationskern» ist abgenommen.** Auf dem Mac bestanden alle 141 Tests. Unity und .NET auf dem Mac sowie .NET unter Linux erzeugten dieselbe Standardwelt. Paket 3 wartet auf «weiter».
 
+**Stand 18. Dezember 2026.** Nach einer Gesamtanalyse wurde der abgenommene Kern gehärtet und beschleunigt. Unter Linux bestehen 146 .NET-Tests bei bytegleicher Standardwelt. Der Mac- und Unity-Lauf für diesen Stand steht aus. Eine Match-Engine gibt es noch nicht, sie beginnt erst mit Paket 3.
+
 ## Erledigt
 
 - Die hochgeladene Fassung «Football Legacy – PRD Mac (Gesamtumfang).md» vom 15. Dezember 2026 wurde unverändert als [PRD.md](PRD.md) abgelegt. Alle 30 Kapitel einschliesslich Anhang wurden gelesen.
@@ -160,12 +162,74 @@ Standardwelt Unity · Aufbau 1116 ms · Speichern 401 ms · Laden 592 ms · 3917
 
 **Grenzen des Nachweises.** Der Modus `--test` endet vor dem App-Build. Die .dmg aus Paket 1 bleibt unverändert. Die Messwerte aus dem Unity-Editor gelten für den getesteten Mac mit 16 GB RAM. Der Referenztest auf einem MacBook Air M1 mit 8 GB gemäss QS-05 folgt in Paket 11.
 
+## Analyse und Härtung des Kerns nach Paket 2
+
+**Auftrag und Umfang.** Der Auftrag vom 18. Dezember 2026 lautete, Projekt und Dokumente zu analysieren und die Engine zu verbessern. Eine Match-Engine existiert noch nicht. Paket 3 bleibt ohne «weiter» und ohne Entscheide zu F5 bis F7 gesperrt. Verbessert wurde deshalb nur der abgenommene Simulationskern. Der Inhalt der Standardwelt blieb unverändert. Betroffen sind QS-01, KTO-06 mit Kapitel 24 sowie QS-06 mit WELT-03 und WELT-15.
+
+**Geprüft.** Gelesen wurden PRD, Plan, Status, Namensdokument, alle Quellen der Simulation, der Unity-Anbindung, der Tests, der Skripte und die Weltdaten. Dazu kamen einmalige Experimente mit einem Messprogramm ausserhalb des Repositorys.
+
+| Experiment | Ergebnis |
+| --- | --- |
+| Acht kleine Welten gleichzeitig mit demselben Startwert erzeugen | Eine einzige Weltprüfsumme |
+| 6 000 gezielt beschädigte Spielstandinhalte laden | Keine unerwartete Ausnahme. 505 Inhalte blieben gültige Welten und wurden bytegleich wieder gespeichert |
+| Grosse Welt mit 200 000 Personen, vor der Beschleunigung | Erzeugen 2 293 ms, speichern 1 241 ms, laden 1 236 ms, 9 476 451 Bytes |
+| Sprach- und Regionsabhängigkeit der Quellen | Alle Vergleiche und Zahlenumwandlungen sind kulturneutral. Ein bestehender Test läuft mit türkischer Regionseinstellung |
+
+**Korrekturen.** Zu jedem Mangel entstand zuerst ein fehlschlagender Test.
+
+| Befund | Messung vor der Korrektur | Korrektur | Tests |
+| --- | --- | --- | --- |
+| QS-01 · Die Sitzung für Befehle und Abfragen schützte ihren Zustand nicht. Die Projektregeln sehen Hintergrund-Threads vor | Von 800 000 Befehlen aus acht Threads kamen 755 570 an. Eine Abfrage sah den Zwischenstand 7 statt 0 | Befehle und Abfragen laufen einzeln hinter einer Sperre | Drei neue Tests in `SessionTests` |
+| KTO-06 · Der Spielstandbehälter forderte die deklarierte Nutzlänge ungeprüft an | Eine Datei mit 53 Bytes und gültiger Prüfsumme forderte 268 438 472 Bytes an | DEFLATE dehnt höchstens auf das 1032-Fache. Grössere Angaben werden vor der Anforderung abgelehnt | Ein Test zur Anforderung, fünf Fälle mit 0 bis 16 777 216 Nullbytes |
+| KTO-06 · Für den Leser fehlte ein Dauertest mit zufälligen Schäden | Kein Fehler gefunden | Fester Zufallstest mit 200 beschädigten Inhalten | `RandomlyDamagedContentIsEitherRejectedOrAValidWorldThatSavesUnchanged` |
+| QS-06 · Die Namensprüfung erzeugte je Name ein neues SHA-256-Rechenwerk | 80 000 Prüfsummen in 354 ms | Ein Rechenwerk je Thread und direkte Hex-Ausgabe | Vergleich von 20 000 Namen auf acht Threads mit der dokumentierten Regel und einem mit `sha256sum` berechneten Wert |
+
+**Messung unter Linux x86_64.** Ubuntu 24.04.5, Intel Xeon mit 2,10 GHz, vier Kerne, 16 GB RAM, .NET SDK 8.0.134 aus dem Ubuntu-Paketarchiv, Release. Die erste Zeile stammt aus `./scripts/test.sh` und ist eine Einzelmessung. Die übrigen Zeilen sind Mediane aus neun warmen Läufen des Messprogramms. Das Speichern ist von den Änderungen nicht betroffen.
+
+| Messgrösse mit der mittleren Standardwelt | Vorher | Nachher |
+| --- | ---: | ---: |
+| Testskript: erzeugen / speichern / laden | 943 / 457 / 419 ms | 411 / 459 / 240 ms |
+| 80 000 Namensprüfsummen | 354 ms | 102 ms |
+| Standardwelt erzeugen inklusive Prüfung | 945 ms | 509 ms |
+| Spielstand laden inklusive Prüfung | 653 ms | 413 ms |
+| Weltprüfung allein | 422 ms | 197 ms |
+
+Originalauszug aus `./scripts/test.sh` zum Quellstand `bbfa5cf`, `Simulation_net8.0_20261218161317.trx`
+
+```text
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:04.12
+Standardwelt inkl. Regeln und Prüfung 411 ms, speichern 459 ms, laden inkl. Prüfung 240 ms, roh 8421441 Bytes, komprimiert 3917730 Bytes.
+Datenprüfung: 8 Nationen, 288 Vereine, 576 vollständige Kader, 24 gültige Wettbewerbe, 80000 Personen, 17979 Sperreinträge, keine Namen beanstandet.
+Beschädigte Spielstände: 186 abgelehnt, 14 als gültige Welt geladen und bytegleich gespeichert.
+SHA-256 Standardwelt 252BCFF20D88CD0F30191FA58BFB21D35287E0335E4AC9A356EA32771C33523E
+
+Test Run Successful.
+Total tests: 146
+     Passed: 146
+ Total time: 16.3660 Seconds
+```
+
+**Grenzen des Nachweises.** Die Änderungen sind nur unter Linux mit .NET geprüft. Unity hat diesen Quellstand weder kompiliert noch getestet. Auf dem Mac soll `bash scripts/build-mac.command --test` 146 .NET-Tests, sechs Unity-Tests und dieselbe Weltprüfsumme bestätigen. Wie stark die Beschleunigung unter Unity wirkt, ist nicht gemessen. Die Abnahme von Paket 2 bezieht sich weiterhin auf den Quellstand `e0597e6`.
+
+**Beobachtungen ohne Änderung.** Die folgenden Punkte würden die abgenommene Standardwelt und ihre Prüfsumme verändern. Sie brauchen einen Entscheid des Projektinhabers und sind als F13 im Abschnitt zu den Hindernissen erfasst.
+
+| Beobachtung in der mittleren Standardwelt | Zahlen |
+| --- | --- |
+| Die Stärke der Profis hängt nicht vom Alter ab. Nur das Potenzial sinkt | 17–20 Jahre Stärke 123,9 und Potenzial 152,9 · 21–24 Jahre 124,7 und 143,4 · 25–28 Jahre 125,0 und 132,3 · 29–32 Jahre 123,7 und 123,7 · 33–37 Jahre 124,9 und 124,9 |
+| Spitznamen wiederholen sich | 77 verschiedene Spitznamen bei 288 Vereinen. 79 Gruppen gleicher Spitznamen innerhalb einer Nation mit 259 Vereinen, grösste Gruppe sieben Vereine |
+| Gleiche Farbpaare in derselben Liga | 23 Vereinspaare in 16 Ligen |
+| Rivalen entstehen aus benachbarten Kennnummern | Fünf Gruppen von Vereinen am selben Ort, keine davon ist als Rivalität eingetragen |
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
 | --- | --- | --- |
 | 1 Projektgerüst | Abgenommen | Keiner |
-| 2 Simulationskern | Abgenommen | Keiner |
+| 2 Simulationskern | Abgenommen, Härtung vom 18. Dezember nur unter Linux geprüft | Mac- und Unity-Lauf zum Quellstand `bbfa5cf` |
 | 3 Match-Engine und Labor | Wartet auf «weiter» | Vollsimulation, Rechenkern der Schnellsimulation, 30 Szenentests, 2D-Debugger, Geräte- und Build-Vergleich |
 | 4 Engine-Abnahme | Offen | Mindestens 10 000 Partien, Vergleich beider Simulationen, alle Grenzwerte und Sichtprüfung von 200 Szenen |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
@@ -182,6 +246,9 @@ Für die weitere Arbeit sind folgende Punkte offen.
 
 - **F3** betrifft die Prüfung der Angriffsmuster je Mannschaft und Saison vor dem Saisonbetrieb in Paket 6.
 - **F5–F11** betreffen Grenzen der E1-Funktionen, Messverfahren, Wettbewerbsregeln, Vereinsführung und Kontodienste. Der [Fragenkatalog](PLAN-E1.md#offene-fragen) nennt die ausstehenden Entscheide.
+- **F13** betrifft die Startwelt. Sollen Stärke und Alter der Profis gekoppelt, Spitznamen je Nation eindeutig, Farbpaare je Liga verschieden und Vereine am selben Ort Rivalen werden? Jede dieser Änderungen ergibt eine neue Standardwelt mit neuer Prüfsumme und braucht einen neuen Mac-Lauf.
+- **Sitzung.** Eine Abfrage wartet, solange ein Befehl läuft. Lange Abläufe wie der Tagesfortschritt müssen in Paket 6 in kurze Befehle zerlegt werden oder eine entkoppelte Ansicht erhalten, damit der Hauptthread frei bleibt.
+- **Spielstand.** Nach einem harten Absturz während des Speicherns bleibt die temporäre Datei im Zielordner liegen. Ein Aufräumen ist noch nicht gebaut. Der Austausch eines bestehenden Spielstands ist auf dem Mac mit .NET geprüft, unter Unity nur das erste Speichern.
 - **F12** betrifft die Testumgebung. Der aktuelle Arbeitsbereich läuft unter Linux x86_64 und hat keinen direkten Zugriff auf den vorgesehenen Mac. Die Unity-CLI meldet hier keinen installierten Editor. Das Mac-Werkzeug `hdiutil` fehlt. Für QS-05 fehlt weiterhin das Referenzgerät mit 8 GB RAM.
 
-Das .NET SDK 8.0.428, die NuGet-Testabhängigkeiten, ShellCheck und die Unity-CLI 1.3.0 liegen im ignorierten Verzeichnis `.local-tools/` dieses Arbeitsbereichs. In der Linux-Umgebung wurden keine Konten verwendet, keine kostenpflichtigen Ressourcen angelegt und keine Builds signiert oder veröffentlicht.
+Das .NET SDK 8.0.428, die NuGet-Testabhängigkeiten, ShellCheck und die Unity-CLI 1.3.0 lagen im ignorierten Verzeichnis `.local-tools/` des früheren Arbeitsbereichs. Der Arbeitsbereich vom 18. Dezember 2026 ist ein neuer Linux-Container ohne dieses Verzeichnis. Dort stammt das .NET SDK 8.0.134 aus dem Ubuntu-Paketarchiv. Unity-CLI und ShellCheck wurden dort nicht verwendet. In der Linux-Umgebung wurden keine Konten verwendet, keine kostenpflichtigen Ressourcen angelegt und keine Builds signiert oder veröffentlicht.

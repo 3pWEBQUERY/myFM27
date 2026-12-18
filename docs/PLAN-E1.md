@@ -372,7 +372,7 @@ Dieses Paket liefert die Regeln, Befehle und Abfragen. Paket 8 prüft die sichtb
 
 ## Offene Fragen
 
-Die Nummern F1–F12 bezeichnen Planungsfragen, keine zusätzlichen PRD-IDs. Ein OK zum Beginn ersetzt keine Freigabe für Konten, Kosten, Signaturen oder Änderungen ausserhalb des Projekts.
+Die Nummern F1–F13 bezeichnen Planungsfragen, keine zusätzlichen PRD-IDs. Ein OK zum Beginn ersetzt keine Freigabe für Konten, Kosten, Signaturen oder Änderungen ausserhalb des Projekts.
 
 ### Engine vor den Paketen 3 und 4
 
@@ -383,6 +383,8 @@ Die Nummern F1–F12 bezeichnen Planungsfragen, keine zusätzlichen PRD-IDs. Ein
 **F6 · Detailgrad fremder Partien.** ME-01 fordert einen tatsächlichen Linienübertritt und DAT-01 jeden Pass, Schuss, Zweikampf, Ballgewinn und Lauf je Partie. Das Glossar in Kapitel 30 beschreibt fremde Partien als statistische Berechnung. Gelten Linienübertritt und vollständige Ereignisdaten nur für die Vollsimulation? Welche Daten müssen für schnelle Partien in SPI-17 erhalten bleiben?
 
 **F7 · Messverfahren.** Welche oberste Liga und welche Stichproben gelten für die Abnahme? Welche 30 Ausgangslagen, Zielverteilungen und Toleranzen gelten für ME-81? Wie sind erwartete Tore, Stärkegruppen, messbare Attribut- und Anweisungseffekte, sachfremde Effekte, Taktiksuche und die zu vergleichende Siegquote festgelegt? Darf ich hierfür vor der Umsetzung ein Messprotokoll zur Freigabe ausarbeiten?
+
+**F13 · Startwelt vor der Engine-Abnahme.** Die [Analyse vom 18. Dezember 2026](STATUS.md#analyse-und-härtung-des-kerns-nach-paket-2) zeigt vier Auffälligkeiten der abgenommenen Standardwelt. Die Stärke der Profis hängt nicht vom Alter ab, Spitznamen wiederholen sich innerhalb einer Nation, in 16 Ligen tragen 23 Vereinspaare dasselbe Farbpaar und Vereine am selben Ort sind keine Rivalen. Sollen diese Punkte vor Paket 3 geändert werden? Jede Änderung ergibt eine neue Standardwelt mit neuer Prüfsumme und einen neuen Mac-Lauf. Eine Änderung nach Paket 4 würde die Messungen der Engine-Abnahme entwerten.
 
 ### Saison, Verein und Oberfläche vor den Paketen 6 bis 8
 
