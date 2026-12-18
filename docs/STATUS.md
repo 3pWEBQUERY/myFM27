@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4AY liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4AZ liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1854,6 +1854,13 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 - **Nachspiel.** Bei Startwert 984 mit Heim 4 und Gast 12 ab Zielschritt 107859 fängt Spieler 590 in Schritt 107913 den Steilpass ab. In 4AW erfolgte die Balleroberung des Gegners drei Schritte später und in 107955 das Tor. In 4AY klärt Spieler 590 im selben Schritt wie die Annahme. In 107938 erreicht der Ball Mitspieler 593. Das Ergebnis dieser Partie ist kein Zielwert.
 - **Technik.** Von 22 neuen Prüfungen scheiterten 16 vor der Änderung. Alle 22 und alle 2 145 .NET-Tests bestehen. Statische Unity-Prüfung mit 233 Dateien ohne Befund. Referenz 42 mit Heim 1 gegen Gast 2 wie in 4AW bei 6:0, 112 720 Schritten und 33 633 Ereignissen. Ausführung im Mac-Editor und persönliche Sichtung offen.
 
+### 4AZ · Position und Anspiel bei Freistössen · 18. Dezember 2026
+
+- **Kontrolle 4AY.** Drei Saisons ab Startwert 42 ergeben je 396 identische Verläufe in beiden Modi, 30 bestandene Szenen und 500 gesonderte Stärkespiele. Gegen den gleichen Ausschnitt von 4AW ändern sich 174 Verläufe. 8 statt 10 der 36 Mannschaftssaisons überschreiten die Mustergrenze. Der höchste Anteil liegt bei 3 von 17 Toren. 62 von 73 Prüfzeilen sind erfüllt, sechs verfehlt und fünf offen.
+- **ME-10, ME-12, ME-15, ME-33, ME-50 und ME-52.** Einen indirekten Freistoss im gegnerischen Torraum verlegt der Schiedsrichter auf die parallele Torraumlinie. Gegner laufen vor einem regulären defensiven Freistoss aus dem Strafraum. Beim Aufbau aus dem eigenen Strafraum und bei direkten Freistössen 28 bis 40 m vor der gegnerischen Torlinie bewertet der Schütze beobachtete Anspielstationen, die Abseitslinie und das Risiko im Passweg. Bei der offensiven Variante bietet sich ein Mittelfeldspieler seitlich an.
+- **Kontrollversuch mit 4AY und 4AZ.** Bei 192 defensiven Freistössen sinken Gegner im Strafraum bei Abgabe von 192 Fällen auf null und gegnerische Ballgewinne dort binnen zwei Sekunden von 40 auf null. Bei 384 offensiven Freistössen stehen die Empfänger in null statt 112 Fällen im Abseits. 54 statt vier Angriffe führen innerhalb von zehn Sekunden zu einem Schuss, beide Stände erzielen je zwei Tore. Die Wiederholung liefert identische Tabellen. Der Versuch zählt getrennt von der Liga.
+- **Technik.** 40 der 48 neuen Tests scheiterten vor der jeweiligen Änderung. 148 gezielte und alle 2 193 .NET-Tests bestanden. 233 Dateien statisch ohne Unity-Befund geprüft. Startwert 42 mit Heim 1 und Gast 2 ergibt 1:1 in 110 760 Schritten mit 32 384 Ereignissen. Mac und Sichtprüfung offen.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1861,7 +1868,7 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt · 4AY | Vergleich der Ligaserien mit 4AW, Freistösse im Strafraum und weitere Abnahme offen. |
+| 4 Engine-Abnahme | Gesperrt · 4AZ | Freistösse im eigenen Strafraum und vor der Mauer, 576 kontrollierte Paare. Die Mustergrenze und die Sichtung bleiben Freigabebedingungen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

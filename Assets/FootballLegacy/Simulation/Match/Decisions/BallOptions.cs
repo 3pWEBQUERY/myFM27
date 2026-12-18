@@ -359,6 +359,48 @@ namespace FootballLegacy.Simulation
             return receiver >= 0;
         }
 
+        // Ohne sichtbare Anspielstation klärt der Schütze aus dem
+        // eigenen Strafraum nach aussen. Vor dem gegnerischen Tor
+        // bleibt ihm eine Flanke in den Raum ohne festen Empfänger.
+        internal (int Receiver, MatchAction Action, int X, int Y) FreeKickOutlet(
+            MatchPlayer p, SimulationRandom rng, bool quick, bool attacking)
+        {
+            ref var ball = ref p.Vision.Ball;
+            int line = ObservedLine(p);
+            if (line == Length)
+            {
+                int seen = 0;
+                for (int i = 11 * (1 - p.Side); i < 11 * (2 - p.Side); i++)
+                    if (p.Vision.Contacts[i].Known) seen++;
+                if (seen < 2) line = Math.Max(Halfway, Depth(p, ball.X));
+            }
+            int edge = ball.Y < Centre ? 4500 : 2 * Centre - 4500;
+            var choice = attacking
+                ? (-1, Cross, Depth(p, Length - 10000), Centre)
+                : (-1, Clear, ball.X + p.Direction * 40000, edge);
+            int best = int.MinValue, noise = EvaluationNoise(p);
+            for (int i = p.Side * 11 + 1; i < p.Side * 11 + 11; i++)
+            {
+                if (i == p.Index) continue;
+                ref var mate = ref p.Vision.Contacts[i];
+                int error = rng.NextInt(-noise, noise + 1) / 2;
+                if (!mate.Known || Depth(p, mate.X) > line) continue;
+                int distance = MatchMath.Length(mate.X - ball.X, mate.Y - ball.Y);
+                if (distance < 2000 || distance > (quick ? 22000 : 56000)) continue;
+                bool high = distance > 22000;
+                int speed = high ? Kicking.AerialSpeed(distance, false)
+                    : Kicking.GroundSpeed(distance, MatchAction.Foot, surface);
+                int flight = Kicking.FlightSteps(distance, speed);
+                int risk = LaneRisk(p, mate.X, mate.Y, flight, high ? 110 : 0, fromBall: true);
+                int gain = attacking ? Threat(Depth(p, mate.X), Math.Abs(mate.Y - Centre)) : 0;
+                int value = gain + error - risk - Math.Abs(distance - 11000) / 1000;
+                if (value <= best) continue;
+                choice = (i, high ? Switch : MatchAction.Foot, mate.X, mate.Y);
+                best = value;
+            }
+            return choice;
+        }
+
         // Ein direkter Freistoss bietet einen unbedrängten Schuss. Nur eine
         // bessere beobachtete Abschlussposition rechtfertigt das Passrisiko.
         internal static int FreeKickReceiver(MatchPlayer p, SimulationRandom rng)

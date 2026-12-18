@@ -29,6 +29,11 @@ namespace FootballLegacy.Simulation
 
         internal void Stop(int side, Restart type, int x, int y, int kicker = -1)
         {
+            // Im gegnerischen Torraum liegt der indirekte Freistoss auf
+            // der parallelen Torraumlinie, ohne seitliche Verschiebung.
+            if (type == Restart.IndirectFreeKick && Depth(side, x) > 99500 &&
+                Math.Abs(y - 34000) <= 9160)
+                x = Depth(side, 99500);
             ResolveFlight(-1, false);
             caught = false;
             advantageUntil = 0;
@@ -139,6 +144,16 @@ namespace FootballLegacy.Simulation
                 int shape = depth + shift + (p.Side == team ? -1800 : 2400);
                 tx = Depth(p.Side, Math.Clamp(shape, 5500, 96500));
                 ty = Math.Clamp((3 * p.BaseY + y) / 4, 2400, 65600);
+                // Vor langen Freistössen kann die letzte Spitze schon
+                // hinter der Mauer stehen. Ein Mittelfeldspieler bietet
+                // sich seitlich vor dem Schützen an.
+                if (type == Restart.DirectFreeKick && p.Side == team &&
+                    ballDepth is >= 65000 and <= 77000 && slot == (kickerIndex % 11 == 6 ? 7 : 6))
+                {
+                    tx = x + Direction(team) * 5500;
+                    int inward = y == 34000 ? Direction(team) : Math.Sign(34000 - y);
+                    ty = y + inward * 8500;
+                }
                 if (type == Restart.ThrowIn && p.Side == team)
                 {
                     int shortSlot = kickerIndex % 11 == 6 ? 7 : 6;
@@ -172,6 +187,12 @@ namespace FootballLegacy.Simulation
                         tx = x + Direction(team) * gap * sign;
                         ty = Math.Clamp(ty + slot * 85, 1000, 67000);
                     }
+                    // Bei einem Freistoss der verteidigenden Mannschaft
+                    // im eigenen Strafraum müssen Gegner zusätzlich den
+                    // Strafraum verlassen. Sie laufen zum neuen Ziel.
+                    if (type is Restart.DirectFreeKick or Restart.IndirectFreeKick &&
+                        InBox(1 - team, x, y) && InBox(1 - team, tx, ty))
+                        tx = Depth(team, Math.Max(17000, Depth(team, x) + gap));
                 }
             }
             p.TargetX = tx; p.TargetY = ty; p.Speed = p.Index == kickerIndex ? 340 : 215;
@@ -231,6 +252,8 @@ namespace FootballLegacy.Simulation
             var plan = plans[team];
             int hurry = Math.Clamp(Math.Min(50 - plan.TimeWasting, 2 * (plan.Tempo - 50)), 0, 35);
             if (wait > preparationAtStart * hurry / 100) return false;
+            bool leaveArea = pending == Restart.GoalKick ||
+                pending == Restart.IndirectFreeKick && InBox(1 - team, Ball.X, Ball.Y);
             bool option = false;
             foreach (var player in Players)
             {
@@ -240,8 +263,9 @@ namespace FootballLegacy.Simulation
                 {
                     if (!player.Keeper && EarlyTarget(pending, distance)) option = true;
                 }
-                else if (pending == Restart.GoalKick ? InBox(1 - team, player.X, player.Y)
-                    : distance < (pending == Restart.ThrowIn ? 2000 : 9150)) return false;
+                else if (leaveArea && InBox(1 - team, player.X, player.Y) ||
+                    pending != Restart.GoalKick && distance < (pending == Restart.ThrowIn ? 2000 : 9150))
+                    return false;
             }
             return option;
         }
@@ -345,6 +369,17 @@ namespace FootballLegacy.Simulation
                 return;
             }
             p.FacingX = p.Direction * 1000; p.FacingY = 0;
+            bool longFreeKick = type == Restart.DirectFreeKick && Depth(team, Ball.X) is >= 65000 and <= 77000;
+            if (longFreeKick || (type is Restart.IndirectFreeKick or Restart.DirectFreeKick) &&
+                InBox(1 - team, Ball.X, Ball.Y))
+            {
+                p.Vision.Observe(p, Players, Ball, owner, team, Tick);
+                var outlet = decisions.FreeKickOutlet(p, random, quick, longFreeKick);
+                p.Receiver = outlet.Receiver;
+                Motion.Face(p, outlet.X, outlet.Y);
+                Send(p, outlet.Action, outlet.X, outlet.Y, type);
+                return;
+            }
             if (type == Restart.DirectFreeKick && Depth(team, Ball.X) > 77000 &&
                 Math.Abs(Ball.Y - 34000) < 17000)
             {
