@@ -2,7 +2,7 @@
 
 ## Paket 4 · Match-Engine und Match-Labor auf dem Mac
 
-Der [Entwicklungsstand 4BC](docs/Abnahme-E1/Runde-51/README.md) enthält die Korrekturen an Pässen, Freistössen, Wechseln und Eigentoren ab 4AY. Bei Ecken, direkten Freistössen im Schussbereich und Strafstössen übernimmt ein geeigneter Spezialist. Die vollständige Messung vergleicht 10 032 Ligapartien je Modus mit 4AW. **Paket 5 und die spielbare Karriere bleiben gesperrt.**
+Der [Entwicklungsstand 4BP](docs/Abnahme-E1/Runde-55/README.md) enthält die Angriffsvarianten aus ME-19 sowie Korrekturen für Passrichtung, Ballannahme und Blick vor dem Abschluss. In 113 der 912 Mannschaftssaisons überschreitet ein Muster die zulässigen 15 %. Die Messungen von 4BP und dem [früheren Stand 4BN](docs/Abnahme-E1/Runde-53/README.md) sind getrennt dokumentiert. Paket 4 ist gesperrt.
 
 Der Simulationskern erzeugt eine Standardwelt mit 80 000 Personen und 288 Vereinen oder eine neue Welt mit eigenem Startwert. Die Startszene zeigt weiterhin die URP-Vorlage. Die Match-Engine läuft im Labor. Das Fenster für die Entwicklung öffnet sich im Editor. Die Spieloberfläche folgt in Paket 8.
 
@@ -11,7 +11,7 @@ Der Simulationskern erzeugt eine Standardwelt mit 80 000 Personen und 288 Verein
 Das ZIP in einen eigenen Ordner entpacken, damit die bisherige Projektkopie erhalten bleibt. Der folgende Befehl setzt voraus, dass der entpackte Projektordner direkt im persönlichen Ordner liegt. Bei einem anderen Ablageort den Pfad anpassen. Der folgende Testlauf startet Unity ohne Fenster und beendet den Editor wieder. Für das sichtbare Spielfeld direkt zum Abschnitt [2D-Debugger](#2d-debugger-im-unity-editor) gehen.
 
 ```bash
-cd "$HOME/Football-Legacy-E1-Paket-4BC" && bash scripts/build-mac.command --test
+cd "$HOME/Football-Legacy-E1-Paket-4BP" && bash scripts/build-mac.command --test
 ```
 
 Das Skript kompiliert, führt die .NET-Tests und zehn Unity-EditMode-Tests aus und endet vor dem App-Build. Die Prüfung erzeugt weder eine App noch eine Signatur. Zwei Referenzen vergleichen den Mac mit der unabhängigen Simulation unter Linux. Der erste Test prüft die Standardwelt, der zweite den vollständigen Verlauf der Partie mit Startwert 42. Die Prüfsumme erfasst die festen Schritte und die Ereignisliste. Die Ausgabe enthält den Berichtsordner unter `Build/`. Bitte die .NET-Zusammenfassung und die Zeilen «Unity EditMode», «Standardwelt Unity» und «Match Unity» sichern. Bei einem Fehler die erste Meldung in `dotnet.log` oder `editmode.log` prüfen.
@@ -22,14 +22,14 @@ Im ausführlichen .NET-Protokoll gehören zwei Meldungen «Fehler im Match-Labor
 
 Der Debugger heisst **Match-Labor** und gehört zum Projekt. Es ist keine weitere Installation nötig.
 
-1. In Unity Hub unter «Projects» den entpackten Ordner `Football-Legacy-E1-Paket-4BC` hinzufügen und öffnen. Der richtige Ordner enthält `Assets`, `Packages` und `ProjectSettings`. Nach dem Laden in das Editorfenster klicken. Ganz oben am Mac in der Menüleiste **Football Legacy → ME-82** wählen. Das Fenster «Match-Labor» öffnet sich. Der Play-Modus ist dafür nicht erforderlich.
+1. In Unity Hub unter «Projects» den entpackten Ordner `Football-Legacy-E1-Paket-4BP` hinzufügen und öffnen. Der richtige Ordner enthält `Assets`, `Packages` und `ProjectSettings`. Nach dem Laden in das Editorfenster klicken. Ganz oben am Mac in der Menüleiste **Football Legacy → ME-82** wählen. Das Fenster «Match-Labor» öffnet sich. Der Play-Modus ist dafür nicht erforderlich.
 2. Unter «Ausgangslage» die erste Szene «Konter zwei gegen eins» wählen. Startwert 42 und Zielschritt 0 verwenden. Auf «Neu starten», «Einzelschritt» und «Am Ball» klicken. Optionswerte, Sichtfeld, Laufziele, Deckung und Abseitslinien kontrollieren. «Abspielen» im Match-Labor startet die Bewegung.
 3. Für eine ganze Partie die Heim-ID und Gast-ID einstellen. Für eine Sichtprobe aus dem [Labor](tools/MatchLab/README.md) dieselben Vereins-IDs und denselben Startwert übernehmen. Den Zielschritt einstellen, neu starten und bis zur gewünschten Stelle laufen lassen. Das Fenster muss dort pausieren. Das [Messprotokoll](docs/MESSPROTOKOLL-E1.md) beschreibt die getrennte Abnahme in Paket 4.
 
 **Direkter Start aus dem Terminal.** Wenn das Projekt geschlossen ist, im entpackten Projektordner den folgenden Befehl ausführen. Bei einer abweichenden Editorinstallation den Pfad zur Unity.app anpassen.
 
 ```bash
-cd "$HOME/Football-Legacy-E1-Paket-4BC" && open -n -a "/Applications/Unity/Hub/Editor/6000.7.0f1/Unity.app" --args \
+cd "$HOME/Football-Legacy-E1-Paket-4BP" && open -n -a "/Applications/Unity/Hub/Editor/6000.7.0f1/Unity.app" --args \
     -projectPath "$PWD" -executeMethod FootballLegacy.Editor.MatchLab.MatchDebuggerWindow.Open
 ```
 
@@ -41,20 +41,23 @@ Wenn das Fenster fehlt, im aktiven Editor oben unter «Hilfe» nach `ME-82` such
 
 | Beispiel | Startwert | Heim-ID | Gast-ID | Zielschritt |
 | --- | ---: | ---: | ---: | ---: |
-| Referenzspiel, Endstand 2:2 | 42 | 1 | 2 | 0 |
-| Heim, Spieler 25 zum 1:0 | 42 | 1 | 2 | 29244 |
-| Gast, Spieler 78 zum 1:1 | 42 | 1 | 2 | 34215 |
-| Gast, Spieler 78 zum 1:2 | 42 | 1 | 2 | 84227 |
-| Heim, Spieler 15 nach einer Ecke zum 2:2 | 42 | 1 | 2 | 96685 |
+| Referenzspiel, Endstand 5:0 | 42 | 1 | 2 | 0 |
+| Spieler 24 nach einer Ecke zum 1:0 | 42 | 1 | 2 | 10498 |
+| Spieler 24 nach einem Einwurf zum 2:0 | 42 | 1 | 2 | 64393 |
+| Spieler 24 zum 3:0 | 42 | 1 | 2 | 76653 |
+| Spieler 24 per Strafstoss zum 4:0 | 42 | 1 | 2 | 79004 |
+| Spieler 17 per Strafstoss zum 5:0 | 42 | 1 | 2 | 101606 |
 
-Die vier Einstiege liegen jeweils sechs Sekunden vor dem Tor. Die Angaben zu den Spielern sind Personen-IDs. Das 4:0 vom Mac gehört zu 4AU. Der [Bericht zu 4BC](docs/Abnahme-E1/Runde-51/README.md) enthält die Ligamessung und weitere Zielschritte. Der [Offline-Player für die Sichtprüfung](tools/MatchReview/README.md) im separaten Prüfarchiv zeigt Stichproben aus 4BC. Die Datei «Pruefung.html» stellt die Ergebnisse von 4BC und 4AW gegenüber.
+Diese fünf Einstiege liegen jeweils sechs Sekunden vor dem Tor. Die Angaben zu den Spielern sind Personen-IDs. Die Ligapartie mit Startwert 42 hat andere Mannschaften als dieses Referenzspiel. Die [acht Abschlüsse der zwei auffälligen Mannschaften](docs/Abnahme-E1/Runde-55/Beispiele.md) lassen sich ebenfalls im Match-Labor nachspielen. Für den Torschützenwechsel in Spiel 131 die Heim-ID 9, Gast-ID 10 und Zielschritt 85113 einstellen.
+
+Der [Offline-Player](tools/MatchReview/README.md) im separaten Prüfarchiv zeigt die 200 ausgewählten Szenen aus **4BP**. Die Datei «Pruefung.html» vergleicht die vollständigen Läufe 4BP, 4BN und 4BC. Eine Sichtprüfung ist nur für die jeweils identische Simulation gültig.
 
 ### Optionaler Szenentest im Terminal
 
 Nach dem erfolgreichen Aufruf mit `--test` lassen sich die 30 Laborszenen mit jeweils 100 Versuchen ohne Editorfenster prüfen. Der folgende Befehl legt einen eigenen Berichtsordner unter `Build` an.
 
 ```bash
-cd "$HOME/Football-Legacy-E1-Paket-4BC" && bericht=$(mktemp -d Build/Szenen-XXXXXX) &&
+cd "$HOME/Football-Legacy-E1-Paket-4BP" && bericht=$(mktemp -d Build/Szenen-XXXXXX) &&
   PATH="$PWD/.local-tools/sdk:$PATH" dotnet tools/MatchLab/bin/Release/net8.0/FootballLegacy.MatchLab.dll run "$bericht" 42 1 100 1
 ```
 

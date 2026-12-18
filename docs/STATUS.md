@@ -1920,6 +1920,15 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 - **Tests.** Vorab scheiterten vier Rückpassfälle und zwei Prüfungen zum Schulterblick. Danach bestanden alle 23 gezielten und alle 2 344 .NET-Tests. Die separat nachgestellte Situation 69/98889 ergibt mit der isolierten Passkorrektur freien Ballbesitz bei unveränderten Positionen. Die statische Unity-Prüfung erfasst 235 Dateien ohne Befund. Referenzspiel 42 mit Heim 1 und Gast 2 endet 5:0 nach 112 320 Schritten und 32 021 übereinstimmenden Ereignissen.
 - **Erste Saison.** 352 Tore in 132 Spielen je Modus, identische Verläufe und alle 30 Szenenreihen im Ziel. Zwei Mannschaften übersteigen 15 %. Team 9 erzielt 3 von 19 Treffern mit demselben Muster und erreicht damit 15,79 %. Damit bleibt ME-07 aktiv. Keine persönliche Sichtprüfung und kein Mac-Test für diesen Stand.
 
+### Vollständige Prüfungen von 4BN und 4BP · 18. Dezember 2026
+
+- **Umfang.** Pro Stand 10 032 Partien je Modus in 76 vollständigen Saisons, unveränderte Eingaben ab Startwert 42 und 500 separate Stärkespiele. Die kurzen Reihen sind darin enthalten. Die Zahlen von 4BM und 4BO werden nicht hinzugerechnet.
+- **[4BN](Abnahme-E1/Runde-53/README.md).** 68 von 73 Prüfzeilen erfüllt. 28 667 Tore, 125 von 912 Mannschaftssaisons über 15 %. Der Höchstwert ist 4 von 14. Unentschieden, Auswärtssiege und torlose Spiele verfehlen ebenfalls die Vorgaben. Die persönliche Prüfung ist offen.
+- **[4BP](Abnahme-E1/Runde-55/README.md).** 67 von 73 Prüfzeilen erfüllt, fünf verfehlt und eine offen. 28 823 Tore und kein abweichender Verlauf zwischen den Modi. 113 von 912 Mannschaftssaisons über 15 %. Das Maximum sind 6 von 20 Toren, also 30 %. Ausserdem verfehlen 22,61 % Unentschieden, 33,78 % Auswärtssiege, 4,462 Ecken pro Mannschaft und 5,92 % torlose Partien ihre Korridore. In der [Kurzreihe](Abnahme-E1/Runde-55/Drei.md) von 396 Partien je Modus waren es 1 073 Tore und fünf von 36 Mannschaftssaisons über der Grenze.
+- **Wirkung.** In den zwölf festgelegten Paarungen pro Stand sinkt die Anzahl der [Selbstannahmen frei wegrollender Bälle ausserhalb des Fussraums](Abnahme-E1/Runde-55/Blick.md) von 227 in 4BO auf null in 4BP. Bei den Distanzschüssen aus eigenem Dribbling sind beide Torecken noch 11 von 82 Mal ausser Sicht, vorher 31 von 70. Die Referenz, 2 344 .NET-Tests und die statische Unity-Prüfung bestehen auch in einer frisch entpackten Kopie.
+- **Einzelprüfung.** Bei der Nachprüfung von 4BP musste der Export den Wechsel des Schützen im Torschritt 85244 der Partie 131 berücksichtigen. Die Zuordnung wurde am Wechselereignis verifiziert. Für [zehn direkte Strafstosstore](Abnahme-E1/Runde-55/Strafstoesse.md) wurden beide Verläufe und die physischen Linienübertritte nachgespielt. Team 3 in Saison 27 erzielt 13 Tore, vier davon vom Punkt. Trotz aller drei Fusstechniken muss sich ein Muster bei diesen Torzahlen wiederholen.
+- **Offen.** Je Stand 200 ausgewählte Szenen mit je 161 Zuständen und null persönlichen Bewertungen. Die Wiedergabe wurde technisch geprüft. Mac-Editor, EditMode-Tests auf Apple Silicon und persönliche Sichtprüfung fehlen. Die Berechnung der Muster und die Grenzwerte bleiben unverändert. Paket 5 bleibt gesperrt.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1927,7 +1936,7 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt · 4BP | 2 344 .NET-Tests, 30 Szenenreihen. 15,79 % bei Team 9 in Saison 1. Keine Freigabe. |
+| 4 Engine-Abnahme | Gesperrt · 4BP | [67 von 73 Prüfzeilen](Abnahme-E1/Runde-55/README.md), fünf verfehlt und eine offen. 113 von 912 Mannschaftssaisons über 15 %. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
