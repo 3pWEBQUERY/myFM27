@@ -1,8 +1,8 @@
-# Football Legacy – Vorschlag zu F3, F5, F6, F7 und F13
+# Football Legacy – Engine-Umfang und Messprotokoll für E1
 
-**Stand 18. Dezember 2026. Dies ist ein Vorschlag. Nichts davon ist entschieden.** Paket 3 bleibt gesperrt, bis der Projektinhaber die Punkte bestätigt und «weiter» sagt.
+**Stand 18. Dezember 2026. Der Projektinhaber hat alle 33 Punkte dieses Vorschlags zu F3, F5, F6, F7 und F13 am 18. Dezember 2026 bestätigt.** Die Bestätigung ist kein «weiter». Paket 3 beginnt erst damit.
 
-Jeder Punkt trägt eine Kennung von V1 bis V33. Ein «OK» bestätigt alle Punkte. Abweichungen bitte mit Kennung nennen, zum Beispiel «V1 mit Strafraumstürmer statt Spielmacher». Nach der Bestätigung übernehme ich die Entscheide in [Plan](PLAN-E1.md) und [Status](STATUS.md). Dieses Dokument bleibt danach das Messprotokoll für Paket 3 und 4.
+Jeder Punkt trägt eine Kennung von V1 bis V33. Die Entscheide sind in [Plan](PLAN-E1.md) und [Status](STATUS.md) übernommen. Dieses Dokument ist das Messprotokoll für Paket 3 und 4. Bei V28 hat der Projektinhaber einen Widerspruch im Text entschieden. Die Stelle ist dort vermerkt.
 
 **Herkunft der Zahlen.** Jede Zielzahl ist gekennzeichnet.
 
@@ -10,11 +10,11 @@ Jeder Punkt trägt eine Kennung von V1 bis V33. Ein «OK» bestätigt alle Punkt
 | --- | --- |
 | P | Wörtlich aus der [PRD](PRD.md) |
 | K | Aus Korridoren der PRD berechnet |
-| E | Eigene Festlegung. Nicht aus einem Datensatz gemessen. Bitte vor der Bestätigung kritisch prüfen |
+| E | Eigene Festlegung. Nicht aus einem Datensatz gemessen |
 
-Die Zielwerte gelten ab der Bestätigung als eingefroren. Zeigt die erste vollständige Messung, dass ein Wert mit E unhaltbar ist, beantrage ich eine Änderung mit Begründung. Ich passe keine Ziele still an die Engine an.
+Die Zielwerte sind seit der Bestätigung eingefroren. Zeigt die erste vollständige Messung, dass ein Wert mit E unhaltbar ist, beantrage ich eine Änderung mit Begründung. Ich passe keine Ziele still an die Engine an.
 
-F3 ist mit aufgenommen, weil Paket 4 das Kriterium zur Musterhäufigkeit braucht. Nicht Teil dieses Vorschlags sind F8 bis F12.
+F3 ist mit aufgenommen, weil Paket 4 das Kriterium zur Musterhäufigkeit braucht. Nicht Teil dieses Dokuments sind F8 bis F12. Sie bleiben offen.
 
 ## F5 · Umfang der Engine in E1
 
@@ -322,7 +322,7 @@ Aus dem Abnahmelauf zieht ein fester Startwert 200 Szenen von je 20 Sekunden: 12
 
 Zusätzlich durchsuchen automatische Prüfer alle Partien nach diesen Fehlern. Sie ersetzen die Sichtprüfung nicht.
 
-Der 2D-Debugger aus ME-82 entsteht als eigenständige HTML-Datei, die das Labor aus den Simulationsdaten schreibt. Sie läuft in jedem Browser auf dem Mac und in der Linux-Umgebung, in der ich die Engine entwickle. So kann ich Szenen schon während der Arbeit ansehen. Das weicht von einem Laborwerkzeug im Unity-Editor ab. Die Matchansicht in Unity folgt unverändert in Paket 8.
+Der 2D-Debugger aus ME-82 entsteht als eigenständige HTML-Datei, die das Labor aus den Simulationsdaten schreibt. Sie läuft in jedem Browser auf dem Mac und in der Linux-Umgebung, in der ich die Engine entwickle. So kann ich Szenen schon während der Arbeit ansehen. Das weicht von einem Laborwerkzeug im Unity-Editor ab. Der Projektinhaber hat die Abweichung bestätigt. Die Matchansicht in Unity folgt unverändert in Paket 8.
 
 ### V25 · Die 30 Szenen (ME-81)
 
@@ -384,11 +384,13 @@ Die E1-Abnahme umfasst die zwölf Match-Korridore aus Kapitel 27 und die 15 Krit
 
 ## F13 · Startwelt
 
-Die vier Änderungen betreffen WELT-04 und WELT-05 aus dem abgenommenen Paket 2. Ich empfehle, sie gemeinsam vor Paket 3 umzusetzen. So entstehen nur eine neue Standardwelt, eine neue Prüfsumme und ein Mac-Lauf. Eine spätere Änderung würde die Kader verschieben und die Messungen aus Paket 4 entwerten.
+Die Änderungen betreffen WELT-04 und WELT-05 aus dem abgenommenen Paket 2. Sie werden gemeinsam vor Paket 3 umgesetzt. So entstehen nur eine neue Standardwelt, eine neue Prüfsumme und ein Mac-Lauf. Eine spätere Änderung würde die Kader verschieben und die Messungen aus Paket 4 entwerten.
 
 ### V28 · Stärke und Alter koppeln
 
-Die Stärke erhält einen Abschlag nach Alter. Unter 24 Jahren sind es 4 Punkte je Jahr, bei 17 Jahren also 28 Punkte. Von 24 bis 30 Jahren gibt es keinen Abschlag. Ab 31 Jahren sind es 2 Punkte je Jahr, bei 37 Jahren also 12 Punkte (E). Ein fester Ausgleich hält die mittlere Stärke jedes Kaders auf dem Wert des Vereins. Die Tabelle der Ligastärken im Status bleibt damit im Mittel gültig. Das Potenzial entsteht wie bisher aus der Stärke und dem Entwicklungszuschlag junger Spieler. Die Werte liegen in den Weltdaten.
+Die Stärke erhält einen Abschlag nach Alter. Unter 24 Jahren sind es 4 Punkte je Jahr, bei 17 Jahren also 28 Punkte. Von 24 bis 31 Jahren gibt es keinen Abschlag. Ab 32 Jahren sind es 2 Punkte je Jahr, bei 37 Jahren also 12 Punkte (E). Ein fester Ausgleich hält die mittlere Stärke jedes Kaders auf dem Wert des Vereins. Die Tabelle der Ligastärken im Status bleibt damit im Mittel gültig. Das Potenzial entsteht wie bisher aus der Stärke und dem Entwicklungszuschlag junger Spieler. Die Werte liegen in den Weltdaten.
+
+Die bestätigte Fassung nannte «von 24 bis 30 Jahren» und «ab 31 Jahren». Das passte nicht zum Rechenbeispiel mit 12 Punkten bei 37 Jahren. Auf Rückfrage hat der Projektinhaber am 18. Dezember 2026 die 12 Punkte bei 37 Jahren bestätigt. Der Abschlag beginnt damit bei 32 Jahren.
 
 ### V29 · Spitznamen je Nation eindeutig
 
@@ -423,10 +425,10 @@ Eine vollständige Abnahme braucht rund 235 000 Vollsimulationen (K).
 
 Beim Budget von 2 Sekunden je Partie wären das 131 Rechenstunden auf einem Kern. Für das Labor strebe ich deshalb höchstens 0,5 Sekunden je Partie an, also rund 33 Rechenstunden auf einem Kern. Das Budget der PRD bleibt unverändert.
 
-Weil die Engine nach V15 auf jedem Gerät dieselbe Partie liefert, schlage ich vor, die statistischen Läufe unter Linux zu rechnen. Der Mac bestätigt die Gleichheit mit den Prüfsummen von 200 Partien nach QS-02. Die Leistungsbudgets aus Kapitel 24 misst nur der Mac. Dieser Punkt weicht von der Regel ab, dass Messungen auf dem Mac stattfinden, und braucht deshalb dein ausdrückliches OK.
+Weil die Engine nach V15 auf jedem Gerät dieselbe Partie liefert, rechnen die statistischen Läufe unter Linux. Der Mac bestätigt die Gleichheit mit den Prüfsummen von 200 Partien nach QS-02. Die Leistungsbudgets aus Kapitel 24 misst nur der Mac. Dieser Punkt weicht von der Regel ab, dass Messungen auf dem Mac stattfinden. Der Projektinhaber hat ihn am 18. Dezember 2026 ausdrücklich bestätigt.
 
 ## Nach der Bestätigung
 
-1. Entscheide in Plan und Status übernehmen, F3, F5, F6, F7 und F13 schliessen.
-2. Bei einem OK zu V28 bis V32 die Startwelt mit Tests ändern und den Mac-Lauf abwarten.
-3. Mit «weiter» Paket 3 beginnen.
+1. Die Entscheide stehen in Plan und Status. F3, F5, F6, F7 und F13 sind geschlossen.
+2. Die Startwelt wird nach V28 bis V32 mit Tests geändert. Den Stand und den ausstehenden Mac-Lauf führt der [Status](STATUS.md).
+3. Mit «weiter» beginnt Paket 3.

@@ -4,7 +4,7 @@
 
 **Ziel** ist eine lokal spielbare Mac-Karriere über drei fehlerfreie Saisons am Stück in acht Nationen mit zwei Ligastufen und je einem Pokal. Konto und Cloud sind optional für den Spieler. Die Freigabe verlangt zusätzlich die abgenommene Match-Engine, die Messungen auf dem Referenzgerät und eine von Hand gespielte Saison.
 
-**Bestätigte Entscheide.** Der Rechenkern der Schnellsimulation entsteht in Paket 3 für die Abnahme in Paket 4. Paket 5 integriert ihn für fremde Partien. E1 liefert eine interne, unsignierte .dmg. Die lokale App-Signatur durch Unity ist erlaubt. [F1, F2 und F4](#bestätigte-entscheide) sind geklärt. Der Mac des Projektinhabers hat den Build für Paket 1 und alle 141 Tests für Paket 2 erfolgreich ausgeführt. Für Paket 11 bleibt der Nachweis auf dem Referenzgerät offen (F12).
+**Bestätigte Entscheide.** Der Rechenkern der Schnellsimulation entsteht in Paket 3 für die Abnahme in Paket 4. Paket 5 integriert ihn für fremde Partien. E1 liefert eine interne, unsignierte .dmg. Die lokale App-Signatur durch Unity ist erlaubt. [F1 bis F7 und F13](#bestätigte-entscheide) sind geklärt. Umfang und Messverfahren der Engine stehen im [Messprotokoll](VORSCHLAG-ENGINE-E1.md). Der Mac des Projektinhabers hat den Build für Paket 1 und alle 141 Tests für Paket 2 erfolgreich ausgeführt. Für Paket 11 bleibt der Nachweis auf dem Referenzgerät offen (F12).
 
 ## Weg durch die elf Arbeitspakete
 
@@ -71,23 +71,23 @@ Bei gestaffelten IDs gilt nur der bezeichnete E1-Anteil. Wo «Kern», «Basis» 
 
 ## 3 Match-Engine und Labor
 
-**Grundlage** sind Kapitel 7, 9, 11, 19, 24, 27 und 30. Die Vollsimulation berechnet 22 eigenständig wahrnehmende Spieler und den Ball. Die Engine benötigt vor Paket 7 definierte Rollen, Regeln und Anweisungen als Testeingaben (F5). Der 2D-Debugger dient dem Labor. Die Matchansicht für Spieler folgt in Paket 8.
+**Grundlage** sind Kapitel 7, 9, 11, 19, 24, 27 und 30. Die Vollsimulation berechnet 22 eigenständig wahrnehmende Spieler und den Ball. Die Engine benötigt vor Paket 7 definierte Rollen, Regeln und Anweisungen als Testeingaben. Sie sind mit V1 bis V11 im [Messprotokoll](VORSCHLAG-ENGINE-E1.md) festgelegt. Der 2D-Debugger dient dem Labor. Die Matchansicht für Spieler folgt in Paket 8.
 
 ### Spielablauf und Entscheidungen
 
 | ID | Ergebnis und Prüfung |
 | --- | --- |
-| ME-01 | Ein Tor setzt einen simulierten Übertritt des Balls über die Torlinie voraus. Kein vorab gewürfeltes Resultat, Drehbuch oder versteckter Ausgleich. Zur Abgrenzung der Schnellsimulation siehe F6. |
+| ME-01 | Ein Tor setzt einen simulierten Übertritt des Balls über die Torlinie voraus. Kein vorab gewürfeltes Resultat, Drehbuch oder versteckter Ausgleich. Das gilt nach V12 für die Vollsimulation. Auch die Schnellsimulation zieht nach V13 keinen Endstand. |
 | ME-03 | 105 × 68 m Spielfeld, Bewegung und Ball mit 20 Schritten je Spielsekunde. Spieler entscheiden individuell nach Ablauf ihrer Reaktionszeit. |
 | ME-04 | Startwert und identische Eingaben reproduzieren jede Szene geräteübergreifend exakt. Die Matchaufzeichnung speichert Startwert und Eingaben statt Positions- oder Videodaten, Zielgrösse wenige Kilobyte je Partie. |
-| ME-05 | Jede Attributwirkung des E1-Kerns aus den 38 Feld- und 13 Torhüterattributen ist dokumentiert, einer Kennzahl zugeordnet und getestet. Den Umfang gegenüber 11.9 klärt F5. |
+| ME-05 | Jede Attributwirkung des E1-Kerns aus den 38 Feld- und 13 Torhüterattributen ist dokumentiert, einer Kennzahl zugeordnet und getestet. Nach V11 wirken in E1 47 der 51 Attribute in der Partie. Die vier übrigen weist der Bericht als wirkungslos aus. |
 | ME-10 | Einfaches Sichtfeld mit Umblicken. Spieler kennen nur Gesehenes. Übersicht und Antizipation beeinflussen Häufigkeit und Einschätzung von Spielern im Rücken. |
 | ME-11 | Konzentration, Antizipation, Müdigkeit und Überraschung bestimmen die Reaktionszeit. |
 | ME-12 | Pass in den Fuss, Pass in den Lauf, Steilpass, Verlagerung, Flanke, Dribbling, Abschluss, Halten und Klären werden nach Torgefahr und Ballverlustrisiko bewertet. |
-| ME-13 | Bewertung im Kern abhängig von Rolle, Anweisungen, Mentalität, Spielstand, Minute und Persönlichkeit mit Flair, Mut, Entschlossenheit und Teamwork. |
+| ME-13 | Bewertung im Kern abhängig von Rolle, Anweisungen, Mentalität, Spielstand, Minute und Persönlichkeit mit Flair, Mut, Entschlossenheit und Teamwork. Nach V6 wirken die zwölf verborgenen Eigenschaften in E1 noch nicht in der Partie. |
 | ME-14 | Richtung und Schärfe streuen abhängig von Attribut, Druck, Körperstellung, Lauftempo, schwachem Fuss, Platz, Wetter und Müdigkeit. Die E1-Ballphysik schliesst Wind aus. |
-| ME-15 | Angriff ohne Ball im E1-Kern. Zu prüfen sind die ausgewählten Bewegungen aus Tiefenlauf, Entgegenkommen, Freilaufen, Hinterlaufen, Einrücken, drittem Mann und Besetzen der Strafraumzonen. |
-| ME-16 | Verteidigung ohne Ball im E1-Kern. Auswahl aus Deckungsschatten, Verschieben, Übergeben und Übernehmen, Herausrücken, Absichern, Laufverfolgung und Halten der Abseitslinie. |
+| ME-15 | Angriff ohne Ball im E1-Kern. Nach V5 sind es Tiefenlauf, Entgegenkommen, Freilaufen, Hinterlaufen, Einrücken und das Besetzen der Strafraumzonen. Der Lauf des dritten Mannes folgt in E2. |
+| ME-16 | Verteidigung ohne Ball im E1-Kern. Nach V5 sind es Verschieben, Herausrücken, Absichern, Laufverfolgung, Halten der Abseitslinie und ein einfacher Deckungsschatten. Übergeben und Übernehmen folgen in E2. |
 
 ### Bewegung, Ball und Torhüter
 
@@ -103,8 +103,8 @@ Bei gestaffelten IDs gilt nur der bezeichnete E1-Anteil. Wo «Kern», «Basis» 
 | ME-29 | Laufstrecken pro Mannschaft sind erfasst. Die Abnahme prüft 105–116 km. |
 | ME-30 | Dreidimensionale Ballphysik mit Schwerkraft, Luftwiderstand, Effet, Aufsprung und Rollreibung auf nassem, trockenem und schlechtem Rasen. Kein Wind in E1. |
 | ME-31 | Abpraller an Pfosten, Latte, Körperteilen und Torhütern werden physikalisch berechnet. Ablenkungen und Eigentore ergeben sich aus dem Ballverlauf. |
-| ME-32 | Vier Schussarten nach Lage und Können aus Vollspann, Innenseite, Schlenzer, Volley, Dropkick, Heber, Kopfball und Direktabnahme. Auswahl siehe F5 und Kopfballziel in Paket 4. |
-| ME-33 | Passarten im Kern aus flachem, halbhohem und hohem Pass, Chip, Steil- und Diagonalball, scharfer oder weicher Flanke, Rück- und Direktpass. |
+| ME-32 | Vier Schussarten nach Lage und Können aus Vollspann, Innenseite, Schlenzer, Volley, Dropkick, Heber, Kopfball und Direktabnahme. Nach V2 sind es Vollspann, Innenseite, Kopfball und Volley. Kopfballziel in Paket 4. |
+| ME-33 | Passarten im Kern aus flachem, halbhohem und hohem Pass, Chip, Steil- und Diagonalball, scharfer oder weicher Flanke, Rück- und Direktpass. Nach V3 sind es flach, hoch, Steilpass, weiche Flanke, Rückpass und Direktpass. |
 | ME-40 | Winkel und Abstand zum Ball steuern das Stellungsspiel des Torhüters. Fehlstellungen sind möglich und sichtbar. |
 | ME-41 | Reaktionszeit, Sprungreichweite und Grösse prägen die Parade. Der Torhüter fängt, faustet oder wehrt zur Seite ab. Abpraller bleiben spielbar. |
 | ME-42 | Einfache Strafraumbeherrschung bei Flanken und Ecken, Herauslaufen und Eins-gegen-eins. |
@@ -114,12 +114,12 @@ Bei gestaffelten IDs gilt nur der bezeichnete E1-Anteil. Wo «Kern», «Basis» 
 | ID | Ergebnis und Prüfung |
 | --- | --- |
 | ME-50 | Anstoss, Abstoss, Einwurf, Ecke, direkter und indirekter Freistoss, Strafstoss und Schiedsrichterball werden physikalisch ausgespielt. |
-| ME-52 | Regelkern aus aktivem und passivem Abseits, Vorteil, Notbremse, Handspiel, Rückpass, Zeitspiel, Karten und Sperren, Wechselfenstern, tatsächlichen Unterbrechungen für Nachspielzeit, Verlängerung und Elfmeterschiessen. E1-Auswahl mit den Wettbewerbsregeln abstimmen (F5, F8). |
+| ME-52 | Regelkern aus aktivem und passivem Abseits, Vorteil, Notbremse, Handspiel, Rückpass, Zeitspiel, Karten und Sperren, Wechselfenstern, tatsächlichen Unterbrechungen für Nachspielzeit, Verlängerung und Elfmeterschiessen. Die E1-Auswahl steht in V7. Handspiel, Karten wegen Zeitspiels und Abseits ohne Ballberührung folgen in E2. Sperren sowie die endgültigen Wechsel- und Bankregeln hängen an F8. |
 | ME-63 | Einfacher Heimvorteil entsteht aus Publikum, Reise, Platzgewöhnung und Einfluss auf den Schiedsrichter. Ein fixer Bonus ist ausgeschlossen. |
-| ME-71 | Einfache Reaktionen der KI-Trainer nach eigener Handschrift bei Wechseln, Umstellung, Mentalität, Zeitspiel und Schlussoffensive. |
+| ME-71 | Einfache Reaktionen der KI-Trainer nach eigener Handschrift bei Wechseln, Umstellung, Mentalität, Zeitspiel und Schlussoffensive. Formationen und Regeln nach V9 und V10. |
 | ME-73 | Für menschlich und automatisch geführte Mannschaften gelten dieselben Regeln, Attribute und Informationen. |
-| DAT-01 | Für jeden Pass, Schuss, Zweikampf, Ballgewinn und Lauf sind Ort, Zeit, Spieler und Ergebnis bis zur Szene nachvollziehbar. Umfang bei fremden Spielen siehe F6. |
-| DAT-02 | Kennzahlen aus Ereignissen ableiten. Der E1-Kern muss insbesondere erwartete Tore und Schussqualität für die Abnahme liefern. Für erwartete Vorlagen, Passlängen, progressive Pässe und Läufe, Pressingintensität, Ballgewinne je Zone, Feldvorteil und Torhüterleistung über Erwartung gilt die noch festzulegende Teilmenge (F5). |
+| DAT-01 | Für jeden Pass, Schuss, Zweikampf, Ballgewinn und Lauf sind Ort, Zeit, Spieler und Ergebnis bis zur Szene nachvollziehbar. Das gilt nach V12 für voll simulierte Partien. Die Daten schneller Partien nennt V14. |
+| DAT-02 | Kennzahlen aus Ereignissen ableiten. Nach V8 liefert E1 erwartete Tore, Schussqualität, Pässe nach Länge, Ballgewinne nach Spielfelddrittel und Pressingintensität. Erwartete Vorlagen, progressive Pässe und Läufe, Feldvorteil und Torhüterleistung über Erwartung folgen in E2. |
 | QS-02 | Auf verschiedenen Geräten dieselbe Partie mit gleichen Startwerten und Eingaben ausführen und den vollständigen Verlauf auf Gleichheit prüfen. |
 | QS-09 | Vergleich unter gleichen Bedingungen schliesst verdeckte KI-Vorteile aus, auch in Paket 7. Die PRD erwähnt offene Schwierigkeitsregler, START-09 weist sie E2 zu (F9). |
 
@@ -130,8 +130,8 @@ Bei gestaffelten IDs gilt nur der bezeichnete E1-Anteil. Wo «Kern», «Basis» 
 | ID | Ergebnis und Prüfung |
 | --- | --- |
 | ME-80 | Massensimulation ohne Darstellung mit automatischem Bericht über Soll, Ist und Abweichung für alle Zielwerte. Sichtprüfung gesondert nachweisen. |
-| ME-81 | 30 festgelegte Szenen mit erwarteten Ergebnisverteilungen, darunter Konter zwei gegen eins, Ecke, Pressingfalle und Eins-gegen-eins vor dem Tor. Szenenkatalog und Toleranzen siehe F7. |
-| ME-82 | Der 2D-Debugger zeigt Sichtfelder, bewertete Optionen, Laufziele, Deckungszuordnungen und Abseitslinie. |
+| ME-81 | 30 festgelegte Szenen mit erwarteten Ergebnisverteilungen, darunter Konter zwei gegen eins, Ecke, Pressingfalle und Eins-gegen-eins vor dem Tor. Katalog und Zielkorridore stehen in V25. |
+| ME-82 | Der 2D-Debugger zeigt Sichtfelder, bewertete Optionen, Laufziele, Deckungszuordnungen und Abseitslinie. Nach V24 entsteht er als eigenständige HTML-Datei aus den Simulationsdaten und nicht als Werkzeug im Unity-Editor. |
 | ME-83 | Zwei Builds mit denselben Startwerten vergleichen. Änderungen an der Engine erst übernehmen, wenn alle Szenentests und Zielwerte bestehen. |
 
 **Abnahme.** Engine und Labor kompilieren. Jede Regel besitzt einen aussagekräftigen Test. Für den Kandidaten liegen tatsächliche Szenenverteilungen, Wiederholungs- und Gerätevergleich, Sichtprüfung des Debuggers, Massensimulationsbericht und Build-Vergleich vor. Paket 4 entscheidet über die Freigabe dieses Builds. Ein funktionierendes Labor allein hebt die Sperre nicht auf.
@@ -143,7 +143,7 @@ Bei gestaffelten IDs gilt nur der bezeichnete E1-Anteil. Wo «Kern», «Basis» 
 | ME-07 | Erst nach dokumentiertem Bestehen der kompletten E1-Abnahme darf der weitere Ausbau beginnen. Bei einem fehlenden oder verfehlten Ziel anhalten, Fehler reproduzieren, korrigieren und erneut prüfen. |
 | QS-03 | Nächtlicher Balancing-Lauf der Match-Engine mit Bericht gegen die Korridore aus Kapitel 27. Für E1 ist die Match-Engine Gegenstand dieses Laufs. |
 
-Die folgenden Tabellen sind das **Abnahmeprotokoll für mindestens 10 000 simulierte Partien einer obersten Liga je geprüftem Build**. Quelle sind Kapitel 27 und 11.9. Build, Eingaben, Startwerte, Stichprobengrösse, Istwerte und Abweichungen im Bericht festhalten. Kein Ausmitteln über verschiedene Builds. Die 30 Szenentests, die zufällige Sichtstichprobe und die Massensimulation sind getrennte Nachweise.
+Die folgenden Tabellen sind das **Abnahmeprotokoll für mindestens 10 000 simulierte Partien einer obersten Liga je geprüftem Build**. Quelle sind Kapitel 27 und 11.9. Build, Eingaben, Startwerte, Stichprobengrösse, Istwerte und Abweichungen im Bericht festhalten. Kein Ausmitteln über verschiedene Builds. Die 30 Szenentests, die zufällige Sichtstichprobe und die Massensimulation sind getrennte Nachweise. Nach V16 ist die oberste Liga von England in der Standardwelt massgebend, mit 27 Laborsaisons und 10 260 Partien. Definitionen, Stichproben und Entscheidungsregeln stehen in V15 bis V27 im [Messprotokoll](VORSCHLAG-ENGINE-E1.md).
 
 ### Alle zwölf Match-Zielkorridore aus Kapitel 27
 
@@ -182,7 +182,7 @@ Die folgenden Tabellen sind das **Abnahmeprotokoll für mindestens 10 000 simuli
 | Angriffsmuster | Kein Muster liefert mehr als 15 % aller Tore einer Mannschaft über eine Saison. |
 | Vollsimulation gegen Schnellsimulation | Absolute Abweichung höchstens 0,05 Tore je Spiel und höchstens 1 Prozentpunkt bei der Siegquote. |
 
-**Abnahme.** Alle Zeilen müssen bestehen. Den Vergleich mit dem Rechenkern aus Paket 3 bereits hier über mindestens 10 000 Partien durchführen. Derselbe Bericht kann den Vergleich in beiden Tabellen belegen. Die Messung pro Saison und die Methodik sind in F3 und F7 offen. Die 30-Saisons-Korridore aus Kapitel 27 sind laut Kapitel 28 das Freigabekriterium von E3.
+**Abnahme.** Alle Zeilen müssen bestehen. Den Vergleich mit dem Rechenkern aus Paket 3 bereits hier über mindestens 10 000 Partien durchführen. Derselbe Bericht kann den Vergleich in beiden Tabellen belegen. Nach V23 vergleicht dieser Nachweis 41 040 Partien der Vollsimulation mit 410 400 Partien der Schnellsimulation. Die Angriffsmuster misst V26 über alle 27 Laborsaisons. Nach V33 rechnen die statistischen Läufe unter Linux. Der Mac bestätigt die Gleichheit mit den Prüfsummen von 200 Partien und misst die Leistungsbudgets. Die 30-Saisons-Korridore aus Kapitel 27 sind laut Kapitel 28 das Freigabekriterium von E3.
 
 ## 5 Schnellsimulation
 
@@ -229,7 +229,7 @@ Dieses Paket liefert die Regeln, Befehle und Abfragen. Paket 8 prüft die sichtb
 | --- | --- |
 | TAK-01 | Eine Formation mit frei verschiebbaren Positionen auf dem Raster. Das Taktikbrett in Paket 8 ändert die Formation über Befehle. |
 | TAK-02 | 30 Standardformationen als Vorlagen. Eigene Formationen lassen sich speichern und wieder aufrufen. |
-| TAK-03 | Insgesamt 16 Rollen aus dem Anhang, den passenden Positionen zugeordnet, ohne getrennte Rollenpläne nach Ballbesitz. Auswahl siehe F5. |
+| TAK-03 | Insgesamt 16 Rollen aus dem Anhang, den passenden Positionen zugeordnet, ohne getrennte Rollenpläne nach Ballbesitz. Nach V1 sind es elf Rollen mit Ball und fünf gegen den Ball, die sich aus der Linie ergeben. |
 | TAK-04 | Kernanweisungen mit Ball aus Mentalität, Tempo, Passlänge, Breite, Aufbau durch Zentrum oder über Flügel, Risiko, Flankenart, Abschlussverhalten und Zeitspiel. |
 | TAK-05 | Kernanweisungen gegen den Ball aus Pressinghöhe und -intensität, Abwehrhöhe, Kompaktheit, Härte, Abseitsfalle, Auslösern und Lenken nach innen oder aussen. |
 | TAK-19 | Einfache KI-Trainerprofile mit bevorzugter Formation, Risikoneigung, Wechselverhalten und Reaktion auf den Verlauf gemäss ME-71. |
@@ -368,7 +368,19 @@ Dieses Paket liefert die Regeln, Befehle und Abfragen. Paket 8 prüft die sichtb
 
 **F2 · Signierung.** Für die Pakete 1 und 10 gilt die interne, unsignierte .dmg nach MAC-07 und Kapitel 28. Der Projektinhaber hat [Unitys automatische lokale Signatur der .app](https://docs.unity.com/en-us/engine/6000.7/manual/platform-specific/apple-mac/macos-delivery/macos-building-notarization/macoscodesigning) ausdrücklich erlaubt. Developer-ID, Apple-Kontozugriff und Notarisierung bleiben ausgeschlossen.
 
+**F3 · Angriffsmuster.** Bestätigt am 18. Dezember 2026 mit V26 und V27. Ein Muster verbindet Entstehung, letzte Aktion, Seite und Abschluss eines Tors. Paket 4 misst den Anteil je Mannschaft über alle 27 Laborsaisons, dort gilt die Grenze von 15 %. Eine einzelne Saison verletzt das Kriterium nur, wenn die untere Grenze des 95-%-Vertrauensbereichs über 15 % liegt. Die 30-Saisons-Korridore gehören zu E3.
+
 **F4 · Datenbasis.** Bestätigt sind 80 000 Personen in der mittleren Welt, 12–24 Vereine je Liga nach Nation, 25 Profis und 20 Reservespieler pro Verein. Dazu kommen freie Spieler, Stab, Berater, Schiedsrichter und Journalisten. Stärke, Finanzkraft und Infrastruktur beider Stufen sollen sich überlappen. Der normalisierte Namensabgleich nutzt öffentliche Fussballdaten und kuratierte Ergänzungen. Im Spiel stehen nur die Prüfsummen der [Ausschlussliste](NAMEN.md). Die konkreten Modellwerte und Messungen stehen im [Status](STATUS.md).
+
+**F5 · Umfang der Engine.** Bestätigt am 18. Dezember 2026 mit V1 bis V11. Es gelten 16 Rollen, vier Schussarten, sechs Passarten, zehn Teamanweisungen, die Bewegungen ohne Ball, der Regelkern ohne Handspiel, fünf Kennzahlengruppen, sechs Formationen als Testeingaben und eine einfache Handschrift der KI-Trainer nach Vereinsphilosophie. In der E1-Partie wirken 47 der 51 Attribute. Führungsqualität und Kommunikation folgen in E2, Grundfitness und Robustheit in Paket 7.
+
+**F6 · Fremde Partien.** Bestätigt am 18. Dezember 2026 mit V12 bis V14. Linienübertritt und vollständige Ereignisdaten gelten für die Vollsimulation. Voll simuliert werden alle Partien des eigenen Vereins, auch bei der Wahl «nur Ergebnis», und alle Partien im Labor. Die Schnellsimulation berechnet fremde Partien als Folge von Angriffsphasen und zieht nie einen Endstand. V14 nennt die Daten, die für SPI-17 erhalten bleiben.
+
+**F7 · Messverfahren.** Bestätigt am 18. Dezember 2026 mit V15 bis V25. Die Engine rechnet nur mit Ganzzahlen und Festkommazahlen. Abnahmeliga ist die oberste Liga von England in der Standardwelt. Das [Messprotokoll](VORSCHLAG-ENGINE-E1.md) legt Stichproben, Zählwerte, die Bezugstabelle der erwarteten Tore, Stärkekurve, Attribut- und Taktikwirkung, Taktiksuche, den Vergleich beider Simulationen, die Sichtprüfung und die 30 Szenen fest. Zielwerte mit der Kennzeichnung E sind eigene Festlegungen ohne Datengrundlage und seit der Bestätigung eingefroren.
+
+**F13 · Startwelt.** Bestätigt am 18. Dezember 2026 mit V28 bis V32. Stärke und Alter werden gekoppelt, Spitznamen und Farbpaare sind je Nation eindeutig, Vereine am selben Ort werden Rivalen und die Welt entsteht aus getrennten Zufallsströmen. V28 enthielt einen Widerspruch zwischen Regel und Rechenbeispiel. Auf Rückfrage gilt der Abschlag von 2 Punkten je Jahr ab 32 Jahren, also 12 Punkte bei 37 Jahren. Die Änderung ergibt eine neue Standardwelt mit neuer Prüfsumme.
+
+**Bestätigte Abweichungen von den Projektregeln.** Nach V24 entsteht der 2D-Debugger des Labors als eigenständige HTML-Datei statt als Werkzeug im Unity-Editor. Nach V33 rechnen die statistischen Läufe der Engine-Abnahme unter Linux. Der Mac bestätigt die Gleichheit mit den Prüfsummen von 200 Partien und misst alle Leistungsbudgets. Beides hat der Projektinhaber am 18. Dezember 2026 ausdrücklich bestätigt.
 
 ## Offene Fragen
 
@@ -376,17 +388,7 @@ Die Nummern F1–F13 bezeichnen Planungsfragen, keine zusätzlichen PRD-IDs. Ein
 
 ### Engine vor den Paketen 3 und 4
 
-Zu F3, F5, F6, F7 und F13 liegt seit dem 18. Dezember 2026 ein [Vorschlag mit 33 Einzelpunkten](VORSCHLAG-ENGINE-E1.md) vor. Er ist noch nicht bestätigt. Die Fragen bleiben bis dahin offen.
-
-**F3 · Saisonprüfung im Labor.** Kapitel 11.9 begrenzt ein Angriffsmuster auf 15 % der Tore je Mannschaft und Saison. ME-19 ist E2 und der Ligabetrieb folgt erst in Paket 6. Wie wird ein Muster abgegrenzt und darf Paket 4 diese Grenze an Saisonserien im Labor messen? Wie zählen Teams mit weniger als sieben Toren, bei denen schon ein einzelnes Tor die Grenze überschreitet, oder mit null Toren? Bestätigst du die Trennung zwischen E1-Matchzielen und den 30-Saisons-Korridoren aus Kapitel 27, die Kapitel 28 E3 zuweist?
-
-**F5 · Umfang der Engine.** Welche 16 der 45 Rollen, vier Schussarten, Passarten, Anweisungen, Laufbewegungen, Regeln und Kennzahlen bilden den E1-Kern von TAK-03 bis TAK-05, ME-13, ME-15, ME-16, ME-32, ME-33, ME-52 und DAT-02? Welche der 30 Formationsvorlagen sollen als Testeingaben dienen? Gilt der Test mit +5 Punkten für alle 51 Attribute gemäss 11.9 oder für eine definierte Teilmenge gemäss ME-05?
-
-**F6 · Detailgrad fremder Partien.** ME-01 fordert einen tatsächlichen Linienübertritt und DAT-01 jeden Pass, Schuss, Zweikampf, Ballgewinn und Lauf je Partie. Das Glossar in Kapitel 30 beschreibt fremde Partien als statistische Berechnung. Gelten Linienübertritt und vollständige Ereignisdaten nur für die Vollsimulation? Welche Daten müssen für schnelle Partien in SPI-17 erhalten bleiben?
-
-**F7 · Messverfahren.** Welche oberste Liga und welche Stichproben gelten für die Abnahme? Welche 30 Ausgangslagen, Zielverteilungen und Toleranzen gelten für ME-81? Wie sind erwartete Tore, Stärkegruppen, messbare Attribut- und Anweisungseffekte, sachfremde Effekte, Taktiksuche und die zu vergleichende Siegquote festgelegt? Darf ich hierfür vor der Umsetzung ein Messprotokoll zur Freigabe ausarbeiten?
-
-**F13 · Startwelt vor der Engine-Abnahme.** Die [Analyse vom 18. Dezember 2026](STATUS.md#analyse-und-härtung-des-kerns-nach-paket-2) zeigt vier Auffälligkeiten der abgenommenen Standardwelt. Die Stärke der Profis hängt nicht vom Alter ab, Spitznamen wiederholen sich innerhalb einer Nation, in 16 Ligen tragen 23 Vereinspaare dasselbe Farbpaar und Vereine am selben Ort sind keine Rivalen. Sollen diese Punkte vor Paket 3 geändert werden? Jede Änderung ergibt eine neue Standardwelt mit neuer Prüfsumme und einen neuen Mac-Lauf. Eine Änderung nach Paket 4 würde die Messungen der Engine-Abnahme entwerten.
+F3, F5, F6, F7 und F13 sind seit dem 18. Dezember 2026 [entschieden](#bestätigte-entscheide). Vor Paket 3 ist keine Frage mehr offen. Paket 3 beginnt mit dem «weiter» des Projektinhabers.
 
 ### Saison, Verein und Oberfläche vor den Paketen 6 bis 8
 

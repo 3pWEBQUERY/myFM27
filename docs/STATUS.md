@@ -4,6 +4,8 @@
 
 **Stand 18. Dezember 2026.** Nach einer Gesamtanalyse wurde der abgenommene Kern gehärtet und beschleunigt. Unter Linux bestehen 146 .NET-Tests bei bytegleicher Standardwelt. Der Mac- und Unity-Lauf für diesen Stand steht aus. Eine Match-Engine gibt es noch nicht, sie beginnt erst mit Paket 3.
 
+**Entscheide vom 18. Dezember 2026.** Der Projektinhaber hat alle 33 Punkte des [Messprotokolls](VORSCHLAG-ENGINE-E1.md) bestätigt. Damit sind F3, F5, F6, F7 und F13 geschlossen. Die Bestätigung ist kein «weiter» für Paket 3.
+
 ## Erledigt
 
 - Die hochgeladene Fassung «Football Legacy – PRD Mac (Gesamtumfang).md» vom 15. Dezember 2026 wurde unverändert als [PRD.md](PRD.md) abgelegt. Alle 30 Kapitel einschliesslich Anhang wurden gelesen.
@@ -15,6 +17,12 @@
 - **F1** ist geklärt. Der Rechenkern der Schnellsimulation entsteht in Paket 3 für den vollständigen Vergleich in Paket 4. Paket 5 integriert ihn für fremde Partien. ME-07 gilt weiterhin.
 - **F2** ist geklärt. E1 liefert eine interne, unsignierte .dmg ohne Notarisierung. Die automatische lokale Signatur der App durch Unity ist ausdrücklich erlaubt.
 - **F4** ist geklärt. Die mittlere Welt hat 80 000 Personen und je Liga 12–24 Vereine. Jeder Verein hat 25 Profis und 20 Reservespieler. Die Wertebereiche beider Ligastufen überlappen sich. Als Grundlage für die interne Ausschlussliste sind öffentliche Fussballdaten und kuratierte Ergänzungen bestätigt. Nur die Prüfsummen der Sperreinträge kommen ins Spiel.
+- **F3** ist geklärt (V26, V27). Paket 4 misst die Angriffsmuster je Mannschaft über 27 Laborsaisons. Die 30-Saisons-Korridore gehören zu E3.
+- **F5** ist geklärt (V1 bis V11). Der Umfang der Engine mit 16 Rollen, vier Schussarten, sechs Passarten, zehn Teamanweisungen, Regelkern ohne Handspiel und 47 von 51 wirksamen Attributen steht im [Messprotokoll](VORSCHLAG-ENGINE-E1.md).
+- **F6** ist geklärt (V12 bis V14). Linienübertritt und vollständige Ereignisdaten gelten für die Vollsimulation. Die Schnellsimulation zieht nie einen Endstand.
+- **F7** ist geklärt (V15 bis V25). Abnahmeliga ist die oberste Liga von England in der Standardwelt. Stichproben, Definitionen, die Bezugstabelle der erwarteten Tore und die 30 Szenen sind festgelegt. Zielwerte mit der Kennzeichnung E sind eigene Festlegungen ohne Datengrundlage und seit der Bestätigung eingefroren.
+- **F13** ist geklärt (V28 bis V32). Die Startwelt wird vor Paket 3 geändert. V28 enthielt einen Widerspruch zwischen Regel und Rechenbeispiel. Auf Rückfrage vom 18. Dezember 2026 gilt der Abschlag von 2 Punkten je Jahr ab 32 Jahren, also 12 Punkte bei 37 Jahren.
+- **Zwei Abweichungen von den Projektregeln** sind ausdrücklich bestätigt. Der 2D-Debugger des Labors entsteht als eigenständige HTML-Datei statt als Werkzeug im Unity-Editor (V24). Die statistischen Läufe der Engine-Abnahme rechnen unter Linux, der Mac bestätigt die Gleichheit mit den Prüfsummen von 200 Partien und misst alle Leistungsbudgets (V33).
 - **F12** ist teilweise geklärt. Der Mac des Projektinhabers hat 16 GB RAM. Unity 6000.7.0f1 ist dort einsatzbereit. Die Testumgebung für QS-05 bleibt offen.
 
 ## Nachweise aus Schritt 0
@@ -244,10 +252,8 @@ Total tests: 146
 
 Für die weitere Arbeit sind folgende Punkte offen.
 
-- **F3** betrifft die Prüfung der Angriffsmuster je Mannschaft und Saison vor dem Saisonbetrieb in Paket 6.
-- **F5–F11** betreffen Grenzen der E1-Funktionen, Messverfahren, Wettbewerbsregeln, Vereinsführung und Kontodienste. Der [Fragenkatalog](PLAN-E1.md#offene-fragen) nennt die ausstehenden Entscheide.
-- **Vorschlag zur Engine.** Für F3, F5, F6, F7 und F13 liegt ein [Vorschlag mit 33 Einzelpunkten](VORSCHLAG-ENGINE-E1.md) vor. Er enthält Umfang, Messprotokoll, 30 Szenen und die Änderungen der Startwelt. Zielwerte mit der Kennzeichnung E sind eigene Festlegungen ohne Messgrundlage. Der Vorschlag ist nicht bestätigt und ersetzt kein «weiter».
-- **F13** betrifft die Startwelt. Sollen Stärke und Alter der Profis gekoppelt, Spitznamen je Nation eindeutig, Farbpaare je Liga verschieden und Vereine am selben Ort Rivalen werden? Jede dieser Änderungen ergibt eine neue Standardwelt mit neuer Prüfsumme und braucht einen neuen Mac-Lauf.
+- **F8–F11** betreffen Wettbewerbsregeln, Grenzen zwischen den Etappen, Vereinsführung und Kontodienste. Der [Fragenkatalog](PLAN-E1.md#offene-fragen) nennt die ausstehenden Entscheide. Neun Ersatzspieler und die Wechselregeln der Engine gelten als Laborwerte, bis F8 entschieden ist.
+- **Eigene Zielwerte.** Die Bezugstabelle der erwarteten Tore und fast alle Szenenkorridore im [Messprotokoll](VORSCHLAG-ENGINE-E1.md) sind eigene Festlegungen ohne Datengrundlage (Kennzeichnung E). Erweist sich ein Wert in der ersten vollständigen Messung als unhaltbar, folgt ein begründeter Änderungsantrag. Die Ziele werden nicht still an die Engine angepasst.
 - **Sitzung.** Eine Abfrage wartet, solange ein Befehl läuft. Lange Abläufe wie der Tagesfortschritt müssen in Paket 6 in kurze Befehle zerlegt werden oder eine entkoppelte Ansicht erhalten, damit der Hauptthread frei bleibt.
 - **Spielstand.** Nach einem harten Absturz während des Speicherns bleibt die temporäre Datei im Zielordner liegen. Ein Aufräumen ist noch nicht gebaut. Der Austausch eines bestehenden Spielstands ist auf dem Mac mit .NET geprüft, unter Unity nur das erste Speichern.
 - **F12** betrifft die Testumgebung. Der aktuelle Arbeitsbereich läuft unter Linux x86_64 und hat keinen direkten Zugriff auf den vorgesehenen Mac. Die Unity-CLI meldet hier keinen installierten Editor. Das Mac-Werkzeug `hdiutil` fehlt. Für QS-05 fehlt weiterhin das Referenzgerät mit 8 GB RAM.
