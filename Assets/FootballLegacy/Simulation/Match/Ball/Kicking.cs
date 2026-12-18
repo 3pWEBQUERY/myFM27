@@ -254,6 +254,17 @@ namespace FootballLegacy.Simulation
                 : headedClearance ? Math.Clamp(220 + vertical / 3, 110, 350)
                 : restart == Restart.Corner ? cornerLift + vertical / 2
                 : Loft(ball.Z, action, restart, primary, flight, vertical);
+            if (restart == Restart.Corner && shot == ShotKind.None)
+            {
+                // Seitlicher und vertikaler Trefffehler lenken den Impuls um.
+                // Seine Stärke ergibt sich aus Anlauf und Kraftstreuung.
+                int flat = MatchMath.Length(speed * headingX / 1000, speed * headingY / 1000);
+                int intended = MatchMath.Length(flat, cornerLift);
+                int actual = MatchMath.Length(MatchMath.Length(ball.VX, ball.VY), ball.VZ);
+                ball.VX = ball.VX * intended / actual;
+                ball.VY = ball.VY * intended / actual;
+                ball.VZ = ball.VZ * intended / actual;
+            }
             if (restart == Restart.DirectFreeKick && shot != ShotKind.None)
             {
                 // Die tatsächliche Schärfe kann vom vorbereiteten Anlauf abweichen.

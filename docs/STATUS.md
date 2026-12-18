@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die [Korrektur 4AU](Abnahme-E1/Runde-43/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4AV liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1801,6 +1801,13 @@ Entwicklungsmessung · gesperrt · 558 s
 - **QS-02 und ME-82.** Auf dem Mac mit Apple Silicon und 16 GiB RAM bestehen 2 075 von 2 075 .NET-Tests in 15,1514 s und 10 von 10 Unity-Tests in EditMode mit 6000.7.0f1. Gesamtdauer 71 s. Der Abgleich mit dem Linux-Archiv ergibt identische Testnamen und Häufigkeiten. Die Prüfsummen von Standardwelt und Partie stimmen zwischen .NET und Unity überein.
 - **Rückmeldung aus dem Match-Labor.** Das von Hand beobachtete 4:0 stimmt mit der Referenzpartie überein. Die persönliche Bewertung der 200 ausgelosten Szenen der Abnahme ist weiterhin offen.
 
+### Korrektur 4AV · Flugbahn und Laufziel bei Ecken · 18. Dezember 2026
+
+- **ME-10, ME-11, ME-25, ME-30, ME-33 und ME-50.** Bei einem Eckball verändern Winkelabweichungen die Richtung des Ballimpulses. Der Betrag ergibt sich aus der kalkulierten Flugbahn und der Kraftstreuung. Bei 41,498 m Distanz schwankte der Betrag in den drei isolierten Höhenversuchen bisher zwischen 1 336 und 1 383 mm pro Schritt. Nun beträgt er dreimal 1 359 mm pro Schritt.
+- Bei einer auf den Angreifer zufliegenden Flanke im gegnerischen Strafraum berücksichtigt er den erreichbaren Kontaktpunkt bereits aus mindestens 26 m Entfernung. Die Projektion nutzt die letzte Beobachtung mit Schätzfehler. In den vier Spiegelungen sinkt der Abstand des Laufziels zum erreichbaren Kontaktpunkt von 16 976–24 858 auf 530–652 mm.
+- **Regression.** Die acht ersten zusätzlichen Tests scheiterten auf 4AU. Drei historische Rücklaufproben verwenden ihre ursprünglichen Ballimpulse, Kontaktzeiten und Abseitslinien, damit geänderte Kopfballduelle den Test des Eckschützen nicht verdecken. Zusätzlich wird der erste Kopfballrückpass je Mannschaft und Eckseite aus der festen Eckenreihe mit allen 22 Spielern geprüft. 19 von 19 gezielten und 2 091 von 2 091 .NET-Tests bestehen. Die statische Unity-Prüfung meldet bei 233 Dateien keine Befunde.
+- **Messung.** 2 376 gleiche Ecken ergeben 656 angekommene Flanken, 425 Abschlüsse, 403 Kopfballabschlüsse und 64 Tore. Im Vergleichsstand 4AU waren es 557, 380, 356 und 66. Mehr Kontakte und Abschlüsse belegen hier keine höhere Torausbeute. Die Referenzpartie 42 mit Heim 1 und Gast 2 endet 3:0. Die beiden Ausführungen stimmen in 111 240 Schritten und 33 022 Ereignissen überein.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1808,7 +1815,7 @@ Entwicklungsmessung · gesperrt · 558 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, 4AU erreicht 63 von 73 Kriterien | Acht sportliche Zielwerte verfehlt. Mindestens 10 000 Ligapartien und persönliche Sichtung offen. |
+| 4 Engine-Abnahme | Gesperrt, Entwicklungsmessung 4AV läuft | Abwehrkontakte in 4AW, Mindestumfang der Abnahme, Sichtung und Mac-Prüfung offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

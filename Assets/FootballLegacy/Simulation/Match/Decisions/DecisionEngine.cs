@@ -91,7 +91,12 @@ namespace FootballLegacy.Simulation
                 bool cross = seen.BallAction == MatchAction.Cross;
                 bool reachable = !covering || distance < 26000;
                 int arrival = 0, contactHeight = 0;
-                if (free && distance < 26000)
+                // Bei langen Hereingaben kann der Abnehmer im Strafraum
+                // die Flugbahn schon vom Flügel aus lesen. Den Lauf zum
+                // ersten erreichbaren Punkt planen, nicht zur Eckfahne.
+                bool delivery = cross && attacking && Depth(p, p.X) >= Length - 16500 &&
+                    Math.Abs(p.Y - Centre) <= 20160 && (long)dx * seen.Ball.VX + (long)dy * seen.Ball.VY < 0;
+                if (free && (distance < 26000 || delivery))
                 {
                     if (cross)
                     {
