@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4CB liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4CC liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -2013,6 +2013,11 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 - **ME-19, ME-80, ME-83.** [Erste Saison](Abnahme-E1/Runde-67/README.md) mit 365 Toren, drei Mannschaften über 15 %. Höchstwert bei Team 10 mit 6 von 25. 30/30 Szenenreihen bestanden, 200 technisch geprüfte Ausschnitte ohne Wertung. In Partie 117 den Zeitpunkt der Klärung nach der Annahme untersuchen.
 - **Getrennte Diagnose.** Im [Paarvergleich](Abnahme-E1/Runde-67/Paarprobe.md) über 396 Spiele pro Reihe und Modus stimmen die ersten sechs Begegnungen jeder Saison überein. In den weiteren 378 Partien ändern sich 352 Verläufe. Sechs von 36 Mannschaftssaisons mit Erinnerung und sieben ohne Erinnerung überschreiten die Grenze. Kein Nachweis für eine systematische Verbesserung.
 
+### 4CC · Klärung nach dem ersten Blick · 18. Dezember 2026
+
+- **ME-10 bis ME-12.** Bei neu sichtbarem Druck im eigenen Strafraum kann ein Feldspieler das Klären ab dem ersten Blick nach der Ballannahme vorbereiten. Fünf frühe Klärungen in zwölf nachgespielten Partien. 14/14 gezielte Tests, 2558/2558 .NET-Tests und statische Prüfung von 239 Dateien bestanden.
+- **ME-19, ME-80 bis ME-83.** [Saison 1](Abnahme-E1/Runde-68/README.md) mit 365 Toren und 132 identischen Verläufen in beiden Modi. 30 Szenenreihen bestanden. 11,0758 Schüsse und 4,4167 Ecken je Team. Team 2 über 15 % mit drei von 18 Treffern. 200 technische Ausschnitte ohne persönliche Bewertung. Bei der Ballannahme im eigenen Strafraum den erwarteten Druck auf ein Dribbling prüfen.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -2020,7 +2025,7 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt · 4CB | [4CB in Saison 1 ausgeschlossen](Abnahme-E1/Runde-67/README.md). 2544/2544 .NET-Tests. Letzter Gesamtlauf [4BT mit 69/73](Abnahme-E1/Runde-59/README.md). Schüsse, Ecken, Muster und 0/200 persönliche Bewertungen offen. |
+| 4 Engine-Abnahme | Gesperrt · 4CC | [4CC in Saison 1 ausgeschlossen](Abnahme-E1/Runde-68/README.md). 2558/2558 .NET-Tests. Letzter Gesamtlauf [4BT mit 69/73](Abnahme-E1/Runde-59/README.md). Schüsse, Ecken, Muster und 0/200 persönliche Bewertungen offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

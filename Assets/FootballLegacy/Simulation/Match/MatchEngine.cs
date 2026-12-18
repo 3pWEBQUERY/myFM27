@@ -309,6 +309,8 @@ namespace FootballLegacy.Simulation
                 else decisions.Think(p, Players, Ball, owner, team, plans[p.Side], Tick, score(p.Side),
                     random, TacticalTick, InFreeKickWall(p), release,
                     p.Index == owner ? Math.Max(0, ready - Tick) : 0, caught);
+                if (p.Index == owner && Tick == controlSince + 1 && ready > Tick)
+                    PlanUrgentClearance(p);
             }
             foreach (var p in Players)
             {
@@ -328,7 +330,8 @@ namespace FootballLegacy.Simulation
             {
                 var carrier = Players[owner];
                 if (Tick >= duelAfter && Challenge(carrier)) return;
-                if (Tick >= ready && lastOwner == owner) Play(carrier);
+                if (lastOwner == owner && (Tick >= ready ||
+                    Tick == clearanceTick && carrier.Action == MatchAction.Clear)) Play(carrier);
             }
             AdvanceBall();
         }

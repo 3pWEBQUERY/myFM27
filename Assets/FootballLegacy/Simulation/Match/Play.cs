@@ -8,6 +8,7 @@ namespace FootballLegacy.Simulation
         // Körpernaher Fusskontakt ohne zusätzlichen Ausfallschritt, in mm.
         private const int CloseContact = 320;
         private bool caught;
+        private int clearanceTick = -1;
         private int offsideMask;
         private readonly int[] nextTouch = new int[22];
         private Restart lastRestart;
@@ -471,6 +472,7 @@ namespace FootballLegacy.Simulation
             owner = p.Index; Ball.LastTouch = owner; Ball.Spin = 0;
             blockedPassUntil = 0;
             controlSince = Tick; p.NextThink = Tick; caught = hands;
+            clearanceTick = -1;
             bool retreating = p.FacingX * p.Direction < -220 || p.VX * p.Direction < -90;
             Motion.Receive(p, Ball);
             if (hands) { Ball.VX = Ball.VY = Ball.VZ = 0; }
@@ -556,7 +558,7 @@ namespace FootballLegacy.Simulation
             int waitForControl = 15 - touch / 3 + (50 - plans[p.Side].Tempo) / 8;
             if (hands) waitForControl = 22;
             else if (!p.Keeper && PreparedToClear(p))
-                waitForControl = Math.Min(waitForControl, 9 - touch / 4);
+                waitForControl = Math.Min(waitForControl, ClearanceDelay(touch));
             int spaceAhead = 105000 - Depth(p.Side, p.X);
             if (spaceAhead < 3800 && p.VX * p.Direction > 150)
                 waitForControl -= Math.Max(0, touch / 3 + random.NextInt(-4, 4));
@@ -634,17 +636,30 @@ namespace FootballLegacy.Simulation
             return false;
         }
 
-        private bool PreparedToClear(MatchPlayer defender)
+        private static int ClearanceDelay(int touch) => 9 - touch / 4;
+
+        // Beim ersten Blick nach dem Kontakt kann ein zuvor verdeckter
+        // Gegner sichtbar werden. Erst jetzt beginnt die Vorbereitung.
+        // Eine andere Aktion darf diesen Zeitvorteil nicht übernehmen.
+        private void PlanUrgentClearance(MatchPlayer p)
         {
-            // Der zweite Kontakt darf früh erfolgen, falls Ball und Gefahr
-            // schon vor der Annahme im eigenen Strafraum erkennbar waren.
+            if (p.Keeper || caught || p.Action != Clear || !ClearancePressure(p, 0)) return;
+            int earliest = Tick + ClearanceDelay(p.Skill(PlayerAttribute.FirstTouch));
+            if (earliest < ready) clearanceTick = earliest;
+        }
+
+        // Vor der Annahme kann die letzte Beobachtung etwas zurückliegen.
+        private bool PreparedToClear(MatchPlayer defender) => ClearancePressure(defender, 12);
+
+        private bool ClearancePressure(MatchPlayer defender, int maxAge)
+        {
             var sight = defender.Vision;
             if (!InBox(1 - defender.Side, Ball.X, Ball.Y) ||
-                !sight.Ball.Known || Tick - sight.Ball.SeenAt > 12) return false;
+                !sight.Ball.Known || Tick - sight.Ball.SeenAt > maxAge) return false;
             for (int i = 11 * (1 - defender.Side); i < 11 * (2 - defender.Side); i++)
             {
                 ref var opponent = ref sight.Contacts[i];
-                if (!opponent.Known || Tick - opponent.SeenAt > 12) continue;
+                if (!opponent.Known || Tick - opponent.SeenAt > maxAge) continue;
                 var (x, y) = opponent.RelativeTo(defender, Tick - opponent.SeenAt);
                 if (Math.Abs(x) >= 3200 || Math.Abs(y) >= 3200) continue;
                 int gap = MatchMath.Length(x, y);
