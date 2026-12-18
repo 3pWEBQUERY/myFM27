@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4BC liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4BI liegt auf `e1/paket-4bi-nahpass`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1883,6 +1883,12 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 - **Gegenprobe.** Die Messdateien von 4BA und 4BC bestätigen je 96 von 96 erwarteten Ausführungen einschliesslich Schütze, Ankunft und Strafraumbesetzung. 68 Schützen ändern sich, 66 davon haben einen höheren Wert für den Standard. Bei direkten Freistössen entstehen 18 Schüsse und sechs Pässe statt 24 Schüssen.
 - **Technik.** Zehn von 14 neuen Tests schlugen vorher fehl. Alle 14 und die vollständige Suite mit 2 234 .NET-Tests bestehen. Statische Unity-Prüfung von 233 Dateien ohne Befund. Startwert 42 mit Heim 1 und Gast 2 ergibt 2:2 in 111 840 Schritten mit 32 703 identischen Ereignissen in beiden Modi. Die vollständige Ligamessung läuft. Mac und persönliche Sichtprüfung sind offen.
 
+### 4BI · Kurze Zuspiele bei sichtbarer Blockade · 18. Dezember 2026
+
+- **ME-10, ME-12, ME-21 und ME-33.** Versuch auf Basis von 4BC. Bei Zuspielen unter 2,5 Metern wird vor der Abgabe erstmals geprüft, ob ein sichtbarer Gegner im Verlauf des Passes den Ball mit einem Schritt erreichen kann. Die Wartefrist ist unverändert. Die tatsächliche Position eines verdeckten Gegners bleibt unbekannt.
+- **Gegenprobe.** Acht von 14 Fällen scheiterten zunächst. Alle 87 ausgewählten Prüfungen bestehen. Beim Startwert 141 wird ein blockiertes Zuspiel von 1 658 mm in Schritt 43972 bis 43975 zurückgestellt. Bei Startwert 151 wartet Spieler 428 in Schritt 4586 bis 4588. Die untersuchten Torsequenzen liegen danach und lassen sich wegen der geänderten früheren Spielzüge nicht als direkte Abwehrwirkung werten.
+- **Messung.** Alle 2 248 .NET-Prüfungen bestehen und die statische Unity-Prüfung erfasst 233 Dateien ohne Befund. 132 Partien pro Modus, 116 veränderte Verläufe gegenüber 4BC, alle 30 Szenenreihen bestanden. Es fallen 365 Tore (2,765 je Partie), davon 27,40 % nach Standards. Drei Mannschaften verletzen F3. Team 2 erzielt zwei von elf Treffern durch einen gleichartigen Strafstoss (18,18 %). Persönliche Prüfung und Mac-Lauf sind offen.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1890,7 +1896,7 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt · 4BC | Schützenwahl über 96 Lagen geprüft. Abnahme mit je 10 032 Partien im Vergleich mit 4AW gestartet. |
+| 4 Engine-Abnahme | Gesperrt · 4BI | Kurze Zuspiele mit sichtbarem Gegner geprüft. Drei von zwölf Mannschaften überschreiten die Mustergrenze. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
