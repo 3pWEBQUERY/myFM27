@@ -62,7 +62,8 @@ namespace FootballLegacy.Simulation.Tests
             double slow = TimeFor(Player((PlayerAttribute.Acceleration, 10)), 10), fast = TimeFor(Player((PlayerAttribute.Acceleration, 15)), 10);
             TestContext.Progress.WriteLine($"Erste 10 m aus dem Stand: Antritt 10 {F(slow)} s, 12 {F(reference)} s, 15 {F(fast)} s.");
             Assert.That(reference, Is.InRange(1.7, 1.95));
-            Assert.That(fast, Is.LessThan(slow - 0.08));
+            // Fünf Punkte Antritt bringen auf zehn Metern rund vier Hundertstel. Mehr machte gute Mannschaften übermächtig.
+            Assert.That(fast, Is.LessThan(slow - 0.035));
             // Der Antritt verändert das Höchsttempo nicht.
             Assert.That(Player((PlayerAttribute.Acceleration, 15)).TopSpeedNow, Is.EqualTo(Player().TopSpeedNow));
         }

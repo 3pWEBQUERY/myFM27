@@ -46,6 +46,7 @@ namespace FootballLegacy.Simulation.Match
             }
             LoadBall();
             LoadMovement();
+            LoadEngine();
             foreach (string name in tables.Keys)
                 throw new FormatException($"Unbekannter Wert «{name}».");
         }

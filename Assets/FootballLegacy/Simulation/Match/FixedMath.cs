@@ -63,16 +63,16 @@ namespace FootballLegacy.Simulation.Match
                 if (value == 0) return 0;
                 throw new ArgumentOutOfRangeException(nameof(value));
             }
-            ulong rest = (ulong)value, root = 0, bit = 1UL << 62;
-            while (bit > rest) bit >>= 2;
+            // Ziffernweise Wurzel ohne Sprünge: Die Maske ist gesetzt, wenn die Ziffer eins ist. Der Start
+            // hängt nur von der Grössenklasse ab, das Ergebnis nicht.
+            ulong rest = (ulong)value, root = 0;
+            ulong bit = rest < 1UL << 32 ? 1UL << 30 : rest < 1UL << 44 ? 1UL << 42 : 1UL << 62;
             while (bit != 0)
             {
-                if (rest >= root + bit)
-                {
-                    rest -= root + bit;
-                    root = (root >> 1) + bit;
-                }
-                else root >>= 1;
+                ulong trial = root + bit;
+                ulong mask = ~(ulong)((long)(rest - trial) >> 63);
+                rest -= trial & mask;
+                root = (root >> 1) + (bit & mask);
                 bit >>= 2;
             }
             return (int)root;

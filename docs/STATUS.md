@@ -364,8 +364,8 @@ Das Paket läuft seit dem 18. Dezember 2026. Es ist noch nicht abgeschlossen. Di
 | 3.1 | Festkomma-Rechenkern nach V15 | Erledigt, Commit `71cd612` |
 | 3.2 | Matchdaten und Eingaben nach V1, V4, V9, V10 und V15 | Erledigt, Commit `2f8e8b2` |
 | 3.3 | Ballphysik und Tor (ME-01, ME-30, ME-31) | Erledigt, Commit `3795e7f` |
-| 3.4 | Bewegung und Kondition (ME-03, ME-20, ME-27, ME-29) | Erledigt |
-| 3.5 | Spielkern mit Wahrnehmung, Entscheidungen, Aktionen, Zweikämpfen und Torhüter | Offen |
+| 3.4 | Bewegung und Kondition (ME-03, ME-20, ME-27, ME-29) | Erledigt, Commit `39ddf25`. Antritt und Wendigkeit in 3.5 nachgestellt |
+| 3.5 | Spielkern mit Wahrnehmung, Entscheidungen, Aktionen, Zweikämpfen und Torhüter | Erledigt |
 | 3.6 | Regeln, Standards, Heimvorteil und KI-Trainer im Spiel | Offen |
 | 3.7 | Ereignisdaten, Kennzahlen und Matchaufzeichnung | Offen |
 | 3.8 | Rechenkern der Schnellsimulation | Offen |
@@ -442,25 +442,124 @@ Schlechter Platz: 200 gleiche Bälle streuen seitlich über 4.51 m.
 | Attribut | Wirkung | Messwert des Referenzspielers |
 | --- | --- | --- |
 | Schnelligkeit | Höchsttempo 7,6 m/s plus 0,11 m/s je Punkt | 8,67 m/s bei 10, 8,89 m/s bei 12, 9,21 m/s bei 15 |
-| Antritt | Beschleunigung im Stand 6,5 m/s² plus 0,3 m/s² je Punkt | Erste 10 m in 1,90 s bei 10, 1,86 s bei 12, 1,81 s bei 15 |
-| Beweglichkeit | Querbeschleunigung 5,5 m/s² plus 0,25 m/s² je Punkt | Wende um 90 Grad bei 5 m/s in 0,70 s bei 10 und 0,60 s bei 15 |
+| Antritt | Beschleunigung im Stand 8,675 m/s² plus 0,15 m/s² je Punkt | Erste 10 m in 1,86 s bei 10, 1,84 s bei 12, 1,81 s bei 15 |
+| Beweglichkeit | Querbeschleunigung 7,31 m/s² plus 0,125 m/s² je Punkt | Wende um 90 Grad bei 5 m/s in 0,65 s bei 10 und 0,60 s bei 15 |
 | Sprint-Erholung | Füllrate der Sprintreserve | Voll nach 25,25 s bei 10, 20,50 s bei 12, 19,30 s bei 15 |
 | Ausdauer | Verbrauch je Weg | Nach 11 km Restspeicher 41 % bei 10, 45 % bei 12, 52 % bei 15 |
 
 ```text
-Höchsttempo: Schnelligkeit 10 8.67 m/s, 12 8.89 m/s, 15 9.21 m/s. 40 m aus dem Stand: 5.41 s gegen 5.19 s.
-Erste 10 m aus dem Stand: Antritt 10 1.90 s, 12 1.86 s, 15 1.81 s.
-Bremsen: 40 m Sprint mit Halt in 6.05 s, 0.00 m über das Ziel hinaus.
-Wende um 90 Grad: im Trab 0.86 m Auslauf in 0.50 s, im Sprint 4.89 m in 1.10 s. Bei 5 m/s: Beweglichkeit 10 0.70 s, 15 0.60 s.
+Höchsttempo: Schnelligkeit 10 8.67 m/s, 12 8.89 m/s, 15 9.21 m/s. 40 m aus dem Stand: 5.38 s gegen 5.16 s.
+Erste 10 m aus dem Stand: Antritt 10 1.86 s, 12 1.84 s, 15 1.81 s.
+Bremsen: 40 m Sprint mit Halt in 6.00 s, 0.00 m über das Ziel hinaus.
+Wende um 90 Grad: im Trab 0.83 m Auslauf in 0.45 s, im Sprint 4.75 m in 1.05 s. Bei 5 m/s: Beweglichkeit 10 0.65 s, 15 0.60 s.
 Mit Blick nach vorn: vorwärts 8.89 m/s, seitwärts 6.15 m/s, rückwärts 4.91 m/s.
-Sprintreserve: leer nach 7.30 s Vollsprint, danach 6.96 m/s. Voll nach 20.50 s bei Sprint-Erholung 12, 25.25 s bei 10, 19.30 s bei 15.
-Ausdauer nach 90 Minuten gleicher Belastung: Ausdauer 10: 10.93 km, Speicher 41 %, Höchsttempo 8.47 m/s. Ausdauer 12: 10.96 km, Speicher 45 %, Höchsttempo 8.57 m/s. Ausdauer 15: 11.00 km, Speicher 52 %, Höchsttempo 8.72 m/s. Frisch 8.92 m/s.
-3 km Pendellauf: im Trab 15.0 % des Speichers verbraucht, im Sprint 17.3 %.
+Sprintreserve: leer nach 7.20 s Vollsprint, danach 6.96 m/s. Voll nach 20.50 s bei Sprint-Erholung 12, 25.25 s bei 10, 19.30 s bei 15.
+Ausdauer nach 90 Minuten gleicher Belastung: Ausdauer 10: 10.95 km, Speicher 41 %, Höchsttempo 8.46 m/s. Ausdauer 12: 10.98 km, Speicher 45 %, Höchsttempo 8.57 m/s. Ausdauer 15: 11.03 km, Speicher 52 %, Höchsttempo 8.72 m/s. Frisch 8.92 m/s.
+3 km Pendellauf: im Trab 15.0 % des Speichers verbraucht, im Sprint 17.4 %.
 ```
 
 Zehn Tests prüfen Höchsttempo, Antritt, Bremsweg, Wendekreis, Körperdrehung, Sprintreserve, Ausdauer, Startzustand aus dem Profil und den Körperkontakt. Ein Test über 6 000 Schritte mit zufälligen Zielen weist nach, dass kein Spieler gleitet oder springt: Ort und Tempo gehören in jedem Schritt zusammen, und das Tempo ändert sich nie stärker als Antritt, Bremse und Wende erlauben.
 
 Der erste Entwurf verfehlte drei eigene Zielwerte. Die ersten 10 m dauerten 2,03 s, der Vollsprint hielt 9,45 s und eine Kehrtwende kostete keine Zeit. Antritt und Sprintreserve sind in den Daten nachgestellt, und der Antritt gegen die Blickrichtung ist jetzt schwächer. Die Laufleistung einer ganzen Partie (ME-29) lässt sich erst mit dem Spielkern messen.
+
+Nachtrag aus Schritt 3.5: Antritt und Beweglichkeit streuten zwischen schwachen und starken Spielern zu weit. Ein Attributpunkt entschied Laufduelle fast allein. Die Spanne je Punkt ist halbiert, der Wert des Referenzspielers mit 12 Punkten bleibt gleich. Tabelle und Ausgabe oben zeigen den neuen Stand. Der Test zum Antritt verlangt deshalb noch 0,035 s Vorsprung auf 10 m statt 0,08 s.
+
+### Schritt 3.5 · Spielkern
+
+Der Spielkern liegt in `Match/MatchEngine*.cs` (neun Teildateien, 3 350 Zeilen) und rechnet ausschliesslich mit ganzen Zahlen nach V15. Er spielt eine ganze Partie mit 20 Rechenschritten je Sekunde. Alle 470 Stellgrössen stehen im Abschnitt «Spielkern» der Datei `Match.txt` und werden beim Laden geprüft. `MatchParameters.cs` nennt sie als Aufzählung, damit kein Name als Text im Code steht.
+
+| Teil | Datei | Regeln |
+| --- | --- | --- |
+| Ablauf | `MatchEngine.cs`, `MatchEngine.Flow.cs` | Rechenschritt, Halbzeiten, Befehle zwischen den Schritten, Ereignisliste nach DAT-01 |
+| Wahrnehmung | `ActorState.cs`, `MatchEngine.cs` | Jeder Spieler hat ein eigenes Bild von Ball und Mitspielern. Es altert ausserhalb des Blickfelds, Umblicken frischt es auf (ME-10 bis ME-12) |
+| Entscheid ohne Ball | `MatchEngine.Decide.cs` | Sollplatz aus Formation und Ballort, Verschieben, Abwehrlinie, Herausrücken, Pressing, Decken, Deckungsschatten, Verfolgen, acht Laufarten (ME-13 bis ME-17, ME-21 bis ME-26) |
+| Entscheid mit Ball | `MatchEngine.Carrier.cs` | Zehn bewertete Optionen mit Risikogewicht aus Mentalität, Rolle, Spielstand und Minute |
+| Ausführung | `MatchEngine.Ball.cs` | Annahme, Ballführung, sieben Passarten, vier Schussarten, Streuung nach Körperstellung, Tempo, Druck, Fuss, Platz und Müdigkeit (ME-32 bis ME-36) |
+| Zweikampf | `MatchEngine.Duel.cs` | Tackling im Stand, Grätsche, Rempler, Luftduell, Foul und taktisches Foul (ME-40 bis ME-44) |
+| Torhüter | `MatchEngine.Keeper.cs` | Stellung auf der Linie Ball–Tor, Parade, Fangen und Abwehren, Flanken, Herauslaufen, Eins-gegen-eins, Abwurf (ME-60 bis ME-62) |
+| Szenen | `MatchEngine.Scene.cs` | Stellt eine Lage aus Spielern, Ball und Ballbesitzer her. Dieselbe Schnittstelle nutzen später die 30 Szenen des Labors (ME-81) |
+
+Standards, Abseits, Vorteil, Karten, Wechsel, Nachspielzeit, Verlängerung und Elfmeterschiessen sind in `MatchEngine.Restart.cs` und `MatchEngine.Flow.cs` gebaut und laufen in jeder Partie mit. Ihre Regeltests gehören zu Schritt 3.6 und fehlen noch.
+
+**Tests.** 106 Testfälle in fünf Klassen prüfen den Spielkern. `MatchCoreTests` (53) weist die Wiederholbarkeit, den Spielstand und die Wirkung jedes Attributs nach: Für 47 Attribute verändert ein anderer Wert den Verlauf einer Partie oder einer gestellten Szene, für die vier Attribute ohne Wirkung in E1 (Führungsqualität, Kommunikation, Grundfitness, Belastbarkeit) bleibt die Partie Schritt für Schritt gleich (V11). `MatchMindTests` (12), `MatchShapeTests` (18), `MatchActionTests` (15) und `MatchKeeperTests` (8) messen je eine Regel in gestellten Szenen mit Referenzspielern. Jeder Test verlangt die Richtung der Wirkung und einen Mindestabstand, nicht nur einen Unterschied.
+
+```text
+Schätzfehler nach 1,5 s ohne Sicht: Antizipation 5 6.25 m, 12 4.50 m, 19 2.75 m
+Umblicken in zwei Minuten, zehn Feldspieler: Übersicht 5 344, 19 756; Antizipation 5 481, 19 732
+Reaktionszeit: Referenz 0.319 s, Konzentration 5 0.364 s, 19 0.280 s, Antizipation 5 0.355 s, 19 0.286 s, müde 0.419 s, überrascht 0.450 s, überrascht mit Antizipation 19 0.345 s, Konzentration 5 in Minute 1 0.350 s, in Minute 44 0.386 s
+Risikogewicht: ausgewogen 970, sehr defensiv 1050, sehr offensiv 890, Spielmacher 850, Rückstand in Minute 80 784, Führung in Minute 85 1120
+Erster Pass in 120 Szenen: 52 zum freien, 8 zum gedeckten Mitspieler
+Eigener Abschluss aus 24 m in 150 Szenen: sehr defensiv 23, sehr offensiv 32, Teamwork 3 32, Teamwork 20 14
+Verteidiger ohne Anspielstation, zwei Gegner auf 1,2 m: 12 m vor dem eigenen Tor klären 80 von 80 (0 verlieren den Ball), an der Mittellinie klären 0 (3 verlieren den Ball)
+Tiefenlauf des Stürmers in 3 s: an der Abwehrlinie 40 von 40, weit davor 0 von 40
+Tiefenläufe ohne Zuspiel in 20 Szenen zu 15 s: 50 Starts, längste Zeit am Stück im Abseits 7.0 s
+Ohne-Ball-Bewegung 4 und 20: Fehlstarts in 60 Szenen zu 8 s 26 und 0; Zeit bis zum Start bei möglichem Pass 0.95 s und 0.63 s
+Hinterlaufen in 3 s: offensiver Aussenverteidiger 30 von 30, defensiver 0 von 30
+Hinterlaufen beim ersten Entscheid auf 86 Breiten: ballnaher Aussenverteidiger 86, ballferner 0
+Verschieben: Mitte der Sollplätze bei Ball rechts 11.3 m, links -11.3 m; Breite gegen den Ball 31.2 m, mit Ball 45.3 m; Länge gegen den Ball 24.0 m, mit Ball 39.3 m
+Abwehrlinie bei Ball des Gegners an der Mittellinie: tief 26.5 m, normal 22.5 m, hoch 18.5 m hinter der Mittellinie
+Herausrücken: Abstand zum Ballführenden von 7.1 m auf 2.0 m in 2 s
+Verfolgen: 44 von 44 Tiefenläufen begleitet, Abstand nach acht Metern Lauf im Mittel 1.6 m
+Deckungsschatten: Stürmer 1.0 m neben der Passlinie, 17.9 m vom Ball, Gegner 22.7 m vom Ball
+Abstand des Laufziels zum Gegenspieler: Decken 4 3.44 m, 20 2.72 m; Stellungsspiel 4 3.71 m, 20 2.87 m
+Streuung in Promille: ruhig 1000, quer 1450, rückwärts 1900, im Lauf mit 6 m/s 1240, direkt 1225, Volley 1675, schwacher Fuss 1360, nass 1060, schlechter Platz 1150, müde 1249, fremde Position 1219
+Streuung unter Druck: frei 1000, Gegner 4 m 1000, 2 m 1081, 0,8 m 1180; bei 0,8 m mit Nervenstärke 4 1260, 20 1100
+Richtungsfehler eines Passes über 25 m: Passen 5 4.64°, 19 1.25°; Flanke mit Flanken 5 6.06°, 19 1.66°
+Pass über 25 m: flach 15.0 m/s, Steilpass 12.6 m/s, hoher Ball Scheitel 4.4 m, Flanke Scheitel 3.4 m
+Rechenschritte bis zum Abspiel und Drehung: Ziel vorn 0 / 0°, seitlich 0 / 16°, im Rücken 10 / 174°
+Ballannahme, Abprall in mm/s und saubere Annahmen von 150: Ballannahme 5 1977 / 52, 19 588 / 150; scharfes Zuspiel 1653, weiches 1177; bedrängt 1640, frei 1283; offene Annahmen: Ballannahme 5 49, 19 143, bedrängt 0
+Lauf mit Ball über 4 s: Dribbling 5 11.1 m, 5.4 Berührungen, Ball bis 2.07 m weg; Dribbling 19 14.8 m, 7.2 Berührungen, Ball bis 1.69 m weg
+Schüsse aufs leere Tor von 200: aus 14 m mit Abschluss 5 83, 19 122; aus 26 m mit Weitschuss 5 61, 19 104; aus 14 m frei 102, bedrängt 93
+Rempler gegen den Ballführenden, gewonnen von allen: gleich stark 11/300, Gegner kräftiger 211/300, Ballführender kräftiger 0/300, Balance 20 0/300, Balance 3 103/300
+Hoher Ball zwischen zwei Spieler, Heimspieler zuerst am Ball: gleichwertig 92/190, Sprungkraft 19 164/193, Sprungkraft 5 23/196, näher am Ball 155/190, mutiger 113/190, besseres Timing 162/190, kräftiger 173/190
+Erster Zweikampf in 400 Szenen. Referenz: sauber 65, abgefälscht 36, Foul 33, verfehlt 52, Grätschen 0. Zweikampf 4: sauber 60, abgefälscht 28, Foul 45, verfehlt 53, Grätschen 0. Zweikampf 20: sauber 80, abgefälscht 34, Foul 23, verfehlt 49, Grätschen 0. Dribbelstarker Gegner: sauber 43, abgefälscht 28, Foul 41, verfehlt 39, Grätschen 0. Hart: sauber 86, abgefälscht 37, Foul 67, verfehlt 49, Grätschen 107. Zurückhaltend: sauber 57, abgefälscht 32, Foul 32, verfehlt 45, Grätschen 0
+Acht Partien: Pässe flach 3331, hoch 1628, steil 25, Flanke 203, zurück 3277, direkt 3692, Abwurf 42, Einwürfe 265; Schüsse Vollspann 138, Innenseite 63, Kopfball 48, Volley 23
+Zweikämpfe in acht Partien: sauber 705, abgefälscht 341, Foul 122, verfehlt 612, Grätschen 314, taktische Fouls 10
+Torhüter, Abstand zur Linie Ball–Tormitte und zur Tormitte: Ball zentral 22 m 0.04 / 3.5 m, halbrechts 0.03 / 4.9 m, halblinks 0.03 / 4.9 m, Ball in der gegnerischen Hälfte 0.02 / 11.4 m
+Seitliche Fehlstellung des Torhüters: Stellungsspiel 4 0.46 m, 20 0.02 m
+300 Schüsse aus 16 m. Referenz: 148 aufs Tor, 26 Tore, 16 gefangen, 106 abgewehrt. Reflexe 4: 149 aufs Tor, 33 Tore, 31 gefangen, 85 abgewehrt. Reflexe 20: 144 aufs Tor, 12 Tore, 19 gefangen, 113 abgewehrt. Beweglichkeit 4: 149 aufs Tor, 32 Tore, 17 gefangen, 100 abgewehrt. Beweglichkeit 20: 147 aufs Tor, 22 Tore, 18 gefangen, 107 abgewehrt. Fangsicherheit 4: 148 aufs Tor, 27 Tore, 1 gefangen, 120 abgewehrt. Fangsicherheit 20: 148 aufs Tor, 26 Tore, 64 gefangen, 58 abgewehrt. Abgewehrte Bälle zunächst im Spiel: 106 von 106
+Hoher Ball an den Elfmeterpunkt, 100 Szenen. Erreichbar: Strafraumbeherrschung 4 kommt 66, 12 85, 20 100; zuerst am Ball 65, 85, 100. Nicht erreichbar: Strafraumbeherrschung 4 kommt 8, 20 0
+200 Flanken vor das Tor. Referenz: am Ball 92, gefangen 53, gefaustet 16, fallen gelassen 23. Flanken abfangen 4: am Ball 92, gefangen 14, gefaustet 57, fallen gelassen 21. 20: am Ball 92, gefangen 89, gefaustet 0, fallen gelassen 3. Faustabwehr 4: 11.0 m/s, 20: 19.0 m/s
+Steilpass in den Strafraum, 150 Szenen: Herauslaufen 4 Torhüter zuerst 124, Stürmer zuerst 26; Herauslaufen 20 Torhüter 150, Stürmer 0
+Eins-gegen-eins in 200 Szenen: Eins-gegen-eins 4 63 Tore, 31 Bälle vom Fuss genommen, beim Schuss 6.5 m vor dem Tor; 20 44 Tore, 66 vom Fuss genommen, 7.8 m vor dem Tor
+```
+
+**Fehler, die die Regeltests aufdeckten.** Jeder Punkt hatte zuerst einen fehlschlagenden Test und ist danach korrigiert.
+
+- Das Hinterlaufen startete nur auf 39 von 86 Breiten. Das Produkt zweier Feldkoordinaten sprengte 32 Bit. Die Seite wird jetzt über die Vorzeichen verglichen.
+- Ein Verteidiger trabte einem sprintenden Tiefenläufer nur nach (8 von 36 Läufen begleitet). Er läuft jetzt auf den vorausberechneten Ort und sprintet ab 4,2 m/s Lauftempo des Gegners (44 von 44).
+- Im Deckungsschatten stand der Stürmer 2,5 m neben der Passlinie. Die Linie zählt jetzt stärker als die Enge der Deckung (1,0 m).
+- Ein Stürmer blieb nach einem Tiefenlauf im Abseits stehen (68 % der Zeit). Ein Lauf endet jetzt nach 2,5 s, danach folgen 2 s Pause hinter der Linie.
+- Ein fallen gelassener Schuss zählte als gehalten, und das folgende Tor ging ohne Torschützen in die Liste. Der Ball gilt jetzt als abgewehrt, das Tor gehört dem Schützen.
+- Der Referenztorhüter liess 45 von 92 Flanken fallen. Für das Fangen einer Flanke gilt eine eigene Stellgrösse (53 gefangen, 16 gefaustet, 23 fallen gelassen).
+- Der bessere Torhüter im Eins-gegen-eins kassierte mehr Tore (65 gegen 55), weil er zu früh stehen blieb. Er hält den Abstand jetzt später (44 gegen 63).
+- Eine Rolle, die vor dem Aufstellen der Szene gesetzt wurde, ging verloren. Gestellte Spieler drehten sich zu einem alten Blickpunkt. Beides betraf nur die Szenenschnittstelle.
+
+**Ligaprobe.** 120 Partien der englischen ersten Liga mit KI-Trainern unter Linux. Die Probe ist ein Werkzeug der Entwicklung und ersetzt weder die Massensimulation des Labors (Schritt 3.9) noch die Abnahme (Paket 4).
+
+```text
+Tore 3.08 (2.6-3.0) | H/U/A 43/20/38 (42-46/23-27/28-33) | Schüsse je Team 13.1 (11-14) | aufs Tor 33% (32-38)
+Passquote 79.0% (78-86) | Fouls je Team 10.4 (10-13) | Gelb 3.45 (3.5-4.5) | Rot 0.11 (0.15-0.25)
+Ecken je Team 3.1 (4.5-5.5) | Elfmeter 0.18 (0.25-0.35) | Abseits je Team 2.2 (1.5-2.5) | xG 3.09 | Pässe 1599 | Tacklings 236 | Spielzeit 70.9
+Heim-Auswärts 0.32 Tore, Schüsse 14.3:11.9, im Strafraum 9.3:7.6, xG 1.70:1.39, Tore 1.70:1.38, Pässe 803:796, Passquote 79.1:79.0%, Besitz 50%
+Stärkeabstand 20+: 30 Spiele, Tordifferenz 1.70, Favorit siegt 70%, Remis 20%, Kantersiege 20%
+```
+
+Fünf von elf Korridoren aus Kapitel 27 sind in der Probe getroffen (Schüsse, Schüsse aufs Tor, Passquote, Fouls, Abseits). Tore, Unentschieden, Auswärtssiege, Gelb, Rot, Ecken und Elfmeter liegen ausserhalb. Das Einstellen auf die Korridore ist Aufgabe der Abnahme in Paket 4 und geschieht dort mit mindestens 10 000 Partien.
+
+**Bekannte Mängel des Spielkerns.** Die Liste ist der Stand nach Schritt 3.5 und geht in die Abnahme ein.
+
+- Die Laufleistung liegt bei 136 km je Mannschaft statt 105 bis 116 km. Der Sprintanteil ist mit 0,4 % zu tief, die Sprintreserve leert sich in einer Partie nie. Die Sprint-Erholung wirkt deshalb nur in gestellten Lagen.
+- Formationen und Mentalitäten sind unausgewogen. Mannschaften im 4-3-3 erzielen in der Probe deutlich mehr Tore, als ihre Stärke erwarten lässt, das defensive 5-4-1 fast keine. Das verletzt das Kriterium «keine Übertaktik».
+- Die Attribute wirken zusammen stärker als einzeln. Ein Stärkeabstand von 10 Punkten ergibt 0,62 Tore Differenz, 16 % der Partien enden mit vier oder mehr Toren Abstand.
+- Die Tore verteilen sich gleichmässig über die Partie. Der verlangte Anteil von 53 bis 57 % in der zweiten Halbzeit ist nicht belegt.
+- Pressende Spieler weichen oft zurück. Nur etwa 45 % der gestellten Lagen zeigen innert 8 s einen Zweikampf.
+- Die Laufziele der Verteidiger zittern, weil das Stellungsspiel bei jedem Entscheid neu streut.
+- Steilpässe sind mit etwa drei je Partie selten. Faustabwehren kommen in Partien kaum vor.
+- Der Torhüter wehrt 87 % der gehaltenen Schüsse ab und fängt nur 13 %. Im Gedränge lässt er noch jede vierte Flanke fallen.
+- Das Attribut Zweikampf wirkt schwach. Der Anteil sauberer Tacklings steigt von 32 % bei 4 auf 43 % bei 20.
+- Während einer freien Ballführung entstehen mehrere Annahme-Ereignisse hintereinander. Die Zählung der Annahmen ist dadurch zu hoch.
+- Beweglichkeit wirkt auf den Wendekreis im Lauf, nicht auf die Drehung im Stand.
 
 ## Stand der Arbeitspakete
 

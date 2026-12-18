@@ -127,7 +127,7 @@ namespace FootballLegacy.Simulation.Match
             }
 
             int effort = Winded && Effort > rules.SprintThreshold ? rules.SprintThreshold : Effort;
-            int limit = TopSpeedNow * effort / 1000;
+            int limit = TopSpeedNow * effort / 1000 * SpeedCap / 1000;
             int direction = distance > 0 ? FixedMath.Atan2(dy, dx) : Facing;
             int off = Math.Abs(FixedMath.Turn(Facing, direction));
             // Seitwärts und rückwärts ist ein Spieler langsamer als in Blickrichtung.
