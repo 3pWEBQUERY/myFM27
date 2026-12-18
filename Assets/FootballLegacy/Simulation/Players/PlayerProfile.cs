@@ -143,6 +143,48 @@ namespace FootballLegacy.Simulation
             return profile;
         }
 
+        // Referenzspieler nach V15: alle Attribute auf 12, schwacher Fuss 10, volle Kondition
+        // und die Körpermasse der Position aus den Weltdaten.
+        internal static PlayerProfile Reference(Position position, PlayerRules playerRules)
+        {
+            if (playerRules == null) throw new ArgumentNullException(nameof(playerRules));
+            if (position > Position.Striker) throw new ArgumentOutOfRangeException(nameof(position));
+            var bytes = new byte[Length];
+            var profile = new PlayerProfile(bytes);
+            var style = playerRules.For(position);
+            bytes[Primary] = (byte)position;
+            bytes[Current] = bytes[Ceiling] = 129;
+            bytes[Side] = (byte)(style.LeftFootPercent >= 50 ? Foot.Left : Foot.Right);
+            bytes[WeakFoot] = 10;
+            bytes[Height] = (byte)style.HeightCm;
+            bytes[Weight] = (byte)(style.HeightCm - 105);
+            bytes[Leap] = 30 + 2 * 12;
+            bytes[Fitness] = bytes[Sharpness] = 100;
+            bytes[Mood] = 70;
+            for (var skill = PlayerAttribute.FirstTouch; skill <= PlayerAttribute.SavingPenalties; skill++)
+                if (profile.HasAttribute(skill)) bytes[Attributes + (int)skill] = 12;
+            for (int i = Traits; i < Positions; i++) bytes[i] = 10;
+            bytes[Risk] = 10;
+            if (position != Position.Goalkeeper)
+            {
+                bytes[Positions + (int)style.Secondary] = (byte)PositionSuitability.Limited;
+                bytes[Positions + (int)style.Alternative] = (byte)PositionSuitability.Competent;
+            }
+            bytes[Positions + (int)position] = (byte)PositionSuitability.Natural;
+            profile.Validate();
+            return profile;
+        }
+
+        // Kopie mit einem geänderten Attribut für die Messungen nach V20.
+        internal PlayerProfile With(PlayerAttribute attribute, int value)
+        {
+            if (!HasAttribute(attribute)) throw new InvalidOperationException("Dieses Attribut gehört nicht zum Spielertyp.");
+            if (value < 1 || value > 20) throw new ArgumentOutOfRangeException(nameof(value));
+            var copy = (byte[])data.Clone();
+            copy[Attributes + (int)attribute] = (byte)value;
+            return new PlayerProfile(copy);
+        }
+
         internal void Write(BinaryWriter writer) => writer.Write(data);
 
         internal static PlayerProfile Read(BinaryReader reader)

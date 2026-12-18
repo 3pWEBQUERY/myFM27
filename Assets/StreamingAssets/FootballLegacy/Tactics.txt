@@ -1,0 +1,76 @@
+# Taktikdaten der Match-Engine in E1 (TAK-01, TAK-03, TAK-04, TAK-05, ME-71)
+#
+# Formationen nach V9. Tiefe in Prozent der Strecke vom eigenen zum gegnerischen Tor
+# bei neutraler Ballage, Seite in Prozent der halben Feldbreite, links negativ.
+# formation|Name|Position:Tiefe:Seite (zehn Feldspieler)
+formation|4-4-2|LeftBack:22:-72|CentreBack:17:-22|CentreBack:17:22|RightBack:22:72|LeftMidfield:44:-74|CentralMidfield:40:-22|CentralMidfield:40:22|RightMidfield:44:74|Striker:66:-16|Striker:66:16
+formation|4-3-3|LeftBack:22:-72|CentreBack:17:-22|CentreBack:17:22|RightBack:22:72|DefensiveMidfield:32:0|CentralMidfield:44:-30|CentralMidfield:44:30|LeftWing:64:-76|RightWing:64:76|Striker:70:0
+formation|4-2-3-1|LeftBack:22:-72|CentreBack:17:-22|CentreBack:17:22|RightBack:22:72|DefensiveMidfield:33:-20|DefensiveMidfield:33:20|LeftWing:57:-76|AttackingMidfield:54:0|RightWing:57:76|Striker:70:0
+formation|3-5-2|CentreBack:18:-38|CentreBack:16:0|CentreBack:18:38|LeftWingBack:36:-84|RightWingBack:36:84|DefensiveMidfield:31:0|CentralMidfield:44:-30|CentralMidfield:44:30|Striker:66:-16|Striker:66:16
+formation|4-4-1-1|LeftBack:22:-72|CentreBack:17:-22|CentreBack:17:22|RightBack:22:72|LeftMidfield:44:-74|CentralMidfield:40:-22|CentralMidfield:40:22|RightMidfield:44:74|SecondStriker:57:0|Striker:70:0
+formation|5-4-1|LeftWingBack:25:-84|CentreBack:18:-38|CentreBack:16:0|CentreBack:18:38|RightWingBack:25:84|LeftMidfield:44:-70|CentralMidfield:40:-22|CentralMidfield:40:22|RightMidfield:44:70|Striker:68:0
+#
+# Rollen mit Ball nach V1. Die Kennnummer ist stabil und Teil der Matchaufzeichnung.
+# Werte von 0 bis 100, Risiko von -50 bis 50.
+# with|Nr|Name|Positionen|Vorrücken|Tiefenlauf|Entgegenkommen|Hinterlaufen|Einrücken|Strafraum|Risiko|Dribbling|Abschluss|Flanke|Absichern
+with|0|ClassicGoalkeeper|Goalkeeper|0|0|0|0|0|0|-30|0|0|0|100
+with|1|ClassicCentreBack|CentreBack|0|0|10|0|0|5|-25|5|5|0|100
+with|2|DefensiveFullBack|LeftBack,RightBack|6|5|20|10|0|0|-15|10|5|25|75
+with|3|AttackingFullBack|LeftBack,RightBack,LeftWingBack,RightWingBack|18|25|15|85|0|10|0|35|10|70|25
+with|4|BallWinner|DefensiveMidfield|3|0|35|0|0|5|-20|5|10|0|90
+with|5|BoxToBox|CentralMidfield|12|30|30|0|0|55|0|25|40|10|40
+with|6|Playmaker|CentralMidfield|6|5|75|0|0|15|30|20|25|5|60
+with|7|ClassicWinger|LeftMidfield,RightMidfield,LeftWing,RightWing|14|55|25|0|0|35|5|60|25|85|20
+with|8|InvertedWinger|LeftMidfield,RightMidfield,LeftWing,RightWing|14|45|30|0|85|50|10|65|55|20|20
+with|9|NumberTen|AttackingMidfield|10|25|60|0|0|40|30|45|45|5|25
+with|10|CompleteForward|SecondStriker,Striker|12|65|35|0|0|90|5|35|70|5|5
+#
+# Rollen gegen den Ball nach V1. Sie folgen in E1 aus der Linie.
+# against|Nr|Name|Positionen|Anlaufen|Zurückarbeiten|Deckungsnähe
+against|0|LineKeeper|Goalkeeper|0|0|0
+against|1|ZonalDefender|LeftBack,CentreBack,RightBack,LeftWingBack,RightWingBack|40|100|80
+against|2|SpaceCloser|DefensiveMidfield,CentralMidfield,AttackingMidfield|60|80|60
+against|3|SupportingWinger|LeftMidfield,RightMidfield,LeftWing,RightWing|55|75|50
+against|4|PressingForward|SecondStriker,Striker|90|25|20
+#
+# Standardrolle mit Ball je Position.
+default|Goalkeeper|ClassicGoalkeeper
+default|LeftBack|DefensiveFullBack
+default|CentreBack|ClassicCentreBack
+default|RightBack|DefensiveFullBack
+default|LeftWingBack|AttackingFullBack
+default|RightWingBack|AttackingFullBack
+default|DefensiveMidfield|BallWinner
+default|CentralMidfield|BoxToBox
+default|LeftMidfield|ClassicWinger
+default|RightMidfield|ClassicWinger
+default|AttackingMidfield|NumberTen
+default|LeftWing|ClassicWinger
+default|RightWing|ClassicWinger
+default|SecondStriker|CompleteForward
+default|Striker|CompleteForward
+#
+# Handschrift der KI-Trainer nach V10: zwei Formationen und Abweichungen von «ausgewogen».
+# philosophy|Philosophie|Formation 1|Formation 2|Anweisung=Stufe,...
+philosophy|Academy|4-4-2|3-5-2|
+philosophy|Possession|4-2-3-1|4-3-3|PassLength=0,Tempo=0
+philosophy|HighPress|4-3-3|4-2-3-1|PressHeight=2,PressIntensity=2,DefensiveLine=2
+philosophy|Counter|4-4-1-1|4-4-2|PressHeight=0,Tempo=2
+philosophy|Defence|5-4-1|4-4-1-1|Mentality=1,DefensiveLine=0,PressHeight=0
+#
+# Offene Regeln aller KI-Trainer im Spiel nach V10 und Laborwerte nach V7.
+# coach|Name|Wert
+coach|TiredFromMinute|60
+coach|TiredBelowPermille|620
+coach|ChaseFromMinute|70
+coach|ChaseHarderFromMinute|80
+coach|ProtectFromMinute|80
+coach|Substitutes|9
+coach|Substitutions|5
+coach|Windows|3
+coach|ExtraTimeSubstitutions|1
+coach|ExtraTimeWindows|1
+#
+# Wirkung der Eignung auf der gespielten Position in Promille der Entscheidungs- und
+# Stellungsqualität: fremd, bedingt, gut, natürlich.
+suitability|820|900|960|1000

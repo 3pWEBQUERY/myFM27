@@ -355,6 +355,67 @@ Der Projektinhaber hat danach angeordnet, direkt mit Paket 3 weiterzufahren. Die
 - Kein Ort der Standardwelt hat mehr als zwei Vereine. Dieser Fall ist nur mit der Testwelt geprüft.
 - Die Ausschlussliste hat keine eigene Quelle für Spitznamen realer Vereine. Die 288 Spitznamen sind erfunden und von Hand auf bekannte Spitznamen durchgesehen. Ein datengestützter Nachweis fehlt.
 
+## Paket 3 · Match-Engine und Labor
+
+Das Paket läuft seit dem 18. Dezember 2026. Es ist noch nicht abgeschlossen. Die Tabelle zeigt den tatsächlichen Stand je Arbeitsschritt. Jeder Schritt endet mit grünem Testskript und einem eigenen Commit.
+
+| Schritt | Inhalt | Stand |
+| --- | --- | --- |
+| 3.1 | Festkomma-Rechenkern nach V15 | Erledigt, Commit `71cd612` |
+| 3.2 | Matchdaten und Eingaben nach V1, V4, V9, V10 und V15 | Erledigt |
+| 3.3 | Ballphysik und Tor (ME-01, ME-30, ME-31) | Offen |
+| 3.4 | Bewegung und Kondition (ME-03, ME-20, ME-27, ME-29) | Offen |
+| 3.5 | Spielkern mit Wahrnehmung, Entscheidungen, Aktionen, Zweikämpfen und Torhüter | Offen |
+| 3.6 | Regeln, Standards, Heimvorteil und KI-Trainer im Spiel | Offen |
+| 3.7 | Ereignisdaten, Kennzahlen und Matchaufzeichnung | Offen |
+| 3.8 | Rechenkern der Schnellsimulation | Offen |
+| 3.9 | Labor mit Massensimulation, 30 Szenen, HTML-Debugger und Build-Vergleich | Offen |
+| 3.10 | Dokumentation und Bericht | Offen |
+
+### Schritt 3.1 · Festkomma-Rechenkern
+
+`Assets/FootballLegacy/Simulation/Match/FixedMath.cs` enthält Sinus, Kosinus, Arkustangens, Wurzel und gerundete Produkte als reine Ganzzahlfunktionen. Ein Winkel hat 65 536 Teile je Vollkreis. Die Tabellen entstehen beim ersten Zugriff aus Reihen mit ganzen Zahlen und nicht aus Funktionen der Laufzeitbibliothek. Acht Tests vergleichen mit Referenzwerten. Sie dürfen dafür Gleitkommazahlen nutzen, weil sie den Zustand der Simulation nicht verändern.
+
+```text
+Arkustangens: grösste Abweichung 0.659 von 65536 Winkelteilen.
+Sinus und Kosinus: grösste Abweichung 0.969 von 65536 Teilen.
+SHA-256 Rechentabellen 005B39BFA4B7E23E791DAE5C8E5E516894574BA241C6A3E269BA148A503D0EB1
+```
+
+Der Fingerabdruck der Tabellen steht fest im Test. Er muss auf dem Mac und in Unity gleich sein. Dieser Vergleich steht noch aus.
+
+### Schritt 3.2 · Matchdaten und Eingaben
+
+| Datei | Inhalt |
+| --- | --- |
+| `Assets/StreamingAssets/FootballLegacy/Tactics.txt` | Sechs Formationen (V9), elf Rollen mit Ball und fünf gegen den Ball (V1), Standardrolle je Position, Handschrift der fünf Philosophien und offene Trainerregeln (V10), Laborwerte der Wechsel (V7), Wirkung der Positionseignung |
+| `Match/Pitch.cs` | Feldmasse nach ME-03. Eine Längeneinheit ist ein Zwanzigstel Millimeter |
+| `Match/Tactics.cs`, `Match/TacticRules.cs` | Zehn Teamanweisungen (V4) als kompakter Wert, Formationen und Rollen als Daten, vollständige Prüfung beim Laden |
+| `Match/MatchInput.cs` | Kader, Aufstellung, Platzzustand, Startwert und Eingriffe. Startwert und Eingriffe bilden die Matchaufzeichnung (ME-04) |
+| `Match/LineupBuilder.cs` | Aufstellung der KI: beste Elf auf den Hauptpositionen, stärkere der zwei Formationen der Philosophie, Bank mit Torhüter und einem Spieler je Position |
+| `Players/PlayerProfile.cs` | Referenzspieler nach V15 und Kopie mit einem geänderten Attribut für V20 |
+
+35 Tests prüfen diese Daten. Der Test zu V9 bestätigt die Annahme des Messprotokolls an der Standardwelt:
+
+```text
+Aufstellungen: 1728 Formationen von 288 Profikadern mit Spielern auf der Hauptposition besetzt.
+Formationswahl: 136 von 288 Profikadern wählen die zweite Formation ihrer Philosophie.
+```
+
+Ein erster Entwurf zog einen stärkeren Spieler auf fremder Position einem schwächeren auf der Hauptposition vor. Der Test zu V9 deckte das auf. Die Regel folgt jetzt dem Wortlaut von V10. Nur wenn auf einer Position niemand verfügbar ist, rückt der geeignetste übrige Spieler nach.
+
+Die Wirkung der Positionseignung (820, 900, 960 und 1000 Promille) ist eine eigene Festlegung und steht in den Daten. Die PRD nennt dafür keinen Wert.
+
+Testskript nach Schritt 3.2 unter Linux:
+
+```text
+Test Run Successful.
+Total tests: 221
+     Passed: 221
+ Total time: 21.9358 Seconds
+Results File: /home/user/myFM27/Build/Tests/Simulation_net8.0_20261218172931.trx
+```
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
