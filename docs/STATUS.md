@@ -1821,6 +1821,12 @@ Entwicklungsmessung · gesperrt · 558 s
 - **Messung.** Auf dem Stand 4AV scheiterten 16 der 32 neuen Prüffälle. 4AW besteht alle 129 gezielten Prüfungen einschliesslich dreier Reihen mit je 30 Szenen sowie insgesamt 2 123 .NET-Tests. 233 Dateien bestehen die statische Unity-Prüfung. Die 2 376 kontrollierten Ecken ergeben 656 angekommene Flanken, 424 Abschlüsse, 403 Kopfballabschlüsse und 63 Tore.
 - **QS-02.** Die beiden Ausführungen des Referenzspiels mit Heim 1 und Gast 2, Startwert 42, stimmen in allen 112 720 Schritten und 33 633 Ereignissen überein. Beim Stand von 6:0 entsteht das fünfte Tor durch eine abgelenkte Flanke. Die Startstärken sind 128 und 91. Das Einzelspiel ersetzt keine Liga- oder Sichtprüfung.
 
+### Laborwerkzeug 4AW · 200 persönliche Sichtproben · 18. Dezember 2026
+
+- **ME-80 und ME-82.** Das [Werkzeug zur Sichtprüfung](../tools/MatchReview/README.md) erzeugt eine eigenständige HTML-Datei mit den 200 unverändert ausgelosten Stellen. Der Exporter stellt jede betroffene Partie nach, kontrolliert den gesamten Verlauf und liest die Zustände um den Zielschritt über öffentliche Abfragen. Laufziele, Deckung, Abseitslinien, Ballspur und Nahansicht helfen bei der Prüfung. Erweiterte Entscheidungswerte und Sichtfelder bleiben im Unity-Debugger.
+- **Persönliche Entscheidung.** Alle Urteile sind anfangs offen. Ein Zwischenstand lässt sich lokal sichern und für denselben Lauf wieder laden. Der Export der endgültigen Datei verlangt 200 Urteile. Das Labor übernimmt sie nur in eine neue Kopie des passenden Protokolls. Es findet keine automatische Bewertung statt.
+- **Technische Prüfung.** An der 4AU-Stichprobe stimmen 157 vollständige Partien und 32 200 Zustände mit 708 400 Spielerpositionen überein. Der Export mit öffentlichen Abfragen erzeugt dieselbe Datei wie die Kontrollmessung. Sechs beschädigte Vorlagen und der Import einer leeren Sichtung werden abgewiesen. Der Chromium-Test unter Linux kontrolliert alle 200 Zielschritte und vier Fenstergrössen ohne externe Anfrage oder JavaScript-Fehler. 15 fehlerhafte Dateien, die letzten beiden Zustände beim Export und die Grenze von vier unplausiblen Szenen wurden ausschliesslich mit synthetischen Daten geprüft. Der Mac- und Safari-Test für 4AW steht aus.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |

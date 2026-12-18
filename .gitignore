@@ -23,6 +23,7 @@
 *.csproj
 !dotnet/**/*.csproj
 !tools/MatchLab/*.csproj
+!tools/MatchReview/Daten/Sichtung.csproj
 *.sln
 *.slnx
 !/FootballLegacy.sln
