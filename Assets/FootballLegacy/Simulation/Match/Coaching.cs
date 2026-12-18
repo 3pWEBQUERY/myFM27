@@ -81,13 +81,14 @@ namespace FootballLegacy.Simulation
                 if (p.Active && p.Fatigue > most) { slot = i; most = p.Fatigue; }
             }
             if (slot < 0 || most < 35 && minute < 70) return;
+            var position = factory.Formations[plans[side].Formation][slot].Position;
             int choice = -1, best = -1;
             for (int j = 11; j < rosters[side].Length; j++)
             {
                 if (used[side, j]) continue;
                 var profile = factory.World.Person(rosters[side][j]).Profile;
                 if (profile.PrimaryPosition == Position.Goalkeeper) continue;
-                int fit = (int)profile.Suitability(Players[side * 11 + slot].Profile.PrimaryPosition);
+                int fit = (int)profile.Suitability(position);
                 int value = 50 * fit + profile.AbilityEstimate.Minimum + profile.Condition;
                 if (value > best) { best = value; choice = j; }
             }

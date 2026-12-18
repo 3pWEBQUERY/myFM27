@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4AZ liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4BA liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1861,6 +1861,13 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 - **Kontrollversuch mit 4AY und 4AZ.** Bei 192 defensiven Freistössen sinken Gegner im Strafraum bei Abgabe von 192 Fällen auf null und gegnerische Ballgewinne dort binnen zwei Sekunden von 40 auf null. Bei 384 offensiven Freistössen stehen die Empfänger in null statt 112 Fällen im Abseits. 54 statt vier Angriffe führen innerhalb von zehn Sekunden zu einem Schuss, beide Stände erzielen je zwei Tore. Die Wiederholung liefert identische Tabellen. Der Versuch zählt getrennt von der Liga.
 - **Technik.** 40 der 48 neuen Tests scheiterten vor der jeweiligen Änderung. 148 gezielte und alle 2 193 .NET-Tests bestanden. 233 Dateien statisch ohne Unity-Befund geprüft. Startwert 42 mit Heim 1 und Gast 2 ergibt 1:1 in 110 760 Schritten mit 32 384 Ereignissen. Mac und Sichtprüfung offen.
 
+### 4BA · Position nach einer Formationsänderung · 18. Dezember 2026
+
+- **Kontrolle 4AZ.** [4AY](Abnahme-E1/Runde-47/README.md) und [4AZ](Abnahme-E1/Runde-48/README.md) vergleichen dieselben drei vollständigen Saisons. In 4AZ bestehen alle 30 Szenenreihen. Alle 396 Spiele sind zwischen den Modi identisch. 64 von 73 Kriterien sind erfüllt. 24,23 % Standardtore, 71,17 % verwandelte Strafstösse und maximal 20 % je Muster liegen ausserhalb der Zielbereiche. Sechs von 36 Mannschaftssaisons überschreiten 15 %.
+- **ME-71.** Die Trainer-KI beurteilt einen möglichen Ersatzspieler anhand der Position in der aktuellen Formation. Bei Wechseln nach einer Umstellung konnte die Stammposition des ausgewechselten Spielers bisher auf eine andere Aufgabe verweisen. Fähigkeiten, Kondition, bereits eingesetzte Spieler und Ausschluss des Torhüters gehen unverändert in die Wahl ein.
+- **Gegenversuch.** Die ersten zwölf Ligaspiele zeigen in beiden Versionen fünf Wechsel auf Positionen, die von der Stammposition des ausgewechselten Spielers abweichen. Bei vier dieser fünf ist die Aufgabe in 4BA die natürliche Position des Ersatzspielers, zuvor bei keinem. Im fünften Fall steigt die Eignung von «Unfamiliar» auf «Competent». Vier der zwölf Partien ändern ihren Verlauf. Beide Modi stimmen in allen zwölf Spielen je Fassung samt Einzelereignissen überein.
+- **Technik.** Alle sechs neuen Prüfungen zeigten vor der Korrektur den Fehler. Danach bestehen 34 gezielte und 2 199 .NET-Tests der vollständigen Suite. Die statische Unity-Prüfung über 233 Dateien bleibt ohne Befund. Der Referenzlauf mit Startwert 42 bleibt bei 1:1 und 32 384 Ereignissen. Mac und Sichtung sind offen.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1868,7 +1875,7 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt · 4AZ | Freistösse im eigenen Strafraum und vor der Mauer, 576 kontrollierte Paare. Die Mustergrenze und die Sichtung bleiben Freigabebedingungen. |
+| 4 Engine-Abnahme | Gesperrt · 4BA | KI-Wechsel nach aktueller Formation geprüft. 4AZ verfehlt das Musterziel bereits in drei vollständigen Saisons. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
