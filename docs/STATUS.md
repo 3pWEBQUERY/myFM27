@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4BS liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4BT liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1951,6 +1951,12 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 - **Fehlversuche.** Auf neutralem Platz waren zuerst 6/8 Fälle rot. Der erste Entwurf übersah einen sichtbaren Gegner vor einem verzögerten Pass, der zweite verwarf die Erinnerung an einen Gegner am Sichtfeldrand zu früh. In Partie 53 unterschied sich bereits das Abspiel bei Schritt 69. Die Versuche mit 2385/2387 bzw. 2386/2387 Tests wurden verworfen. Die bisherigen Szenentests blieben unverändert. Die neue Randprobe setzt bei beiden Spielern die Übersicht auf 10, weil die Beobachtung den Sichtwinkel aus diesem Attribut berechnet.
 - **Ergebnis.** Alle 30 gezielten Fälle und alle 2389 .NET-Tests bestanden in der korrigierten Version. Gesamttest in 43,2306 s. 237 Dateien ohne statischen Befund. Zweimal je Modus Referenz 42 mit Team 1 und 2, 2:1 bei 111 360 Schritten und 33 592 identischen Ereignissen. In 132 Partien pro Modus dieselben Verläufe und je 350 Tore. Team 5 überschreitet mit 4 von 24 Treffern die Mustergrenze. Der gesamte Lauf über 76 Saisons dient der Messung des Umfangs und der übrigen Kriterien. ME-07 bleibt gesperrt.
 
+### 4BT · Handbesitz und Höhe des ersten Abprallers · 18. Dezember 2026
+
+- **Reproduktion in 4BS.** Team 5 eroberte den Ball vor allen vier gleich klassifizierten Treffern im gegnerischen Strafraum. Alle vier vollständigen Wiederholungen bestätigen beide gespeicherten Verläufe. Im Spiel 56 läuft die Spitze nach dem erkennbaren Fang bis auf 600 mm an den Torhüter heran. Auf die Abgabe folgen mehrere schnelle Kontakte. Bei einem der Kontakte zählt die Breite des Oberkörpers bereits bei 448 mm Höhe. Im Spiel 160 verfehlt ein Rückpass unter Druck den vorgesehenen Empfänger. Für diesen Fehlpass ist kein eigener Regelverstoss nachgewiesen.
+- **ME-10, ME-15, ME-31, ME-41.** Bei gesehenem Handbesitz kehrt der Gegenspieler in die Deckung zurück. Für Ballführung am Fuss und für unkontrollierte Bälle gilt weiter das normale Pressing. Die Bewegung bleibt träge. Im isolierten Zweiervergleich steigt der kleinste Abstand von 600 auf 2541 mm. Es gibt keine vorgeschriebene Mindestdistanz und keinen neuen Pfiff. Beim Abpraller gilt die erste Stelle, an der sowohl der Abstand als auch die Höhe zur jeweiligen Körperzone passen. Beim nachgestellten Kontakt sind es 490 mm.
+- **Messung.** Erst 6/14 neue Tests zum Fang rot, danach 14 grün. Weitere 11/14 Tests zur Höhe zunächst rot. Danach 28/28 gezielte und 2417/2417 .NET-Tests grün, Gesamtzeit 1,3699 Minuten. Statische Prüfung aller 237 Dateien ohne Befund. Die Referenzpartie mit Startwert 42 und den Teams 1 und 2 ergab zweimal je Modus 6:2 bei 113 840 Schritten und 32 493 identischen Ereignissen. In der ersten Ligasaison 331 Tore in beiden Modi. Team 9 übersteigt mit 4 von 25 Treffern die 15-%-Grenze. Der vollständige Vergleich dient der Ursachenprüfung. Keine Freigabe.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1958,7 +1964,7 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt · 4BS | 2389/2389 Tests. Das erste Saisonmuster von Team 5 liegt mit 4/24 über 15 %. Gesamtlauf und Sichtprüfung offen. |
+| 4 Engine-Abnahme | Gesperrt · 4BT | 2417/2417 Tests. Erste Saison mit 4/25 bei Team 9 über 15 %. Vollständige Vergleiche und die menschliche Sichtprüfung offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

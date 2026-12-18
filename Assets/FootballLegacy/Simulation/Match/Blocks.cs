@@ -73,31 +73,52 @@ namespace FootballLegacy.Simulation
                 int dot = rx * dx + ry * dy;
                 int along = precise ? dot : dot / length;
                 if (along <= 0 || !precise && along > length + 410) continue;
-                int height = z + (int)((long)(Ball.Z - z) * Math.Min(scale, along) / scale);
-                if (height > q.Profile.HeightCm * 10 + 110) continue;
-                int radius = height < 490 ? GroundBlockRadius : height < 1450 ? 390 : 250;
+                int top = q.Profile.HeightCm * 10 + 110;
+                int low = Math.Min(z, Ball.Z), high = Math.Min(top, Math.Max(z, Ball.Z));
+                if (low > high) continue;
                 int cross = rx * dy - ry * dx;
-                int contact;
-                if (precise)
+                // Am nächsten Punkt zur Körperachse kann der Ball bereits
+                // eine andere Höhe haben. Je Abschnitt den ersten Kontakt
+                // im gemeinsamen Bereich von Höhe und Radius suchen.
+                int lastBand = high < 490 ? 0 : high < 1450 ? 1 : 2;
+                for (int band = low < 490 ? 0 : low < 1450 ? 1 : 2; band <= lastBand; band++)
                 {
-                    // Auch bei wenigen Millimetern Restweg den Kreisschnitt
-                    // ohne gerundete Streckenlänge prüfen. Die Zeit ist ein
-                    // Bruch mit Nenner Länge². Nur vor dem Endpunkt ablenken.
-                    long delta = (long)radius * radius * length2 - (long)cross * cross;
-                    if (delta <= 0) continue;
-                    int root = (int)MatchMath.IntegerRoot(delta);
-                    if ((long)root * root < delta) root++;
-                    contact = Math.Max(0, along - root);
+                    int lower = band == 0 ? 0 : band == 1 ? 490 : 1450;
+                    int upper = band == 0 ? 489 : band == 1 ? 1449 : top;
+                    int radius = band == 0 ? GroundBlockRadius : band == 1 ? 390 : 250;
+                    int contact;
+                    if (precise)
+                    {
+                        // Auch bei wenigen Millimetern Restweg den Kreisschnitt
+                        // ohne gerundete Streckenlänge prüfen. Die Zeit ist ein
+                        // Bruch mit Nenner Länge². Nur vor dem Endpunkt ablenken.
+                        long delta = (long)radius * radius * length2 - (long)cross * cross;
+                        if (delta <= 0) continue;
+                        int root = (int)MatchMath.IntegerRoot(delta);
+                        if ((long)root * root < delta) root++;
+                        contact = Math.Max(0, along - root);
+                    }
+                    else
+                    {
+                        int across = cross / length;
+                        if (Math.Abs(across) >= radius) continue;
+                        contact = Math.Max(0, along - (int)Math.Sqrt(radius * radius - across * across));
+                    }
+                    // Liegt die Kugel beim Eintritt in einen breiteren
+                    // Abschnitt schon im Radius, zählt erst diese Höhe.
+                    if (z < lower || z > upper)
+                    {
+                        int gap = z < lower ? lower - z : z - upper;
+                        int rise = Math.Abs(Ball.Z - z);
+                        int entry = (int)(((long)gap * scale + rise - 1) / rise);
+                        contact = Math.Max(contact, entry);
+                    }
+                    if (contact >= first || contact >= along) continue;
+                    int height = z + (int)((long)(Ball.Z - z) * contact / scale);
+                    if (height < lower || height > upper) continue;
+                    first = contact;
+                    blocker = q;
                 }
-                else
-                {
-                    int across = cross / length;
-                    if (Math.Abs(across) >= radius) continue;
-                    contact = Math.Max(0, along - (int)Math.Sqrt(radius * radius - across * across));
-                }
-                if (contact >= first) continue;
-                first = contact;
-                blocker = q;
             }
             if (blocker == null) return false;
             int nx = x + (int)((long)dx * first / scale) - blocker.X;

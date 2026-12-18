@@ -61,6 +61,7 @@ namespace FootballLegacy.Simulation
         internal (int Tick, int Y, MatchAction Action)? OwnCorner;
         internal int CrowdNoise;
         internal MatchAction BallAction;
+        internal bool InHands;
         internal int BallAge;
         internal int NextScan, Owner = -1, AttackingSide = -1, Height, VerticalSpeed;
         private bool started, missedBall, searchBehind;
@@ -234,11 +235,12 @@ namespace FootballLegacy.Simulation
             Owner = AttackingSide = -1;
             Height = VerticalSpeed = NextScan = BallAge = 0;
             BallAction = default;
+            InHands = false;
             started = missedBall = searchBehind = false;
         }
 
         internal void Observe(MatchPlayer p, MatchPlayer[] players, MatchBall ball, int owner,
-            int attackingSide, int tick)
+            int attackingSide, int tick, bool caught = false)
         {
             if (started && direction != p.Direction) Reset();
             direction = p.Direction;
@@ -350,6 +352,7 @@ namespace FootballLegacy.Simulation
                 BallAction = ball.Action;
                 BallAge = ball.Age;
                 Owner = observedOwner;
+                InHands = observedOwner >= 0 && caught;
                 AttackingSide = attackingSide;
                 missedBall = searchBehind = false;
             }
@@ -362,6 +365,7 @@ namespace FootballLegacy.Simulation
                 Ball.Predict(tick, memory, foresight);
                 if (!Ball.Known) Owner = AttackingSide = -1;
                 else if (Owner == p.Index || Owner >= 0 && !Contacts[Owner].Known) Owner = -1;
+                if (Owner < 0) InHands = false;
             }
             started = true;
             p.Reaction = Math.Clamp(14 - (p.Skill(Concentration) + anticipation) / 4 +

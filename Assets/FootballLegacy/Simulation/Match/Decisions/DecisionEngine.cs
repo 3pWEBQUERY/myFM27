@@ -18,9 +18,9 @@ namespace FootballLegacy.Simulation
 
         internal void Think(MatchPlayer p, MatchPlayer[] players, MatchBall ball, int owner,
             int attackingSide, TeamPlan plan, int tick, int scoreDifference, SimulationRandom rng, int tacticalTick = -1,
-            bool inFreeKickWall = false, bool release = false, int preparation = 0)
+            bool inFreeKickWall = false, bool release = false, int preparation = 0, bool caught = false)
         {
-            p.Vision.Observe(p, players, ball, owner, attackingSide, tick);
+            p.Vision.Observe(p, players, ball, owner, attackingSide, tick, caught);
             int previousMark = p.Mark;
             p.Mark = p.Receiver = -1;
             p.Action = MatchAction.Hold;
@@ -83,7 +83,10 @@ namespace FootballLegacy.Simulation
             // ihrem Gegenspieler, bis ein Abfangen der Flanke möglich ist.
             bool covering = free && !attacking && seen.BallAction == MatchAction.Cross &&
                 Depth(p, p.X) <= 16500 && Math.Abs(p.Y - Centre) <= 20160;
-            if (free || !attacking)
+            // Bei erkennbar sicherem Fang in die Deckung zurückkehren.
+            // Erst ein sichtbarer freier Ball oder Fusskontakt erlaubt
+            // wieder das Anlaufen. Den Bremsweg bestimmt weiter die Bewegung.
+            if (free || !attacking && !seen.InHands)
             {
                 // Die Erreichbarkeit einer Flanke hängt von der Bewegung
                 // und der letzten Sichtung ab, unabhängig vom Ballbesitz.
