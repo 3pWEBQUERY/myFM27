@@ -67,6 +67,34 @@ namespace FootballLegacy.Simulation.Tests
         internal static Func<int, PlayerProfile, PlayerProfile> One(int player, PlayerAttribute attribute, int value) =>
             (slot, profile) => slot == player ? profile.With(attribute, value) : profile;
 
+        internal static Actor Player(MatchEngine engine, int side, int slot) => engine.Actors[side * FormationShape.Slots + slot];
+
+        // Gibt dem Spieler eine Aktion vor. Er entscheidet in dieser Szene nicht neu.
+        internal static void Force(MatchEngine engine, Actor actor, PlanKind plan, int x, int y, PassKind pass = PassKind.Flat)
+        {
+            (actor.Plan, actor.PlanX, actor.PlanY, actor.PlanReceiver, actor.PlanPass, actor.PlanTick) = (plan, x, y, -1, pass, engine.Tick);
+            actor.NextDecision = engine.Tick + 400;
+            actor.Watch(x, y);
+        }
+
+        // Ein Spieler, der nur dasteht: Er entscheidet nicht und greift nicht an. Orte in Dezimetern.
+        internal static Actor Statue(MatchEngine engine, int side, int slot, int x, int y)
+        {
+            engine.ScenePlayer(side, slot, x, y);
+            var actor = Player(engine, side, slot);
+            (actor.NextDecision, actor.NextTackle) = (engine.Tick + 4000, engine.Tick + 4000);
+            return actor;
+        }
+
+        // Alle 22 Spieler auf dem Feld, das Spiel ruht in der genannten Minute.
+        internal static MatchEngine Full(ulong seed, MatchSide? home = null, MatchSide? away = null, int minute = 20,
+            PitchState pitch = PitchState.Dry, int crowd = 0, int travel = 0)
+        {
+            var engine = Engine(seed, home, away, pitch, crowd: crowd, travel: travel);
+            engine.SceneClear(minute, true);
+            return engine;
+        }
+
         internal static int Count(this MatchEngine engine, MatchEventType type, int side = -1, int from = 0)
         {
             int count = 0;

@@ -84,6 +84,15 @@ namespace FootballLegacy.Simulation.Match
             SetRestart(kind, side, x * (M / 10), y * (M / 10), seconds, false);
         }
 
+        // Beginnt mit den Spielern auf dem Feld sofort ein Elfmeterschiessen. Danach ist die Partie beendet.
+        public void SceneShootout()
+        {
+            if (Phase == MatchPhase.Finished || Phase == MatchPhase.Shootout) throw new InvalidOperationException("Die Partie läuft nicht mehr.");
+            FinishShot(EventOutcome.OffTarget);
+            FailPass();
+            StartShootout();
+        }
+
         // Rechnet weiter, bis das Spiel unterbrochen ist oder die Zeit abläuft. Gibt die Zahl der Schritte zurück.
         public int SceneRun(int seconds)
         {

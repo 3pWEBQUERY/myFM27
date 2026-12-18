@@ -216,7 +216,8 @@ ProgressValue|4
 ShortLimit|18
 ShortPenalty|8
 LongFrom|15
-LongBonus|6
+LongBonus|10
+LongShortPenalty|12
 WideLane|20
 CentreLane|10
 TimeWastingForward|6
@@ -373,6 +374,7 @@ InstepSpeed|22000
 InstepSpeedPoint|450
 VolleySpeed|24000
 PenaltySpeed|24000
+PenaltySigma|480
 SideFootSigma|1100
 InstepSigma|1500
 HeaderSigma|2000
@@ -380,7 +382,13 @@ VolleySigma|1900
 ShotSigmaBase|500
 ShotSigmaPoint|70
 LiftSigma|900
-FreeKickLift|1700
+FreeKickSigma|450
+FreeKickAim|140
+FreeKickSpin|700
+WallClear|265
+FreeKickSpeedMax|27000
+FreeKickSpeedMin|16000
+FreeKickSpeedStep|1000
 
 # Abpraller von Körpern (ME-31) und Mut beim Blocken
 BlockMinSpeed|5000
@@ -498,9 +506,10 @@ SetSpeed|2500
 MovingReact|10
 PointBlank|6
 PointBlankReact|10
-PenaltyRead|100
-PenaltyReadPoint|15
-PenaltyReact|30
+PenaltyRead|0
+PenaltyReadPoint|25
+PenaltyReact|55
+WallBlind|40
 DiveSpeed|3700
 DiveSpeedPoint|110
 DiveRange|135

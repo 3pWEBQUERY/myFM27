@@ -9,7 +9,8 @@ namespace FootballLegacy.Simulation.Match
         private int saveKeeper = -1, savePlane, saveStretch, saveNeed, releaseAt;
         private bool shotTipped;
 
-        private bool MayHandle(Actor keeper) => !backPass && Pitch.InArea(Ball.X, Ball.Y, -TeamOf(keeper).Dir);
+        // Rückpassregel (V7): Nach dem absichtlichen Fusspass oder dem Einwurf eines Mitspielers bleibt der Ball für die Hände gesperrt.
+        private bool MayHandle(Actor keeper) => !(backPass && lastTeam == keeper.Team) && Pitch.InArea(Ball.X, Ball.Y, -TeamOf(keeper).Dir);
         private int KeeperReach(Actor keeper) => keeper.Profile.HeightCm * V(P.ArmReach) / 100 * (M / 100);
 
         private void KeeperDecide(Actor keeper, TeamState team)
@@ -18,7 +19,9 @@ namespace FootballLegacy.Simulation.Match
             if (Holder == keeper.Index || savePlane != 0 && saveKeeper == keeper.Index) return;
             if (keeper.Index == Owner) { CarrierDecide(keeper, team); return; }
             int dir = team.Dir, goalX = -dir * Pitch.HalfLength;
-            if (Owner < 0 && Holder < 0 && (keeper.Index == kickReceiver || ComesOut(keeper, team, goalX)))
+            // Einen Rückpass aufs eigene Tor muss er mit dem Fuss abfangen.
+            bool ownPass = backPass && lastTeam == team.Index && pathContact == (int)BallContact.Goal && pathX[pathEnd] * dir < 0;
+            if (Owner < 0 && Holder < 0 && (keeper.Index == kickReceiver || ownPass || ComesOut(keeper, team, goalX)))
             {
                 Chase(keeper, team);
                 return;
@@ -70,11 +73,15 @@ namespace FootballLegacy.Simulation.Match
         private void WatchShot()
         {
             (savePlane, saveKeeper, shotTipped) = (0, -1, false);
+            bool blind = overWall;
+            overWall = false;
             if (Holder >= 0 || pathContact != (int)BallContact.Goal) return;
             int side = pathX[pathEnd] > 0 ? 1 : -1;
             var team = Teams[0].Dir == -side ? Teams[0] : Teams[1];
             var keeper = Actors[team.Index * Slots];
             if (keeper == null || keeper.DownUntil > Tick || (keeper.X - Ball.X) * side <= 0) return;
+            // Rückpass oder Einwurf des Mitspielers: keine Parade mit den Händen.
+            if (backPass && lastTeam == team.Index) return;
             int start = Math.Max(0, Tick - pathBase), cross = -1;
             for (int i = start; i <= pathEnd; i++)
                 if ((pathX[i] - keeper.X) * side >= 0) { cross = i; break; }
@@ -87,9 +94,20 @@ namespace FootballLegacy.Simulation.Match
             if (penaltyDirect)
             {
                 // Strafstoss: Der Torhüter liest den Schützen oder entscheidet sich vorab für eine Seite.
+                // Nur der Sprung entscheidet, der Ball wird nicht im Vorbeigehen aufgenommen.
                 bool read = Chance(V(P.PenaltyRead) + keeper.Skill(PlayerAttribute.SavingPenalties) * V(P.PenaltyReadPoint));
-                tenths = read || Chance(500) ? V(P.PenaltyReact) : 10_000;
+                (keeper.NextTouch, keeper.NextDecision) = (Tick + ticks + 2, Tick + ticks + 4);
+                if (!read && Chance(500))
+                {
+                    // Falsche Ecke: Er springt vom Ball weg und ist geschlagen.
+                    keeper.VY = (cy > keeper.Y ? -1 : 1) * V(P.DiveSpeed);
+                    keeper.DownUntil = Tick + ticks + V(P.DiveDown);
+                    return;
+                }
+                tenths = V(P.PenaltyReact);
             }
+            // Freistoss: Die Mauer verdeckt den Ball, der Torhüter sieht ihn später.
+            if (blind) tenths += V(P.WallBlind);
             int move = ticks - Math.Max(0, tenths) / 10;
             int arm = keeper.Profile.HeightCm * V(P.ArmReach) / 100 * (M / 100);
             int need = FixedMath.Length(cy - keeper.Y, cz + Pitch.BallRadius - V(P.HandsHeight) * (M / 100)) - arm;

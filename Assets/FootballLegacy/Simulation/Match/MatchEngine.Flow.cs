@@ -54,7 +54,7 @@ namespace FootballLegacy.Simulation.Match
                 kickOffTeam = period == 3 ? rng.NextInt(0, 2) : 1 - firstKick;
                 if (period == 3) firstKick = kickOffTeam;
             }
-            (Period, PeriodStart, Added, LostTicks) = (period, Tick, -1, 0);
+            (Period, PeriodStart, Added, LostTicks, breakOpen) = (period, Tick, -1, 0, period > 1);
             PeriodTicks = Pitch.TicksOfMinutes(period <= 2 ? Pitch.HalfMinutes : Pitch.ExtraHalfMinutes);
             Log.Add(new MatchEvent(Tick, MatchEventType.PeriodStart, EventOutcome.None, kickOffTeam, 255, 255, period, 0, 0, 0, 0, 0));
             // In der Pause nehmen die Spieler ihre Plätze für den Anstoss ein.
@@ -117,11 +117,12 @@ namespace FootballLegacy.Simulation.Match
             // Pause: Erholung, Umstellungen und Wechsel ohne Wechselfenster.
             for (int i = 0; i < Actor.Players; i++)
                 Actors[i]?.Rest(rules, Period == 1 ? rules.HalfTimeRecovery : rules.HalfTimeRecovery / 4);
-            int next = Period + 1;
+            // Der KI-Trainer urteilt in der Pause mit der Minute des Pausenpfiffs.
+            int next = Period + 1, minute = Minute;
             Period = next;
             for (int side = 0; side < 2; side++)
             {
-                Coach(Teams[side]);
+                Coach(Teams[side], minute);
                 Substitute(Teams[side], false);
             }
             StartPeriod(next);
@@ -148,7 +149,7 @@ namespace FootballLegacy.Simulation.Match
             line.SentOff = sendingOff;
         }
 
-        private bool sendingOff;
+        private bool sendingOff, breakOpen;
 
         // Eingriff von der Seitenlinie während der Partie. Er wird Teil der Matchaufzeichnung (ME-04).
         public void Issue(MatchCommandType type, int side, int a, int b = 0)
@@ -177,6 +178,8 @@ namespace FootballLegacy.Simulation.Match
             {
                 case MatchCommandType.Substitute:
                     pending[command.Side].Add((command.A, command.B));
+                    // Bis zum Anstoss nach einer Pause gilt der Wechsel als Pausenwechsel: sofort und ohne Wechselfenster.
+                    if (breakOpen) Substitute(team, false);
                     break;
                 case MatchCommandType.SetInstruction:
                     if (command.A < 0 || command.A >= TeamInstructions.Count) return;
@@ -230,7 +233,13 @@ namespace FootballLegacy.Simulation.Match
                     team.SlotOf[off] = -1;
                     Enter(team, slot, on);
                     var entering = Actors[team.Index * Slots + slot];
-                    entering.Place(-team.Dir * 3 * M, -Pitch.HalfWidth, 16384);
+                    if (window) entering.Place(-team.Dir * 3 * M, -Pitch.HalfWidth, 16384);
+                    else
+                    {
+                        // In der Pause steht der neue Spieler zum Anstoss auf seinem Platz.
+                        Spot(team, slot, out int spotX, out int spotY);
+                        entering.Place(spotX, spotY, team.Dir > 0 ? 0 : 32768);
+                    }
                     team.Subs++;
                     done = true;
                     Log.Add(new MatchEvent(Tick, MatchEventType.Substitution, EventOutcome.None, team.Index, on, off, slot, 0, 0, 0, 0, Minute));
@@ -241,11 +250,11 @@ namespace FootballLegacy.Simulation.Match
         }
 
         // Offene Regeln aller KI-Trainer (V10): müde Spieler ersetzen, bei Rückstand offensiver, bei später Führung absichern.
-        private void Coach(TeamState team)
+        private void Coach(TeamState team, int minute)
         {
             if (!team.Side.AiCoach || Period == 0 || Period > 4) return;
             var tactics = rules.Tactics;
-            int minute = Minute, difference = team.Goals - Teams[1 - team.Index].Goals;
+            int difference = team.Goals - Teams[1 - team.Index].Goals;
             int shift = difference < 0 ? (minute >= tactics.ChaseHarderFromMinute ? 2 : minute >= tactics.ChaseFromMinute ? 1 : 0)
                 : difference > 0 && minute >= tactics.ProtectFromMinute ? -1 : 0;
             if (shift != team.CoachShift)
@@ -317,7 +326,8 @@ namespace FootballLegacy.Simulation.Match
             {
                 int fromX = Ball.X, fromY = Ball.Y;
                 var contact = Ball.Step(rules, pitch, rng);
-                if (SaveStep(fromX, fromY)) shootSaved = true;
+                // Wie im Spiel: Wehrt der Torhüter den Ball in diesem Schritt ab, hat er die Linie nicht überquert.
+                if (SaveStep(fromX, fromY)) (shootSaved, contact) = (true, default);
                 bool goal = (contact & BallContact.Goal) != 0 && Holder < 0;
                 bool over = Holder >= 0 || goal || (contact & (BallContact.OverGoalLine | BallContact.OverTouchLine)) != 0
                     || Tick - shootLiveSince > V(P.ShootoutLive) || Ball.Speed < 300 && Tick - shootLiveSince > 10;

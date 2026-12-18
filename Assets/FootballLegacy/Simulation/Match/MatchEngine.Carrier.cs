@@ -129,7 +129,8 @@ namespace FootballLegacy.Simulation.Match
                 bool believedOffside = mx * dir > believedLine && mx * dir > sx && mx * dir > 0;
                 int bias = forward / M * V(P.ProgressValue) / 10;
                 if (length == 0) bias -= Math.Max(0, distance - V(P.ShortLimit) * M) / M * V(P.ShortPenalty) / 10;
-                if (length == 2) bias += Math.Max(0, forward - V(P.LongFrom) * M) / M * V(P.LongBonus) / 10;
+                if (length == 2) bias += Math.Max(0, forward - V(P.LongFrom) * M) / M * V(P.LongBonus) / 10
+                    - Math.Max(0, V(P.ShortLimit) * M - distance) / M * V(P.LongShortPenalty) / 10;
                 bool wide = Math.Abs(ty) > V(P.WideLane) * M;
                 bias += wide ? rules.BuildUpWide[buildUp] : Math.Abs(ty) < V(P.CentreLane) * M ? -rules.BuildUpWide[buildUp] : 0;
                 if (wait) bias -= V(P.TempoPenalty);
@@ -146,7 +147,8 @@ namespace FootballLegacy.Simulation.Match
                 if (firstTime) utility = utility * V(P.FirstTimePass) / 1000;
                 Consider(utility, PlanKind.Pass, tx, ty, i, forward < -2 * M ? PassKind.Back : firstTime ? PassKind.Direct : PassKind.Flat, noise);
 
-                if (distance > V(P.HighFrom) * M && !firstTime)
+                // Kein hoher Ball auf den eigenen Torhüter: Er dürfte ihn nicht aufnehmen (Rückpassregel).
+                if (distance > V(P.HighFrom) * M && !firstTime && !mate.Keeper)
                 {
                     int high = V(P.HighBase) + actor.Skill(PlayerAttribute.Passing) * V(P.HighPoint) - Math.Max(0, distance - 25 * M) / M * V(P.HighDistanceLoss);
                     if (receive < 5 * M) high = high * V(P.HighContested) / 1000;
@@ -245,7 +247,8 @@ namespace FootballLegacy.Simulation.Match
             int dir = team.Dir, side = Ball.Y > 0 ? 1 : -1;
             int depth = Pitch.HalfLength + Ball.X * dir;
             bool facingOwn = Math.Abs(FixedMath.Turn(actor.Facing, dir > 0 ? FixedMath.HalfTurn : 0)) < V(P.ConcedeFacing);
-            bool tight = depth < V(P.ConcedeDepth) * M && pressure < V(P.ConcedePressure) * (M / 10);
+            // Über die eigene Torlinie wird nur seitlich des Torraums geklärt, nie quer vor dem eigenen Tor.
+            bool tight = depth < V(P.ConcedeDepth) * M && pressure < V(P.ConcedePressure) * (M / 10) && Math.Abs(Ball.Y) > Pitch.SmallAreaHalfWidth;
             // Wer den Ball bedrängt aus der Luft oder im Lauf klären muss, kann die Richtung oft nicht wählen.
             if (tight && (facingOwn || Owner != actor.Index && Chance(V(P.ConcedeRush))))
             {

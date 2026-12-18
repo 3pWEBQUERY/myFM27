@@ -18,7 +18,7 @@ namespace FootballLegacy.Simulation.Match
         }
 
         // Steht zwischen dem Ballführenden und dem Tor kein weiterer Feldspieler?
-        private bool LastMan(Actor foe, Actor owner)
+        internal bool LastMan(Actor foe, Actor owner)
         {
             var team = TeamOf(foe);
             int goalX = -team.Dir * Pitch.HalfLength;
@@ -269,7 +269,7 @@ namespace FootballLegacy.Simulation.Match
         }
 
         // Foul mit Vorteil, Karten, Notbremse und Strafstoss (V7).
-        private void Foul(Actor fouler, Actor victim, int severity, bool tactical, bool lastMan)
+        internal void Foul(Actor fouler, Actor victim, int severity, bool tactical, bool lastMan)
         {
             var team = TeamOf(fouler);
             var fouled = TeamOf(victim);

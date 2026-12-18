@@ -16,7 +16,7 @@ namespace FootballLegacy.Simulation.Match
         internal IMatchProbe Debug;
         private int kickReceiver = -1, kicker = -1, kickTick = -1000, touchTick, lastTeam = -1;
         private int passEvent = -1, shotEvent = -1, shotTaker = -1, assistBy = -1, pathContact;
-        private bool shotLive, shotOnTarget, shotWood, backPass, headed, forcePass, penaltyDirect;
+        private bool shotLive, shotOnTarget, shotWood, backPass, headed, forcePass, penaltyDirect, overWall;
         private int deflectedEvent = -1, deflectedTaker = -1, deflectedTick, glancedOff = -1, glanceTick, blockKick = -1, blockTried;
         private RestartKind strikeRestart;
         private int setPieceTick = -100_000, setPieceTeam = -1;
@@ -224,6 +224,8 @@ namespace FootballLegacy.Simulation.Match
             if (close) actor.ReceptionsClose++;
             Emit(MatchEventType.Reception, close ? EventOutcome.Clean : EventOutcome.Deflected, actor, 255, open > 0 ? 1 : 0, 0, 0, error);
             (Owner, ownerSince) = (actor.Index, Tick);
+            // Hat ein Feldspieler den Pass angenommen, ist der Ball für den Torhüter wieder frei.
+            if (!actor.Keeper) backPass = false;
             actor.Plan = PlanKind.None;
             actor.NextTouch = Tick + V(P.TouchGap) + error / V(P.TouchGapError);
             actor.NextDecision = Math.Min(actor.NextDecision, Tick + 2);
@@ -389,13 +391,13 @@ namespace FootballLegacy.Simulation.Match
             if (kind == PassKind.Throw && plan == PlanKind.Pass) Ball.Z = Math.Max(Ball.Z, V(P.ThrowHeight) * (M / 100));
             Ball.Kick((int)((long)ground * FixedMath.Cos(direction) >> 16), (int)((long)ground * FixedMath.Sin(direction) >> 16),
                 (int)((long)speed * FixedMath.Sin(elevation) >> 16), spin, 0);
-            AfterStrike(actor, head, plan == PlanKind.Pass && !head && !actor.Keeper && kind != PassKind.Throw, 1);
+            AfterStrike(actor, head, plan == PlanKind.Pass && !head && !actor.Keeper, 1);
         }
 
         private void AfterStrike(Actor actor, bool head, bool deliberatePass, int surprise)
         {
             (actor.Plan, actor.FirstTime, Owner, kicker, kickTick, headed) = (PlanKind.None, false, -1, actor.Index, Tick, head);
-            // Rückpassregel: Den absichtlichen Pass eines Mitspielers mit dem Fuss darf der Torhüter nicht aufnehmen.
+            // Rückpassregel: Den absichtlichen Pass eines Mitspielers mit dem Fuss und seinen Einwurf darf der Torhüter nicht aufnehmen.
             backPass = deliberatePass;
             actor.NextTouch = Tick + V(P.KickRecovery);
             Predict();
@@ -418,6 +420,44 @@ namespace FootballLegacy.Simulation.Match
             int line = Math.Max(Math.Max(second, Ball.X * dir), 0) + V(P.OffsideTolerance) * (M / 100);
             for (int i = team.Index * Slots; i < team.Index * Slots + Slots; i++)
                 if (Actors[i] != null && Actors[i] != passer) Actors[i].Offside = Actors[i].X * dir > line;
+        }
+
+        // Flugbahn eines Freistosses über die Mauer: das höchste Tempo, bei dem der Ball die Mauer nach 9,15 m
+        // überfliegt und in Zielhöhe am Tor ankommt. Gerechnet wird mit der Ballphysik selbst.
+        private void FreeKickFlight(int distance, int aimZ, out int speed, out int lift)
+        {
+            int clear = V(P.WallClear) * (M / 100), spin = -V(P.FreeKickSpin);
+            (speed, lift) = (V(P.FreeKickSpeedMin), 0);
+            for (int pace = V(P.FreeKickSpeedMax); pace >= V(P.FreeKickSpeedMin); pace -= V(P.FreeKickSpeedStep))
+            {
+                int low = 0, high = pace, wall = 0;
+                for (int i = 0; i < 10; i++)
+                {
+                    int vz = (low + high) / 2;
+                    if (FlightHeight(pace, vz, spin, distance, out int over) < aimZ) low = vz; else (high, wall) = (vz, over);
+                }
+                (speed, lift) = (pace, high);
+                if (wall >= clear) return;
+            }
+        }
+
+        // Höhe des Probeballs nach der genannten Strecke, -1 wenn er vorher aufkommt. over ist die Höhe nach 9,15 m.
+        private int FlightHeight(int pace, int vz, int spin, int distance, out int over)
+        {
+            int start = -Pitch.HalfLength + 3 * M;
+            bool passed = false;
+            over = 0;
+            probe.Place(start, 20 * M);
+            probe.Kick(pace, 0, vz, 0, spin);
+            for (int t = 0; t < 100; t++)
+            {
+                probe.Step(rules, pitch, null);
+                int gone = probe.X - start;
+                if (!passed && gone >= Pitch.CircleRadius) (over, passed) = (probe.Z, true);
+                if (gone >= distance) return probe.Z;
+                if (probe.Z == 0) return -1;
+            }
+            return -1;
         }
 
         // Schuss (ME-32): Vollspann, Innenseite, Kopfball oder Volley nach Lage und Können.
@@ -444,16 +484,26 @@ namespace FootballLegacy.Simulation.Match
                 : kind == ShotKind.Volley ? V(P.VolleySpeed)
                 : V(P.InstepSpeed) + (inside ? actor.Skill(PlayerAttribute.Strength) : actor.Skill(PlayerAttribute.LongShots)) * V(P.InstepSpeedPoint);
             if (penalty) speed = V(P.PenaltySpeed);
-            int baseSigma = kind == ShotKind.SideFoot ? V(P.SideFootSigma) : kind == ShotKind.Header ? V(P.HeaderSigma)
+            int baseSigma = penalty ? V(P.PenaltySigma) : freeKick ? V(P.FreeKickSigma)
+                : kind == ShotKind.SideFoot ? V(P.SideFootSigma) : kind == ShotKind.Header ? V(P.HeaderSigma)
                 : kind == ShotKind.Volley ? V(P.VolleySigma) : V(P.InstepSigma);
             int sigma = baseSigma * (V(P.ShotSigmaBase) + (20 - value) * V(P.ShotSigmaPoint)) / 1000 * scatter / 1000;
             int direction = FixedMath.Atan2(aimY - Ball.Y, goalX - Ball.X) + Gauss(sigma);
+            int rise = 0, dip = 0;
+            if (freeKick)
+            {
+                // Über die Mauer: Der Ball steigt über die Köpfe und senkt sich mit Vorwärtsdrall unter die Latte.
+                FreeKickFlight(FixedMath.Length(goalX - Ball.X, aimY - Ball.Y), V(P.FreeKickAim) * (M / 100), out speed, out rise);
+                dip = -V(P.FreeKickSpin);
+            }
             speed = speed * (1000 + Gauss(V(P.PowerSigma))) / 1000;
-            // Höhe: Abschusswinkel so, dass der Ball das Ziel auf der Torlinie in der gewünschten Höhe erreicht.
-            int ticks = Math.Max(1, distance / Math.Max(1, speed));
-            int rise = (aimZ - Ball.Z) / ticks + rules.Gravity * ticks / 2 + speed * ticks / 60 * ticks / 1000;
+            if (!freeKick)
+            {
+                // Höhe: Abschusswinkel so, dass der Ball das Ziel auf der Torlinie in der gewünschten Höhe erreicht.
+                int ticks = Math.Max(1, distance / Math.Max(1, speed));
+                rise = (aimZ - Ball.Z) / ticks + rules.Gravity * ticks / 2 + speed * ticks / 60 * ticks / 1000;
+            }
             int lift = rise + (int)((long)Gauss(sigma * V(P.LiftSigma) / 1000) * speed / 10430);
-            if (freeKick) lift += V(P.FreeKickLift);
             int xg = ExpectedGoals(Ball.X * dir, Ball.Y, head, penalty, freeKick);
             if (inShootout)
             {
@@ -470,8 +520,9 @@ namespace FootballLegacy.Simulation.Match
                 Emit(MatchEventType.Shot, EventOutcome.None, actor, 255, (int)kind | (inside ? 8 : 0) | ((int)restart << 5), goalX, aimY, xg);
                 (shotEvent, shotTaker, shotLive, shotWood, penaltyDirect) = (Log.Count - 1, actor.Index, true, false, penalty);
             }
-            Ball.Kick((int)((long)speed * FixedMath.Cos(direction) >> 16), (int)((long)speed * FixedMath.Sin(direction) >> 16), Math.Max(0, lift), 0, 0);
+            Ball.Kick((int)((long)speed * FixedMath.Cos(direction) >> 16), (int)((long)speed * FixedMath.Sin(direction) >> 16), Math.Max(0, lift), 0, dip);
             kickReceiver = -1;
+            overWall = freeKick;
             AfterStrike(actor, head, false, 2);
             shotOnTarget = pathContact == (int)BallContact.Goal;
         }
@@ -590,19 +641,28 @@ namespace FootballLegacy.Simulation.Match
 
         private void GoalScored()
         {
+            // Aus indirektem Freistoss und Einwurf zählt kein direktes Tor: Abstoss, beim eigenen Tor Eckball.
+            if (indirectTick >= 0 && touchTick == indirectTick && LastTouch == indirectTaker)
+            {
+                indirectTick = -1;
+                OverGoalLine();
+                return;
+            }
             int side = Ball.Side;
             var conceding = Teams[0].Dir == -side ? Teams[0] : Teams[1];
             var scoring = Teams[1 - conceding.Index];
             scoring.Goals++;
             var scorer = LastTouch >= 0 ? Actors[LastTouch] : null;
             bool own = scorer == null || scorer.Team == conceding.Index;
+            // Der Schuss, dem das Tor gutgeschrieben wird. Er entscheidet auch, ob ein Strafstoss verwandelt wurde.
+            int credited = shotEvent >= 0 && Log[shotEvent].Side == scoring.Index ? shotEvent : -1;
             // Ein abgefälschter Schuss aufs Tor zählt für den Schützen.
             if (own && shotEvent >= 0 && Log[shotEvent].Side == scoring.Index && shotOnTarget && Actors[shotTaker] != null)
                 (scorer, own) = (Actors[shotTaker], false);
             else if (own && deflectedEvent >= 0 && Tick - deflectedTick <= 2 * Pitch.TicksPerSecond && Log[deflectedEvent].Side == scoring.Index
                      && Actors[deflectedTaker] != null && Actors[deflectedTaker].Team == scoring.Index)
             {
-                (scorer, own) = (Actors[deflectedTaker], false);
+                (scorer, own, credited) = (Actors[deflectedTaker], false, deflectedEvent);
                 // Ein abgewehrter oder auf der Linie geklärter Schuss zählt bereits als Schuss aufs Tor, ein geblockter noch nicht.
                 if (Log[deflectedEvent].Outcome != EventOutcome.Parried && Log[deflectedEvent].Outcome != EventOutcome.OnTarget)
                 {
@@ -615,7 +675,8 @@ namespace FootballLegacy.Simulation.Match
             int detail = 0;
             if (!own && headed && scorer.Index == LastTouch) { detail |= 1; scoring.HeadedGoals++; }
             if (Tick - setPieceTick <= V(P.SetPieceWindow) && setPieceTeam == scoring.Index) { detail |= 2; scoring.SetPieceGoals++; }
-            if (penaltyDirect) { detail |= 4; scoring.PenaltiesScored++; }
+            // Auch ein Strafstoss, den der Torhüter noch berührt, ist verwandelt.
+            if (!own && credited >= 0 && Log[credited].Detail >> 5 == (int)RestartKind.Penalty) { detail |= 4; scoring.PenaltiesScored++; }
             if (own) detail |= 8;
             detail |= Period << 4;
             int assist = 255;

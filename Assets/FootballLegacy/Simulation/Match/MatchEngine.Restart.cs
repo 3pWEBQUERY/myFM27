@@ -9,8 +9,17 @@ namespace FootballLegacy.Simulation.Match
         private RestartKind restart;
         private int restartTeam, restartX, restartY, restartAt, restartSince, restartTaker = -1, kickOffTeam, firstKick;
         private bool shapeOverride, longGoalKick, wallUp, delivery;
+        // Indirekter Freistoss und Einwurf: Rechenschritt und Ausführender, solange niemand sonst den Ball berührt hat.
+        private int indirectTick = -1, indirectTaker = -1;
         private int shapeX, shapeY;
         private readonly int[] rankA = new int[Slots], rankD = new int[Slots];
+
+        // Laufende Spielfortsetzung für Tests und Labor.
+        internal RestartKind RestartNow => Phase == MatchPhase.Restart ? restart : RestartKind.None;
+        internal int RestartSide => restartTeam;
+        internal int RestartTaker => restartTaker;
+        internal int RestartX => restartX;
+        internal int RestartY => restartY;
 
         private void SetRestart(RestartKind kind, int team, int x, int y, int seconds, bool lost)
         {
@@ -29,6 +38,8 @@ namespace FootballLegacy.Simulation.Match
             Ball.Place(x, y);
             int ticks = seconds * Pitch.TicksPerSecond, limit = V(P.RestartMax) * Pitch.TicksPerSecond;
             if (lost) LostTicks += ticks;
+            // Die KI-Trainer entscheiden zuerst: Ihre Umstellung gilt wie der Eingriff eines Menschen schon für diese Spielfortsetzung (ME-73).
+            for (int side = 0; side < 2; side++) Coach(Teams[side], Minute);
             // Zeitspiel verlängert die eigene Spielfortsetzung und damit die Nachspielzeit (V7).
             if (Teams[team].Ins[Instruction.TimeWasting] == 1 && kind != RestartKind.KickOff)
             {
@@ -38,7 +49,6 @@ namespace FootballLegacy.Simulation.Match
             }
             for (int side = 0; side < 2; side++)
             {
-                Coach(Teams[side]);
                 if (Substitute(Teams[side], true))
                 {
                     int sub = V(P.SubDelay) * Pitch.TicksPerSecond;
@@ -263,7 +273,7 @@ namespace FootballLegacy.Simulation.Match
             var kind = restart;
             var team = Teams[restartTeam];
             int dir = team.Dir, goalX = dir * Pitch.HalfLength, duration = Tick - restartSince;
-            Phase = MatchPhase.Play;
+            (Phase, breakOpen) = (MatchPhase.Play, false);
             touchTick = Tick;
             for (int i = 0; i < Actor.Players; i++)
             {
@@ -335,6 +345,7 @@ namespace FootballLegacy.Simulation.Match
             }
             strikeRestart = kind;
             Strike(taker, false);
+            (indirectTick, indirectTaker) = kind == RestartKind.IndirectFreeKick || kind == RestartKind.ThrowIn ? (touchTick, taker.Index) : (-1, -1);
             taker.NextTouch = Tick + V(P.RestartRetouch);
             if (kind == RestartKind.Corner || kind == RestartKind.DirectFreeKick || kind == RestartKind.IndirectFreeKick
                 || kind == RestartKind.ThrowIn || kind == RestartKind.Penalty)

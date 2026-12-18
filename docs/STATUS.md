@@ -365,8 +365,8 @@ Das Paket läuft seit dem 18. Dezember 2026. Es ist noch nicht abgeschlossen. Di
 | 3.2 | Matchdaten und Eingaben nach V1, V4, V9, V10 und V15 | Erledigt, Commit `2f8e8b2` |
 | 3.3 | Ballphysik und Tor (ME-01, ME-30, ME-31) | Erledigt, Commit `3795e7f` |
 | 3.4 | Bewegung und Kondition (ME-03, ME-20, ME-27, ME-29) | Erledigt, Commit `39ddf25`. Antritt und Wendigkeit in 3.5 nachgestellt |
-| 3.5 | Spielkern mit Wahrnehmung, Entscheidungen, Aktionen, Zweikämpfen und Torhüter | Erledigt |
-| 3.6 | Regeln, Standards, Heimvorteil und KI-Trainer im Spiel | Offen |
+| 3.5 | Spielkern mit Wahrnehmung, Entscheidungen, Aktionen, Zweikämpfen und Torhüter | Erledigt, Commit `d9a00cd` |
+| 3.6 | Regeln, Standards, Heimvorteil und KI-Trainer im Spiel | Erledigt |
 | 3.7 | Ereignisdaten, Kennzahlen und Matchaufzeichnung | Offen |
 | 3.8 | Rechenkern der Schnellsimulation | Offen |
 | 3.9 | Labor mit Massensimulation, 30 Szenen, HTML-Debugger und Build-Vergleich | Offen |
@@ -560,6 +560,92 @@ Fünf von elf Korridoren aus Kapitel 27 sind in der Probe getroffen (Schüsse, S
 - Das Attribut Zweikampf wirkt schwach. Der Anteil sauberer Tacklings steigt von 32 % bei 4 auf 43 % bei 20.
 - Während einer freien Ballführung entstehen mehrere Annahme-Ereignisse hintereinander. Die Zählung der Annahmen ist dadurch zu hoch.
 - Beweglichkeit wirkt auf den Wendekreis im Lauf, nicht auf die Drehung im Stand.
+
+### Schritt 3.6 · Regeln, Standards, Heimvorteil und KI-Trainer
+
+Die Regeln aus Kapitel 11 sind in gestellten Szenen und in ganzen Partien geprüft. Der Code dafür lag seit Schritt 3.5 in `MatchEngine.Restart.cs` und `MatchEngine.Flow.cs` und lief in jeder Partie mit. Die Regeltests fanden darin elf Fehler, die jetzt korrigiert sind. Der Spielkern umfasst danach 3 462 Zeilen und 479 Stellgrössen.
+
+| Teil | PRD | Geprüfte Regeln | Testklasse |
+| --- | --- | --- | --- |
+| Spielfortsetzungen | ME-50 | Anstoss, Abstoss, Ecke, Einwurf, direkter und indirekter Freistoss, Strafstoss und Schiedsrichterball werden mit Aufstellung, Abstand und Ausführung gespielt. Kein Ergebnis wird gewürfelt | `MatchRestartTests` (14) |
+| Regelkern | ME-52, V7 | Abseits nur beim Eingreifen und zum Zeitpunkt des Abspiels, kein Abseits beim Einwurf. Sofortiger Pfiff, Vorteil und zurückgepfiffener Vorteil. Strafstoss im Strafraum. Gelb und Rot nach Härte, Notbremse, zweite Gelbe, Unterzahl und Feldspieler im Tor. Rückpassregel. Zeitspiel und Nachspielzeit aus den echten Unterbrüchen. Fünf Wechsel in drei Fenstern, Halbzeit ohne Fenster, ein Wechsel und ein Fenster mehr in der Verlängerung. Verlängerung und Elfmeterschiessen | `MatchRuleTests` (27) |
+| Heimvorteil | ME-63 | Zuschauer verkürzen die Reaktionszeit der Heimelf und verschieben die Schwelle des Schiedsrichters. Die Reise kostet die Gäste Ausdauer bis zu einer Obergrenze. Der fremde Platz verschlechtert Annahme und Schuss der Gäste. Ohne Zuschauer und Reise bleibt nur der Platz. Einen festen Bonus gibt es nicht | `MatchHomeTests` (5), `MatchRuleTests` |
+| KI-Trainer | ME-71, V10, ME-73 | Ab Minute 60 ersetzt er müde Spieler positionsgetreu. Im Rückstand hebt er die Mentalität ab Minute 70 um eine und ab Minute 80 um zwei Stufen. In Führung senkt er sie ab Minute 80 um eine Stufe und spielt auf Zeit. Er handelt nur am Unterbruch und mit denselben Befehlen wie ein Mensch | `MatchCoachTests` (6) |
+| Teamanweisungen | V4 | Tempo, Passlänge, Spielaufbau, Pressingintensität und Zeitspiel verändern messbar das Spiel der eigenen Elf. Mentalität, Breite, Abwehrlinie, Pressinghöhe und Zweikampfhärte sind seit Schritt 3.5 geprüft | `MatchInstructionTests` (5) |
+
+Die Zahlen des KI-Trainers stehen als Daten in `Tactics.txt`. Für den Nachweis nach ME-73 spielt ein Test die Entscheide des KI-Trainers als Befehle eines Menschen nach. In vier Partien sind Ergebnis und alle Ereignisse ausser den Taktikmeldungen gleich.
+
+**Tests.** 57 neue Testfälle in fünf Klassen, zusammen mit den bisherigen 415 von 415 bestanden. Die Ausgaben sind die echten Messzeilen des Laufs vom 18. Dezember 2026 unter Linux.
+
+```text
+Abstoss in 12 Szenen, mittlere Länge und Abstösse unter 30 m: Passlänge kurz 33.5 m / 4, gemischt 42.9 m / 0, lang 53.9 m / 0
+16 Ecken: 16 als Flanke, Ziel im Strafraum 16
+Einwurf in 40 Szenen: weite Einwürfe 4 im Mittel 6.6 m, höchstens 14.0 m; 20 im Mittel 8.0 m, höchstens 25.3 m
+Direkter Freistoss aus 22 m in 150 Szenen. Freistösse 5: 4 Tore, 43 aufs Tor, 45 geblockt, 62 daneben. Freistösse 19: 20 Tore, 84 aufs Tor, 35 geblockt, 31 daneben
+300 Strafstösse. Referenz: 229 Tore (76 %), 57 gehalten, 14 verschossen, nach Abwehr im Spiel 31. Elfmeter 5: 182 Tore (61 %), 104 gehalten, 14 verschossen. Elfmeter 19: 288 Tore (96 %), 6 gehalten, 6 verschossen. Elfmeter halten 4: 235 Tore (78 %), 51 gehalten, 14 verschossen. Elfmeter halten 20: 218 Tore (73 %), 68 gehalten, 14 verschossen
+Acht Partien: Anstösse 44, Abstösse 85, Einwürfe 267, Ecken 38, direkte Freistösse 147, indirekte Freistösse 27, Strafstösse 3, Schiedsrichterbälle 0
+Abseits und Annahmen in 24 Szenen: hinter dem vorletzten Gegner 24/0, auf gleicher Höhe 0/24, eigene Hälfte 0/24, hinter dem Ball 0/23
+Pass in den Raum hinter die Abwehr: 9 von 24 Annahmen hinter dem vorletzten Gegner, kein Abseitspfiff. Aus dem Abseits entgegengekommen: 24 von 24 abgepfiffen, davon 24 vor dem vorletzten Gegner
+Torhüter in 20 Szenen, mit der Hand / mit dem Fuss: Rückpass 0/20, Pass des Gegners 18/14, Einwurf des Mitspielers 0/20, Kopfball des Mitspielers 20/12
+Rückpässe zum Torhüter in je 120 Szenen: 31 über 18 m, 0 über 33 m, davon hoch 0
+Klärung eines hohen Balls 14 m vor dem eigenen Tor in 200 Szenen: zentral 0 Eigentore und 0 Ecken, seitlich 0 Eigentore und 199 Ecken
+Einwurf nach 10 s Unterbruch: ohne Zeitspiel 10.1 s, mit Zeitspiel 14.1 s (davon 4.0 s Nachspielzeit), Einwurf des Gegners 10.1 s
+Nachspielzeit in Minuten, drei Partien je erste und zweite Halbzeit: 2, 4, 0, 3, 3, 4
+24 Pokalpartien: 3 mit Verlängerung, 1 mit Elfmeterschiessen
+300 Elfmeterschiessen: im Mittel 10.8 Schüsse, längstes 34, 85 mit Verlängerung nach je fünf Schüssen, 74 % verwandelt, 22 % gehalten, Heimelf gewinnt 155
+KI-Trainer in 12 Partien: Mentalität +1 9-mal, +2 8-mal, -1 mit Zeitspiel 8-mal, zurück auf den Ausgangswert 1-mal
+KI-Trainer in 12 Partien: 114 Wechsel, der früheste in Minute 60, 0 in einer Verlängerung
+Reaktionszeit in ms. Heimelf: leeres Stadion 385, halb voll 375, voll 360. Gäste: leer 385, voll 385
+Fehlende Ausdauer der Gäste in Promille: 0 km 0, 200 km 7, 800 km 30, 2400 km 30
+Mittlere Abweichung des Balls nach der Annahme in m/s. Trocken: Heimelf 1.21, Gäste 1.27. Nass: Heimelf 1.37, Gäste 1.47
+Tempo niedrig / normal / hoch in 6 Partien: Zeit am Ball von der Annahme bis zum Abspiel 1.63 / 1.35 / 1.17 s, Pässe je Minute Ballbesitz 20.1 / 21.5 / 21.8, Torhüter hält den Ball 4.0 / 4.0 / 1.5 s, Passquote 80.6 / 81.1 / 78.6 %
+Passlänge kurz / gemischt / lang in 6 Partien: mittlere Länge 12.4 / 13.5 / 16.5 m, Pässe über 30 m 4.5 / 8.8 / 12.2 %, Passquote 80.9 / 81.1 / 77.2 %, Abschläge des Torhüters 0 / 0 / 100 %
+Spielaufbau durch die Mitte / gemischt / über die Flügel in 6 Partien: Pässe in die Aussenbahnen 6.5 / 16.2 / 29.3 %, in die Mitte 71.8 / 49.4 / 28.8 %
+Pressingintensität niedrig / normal / hoch in 6 Partien: Zweikämpfe 103 / 104 / 137, Sprints 73 / 79 / 112, Schüsse des Gegners 14.2 / 7.0 / 4.8
+Zeitspiel aus / an in 6 Partien: Pässe je Minute Ballbesitz 21.5 / 17.4, Pässe nach vorn 49.0 / 43.8 %, Torhüter hält den Ball 4.0 / 5.5 s, Dauer der Partie 92.8 / 94.3 min
+
+Total tests: 415
+     Passed: 415
+ Total time: 1.0979 Minutes
+```
+
+**Fehler, die die Regeltests aufdeckten.** Jeder Punkt hatte zuerst einen fehlschlagenden Test und ist danach korrigiert.
+
+- Ein Tor direkt aus einem indirekten Freistoss oder einem Einwurf zählte. Ohne zweite Berührung gibt es jetzt Abstoss.
+- Ein Strafstoss, den der Torhüter ins eigene Tor lenkte, fehlte in der Zählung der verwandelten Strafstösse.
+- Nur 26 % der Strafstösse führten zum Tor. Schütze und Torhüter haben jetzt eigene Stellgrössen für Streuung, Ahnen der Ecke und Reaktion (76 % mit Referenzspielern).
+- Direkte Freistösse blieben fast alle in der Mauer (0 bis 2 Tore in 150 Szenen). Der Schütze löst jetzt eine Flugbahn über die Mauer mit Vorwärtsdrall (4 bis 20 Tore je nach Attribut).
+- Der Torhüter nahm den Rückpass und den Einwurf eines Mitspielers in die Hand (18 und 20 von 20 Szenen). Die Sperre gilt jetzt je Mannschaft, auch für Einwürfe und auch für die Parade. Nach der Annahme durch einen Feldspieler ist der Ball wieder frei.
+- Wechsel, die in der Pause für die zweite Halbzeit bestellt wurden, verbrauchten ein Fenster. Bis zum Anstoss gelten sie jetzt als Pausenwechsel.
+- Im Elfmeterschiessen zählte ein abgewehrter Ball als Tor, wenn er im selben Rechenschritt die Linie überquerte (87 % verwandelt, jetzt 74 %).
+- Der KI-Trainer beurteilte die Pause mit der Minute der nächsten Halbzeit und stellte zur Halbzeit auf Schlussphase um. Er rechnet jetzt mit der Minute des Pfiffs.
+- Das Zeitspiel des KI-Trainers griff erst beim nächsten Unterbruch, das eines Menschen sofort. Der KI-Trainer entscheidet jetzt vor der Berechnung des Unterbruchs.
+- «Passlänge lang» änderte das Spiel aus dem Lauf kaum (13,8 gegen 13,5 m). Kurze Pässe werden bei dieser Anweisung jetzt abgewertet (16,5 m).
+- Elf Eigentore in 60 Partien. Fünf entstanden aus Kopfballklärungen, die aus zentraler Lage absichtlich hinter die eigene Torlinie gingen, zwei aus hohen Rückpässen zum Torhüter. Geklärt wird hinter die Torlinie nur noch neben dem Torraum, hohe Bälle zum eigenen Torhüter gibt es nicht mehr (3 Eigentore in 60 Partien, alle abgefälschte Schüsse).
+
+**Ligaprobe.** Dieselben 120 Partien wie in Schritt 3.5.
+
+```text
+Tore 2.99 (2.6-3.0) | H/U/A 43/20/38 (42-46/23-27/28-33) | Schüsse je Team 12.5 (11-14) | aufs Tor 38% (32-38)
+Passquote 78.9% (78-86) | Fouls je Team 10.2 (10-13) | Gelb 3.34 (3.5-4.5) | Rot 0.12 (0.15-0.25)
+Ecken je Team 2.2 (4.5-5.5) | Elfmeter 0.16 (0.25-0.35) | Abseits je Team 2.4 (1.5-2.5) | xG 2.75 | Pässe 1629 | Tacklings 237 | Spielzeit 72.1
+Heim-Auswärts 0.19 Tore, Schüsse 13.6:11.5, im Strafraum 8.3:7.0, xG 1.50:1.26, Tore 1.59:1.40, Pässe 819:810, Passquote 78.8:79.1%, Besitz 50%
+Stärkeabstand 20+: 30 Spiele, Tordifferenz 1.37, Favorit siegt 53%, Remis 17%, Kantersiege 20%
+```
+
+Sechs von elf Korridoren aus Kapitel 27 sind in der Probe getroffen (Tore, Schüsse, Schüsse aufs Tor, Passquote, Fouls, Abseits). Unentschieden, Auswärtssiege, Gelb, Rot, Ecken und Elfmeter liegen ausserhalb. Eine Zählung über 60 Partien ergab 29 % Tore nach Standards, 17 % Kopfballtore und 42 % Tore in der zweiten Halbzeit.
+
+**Bekannte Mängel der Regeln.** Die Liste ergänzt die Mängel aus Schritt 3.5 und geht in die Abnahme ein.
+
+- Ecken sind mit 2,2 je Mannschaft zu selten. Seit Klärungen aus zentraler Lage nicht mehr hinter die Torlinie gehen, sank der Wert von 3,1. Geblockte Flanken und Schüsse führen zu selten zur Ecke.
+- Elfmeter (0,16), Gelbe (3,34) und Rote Karten (0,12) liegen unter dem Korridor, Unentschieden mit 20 % ebenfalls.
+- Das Attribut Elfmeter spreizt stark: 61 % verwandelt bei 5, 96 % bei 19.
+- Der Abstoss geht auch bei «Passlänge kurz» meist weit. Nur 4 von 12 bleiben unter 30 m. Ein flacher Rückpass über 33 m wird nie gewählt.
+- Direkte Freistösse aufs Tor sind mit 1,8 je Partie häufig.
+- «Tempo hoch» verkürzt die Zeit am Ball, verändert die Zahl der Pässe je Minute Ballbesitz aber kaum (21,8 gegen 21,5).
+- Die KI-Trainer schöpfen die fünf Wechsel fast immer aus (114 Wechsel in 12 Partien). In der Stichprobe gab es keinen Wechsel in einer Verlängerung. Der zusätzliche Wechsel ist nur mit Befehlen geprüft.
+- In Ligapartien kamen weder Faustabwehren noch Schiedsrichterbälle vor. Beide sind nur in gestellten Szenen belegt.
+- Die Platzvertrautheit wirkt in jeder Partie für die Heimelf. Einen neutralen Platz kennt die Engine nicht, das hängt an F8.
 
 ## Stand der Arbeitspakete
 
