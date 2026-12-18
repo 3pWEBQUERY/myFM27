@@ -1,0 +1,41 @@
+# ME-81 · E1 · Version 1. Pro Raster je elf Plätze für Heim und Gast in dieser Reihenfolge.
+# Position x,y in Dezimetern. Heim greift nach rechts an. Die beiden Torhüter stehen auf Platz 0 und 11.
+@Konter|45,340 320,90 290,250 280,430 310,590 500,80 480,260 500,410 490,570 760,275 735,420 1015,340 570,590 875,340 560,260 570,80 480,560 460,400 460,260 440,105 370,430 400,310
+@Angriff|80,340 550,90 485,260 500,435 545,580 810,65 715,260 735,420 820,585 889,283 875,401 1028,340 890,556 930,413 930,281 890,125 795,551 824,395 815,263 795,145 680,432 660,245
+@Mitte|55,340 300,95 265,260 265,425 300,580 465,87 450,260 452,425 475,595 601,250 595,400 995,340 750,580 770,425 770,260 750,95 590,578 575,450 575,235 610,100 400,370 385,185
+@Standard|65,340 547,115 532,220 570,481 650,577 889,74 800,245 835,440 890,523 973,298 955,390 1033,340 948,506 980,391 980,280 938,181 866,510 865,429 876,326 907,262 721,425 714,235
+@Anstoss|42,340 224,90 200,245 200,445 224,590 392,85 394,250 398,405 382,580 525,340 496,367 1008,340 826,590 850,435 850,235 826,90 658,595 654,430 652,275 668,100 632,370 637,300
+@Strafstoss|65,340 431,120 400,260 401,411 455,561 852,151 807,322 830,435 839,529 940,340 846,248 1050,340 869,512 862,460 870,220 861,168 823,593 811,405 824,293 801,98 690,405 674,226
+@Aufbau|42,340 189,90 153,266 152,399 199,570 347,75 308,250 353,403 351,595 499,252 487,435 975,340 656,576 676,430 656,255 603,88 476,571 438,441 413,262 440,119 273,372 261,208
+# ID|Name|Raster|Besitzer oder letzter Kontakt mit Flugbahn|Standard|Sekunden|Beobachtete Seite|Ereignis|Min. ‰|Max. ‰|Platzänderungen
+# Änderungen als Platz:x,y[,vx,vy] in dm und mm/Schritt. Flugbahn als Platz+X,Y,Z,VX,VY,VZ,Aktion in mm und mm/Schritt.
+1|Konter zwei gegen eins|Konter|9|None|10|0|Shot|350|950|9:760,275,245,40 10:735,420,250,-30 13:875,340,-120,0
+2|Ecke von links|Standard|5|Corner|8|0|Shot|50|500|5:1050,0
+3|Pressingfalle an der Seitenlinie|Aufbau|1|None|6|1|Recovery|200|900|1:250,18 21:265,26 19:243,46 18:303,64
+4|Eins gegen eins vor dem Tor|Konter|9|None|6|0|Goal|120|780|9:899,335,240,0 10:615,532 13:760,386 11:1004,341
+5|Freier Aufbau im Zentrum|Aufbau|3|None|5|0|Complete|450|1000|20:334,359 21:342,180
+6|Pressing auf den Innenverteidiger|Aufbau|2|None|5|1|Recovery|150|900|21:163,265 20:184,318 18:245,231
+7|Flügel frei vor der Grundlinie|Angriff|5|None|6|0|Cross|80|1000|5:945,89,80,45 15:868,115 9:960,294 10:938,393
+8|Abschluss aus dem Halbraum|Angriff|9|None|5|0|Shot|250|1000|9:906,213 14:946,291 15:870,143
+9|Distanzschuss vor tiefem Block|Angriff|6|None|5|0|Shot|30|750|6:817,347 18:821,215 17:849,454
+10|Spitzer Winkel am kurzen Pfosten|Angriff|9|None|5|0|Goal|0|380|9:1017,239 14:960,262 11:1030,313
+11|Schulterduell im Strafraumvorfeld|Angriff|10|None|3|1|Duel|300|1000|10:864,389,80,-20 17:870,396,-45,-10
+12|Gegenrichtung unter Druck|Mitte|20|None|5|0|Recovery|130|920|20:445,418 7:434,418 8:480,441
+13|Freie Lücke am Strafraum|Angriff|10|None|5|0|OnTarget|150|850|10:919,343 13:938,462 14:940,218
+14|Rückraum unter Gegnerdruck|Angriff|7|None|5|0|Complete|100|900|7:771,402 17:787,402 16:800,463
+15|Verfolgter Konter auf rechts|Konter|10|None|8|0|Shot|150|950|10:796,495,200,-63 13:835,428,-50,0 12:777,500,258,-60
+16|Überzahl des Gastes im Zentrum|Mitte|17|None|6|1|Complete|350|1000|17:522,409 7:410,490 6:448,207
+17|Anstoss mit kurzer Ablage|Anstoss|9|KickOff|5|0|Complete|700|1000|-
+18|Abstoss gegen hohes Pressing|Aufbau|0|GoalKick|8|0|Complete|150|950|0:55,302 20:198,399 21:204,273
+19|Einwurf an der Mittellinie|Mitte|1|ThrowIn|5|0|Complete|400|1000|1:507,0 5:542,57 19:591,84
+20|Einwurf am eigenen Strafraum|Aufbau|4|ThrowIn|6|1|Recovery|50|850|4:188,680 8:231,626 16:243,612 20:228,559
+21|Direkter Freistoss vor der Mauer|Angriff|6|DirectFreeKick|6|0|OnTarget|100|850|6:813,340 17:909,330 18:909,338 16:909,346 19:909,354
+22|Indirekter Freistoss im Halbfeld|Angriff|7|IndirectFreeKick|6|0|Complete|200|1000|7:692,468 20:608,386 17:824,373
+23|Strafstoss nach Foul|Strafstoss|9|Penalty|4|0|Goal|600|920|-
+24|Schiedsrichterball in der eigenen Hälfte|Mitte|6|DropBall|6|0|Complete|300|1000|6:401,272 21:360,171
+25|Ecke von rechts zum Kopfball|Standard|8|Corner|8|0|Header|20|550|8:1050,680 9:978,343 10:957,442
+26|Flacher Ball in die Tormitte|Angriff|9+96000,34000,110,1030,0,0,Shoot|None|2|1|Save|650|1000|9:958,340 11:1035,340
+27|Schuss am langen Pfosten vorbei|Angriff|10+95500,37000,300,1110,230,64,Shoot|None|2|0|Goal|0|50|10:952,370 11:1035,340
+28|Hohe Flanke in den Fünfmeterraum|Standard|5+98500,24500,3050,205,480,110,Cross|None|5|0|Header|10|650|5:936,133 9:1010,328 14:984,325 11:1042,345
+29|Steilpass durch den Abwehrkanal|Konter|9+79800,36000,110,638,165,0,Through|None|9|0|Shot|100|950|9:794,359 10:814,414,310,-10 13:849,294,-30,25
+30|Ballgewinn im Passweg|Mitte|6+47800,27200,110,700,90,0,Foot|None|4|1|Recovery|350|1000|6:475,272 18:553,282 9:635,292
