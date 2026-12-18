@@ -1,0 +1,19 @@
+# E1. Stabile Rollenkennnummern. Mit Ball 0–8, gegen den Ball 9–15.
+# ID|Rolle|Tiefe mm|Breite %|Lauf in die Tiefe %|Pass|Dribbling|Schuss|Flanke|Pressingradius mm|Deckungsradius mm
+# Die vier Werte zur Ballaktion sind Zuschläge zur jeweiligen Bewertung in Punkten.
+0|Klassischer Torhüter|0|100|0|9|-35|-60|-20|0|0
+1|Klassischer Innenverteidiger|-2600|94|0|4|-8|-11|-5|0|0
+2|Aufbauender Innenverteidiger|-1200|100|5|6|-3|-9|-5|0|0
+3|Offensiver Aussenverteidiger|4200|111|55|0|2|-4|7|0|0
+4|Abräumer|-5000|90|8|4|-6|-5|-5|0|0
+5|Spielmacher|-900|92|20|5|0|-2|1|0|0
+6|Klassischer Flügel|500|113|54|-1|5|-1|10|0|0
+7|Zehner|2400|68|48|3|2|3|-2|0|0
+8|Strafraumstürmer|3400|63|90|-3|1|9|-5|0|0
+9|Linienhüter|0|100|0|0|0|0|0|0|0
+10|Herausrückender Innenverteidiger|450|88|0|0|0|0|0|11500|13200
+11|Absichernder Innenverteidiger|-1450|88|0|0|0|0|0|8000|14500
+12|Tiefer Aussenverteidiger|-400|96|0|0|0|0|0|10500|13000
+13|Abschirmer|-1600|86|0|0|0|0|0|13000|11000
+14|Mitarbeitender Flügel|-3400|100|0|0|0|0|0|14100|10100
+15|Anlaufender Stürmer|300|88|0|0|0|0|0|16000|6700
