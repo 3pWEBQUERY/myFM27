@@ -363,8 +363,8 @@ Das Paket läuft seit dem 18. Dezember 2026. Es ist noch nicht abgeschlossen. Di
 | --- | --- | --- |
 | 3.1 | Festkomma-Rechenkern nach V15 | Erledigt, Commit `71cd612` |
 | 3.2 | Matchdaten und Eingaben nach V1, V4, V9, V10 und V15 | Erledigt, Commit `2f8e8b2` |
-| 3.3 | Ballphysik und Tor (ME-01, ME-30, ME-31) | Erledigt |
-| 3.4 | Bewegung und Kondition (ME-03, ME-20, ME-27, ME-29) | Offen |
+| 3.3 | Ballphysik und Tor (ME-01, ME-30, ME-31) | Erledigt, Commit `3795e7f` |
+| 3.4 | Bewegung und Kondition (ME-03, ME-20, ME-27, ME-29) | Erledigt |
 | 3.5 | Spielkern mit Wahrnehmung, Entscheidungen, Aktionen, Zweikämpfen und Torhüter | Offen |
 | 3.6 | Regeln, Standards, Heimvorteil und KI-Trainer im Spiel | Offen |
 | 3.7 | Ereignisdaten, Kennzahlen und Matchaufzeichnung | Offen |
@@ -434,6 +434,33 @@ Schlechter Platz: 200 gleiche Bälle streuen seitlich über 4.51 m.
 ```
 
 21 Tests decken Flug, Energieverlust bis zum Stillstand, Rollen, Aufsprung, Effet, Pfosten, Latte, Linienübertritt, Abprall von Körpern, Wiederholbarkeit und ungültige Daten ab. Zwei Erwartungen im ersten Testentwurf waren zu eng geschätzt (Flugweite mindestens 38 m, Lattentest ohne Luftwiderstand). Sie folgen jetzt der physikalischen Grundlage. Der Abprall von Spielern und Torhüter gehört zu Schritt 3.5, weil er die Spieler braucht.
+
+### Schritt 3.4 · Bewegung und Kondition
+
+`Match/Actor.cs` enthält den Spieler auf dem Feld. Die Beschleunigung nimmt mit dem Tempo ab und endet beim Höchsttempo. Bremsen und Querbeschleunigung sind begrenzt, daraus folgt ein Wendekreis, der mit dem Tempo wächst (ME-20). Der Körper dreht mit begrenzter Rate. Seitwärts, rückwärts und aus verkehrter Stellung ist der Spieler langsamer. Zwei Körper können nicht am selben Ort stehen, der schwerere weicht weniger. Die Kondition hat zwei Speicher (ME-27): Die Sprintreserve leert sich über 78 % des Höchsttempos und füllt sich mit der Sprint-Erholung. Der Ausdauerspeicher sinkt mit dem Weg, Sprints kosten mehr. Müdigkeit senkt das Höchsttempo und erhöht die Streuung der Ausführung. Attribute ohne Wert für den Spielertyp (Feldspieler im Tor und umgekehrt) erhalten den Datenwert `MissingSkill`.
+
+| Attribut | Wirkung | Messwert des Referenzspielers |
+| --- | --- | --- |
+| Schnelligkeit | Höchsttempo 7,6 m/s plus 0,11 m/s je Punkt | 8,67 m/s bei 10, 8,89 m/s bei 12, 9,21 m/s bei 15 |
+| Antritt | Beschleunigung im Stand 6,5 m/s² plus 0,3 m/s² je Punkt | Erste 10 m in 1,90 s bei 10, 1,86 s bei 12, 1,81 s bei 15 |
+| Beweglichkeit | Querbeschleunigung 5,5 m/s² plus 0,25 m/s² je Punkt | Wende um 90 Grad bei 5 m/s in 0,70 s bei 10 und 0,60 s bei 15 |
+| Sprint-Erholung | Füllrate der Sprintreserve | Voll nach 25,25 s bei 10, 20,50 s bei 12, 19,30 s bei 15 |
+| Ausdauer | Verbrauch je Weg | Nach 11 km Restspeicher 41 % bei 10, 45 % bei 12, 52 % bei 15 |
+
+```text
+Höchsttempo: Schnelligkeit 10 8.67 m/s, 12 8.89 m/s, 15 9.21 m/s. 40 m aus dem Stand: 5.41 s gegen 5.19 s.
+Erste 10 m aus dem Stand: Antritt 10 1.90 s, 12 1.86 s, 15 1.81 s.
+Bremsen: 40 m Sprint mit Halt in 6.05 s, 0.00 m über das Ziel hinaus.
+Wende um 90 Grad: im Trab 0.86 m Auslauf in 0.50 s, im Sprint 4.89 m in 1.10 s. Bei 5 m/s: Beweglichkeit 10 0.70 s, 15 0.60 s.
+Mit Blick nach vorn: vorwärts 8.89 m/s, seitwärts 6.15 m/s, rückwärts 4.91 m/s.
+Sprintreserve: leer nach 7.30 s Vollsprint, danach 6.96 m/s. Voll nach 20.50 s bei Sprint-Erholung 12, 25.25 s bei 10, 19.30 s bei 15.
+Ausdauer nach 90 Minuten gleicher Belastung: Ausdauer 10: 10.93 km, Speicher 41 %, Höchsttempo 8.47 m/s. Ausdauer 12: 10.96 km, Speicher 45 %, Höchsttempo 8.57 m/s. Ausdauer 15: 11.00 km, Speicher 52 %, Höchsttempo 8.72 m/s. Frisch 8.92 m/s.
+3 km Pendellauf: im Trab 15.0 % des Speichers verbraucht, im Sprint 17.3 %.
+```
+
+Zehn Tests prüfen Höchsttempo, Antritt, Bremsweg, Wendekreis, Körperdrehung, Sprintreserve, Ausdauer, Startzustand aus dem Profil und den Körperkontakt. Ein Test über 6 000 Schritte mit zufälligen Zielen weist nach, dass kein Spieler gleitet oder springt: Ort und Tempo gehören in jedem Schritt zusammen, und das Tempo ändert sich nie stärker als Antritt, Bremse und Wende erlauben.
+
+Der erste Entwurf verfehlte drei eigene Zielwerte. Die ersten 10 m dauerten 2,03 s, der Vollsprint hielt 9,45 s und eine Kehrtwende kostete keine Zeit. Antritt und Sprintreserve sind in den Daten nachgestellt, und der Antritt gegen die Blickrichtung ist jetzt schwächer. Die Laufleistung einer ganzen Partie (ME-29) lässt sich erst mit dem Spielkern messen.
 
 ## Stand der Arbeitspakete
 

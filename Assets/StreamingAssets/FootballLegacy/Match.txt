@@ -15,3 +15,30 @@ BodyRestitution|350
 PoorScatter|600
 PoorBobble|25
 PoorBobbleLift|900
+#
+# Bewegung (ME-20). Zwei Werte bedeuten Grundwert und Zuwachs je Attributpunkt.
+# Höchsttempo aus Schnelligkeit, Beschleunigung im Stand aus Antritt, Querbeschleunigung aus Beweglichkeit.
+TopSpeed|7600|110
+Acceleration|6500|300
+Braking|7000
+Turning|5500|250
+TurnRate|3000
+MoveSideways|700
+MoveBackward|550
+BodyRadius|300
+MissingSkill|5
+#
+# Kondition (ME-27). Die Sprintreserve leert sich über dem Schwellenwert des Höchsttempos und füllt
+# sich je Schritt um Grundwert plus Sprint-Erholung mal Zuwachs. Der Ausdauerspeicher sinkt mit dem
+# Weg, der Verbrauch je Millimeter fällt mit der Ausdauer.
+SprintThreshold|780
+SprintCapacity|200000
+SprintRefill|150|25
+SprintRestart|250
+StaminaCost|370|10
+SprintCost|3
+EnergyCapacity|100000000
+FatigueFrom|400
+FatigueSpeed|160
+FatigueSkill|300
+HalfTimeRecovery|80
