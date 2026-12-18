@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4BV liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4BW liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1979,6 +1979,12 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 - **ME-10, ME-15, ME-19.** Bei sichtbarer Deckung der Spitze kann ein Spielmacher oder Zehner die Anspielstation im freien Rückraum besetzen. [Fünf der ersten 132 Spiele](Abnahme-E1/Runde-61/Laufziele.md) änderten sich, alle zehn Nachspiele sind bestätigt. Die erste Saison hat einen Schuss und sieben Ecken mehr als 4BU.
 - **Prüfung.** Anfangs sechs von zwölf Fällen rot. Anschliessend alle zwölf und 2449/2449 Tests bestanden. In [264 Spielen pro Modus](Abnahme-E1/Runde-61/Liga.md) 679 Tore in beiden Reihen ohne Verlaufsunterschied. In Saison 2 erzielt Team 4 vier von 24 Treffern mit demselben Muster. 16,67 % sperren 4BV. Bei der Freistossszene 233 ist die Regel für den Abstand zur Mauer zu prüfen.
 
+### 4BW · Freistossmauer · 18. Dezember 2026
+
+- **ME-50, ME-52.** Die Mannschaften planen den Mindestabstand der Angreifer zur Mauer ein. Unmittelbar vor der Ausführung zählen die tatsächlichen Positionen. Acht von 14 Tests deckten die Lücke auf. Alle 14 und insgesamt 2463/2463 Tests bestanden. Im [Nachspiel mit Startwert 233](Abnahme-E1/Runde-62/README.md) 2,038 m statt 0,707 m Abstand. Das Tor bleibt bestehen.
+- **ME-18, ME-19.** Auf den ersten beiden Spieltagen 348 erfolgreiche Seitenwechsel gegenüber 127 in 4BP. In 132 Partien je Modus je 340 Treffer bei identischen Verläufen, 11,2273 Schüsse und 4,4356 Ecken je Team und Spiel. Alle 30 Szenen mit je 100 Versuchen bestanden. [Vier von 26 Toren](Abnahme-E1/Runde-62/Beispiele.md) in drei Spielen ergeben 15,3846 % für Team 9. F3 schliesst den Stand bereits nach der ersten Saison aus. Kein weiterer Gesamtlauf für diese Fassung.
+- **Offen.** Die Messung bleibt bei unabhängigen Partieeingaben. Eine Übernahme früherer Aktionen aus anderen Spieltagen würde das Laborprotokoll erweitern. Keine Änderung an den Grenzen oder am Umfang der Muster. Persönliche Bewertungen, Unity-EditMode und Gerätevergleich für 4BW ausstehend. Kein Beginn von Paket 5.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1986,7 +1992,7 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt · 4BV | [4BV in Saison 2 ausgeschlossen](Abnahme-E1/Runde-61/Liga.md). 2449/2449 .NET-Tests. Letzter Gesamtlauf [4BT mit 69/73](Abnahme-E1/Runde-59/README.md). Schüsse, Ecken, Muster und 0/200 persönliche Bewertungen offen. |
+| 4 Engine-Abnahme | Gesperrt · 4BW | [4BW in Saison 1 ausgeschlossen](Abnahme-E1/Runde-62/README.md). 2463/2463 .NET-Tests. Letzter Gesamtlauf [4BT mit 69/73](Abnahme-E1/Runde-59/README.md). Schüsse, Ecken, Muster und 0/200 persönliche Bewertungen offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

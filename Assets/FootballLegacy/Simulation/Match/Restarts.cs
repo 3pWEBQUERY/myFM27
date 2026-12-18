@@ -103,6 +103,8 @@ namespace FootballLegacy.Simulation
             Ball.LastTouch = kickerIndex;
             Log(Players[kickerIndex], EventKind.Restart, true, type);
             foreach (var p in Players) if (p.Active) Prepare(p, type, x, y);
+            if (type is Restart.DirectFreeKick or Restart.IndirectFreeKick)
+                CheckWallClearance(preparing: true);
         }
 
         // Beim Zurückziehen in die eigene Hälfte dürfen ein Spielmacher
@@ -338,6 +340,47 @@ namespace FootballLegacy.Simulation
             p.Mark = p.Receiver = -1;
         }
 
+        // Regel 13. Beim Aufstellen die Laufziele prüfen, vor dem
+        // Freistoss die tatsächlichen Positionen. Der Schiedsrichter
+        // benutzt dieselbe Mauergeometrie wie die Verteidiger.
+        private MatchPlayer CheckWallClearance(bool preparing)
+        {
+            int dx = Depth(team, MatchMath.LengthMm) - Ball.X, dy = 34000 - Ball.Y;
+            int length = MatchMath.Length(dx, dy);
+            Span<(int X, int Y)> wall = stackalloc (int, int)[11];
+            int count = 0, left = MatchMath.LengthMm, right = 0;
+            foreach (var defender in Players)
+            {
+                if (!defender.Active || defender.Side == team) continue;
+                int x = preparing ? defender.TargetX : defender.X;
+                int y = preparing ? defender.TargetY : defender.Y;
+                if (WallDistance(dx, dy, length, x - Ball.X, y - Ball.Y) == 0) continue;
+                wall[count++] = (x, y);
+                left = Math.Min(left, x);
+                right = Math.Max(right, x);
+            }
+            if (count < 3) return null;
+
+            foreach (var runner in Players)
+            {
+                if (!runner.Active || runner.Side != team || runner.Index == kickerIndex) continue;
+                int x = preparing ? runner.TargetX : runner.X;
+                int y = preparing ? runner.TargetY : runner.Y;
+                for (int i = 0; i < count; i++)
+                {
+                    if (MatchMath.Length(x - wall[i].X, y - wall[i].Y) >= 1000) continue;
+                    if (!preparing) return runner;
+                    // Auf der näheren freien Seite mit 20 cm Bremsreserve
+                    // aufstellen. Die Bewegung selbst bleibt unverändert.
+                    int low = left - 1200, high = right + 1200;
+                    runner.TargetX = low >= 0 && (high > MatchMath.LengthMm || x - low < high - x)
+                        ? low : high;
+                    break;
+                }
+            }
+            return null;
+        }
+
         // Massgebend ist der tatsächliche Standort in der Vierermauer.
         // Der Ausführungsort ist allen Spielern aus der Unterbrechung bekannt.
         private bool InFreeKickWall(MatchPlayer p)
@@ -464,6 +507,12 @@ namespace FootballLegacy.Simulation
                 if (wait > 0) wait--;
                 if (normalPreparation > 0) normalPreparation--;
                 else lostTicks++;
+                return;
+            }
+            if (pending is Restart.DirectFreeKick or Restart.IndirectFreeKick &&
+                CheckWallClearance(preparing: false) is MatchPlayer offender)
+            {
+                Stop(1 - team, Restart.IndirectFreeKick, offender.X, offender.Y);
                 return;
             }
             var type = pending;
