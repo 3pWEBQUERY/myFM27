@@ -8,6 +8,9 @@ namespace FootballLegacy.Simulation
 {
     public sealed class NameBlocklist
     {
+        private const string HexDigits = "0123456789ABCDEF";
+        // Ein Rechenwerk je Thread. Seine Erzeugung kostet mehr als die Prüfsumme eines Namens.
+        [ThreadStatic] private static SHA256 hasher;
         private readonly HashSet<string> blocked = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         public NameBlocklist(string sha256Lines)
@@ -38,9 +41,14 @@ namespace FootballLegacy.Simulation
                 else if (char.IsLetterOrDigit(c)) normalized.Append(char.ToUpperInvariant(c));
             }
             if (normalized.Length == 0) throw new ArgumentException(nameof(name));
-            using var hash = SHA256.Create();
-            var digest = hash.ComputeHash(Encoding.UTF8.GetBytes(normalized.ToString()));
-            return BitConverter.ToString(digest).Replace("-", string.Empty);
+            var digest = (hasher ??= SHA256.Create()).ComputeHash(Encoding.UTF8.GetBytes(normalized.ToString()));
+            var hex = new char[digest.Length * 2];
+            for (int i = 0; i < digest.Length; i++)
+            {
+                hex[2 * i] = HexDigits[digest[i] >> 4];
+                hex[2 * i + 1] = HexDigits[digest[i] & 15];
+            }
+            return new string(hex);
         }
 
         public bool Contains(string name) => blocked.Contains(Fingerprint(name));

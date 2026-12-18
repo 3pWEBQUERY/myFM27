@@ -1,5 +1,8 @@
 using System;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading.Tasks;
 using NUnit.Framework;
 
 namespace FootballLegacy.Simulation.Tests
@@ -47,6 +50,43 @@ namespace FootballLegacy.Simulation.Tests
             Assert.That(blocklist.Contains("  example  "), Is.False);
             Assert.That(blocklist.Contains("EXEMPLA   azul"), Is.True);
             Assert.That(blocklist.Contains("E\u0301xempla'Azul"), Is.True);
+        }
+
+        [Test]
+        public void FingerprintFollowsTheDocumentedRuleOnEveryThread()
+        {
+            // Unabhängig mit sha256sum berechnet: SHA-256 von «ABC».
+            Assert.That(NameBlocklist.Fingerprint(" a-b c! "),
+                Is.EqualTo("B5D4045C3F466FA91FE2CC6ABE79232A1A57CDF104F7A26E716E0A1E2789DF78"));
+
+            static string Reference(string name)
+            {
+                var text = new StringBuilder();
+                foreach (char c in name.Normalize(NormalizationForm.FormD))
+                {
+                    if (c == '\u00df' || c == '\u1e9e') text.Append("SS");
+                    else if (char.IsLetterOrDigit(c)) text.Append(char.ToUpperInvariant(c));
+                }
+                return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text.ToString())));
+            }
+
+            const string alphabet = "abcXYZ019 -'.\u00df\u1e9e\u00e9\u00fc\u00f1\u0131\u0130\u0301\u0142\u00f8\u01c6\u03c3\u0416\u4e2d\u0663";
+            var random = new SimulationRandom(2026);
+            var names = new string[20000];
+            for (int i = 0; i < names.Length; i++)
+            {
+                var name = new StringBuilder("n");
+                for (int length = random.NextInt(0, 40); length > 0; length--)
+                    name.Append(alphabet[random.NextInt(0, alphabet.Length)]);
+                names[i] = name.ToString();
+            }
+            string[] expected = names.Select(Reference).ToArray();
+
+            var results = new string[8][];
+            Parallel.For(0, results.Length, new ParallelOptions { MaxDegreeOfParallelism = results.Length },
+                thread => results[thread] = names.Select(NameBlocklist.Fingerprint).ToArray());
+            foreach (var result in results) Assert.That(result, Is.EqualTo(expected));
+            Assert.That(expected.Distinct().Count(), Is.GreaterThan(18000));
         }
 
         [TestCase("")]
