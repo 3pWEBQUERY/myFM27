@@ -31,3 +31,7 @@ Die eigenen ausgeführten Aktionen können in die nächste Entscheidung einflies
 - [Dieselben 132 Paarungen in 4BT, 4BU, 4BV und 4BW](Staffel.md)
 - [Seitenwechsel und Tempo in den ersten zwölf Partien](Aktionen.md)
 - [Mac-Anleitung](../../../README.md) mit den sieben Toren des Referenzspiels. Die statische Prüfung von 237 Dateien ersetzt den offenen Lauf im Unity-Editor und auf dem Mac nicht. Persönliche Sichtprüfung offen.
+
+## Technische Kontrolle der Vorschau
+
+«Paket-4BW/Sichtung.html» enthält 200 Szenen aus 103 Partien der ersten Saison von 4BW. Die Kontrolle verglich 32 200 Zustände und 708 400 Spielerpositionen ohne Abweichung. In Chromium funktionierten die Wiedergabe und alle 200 Zielschritte bei vier Fenstergrössen. Es gab keine externen Anfragen und keine JavaScript-Fehler. Die für die Bedienelemente verwendeten künstlichen Urteile gehören keinem echten Lauf. Es liegen null persönliche Bewertungen vor.

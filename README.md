@@ -53,7 +53,7 @@ Wenn das Fenster fehlt, im aktiven Editor oben unter «Hilfe» nach `ME-82` such
 
 Die sieben Einstiege der Referenzpartie liegen je sechs Sekunden vor dem Tor. Die Nummern sind Personen-IDs. In der Ligaserie spielt bei Startwert 42 das Team 12 gegen Team 1. Die [vier Treffer desselben Musters](docs/Abnahme-E1/Runde-62/Beispiele.md) lassen sich an den angegebenen Zielschritten im Labor prüfen.
 
-Der [Offline-Player](tools/MatchReview/README.md) im Prüfarchiv zeigt die 200 ausgewählten Szenen aus **4BT**. Die Datei «Pruefung.html» vergleicht die vollständigen Läufe von 4BT, 4BS und [4BP](docs/Abnahme-E1/Runde-55/README.md). Die Sichtprüfung gilt jeweils nur für die identische Simulation.
+Im Prüfarchiv zeigt **Paket-4BW/Sichtung.html** 200 Ausschnitte aus der ersten Saison von 4BW. Das ist eine Vorschau. Die [Bedienung des Offline-Players](tools/MatchReview/README.md) ist für beide Stände gleich. «Sichtung.html» im Hauptordner gehört zur vollständigen Serie von 4BT. «Pruefung.html» vergleicht die vollständigen Läufe von 4BT, 4BS und [4BP](docs/Abnahme-E1/Runde-55/README.md). Eine Sichtprüfung gilt nur für den zugehörigen Lauf.
 
 ### Optionaler Szenentest im Terminal
 
