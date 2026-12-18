@@ -733,14 +733,23 @@ namespace FootballLegacy.Simulation
                         ReceiveBall(defending, MatchMath.Length(Ball.VX, Ball.VY), out _);
                         return;
                     }
+                    bool penalty = PenaltyInFlight();
+                    if (BlockBeforeSave(fromX, fromY, fromZ, gk, penalty, path)) return;
                     var end = new BallPhysics.Segment(Ball, 0, 0);
                     int spin = Ball.Spin;
-                    var save = Keeping.TrySave(gk, Ball, PenaltyInFlight(), random, path);
+                    var save = Keeping.TrySave(gk, Ball, penalty, random, path);
                     if (save != SaveResult.Miss)
                     {
                         bool onTarget = false;
-                        if (Ball.Action == Shoot)
+                        // Ein Körperblock beendet die erste Flugstrecke,
+                        // aber ohne Ballkontrolle noch nicht den Schuss.
+                        // Für den ersten Torwartkontakt zählt die abgelenkte
+                        // Flugbahn. Ein späterer Treffer ersetzt die Parade.
+                        bool deflectedShot = Ball.Action == Clear && attempt >= 0 &&
+                            keeperContact < 0 && events[attempt].Side != gk.Side;
+                        if (Ball.Action == Shoot || deflectedShot)
                         {
+                            if (deflectedShot) shotIndex = attempt;
                             var goal = gk.Direction > 0 ? BallExit.LeftGoal : BallExit.RightGoal;
                             onTarget = BallPhysics.WouldEnterGoal(end, spin, exit, setup.Surface, goal);
                             // Auch ein Eingriff neben dem Tor bleibt im Verlauf sichtbar.
@@ -772,22 +781,28 @@ namespace FootballLegacy.Simulation
             }
             int speed = MatchMath.Length(Ball.VX, Ball.VY);
             bool fast = speed > 930 || Ball.Action is Shoot or Cross && speed > 550;
-            if (owner < 0 && fast && Block(fromX, fromY, fromZ)) return;
+            // Bei einem Aufsprung oder Rahmenkontakt im selben Schritt
+            // gehört der abgelenkte Impuls nur zum späteren Teilstück.
+            if (owner < 0 && fast && (count > 1
+                ? BlockOnPath(fromX, fromY, fromZ, ballPath.AsSpan(0, count))
+                : Block(fromX, fromY, fromZ))) return;
             if (owner >= 0 || Ball.Z > 3250) return;
-            ReceiveBall(defending, speed, out bool blindHeader);
+            ReceiveBall(defending, speed, out bool waitingForChest);
             // Ein annehmbarer Ball kann trotzdem am Körper abprallen,
             // wenn ihn niemand unter Kontrolle bringt. Auch im Feld gilt
             // dieselbe Geometrie wie im letzten Schritt vor der Auslinie.
             // Bei einer Direktabgabe setzt Send das Ballalter auf null.
             // Der alte Flugweg gehört dann nicht mehr zum aktuellen Ball.
-            if (!fast && owner < 0 && Ball.Age > 0 && pending == Restart.None &&
-                (Ball.Z < 1100 || blindHeader))
+            // Auch oberhalb der Hüfte bleibt der Körper im Weg, wenn
+            // der Spieler eine misslungene Annahme noch nicht korrigieren
+            // kann. Beim bewussten Durchlassen zur Brust wartet er dagegen.
+            if (!fast && owner < 0 && Ball.Age > 0 && pending == Restart.None && !waitingForChest)
                 BlockOnPath(fromX, fromY, fromZ, ballPath.AsSpan(0, count));
         }
 
-        private void ReceiveBall(int defending, int speed, out bool blindHeader)
+        private void ReceiveBall(int defending, int speed, out bool waitingForChest)
         {
-            blindHeader = false;
+            waitingForChest = false;
             MatchPlayer nearest = null, opponent = null;
             int best = 1500, other = 1500;
             for (int i = 0; i < 22; i++)
@@ -829,11 +844,7 @@ namespace FootballLegacy.Simulation
                         if (d > 480) continue;
                         // Ohne Sichtung der neuen Flugbahn kann eine hohe
                         // Klärung im Rücken nur am Körper abprallen.
-                        if (Ball.Action == Clear && Ball.Z >= 1560)
-                        {
-                            blindHeader = true;
-                            continue;
-                        }
+                        if (Ball.Action == Clear && Ball.Z >= 1560) continue;
                     }
                 }
                 // Erst prüfen, wer die Ballhöhe erreicht. Sonst verdrängt
@@ -861,7 +872,10 @@ namespace FootballLegacy.Simulation
                 if ((Ball.Action is Switch or Clear || watchedThrow) && Ball.Z >= 1560 && Ball.VZ < 0 &&
                     Ball.Z + Ball.VZ >= 1100 && speed < 750 && Pressure(receiver) < 60 &&
                     MatchMath.Distance(Ball.X + Ball.VX - receiver.VX, Ball.Y + Ball.VY - receiver.VY, receiver) < 800)
+                {
+                    waitingForChest = true;
                     return;
+                }
                 if (nearest != null && opponent != null && best <= 1000 && other <= 1000)
                 {
                     var winner = Duels.Air(nearest, opponent, Ball, random);

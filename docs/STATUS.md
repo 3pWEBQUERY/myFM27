@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4BQ liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4BR liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1937,6 +1937,14 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 - **Messung.** 2354/2354 .NET-Tests bestanden in 50,1949 s. Über die ersten zwölf Ligapartien stieg die Anzahl erfolgreicher Seitenwechsel von 127 auf 385 bei 15 900 bzw. 15 827 Pässen aus dem Spiel. Die Erfolgsquote der hohen Verlagerungen betrug 69,68 % bzw. 69,50 %. Die Abgrenzungen stehen im [Messprotokoll](MESSPROTOKOLL-E1.md).
 - **Sperre.** Schon in den ersten 132 Partien je Modus mit 369 Toren und identischen Verläufen liegt Team 10 mit 5 von 33 Toren bei 15,1515 %. Die fünf Abschlüsse aus vier Partien wurden nachgespielt. Das feste Musterkriterium schliesst 4BQ aus. Der Diagnoselauf ersetzt keine Abnahme. Als Nächstes folgen die separat reproduzierten Fehler bei Körperkontakt und Torwartparaden. Paket 5 bleibt gesperrt.
 
+### 4BR · Ballkontakt vor der Parade und an der Linie · 18. Dezember 2026
+
+- **ME-01, ME-30, ME-31, ME-41.** Eine langsame Hereingabe konnte nach verpasster Kontrolle auf 1,27 m bzw. 1,61 m Höhe durch einen Körper gehen. Jetzt gilt auch dort die tatsächliche Berührung. Eine bewusst vorbereitete Brustannahme bleibt möglich. Bei schnellen Bällen werden die Teilstrecken bis zum Boden, zum Rahmen und zu den Handschuhen in ihrer Reihenfolge geprüft.
+- **Grenzfälle.** Beim diagonalen Schuss lag der berechnete Torwartkontakt in vier Spiegelungen bei 105 111 mm. Obwohl der Ball mit 658 mm je Schritt zurückflog, folgte eine Ecke. Der Kontakt liegt nun spätestens bei 105 110 mm und innerhalb der tatsächlichen Dauer der jeweiligen Flugstrecke. Die Regeln für Tore und Ecken blieben unverändert.
+- **Schusswertung.** Nach einem Streifkontakt prüft das Labor die abgelenkte Flugbahn bei der ersten Torwartberührung. Eine Abwehr eines Balls neben das Tor bleibt im Verlauf sichtbar. Nur ein verhinderter Treffer ist eine Parade. Die Gegentests ohne Eingriff decken Treffer und Eckball ab.
+- **Tests.** Zuerst 12 von 17 Kontaktfällen rot, danach 17 grün. Vier weitere rote Fälle bei extrem kurzen Strecken und zwei bei Paraden nach dem Block reproduziert. Nach der Korrektur 25/25 gezielte Tests bestanden. Die beiden Testläufe der Referenzpartie 42 mit den Teams 1 und 2 ergeben weiterhin je Modus 4:0, 111 840 Schritte und 33 366 Ereignisse. Statische Projektprüfung ohne Befund.
+- **Messung und Grenze.** 2379/2379 .NET-Tests grün in 40,1138 s. Gegenüber 4BQ änderten sich 27 von 132 Verläufen. Beide Modi ergaben 346 Tore bei identischen Verläufen. Zwei Mannschaften überschritten 15 %, das Maximum hatte Team 10 mit 5 von 30 Toren. Kein Freigabelauf. Als Nächstes die Sicht auf den Verfolger vor dem Abspiel prüfen.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1944,7 +1952,7 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt · 4BQ | 2354/2354 Tests. Bei identischen Startwerten 385 gelungene Seitenwechsel in zwölf Partien. Eine Überschreitung bei zwölf Teams in der ersten Saison. Keine Freigabe. |
+| 4 Engine-Abnahme | Gesperrt · 4BR | 2379/2379 Tests. Zwei Überschreitungen der Mustergrenze in der ersten Saison. Abnahme und Sichtprüfung offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

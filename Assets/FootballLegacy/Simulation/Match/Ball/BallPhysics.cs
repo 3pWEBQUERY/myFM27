@@ -42,7 +42,24 @@ namespace FootballLegacy.Simulation
             int speed2 = ball.VX * ball.VX + ball.VY * ball.VY;
             long travelled = (long)speed2 * duration / Tick;
             long projection = Math.Clamp((long)dx * ball.VX + (long)dy * ball.VY, 0, travelled);
+            // Beim Linienübertritt endet der Abschnitt am ersten Millimeter
+            // vollständig im Aus. Für Hände und Kopf zählt spätestens der
+            // letzte Punkt davor. Querweg, Höhe und Zeit gemeinsam kürzen.
+            if (duration > 0)
+            {
+                if ((ball.X < -Radius || ball.X > Length + Radius) && ball.VX != 0)
+                    projection = Math.Max(projection, 1L + (speed2 - 1) / Math.Abs(ball.VX));
+                if ((ball.Y < -Radius || ball.Y > Width + Radius) && ball.VY != 0)
+                    projection = Math.Max(projection, 1L + (speed2 - 1) / Math.Abs(ball.VY));
+            }
             int divisor = Math.Max(1, speed2);
+            // Ein Reststück von nur einem Millimeter kann nach dem
+            // Aufrunden länger wirken als die abgerundete Projektion des
+            // ganzen Abschnitts. Dann gilt dessen Anfang. Die Koordinaten
+            // direkt aus der Dauer bestimmen, damit der Millimeter bleibt.
+            if (projection > travelled)
+                return (dx - Travel(ball.VX, duration), dy - Travel(ball.VY, duration),
+                    Math.Max(Radius, ball.Z - Travel(ball.VZ, duration)), travelled, divisor);
             dx -= (int)(ball.VX * projection / divisor);
             dy -= (int)(ball.VY * projection / divisor);
             int height = Math.Max(110, ball.Z - (int)(ball.VZ * projection / divisor));

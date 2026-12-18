@@ -22,9 +22,41 @@ namespace FootballLegacy.Simulation
             return false;
         }
 
+        // Vor den Handschuhen kann noch ein Feldspieler im Flugweg
+        // stehen. Den Weg genau am möglichen Kontakt des Keepers kappen.
+        // Ohne früheren Block bleibt auch der Zufallszustand unverändert.
+        private bool BlockBeforeSave(int x, int y, int z, MatchPlayer keeper, bool penalty,
+            ReadOnlySpan<BallPhysics.Segment> path)
+        {
+            var end = new BallPhysics.Segment(Ball, 0, 0);
+            for (int i = 0; i < path.Length; i++)
+            {
+                var segment = path[i];
+                segment.Apply(Ball);
+                if (!Keeping.CanReach(keeper, Ball, penalty, segment.Duration, segment.Remaining, out var gloves))
+                    continue;
+
+                for (int j = 0; j <= i; j++)
+                {
+                    path[j].Apply(Ball);
+                    if (j == i)
+                    {
+                        Ball.X = keeper.X + gloves.X;
+                        Ball.Y = keeper.Y + gloves.Y;
+                        Ball.Z = gloves.Height;
+                    }
+                    if (Block(x, y, z, precise: true, exclude: keeper.Index)) return true;
+                    x = Ball.X; y = Ball.Y; z = Ball.Z;
+                }
+                break;
+            }
+            end.Apply(Ball);
+            return false;
+        }
+
         // Schnelle Bälle können einen Oberkörper in weniger als 50 ms passieren.
         // Die Kugel trifft den ersten Körper auf der Strecke im aktuellen Schritt.
-        private bool Block(int x, int y, int z, bool precise = false)
+        private bool Block(int x, int y, int z, bool precise = false, int exclude = -1)
         {
             int dx = Ball.X - x, dy = Ball.Y - y;
             int length2 = dx * dx + dy * dy;
@@ -35,7 +67,7 @@ namespace FootballLegacy.Simulation
             MatchPlayer blocker = null;
             foreach (var q in Players)
             {
-                if (!q.Active || q.Index == Ball.LastTouch && Ball.Age < 5) continue;
+                if (!q.Active || q.Index == exclude || q.Index == Ball.LastTouch && Ball.Age < 5) continue;
                 int rx = q.X - x, ry = q.Y - y;
                 if (Math.Abs(rx) > length + 410 || Math.Abs(ry) > length + 410) continue;
                 int dot = rx * dx + ry * dy;
