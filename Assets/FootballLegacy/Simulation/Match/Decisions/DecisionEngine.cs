@@ -54,10 +54,9 @@ namespace FootballLegacy.Simulation
             // tatsächliche Abseitslinie kennt der Schütze dabei nicht.
             if (seen.OwnCorner is { } corner)
             {
-                if (tick - corner.Tick <= 3 * MatchMath.Hertz && seen.OwnFlight(p.Side, corner.Tick, MatchAction.Cross))
+                if (tick - corner.Tick <= 3 * MatchMath.Hertz && seen.OwnFlight(p.Side, corner.Tick, corner.Action))
                 {
-                    Move(p, Depth(p, Length - 11000), corner.Y < Centre ? 5500 : 2 * Centre - 5500,
-                        355 + 4 * p.Skill(WorkRate));
+                    SupportCorner(p, corner.Y, corner.Action);
                     return;
                 }
                 seen.OwnCorner = null;
@@ -253,6 +252,15 @@ namespace FootballLegacy.Simulation
         // Alle Tiefenangaben laufen vom eigenen zum fremden Tor. Die Transformation
         // ist ihre eigene Umkehrung und gilt auch nach einem Seitenwechsel.
         private static int Depth(MatchPlayer p, int x) => p.Direction > 0 ? x : Length - x;
+
+        // Der Schütze plant den Anschlusslauf schon vor der Ausführung.
+        // Nach einer kurzen Ecke bietet er sich aussen zum Rückpass an.
+        internal static void SupportCorner(MatchPlayer p, int edge, MatchAction action)
+        {
+            int width = action == MatchAction.Foot ? 1700 : 5500;
+            Move(p, Depth(p, Length - 11000), edge < Centre ? width : 2 * Centre - width,
+                355 + 4 * p.Skill(WorkRate));
+        }
 
         private static void Move(MatchPlayer p, int x, int y, int speed)
         {

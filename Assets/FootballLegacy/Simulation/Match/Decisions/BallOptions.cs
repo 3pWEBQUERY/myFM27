@@ -359,6 +359,19 @@ namespace FootballLegacy.Simulation
             return receiver >= 0;
         }
 
+        // Ein direkter Eckpass kennt kein Abseits. Er muss vor dem
+        // ersten Ballkontakt frei sein und am Boden ankommen können.
+        internal bool OpenCornerPass(MatchPlayer p, int slot, int tick)
+        {
+            ref var mate = ref p.Vision.Contacts[slot];
+            ref var ball = ref p.Vision.Ball;
+            if (!mate.Known || mate.SeenAt != tick || !ball.Known || ball.SeenAt != tick) return false;
+            int distance = MatchMath.Length(mate.X - ball.X, mate.Y - ball.Y);
+            if (distance < 2000 || distance > 13500) return false;
+            int speed = Kicking.GroundSpeed(distance, MatchAction.Foot, surface);
+            return LaneRisk(p, mate.X, mate.Y, Kicking.FlightSteps(distance, speed), fromBall: true) == 0;
+        }
+
         // Ohne sichtbare Anspielstation klärt der Schütze aus dem
         // eigenen Strafraum nach aussen. Vor dem gegnerischen Tor
         // bleibt ihm eine Flanke in den Raum ohne festen Empfänger.
