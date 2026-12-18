@@ -47,11 +47,11 @@ Bei gestaffelten IDs gilt nur der bezeichnete E1-Anteil. Wo «Kern», «Basis» 
 
 | ID | Ergebnis und Prüfung |
 | --- | --- |
-| WELT-01 | Derselbe Startwert erzeugt identische Nationen, Ligen, Vereine, Stadien, Spieler, Stabsmitglieder, Berater, Schiedsrichter und Journalisten mit stabilen Kennnummern. |
+| WELT-01 | Derselbe Startwert erzeugt identische Nationen, Ligen, Vereine, Stadien, Spieler, Stabsmitglieder, Berater, Schiedsrichter und Journalisten mit stabilen Kennnummern. Namen, Vereinsidentität, Kader und freie Personen haben nach F13 je einen eigenen Zufallsstrom. |
 | WELT-02 | «Standardwelt» liefert allen dieselbe Welt. «Neue Welt» erhält einmalig einen neuen Startwert von aussen. Beide lassen sich mit ihrem gespeicherten Startwert wiederherstellen. |
 | WELT-03 | Je Sprachraum entstehen Namen für Personen, Orte, Vereine, Stadien und Wettbewerbe. Jede Kombination durchläuft die Ausschlussliste. Treffer werden verworfen und neu erzeugt. |
-| WELT-04 | Jeder Verein hat Gründungsjahr, Farben, Baukastenwappen, Trikotsatz, Spitznamen, Rivalen, Fanbasis und Philosophie. |
-| WELT-05 | Verteilungen von Spielstärke, Finanzkraft und Infrastruktur sind pro Nation und Ligastufe auswertbar und auf Glaubwürdigkeit zu prüfen. Siehe F4. |
+| WELT-04 | Jeder Verein hat Gründungsjahr, Farben, Baukastenwappen, Trikotsatz, Spitznamen, Rivalen, Fanbasis und Philosophie. Nach F13 sind Spitznamen und Farbpaare je Nation eindeutig und Vereine am selben Ort Rivalen. |
+| WELT-05 | Verteilungen von Spielstärke, Finanzkraft und Infrastruktur sind pro Nation und Ligastufe auswertbar und auf Glaubwürdigkeit zu prüfen. Siehe F4. Nach F13 folgt die Stärke der bestätigten Alterskurve, das Mittel jedes Kaders bleibt auf dem Wert des Vereins. |
 | WELT-13 | Formen, Muster und Farbregeln erzeugen Wappen und Trikots in 2D. Ihre Zuordnung zum Verein bleibt nach dem Laden erhalten. |
 | WELT-15 | Der Daten-Build weist reale Namen, doppelte Vereinsnamen innerhalb einer Nation und unvollständige Kader zurück. |
 | SPI-01 | 38 sichtbare Feldattribute auf der Skala 1–20 gemäss Anhang, aufgeteilt in 14 technische, 14 mentale und 10 körperliche. Torhüter haben 13 eigene sowie die mentalen und körperlichen Feldattribute. |
@@ -378,7 +378,7 @@ Dieses Paket liefert die Regeln, Befehle und Abfragen. Paket 8 prüft die sichtb
 
 **F7 · Messverfahren.** Bestätigt am 18. Dezember 2026 mit V15 bis V25. Die Engine rechnet nur mit Ganzzahlen und Festkommazahlen. Abnahmeliga ist die oberste Liga von England in der Standardwelt. Das [Messprotokoll](VORSCHLAG-ENGINE-E1.md) legt Stichproben, Zählwerte, die Bezugstabelle der erwarteten Tore, Stärkekurve, Attribut- und Taktikwirkung, Taktiksuche, den Vergleich beider Simulationen, die Sichtprüfung und die 30 Szenen fest. Zielwerte mit der Kennzeichnung E sind eigene Festlegungen ohne Datengrundlage und seit der Bestätigung eingefroren.
 
-**F13 · Startwelt.** Bestätigt am 18. Dezember 2026 mit V28 bis V32. Stärke und Alter werden gekoppelt, Spitznamen und Farbpaare sind je Nation eindeutig, Vereine am selben Ort werden Rivalen und die Welt entsteht aus getrennten Zufallsströmen. V28 enthielt einen Widerspruch zwischen Regel und Rechenbeispiel. Auf Rückfrage gilt der Abschlag von 2 Punkten je Jahr ab 32 Jahren, also 12 Punkte bei 37 Jahren. Die Änderung ergibt eine neue Standardwelt mit neuer Prüfsumme.
+**F13 · Startwelt.** Bestätigt am 18. Dezember 2026 mit V28 bis V32. Stärke und Alter werden gekoppelt, Spitznamen und Farbpaare sind je Nation eindeutig, Vereine am selben Ort werden Rivalen und die Welt entsteht aus getrennten Zufallsströmen. V28 enthielt einen Widerspruch zwischen Regel und Rechenbeispiel. Auf Rückfrage gilt der Abschlag von 2 Punkten je Jahr ab 32 Jahren, also 12 Punkte bei 37 Jahren. Die Änderung ist mit dem Quellstand `52a496f` umgesetzt und unter Linux mit 178 .NET-Tests geprüft. Die neue Standardwelt hat die Prüfsumme `F9C4DD0E26BA07FA93FBDE7F47AD04343D3FE62E0E426312985D1157965E459F`. Der Mac- und Unity-Lauf steht aus. Regeln, Messwerte und Folgen stehen im [Status](STATUS.md#startwelt-nach-f13).
 
 **Bestätigte Abweichungen von den Projektregeln.** Nach V24 entsteht der 2D-Debugger des Labors als eigenständige HTML-Datei statt als Werkzeug im Unity-Editor. Nach V33 rechnen die statistischen Läufe der Engine-Abnahme unter Linux. Der Mac bestätigt die Gleichheit mit den Prüfsummen von 200 Partien und misst alle Leistungsbudgets. Beides hat der Projektinhaber am 18. Dezember 2026 ausdrücklich bestätigt.
 

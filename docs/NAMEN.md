@@ -61,6 +61,8 @@ Bei Änderungen der Quellen zuerst neue Einträge gegen den Grundbestand prüfen
 
 Der Abgleich zerlegt Unicode-Zeichen mit NFD, berücksichtigt Buchstaben und Dezimalziffern, vereinheitlicht die Grossschreibung und behandelt das scharfe S als SS. Aus den UTF-8-Bytes entsteht ein SHA-256-Wert mit 64 grossgeschriebenen Hexadezimalzeichen. Geprüft werden vollständige Kombinationen. Ähnliche Schreibweisen ohne eigenen Eintrag können durchkommen.
 
+Die Namensdaten enthalten seit F13 je Sprachraum 48 fertige Spitznamen für Vereine, zusammen 288. Der Namensgenerator entfernt gesperrte Spitznamen beim Laden. Ein Test verlangt, dass keiner der 288 Einträge gesperrt ist und alle verschieden sind. Die Ausschlussliste hat aber keine eigene Quelle für Spitznamen realer Vereine. Die Einträge sind erfunden und wurden von Hand auf bekannte Spitznamen durchgesehen.
+
 Die Quellen sind Momentaufnahmen. Vor allem Stadien, Sponsoren, Personen ausserhalb der Spielerkader und neue Namen sind lückenhaft. Ein bestandener Prüflauf bestätigt die Abdeckung der hinterlegten Liste. Vor einer Weitergabe sind aktuelle Quellen und gemeldete Treffer zu prüfen.
 
 Zusätzliche Bezeichnungen ausschliesslich unter `.local-tools/exclusions/local/` in UTF-8-Dateien mit Endung `.txt` ablegen. Pro Zeile einen vollständigen Namen eintragen. Leerzeilen und Zeilen mit führendem `#` bleiben unberücksichtigt. Danach neu erzeugen und prüfen. Für eine identische Wiederholung müssen dieselben Ergänzungen vorliegen.

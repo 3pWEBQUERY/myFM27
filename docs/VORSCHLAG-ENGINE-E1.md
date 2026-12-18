@@ -392,6 +392,8 @@ Die Stärke erhält einen Abschlag nach Alter. Unter 24 Jahren sind es 4 Punkte 
 
 Die bestätigte Fassung nannte «von 24 bis 30 Jahren» und «ab 31 Jahren». Das passte nicht zum Rechenbeispiel mit 12 Punkten bei 37 Jahren. Auf Rückfrage hat der Projektinhaber am 18. Dezember 2026 die 12 Punkte bei 37 Jahren bestätigt. Der Abschlag beginnt damit bei 32 Jahren.
 
+In der Umsetzung beträgt der Ausgleich 4 Punkte für Profis und vereinslose Spieler und 18 Punkte für die Reserve. Das ist der aus den Werten oben berechnete und auf ganze Punkte gerundete Erwartungswert des Abschlags, bei den Profis genau 3,70.
+
 ### V29 · Spitznamen je Nation eindeutig
 
 Der Vorrat wächst von heute 12 bis 16 auf mindestens 48 erfundene Spitznamen je Sprachraum. England braucht mit 44 Vereinen am meisten. Der Generator vergibt jeden Spitznamen je Nation nur einmal. Die Weltprüfung lehnt doppelte Spitznamen ab. Alle neuen Einträge laufen durch die Ausschlussliste.
@@ -430,5 +432,5 @@ Weil die Engine nach V15 auf jedem Gerät dieselbe Partie liefert, rechnen die s
 ## Nach der Bestätigung
 
 1. Die Entscheide stehen in Plan und Status. F3, F5, F6, F7 und F13 sind geschlossen.
-2. Die Startwelt wird nach V28 bis V32 mit Tests geändert. Den Stand und den ausstehenden Mac-Lauf führt der [Status](STATUS.md).
+2. Die Startwelt ist nach V28 bis V32 mit Tests geändert. Messwerte, Folgen und den ausstehenden Mac-Lauf führt der [Status](STATUS.md#startwelt-nach-f13).
 3. Mit «weiter» beginnt Paket 3.

@@ -1,10 +1,12 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 2 «Simulationskern» ist abgenommen.** Auf dem Mac bestanden alle 141 Tests. Unity und .NET auf dem Mac sowie .NET unter Linux erzeugten dieselbe Standardwelt. Paket 3 wartet auf «weiter».
+**Paket 2 «Simulationskern» ist zum Quellstand `e0597e6` abgenommen.** Auf dem Mac bestanden alle 141 Tests. Unity und .NET auf dem Mac sowie .NET unter Linux erzeugten dieselbe Standardwelt. Paket 3 wartet auf «weiter».
 
-**Stand 18. Dezember 2026.** Nach einer Gesamtanalyse wurde der abgenommene Kern gehärtet und beschleunigt. Unter Linux bestehen 146 .NET-Tests bei bytegleicher Standardwelt. Der Mac- und Unity-Lauf für diesen Stand steht aus. Eine Match-Engine gibt es noch nicht, sie beginnt erst mit Paket 3.
+**Härtung vom 18. Dezember 2026.** Nach einer Gesamtanalyse wurde der abgenommene Kern gehärtet und beschleunigt. Unter Linux bestanden 146 .NET-Tests bei unveränderter Standardwelt. Eine Match-Engine gibt es noch nicht, sie beginnt erst mit Paket 3.
 
 **Entscheide vom 18. Dezember 2026.** Der Projektinhaber hat alle 33 Punkte des [Messprotokolls](VORSCHLAG-ENGINE-E1.md) bestätigt. Damit sind F3, F5, F6, F7 und F13 geschlossen. Die Bestätigung ist kein «weiter» für Paket 3.
+
+**Startwelt nach F13.** Die Startwelt ist nach V28 bis V32 geändert. Unter Linux bestehen 178 .NET-Tests. Die Standardwelt hat die neue Prüfsumme `F9C4DD0E26BA07FA93FBDE7F47AD04343D3FE62E0E426312985D1157965E459F`. Der Mac- und Unity-Lauf für die Härtung und die neue Startwelt steht aus.
 
 ## Erledigt
 
@@ -21,7 +23,7 @@
 - **F5** ist geklärt (V1 bis V11). Der Umfang der Engine mit 16 Rollen, vier Schussarten, sechs Passarten, zehn Teamanweisungen, Regelkern ohne Handspiel und 47 von 51 wirksamen Attributen steht im [Messprotokoll](VORSCHLAG-ENGINE-E1.md).
 - **F6** ist geklärt (V12 bis V14). Linienübertritt und vollständige Ereignisdaten gelten für die Vollsimulation. Die Schnellsimulation zieht nie einen Endstand.
 - **F7** ist geklärt (V15 bis V25). Abnahmeliga ist die oberste Liga von England in der Standardwelt. Stichproben, Definitionen, die Bezugstabelle der erwarteten Tore und die 30 Szenen sind festgelegt. Zielwerte mit der Kennzeichnung E sind eigene Festlegungen ohne Datengrundlage und seit der Bestätigung eingefroren.
-- **F13** ist geklärt (V28 bis V32). Die Startwelt wird vor Paket 3 geändert. V28 enthielt einen Widerspruch zwischen Regel und Rechenbeispiel. Auf Rückfrage vom 18. Dezember 2026 gilt der Abschlag von 2 Punkten je Jahr ab 32 Jahren, also 12 Punkte bei 37 Jahren.
+- **F13** ist geklärt (V28 bis V32) und im Abschnitt [Startwelt nach F13](#startwelt-nach-f13) umgesetzt. V28 enthielt einen Widerspruch zwischen Regel und Rechenbeispiel. Auf Rückfrage vom 18. Dezember 2026 gilt der Abschlag von 2 Punkten je Jahr ab 32 Jahren, also 12 Punkte bei 37 Jahren.
 - **Zwei Abweichungen von den Projektregeln** sind ausdrücklich bestätigt. Der 2D-Debugger des Labors entsteht als eigenständige HTML-Datei statt als Werkzeug im Unity-Editor (V24). Die statistischen Läufe der Engine-Abnahme rechnen unter Linux, der Mac bestätigt die Gleichheit mit den Prüfsummen von 200 Partien und misst alle Leistungsbudgets (V33).
 - **F12** ist teilweise geklärt. Der Mac des Projektinhabers hat 16 GB RAM. Unity 6000.7.0f1 ist dort einsatzbereit. Die Testumgebung für QS-05 bleibt offen.
 
@@ -106,7 +108,7 @@ Die Artefakte liegen auf dem Mac des Projektinhabers und bleiben aus Git ausgesc
 
 **Umsetzung von F4.** Ligagrössen, Spielbeginn am 1. Juli 2026 und die Berufsanteile im freien Personenpool sind in den Weltdaten einstellbar. Die Anfangsgehälter und Vertragslaufzeiten sind technische Startwerte. Die Werte beschreiben eine erfundene Welt. In der mittleren Standardwelt spielen 7 200 Profis und 5 760 Reservespieler in Vereinen. 42 091 Spieler sind vereinsfrei. Hinzu kommen 8 916 Trainer, 3 811 Scouts, 2 517 Ärzte, 3 235 Berater, 4 529 Schiedsrichter und 1 941 Journalisten. Jeder Verein hat einen Stab aus acht Personen, ein Stadion, einen Rivalen mit wechselseitiger Zuordnung und eine gespeicherte Auswahl für das 2D-Wappen und beide Trikots.
 
-Die Wertepaare geben je Nation die erste und zweite Liga an. Stärke ist der Mittelwert der internen Profistärken (1–200), Finanzkraft ein Index (1–100) und Infrastruktur eine Stufe (1–20). Geprüft sind Streuung, höhere Erstligamittel und Überschneidung der Bereiche in allen acht Nationen der Standardwelt.
+Die Wertepaare geben je Nation die erste und zweite Liga an. Stärke ist der Mittelwert der internen Profistärken (1–200), Finanzkraft ein Index (1–100) und Infrastruktur eine Stufe (1–20). Geprüft sind Streuung, höhere Erstligamittel und Überschneidung der Bereiche in allen acht Nationen der Standardwelt. Die Tabelle zeigt die am 16. Dezember 2026 abgenommene Standardwelt. Die Werte der neuen Standardwelt stehen im Abschnitt [Startwelt nach F13](#startwelt-nach-f13).
 
 | Nation | Vereine | Stärke | Finanzkraft | Infrastruktur |
 | --- | ---: | ---: | ---: | ---: |
@@ -223,7 +225,7 @@ Total tests: 146
 
 **Grenzen des Nachweises.** Die Änderungen sind nur unter Linux mit .NET geprüft. Unity hat diesen Quellstand weder kompiliert noch getestet. Auf dem Mac soll `bash scripts/build-mac.command --test` 146 .NET-Tests, sechs Unity-Tests und dieselbe Weltprüfsumme bestätigen. Wie stark die Beschleunigung unter Unity wirkt, ist nicht gemessen. Die Abnahme von Paket 2 bezieht sich weiterhin auf den Quellstand `e0597e6`.
 
-**Beobachtungen ohne Änderung.** Die folgenden Punkte würden die abgenommene Standardwelt und ihre Prüfsumme verändern. Sie brauchen einen Entscheid des Projektinhabers und sind als F13 im Abschnitt zu den Hindernissen erfasst.
+**Beobachtungen ohne Änderung.** Die folgenden Punkte hätten die abgenommene Standardwelt und ihre Prüfsumme verändert und blieben deshalb in der Härtung unberührt. Der Projektinhaber hat sie mit F13 entschieden. Die Umsetzung steht im folgenden Abschnitt.
 
 | Beobachtung in der mittleren Standardwelt | Zahlen |
 | --- | --- |
@@ -232,12 +234,115 @@ Total tests: 146
 | Gleiche Farbpaare in derselben Liga | 23 Vereinspaare in 16 Ligen |
 | Rivalen entstehen aus benachbarten Kennnummern | Fünf Gruppen von Vereinen am selben Ort, keine davon ist als Rivalität eingetragen |
 
+## Startwelt nach F13
+
+**Auftrag und Umfang.** Der Projektinhaber hat V28 bis V32 des [Messprotokolls](VORSCHLAG-ENGINE-E1.md) am 18. Dezember 2026 bestätigt. Die Änderung betrifft WELT-01, WELT-03, WELT-04, WELT-05 und WELT-15 aus dem abgenommenen Paket 2. Sie ergibt eine neue Standardwelt mit neuer Prüfsumme. Paket 3 ist nicht begonnen.
+
+**Regeln.** Die Zahlenwerte der Alterskurve stehen in den Zeilen `age` und `agecurve` der [Weltdaten](../Assets/StreamingAssets/FootballLegacy/World.txt), die Spitznamen in den [Namensdaten](../Assets/StreamingAssets/FootballLegacy/Names.txt).
+
+| Punkt | Regel in der Umsetzung |
+| --- | --- |
+| V28 · Stärke und Alter | Die Stärke eines Spielers ist die Stärke seiner Mannschaft plus individuelle Streuung, minus Abschlag nach Alter, plus Ausgleich. Unter 24 Jahren beträgt der Abschlag 4 Punkte je Jahr, von 24 bis 31 Jahren null, ab 32 Jahren 2 Punkte je Jahr. Profis und vereinslose Spieler sind 17 bis 37 Jahre alt mit der Mitte bei 27, Reservespieler gleichverteilt 16 bis 23. Der Ausgleich ist der Erwartungswert des Abschlags in der jeweiligen Altersverteilung, auf ganze Punkte gerundet. Das sind 4 Punkte für Profis und vereinslose Spieler bei genau 448/121 = 3,70 und 18 Punkte für die Reserve. Das Potenzial entsteht unverändert aus der Stärke und dem Entwicklungszuschlag |
+| V29 · Spitznamen | Jeder Sprachraum hat 48 Spitznamen, zusammen 288. Über alle Sprachräume ist jeder nur einmal vorhanden, verglichen wird die normalisierte Schreibweise. Gesperrte Spitznamen entfallen beim Laden der Namensdaten. Der Generator zieht je Nation ohne Zurücklegen. Die Regeln verlangen schon beim Laden für jeden Sprachraum einer Nation mindestens so viele Spitznamen wie Vereine. Die Weltprüfung lehnt doppelte Spitznamen in einer Nation ab |
+| V30 · Farbpaare | Haupt- und Zweitfarbe ergeben 128 geordnete Paare. Der Generator zieht je Verein neu, bis das Paar in der Nation frei ist. Die Weltprüfung lehnt doppelte Paare in einer Nation ab |
+| V31 · Rivalen am selben Ort | Zuerst entstehen die Paare wie bisher aus benachbarten Vereinen einer Liga. Danach geht der Generator die Vereine einer Nation in Reihenfolge der Kennnummern durch. Der zweite Verein an einem Ort wird Rivale des ersten, die beiden bisherigen Partner bilden ein neues Paar. Ein dritter Verein am selben Ort wartet auf einen vierten |
+| V32 · Zufallsströme | Aus dem Startwert entstehen der Reihe nach vier Ströme für Namen, Vereinsidentität, Kader und freie Personen. Der Zustand nach diesen vier Zügen ist der gespeicherte Generatorzustand der Welt |
+
+| Strom | Gezogene Werte |
+| --- | --- |
+| Namen | Sprachraum je Verein und je freier Person, Namen von Orten, Vereinen, Stadien, Wettbewerben und Personen sowie die Spitznamen |
+| Vereinsidentität | Je Verein ein Zug als Startwert eines eigenen Zweigs. Daraus folgen der Reihe nach Philosophie, Gründungsjahr, Fanfaktor sowie Farben, Wappen und Trikots. Eine Neuziehung der Farben verschiebt keinen anderen Verein |
+| Kader | Reihenfolge der Stärkebänder einer Liga, Stärke, Finanzkraft, Infrastruktur und Stadionplätze der Vereine, Alter, Stärke, Profil und Vertrag der Spieler und des Stabs |
+| Freie Personen | Nation, Stärke, Alter und Profil |
+
+**Tests.** Zu jeder Regel entstand zuerst ein Test. Gegen den unveränderten Generator schlugen fünf der ersten sechs Tests fehl. Die Profis von 17 bis 19 Jahren lagen 0,18 statt 18,09 Punkte unter dem Mittel ihres Kaders. Geänderte Namensdaten verschoben die übrigen Werte, ein kleinerer Kader verschob Vereinsidentität und freie Personen. Die Rivalen am selben Ort fehlten. In der ersten geprüften Nation gab es 19 verschiedene Spitznamen bei 24 Vereinen. Der sechste Test hält die Ligamittel fest und bestand vor und nach der Änderung. Insgesamt kamen 32 Testfälle hinzu, 14 in `StartWorldTests`, acht in `NameGeneratorTests` und zehn Fälle für ungültige Weltregeln.
+
+| Regel | Tests |
+| --- | --- |
+| Alterskurve und Ausgleich | `AgeCurveAndBalanceMatchTheConfirmedValues`, `PlayerAgesStayInsideTheRangesOfTheWorldData`, `AbilityFollowsTheConfirmedAgeCurveInSquadsAndAmongFreePlayers`, `EverySquadTypeKeepsTheMeanStrengthOfItsLeague`, zehn Fälle mit ungültigen Zeilen `age` und `agecurve` |
+| Spitznamen | `NicknamesAreDrawnWithoutReplacementUntilTheSupplyIsExhausted` in sechs Sprachräumen, `BlockedNicknamesLeaveTheSupplyBeforeTheFirstDraw`, `TheSameNicknameInTwoLanguagesOrSpellingsIsRejected`, `TooFewOrBlockedNicknamesFailBeforeTheFirstDraw`, `EveryLanguageShipsAtLeastFortyEightDistinctUnblockedNicknames` |
+| Farbpaare | `ColourPairsAreRedrawnInsideTheClubBranchUntilFree`, `NicknamesAndColourPairsAreUniqueWithinEveryNation` |
+| Weltprüfung | `DuplicateNicknameOrColourPairInOneNationIsRejectedButAllowedAcrossNations` |
+| Rivalen am selben Ort | `ClubsInTheSamePlaceBecomeRivalsAndTheirFormerPartnersFormANewPair` mit der Standardwelt und einer Welt mit zwölf Orten je Sprachraum |
+| Zufallsströme | `ChangedNameDataShiftsNoOtherValue`, `ChangedSquadSizeShiftsNeitherClubIdentityNorFreePersons`, `ClubIdentityDependsOnlyOnSeedAndClubNumber`, `RandomStreamsOfTheStandardWorldNeverOverlap` |
+
+**Messung unter Linux x86_64.** Ubuntu 24.04.5, Intel Xeon mit 2,10 GHz, vier Kerne, 16 GB RAM, .NET SDK 8.0.134 aus dem Ubuntu-Paketarchiv, Release. Originalauszug aus `./scripts/test.sh` zum Quellstand `52a496f`, `Simulation_net8.0_20261218170011.trx`. Die Zeiten sind Einzelmessungen. Vier Läufe des Testskripts ergaben für das Erzeugen 403 bis 518 ms. Vor der Änderung waren es in zwei Läufen 377 und 411 ms.
+
+```text
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:04.04
+Profis 17–19 Jahre: 333 Spieler, Abstand zum Mittel der Gruppe -18.19, erwartet -18.36
+Profis 20–23 Jahre: 1337 Spieler, Abstand zum Mittel der Gruppe -5.38, erwartet -5.39
+Profis 24–31 Jahre: 4286 Spieler, Abstand zum Mittel der Gruppe 3.59, erwartet 3.55
+Profis 32–34 Jahre: 868 Spieler, Abstand zum Mittel der Gruppe -0.23, erwartet -0.09
+Profis 35–37 Jahre: 376 Spieler, Abstand zum Mittel der Gruppe -5.20, erwartet -5.43
+Reserve 16–17 Jahre: 1409 Spieler, Abstand zum Mittel der Gruppe -11.37, erwartet -11.43
+Reserve 18–19 Jahre: 1478 Spieler, Abstand zum Mittel der Gruppe -4.03, erwartet -3.82
+Reserve 20–21 Jahre: 1426 Spieler, Abstand zum Mittel der Gruppe 3.93, erwartet 3.82
+Reserve 22–23 Jahre: 1447 Spieler, Abstand zum Mittel der Gruppe 11.31, erwartet 11.40
+Vereinslose 17–19 Jahre: 2125 Spieler, Abstand zum Mittel der Gruppe -18.94, erwartet -18.92
+Vereinslose 20–23 Jahre: 7596 Spieler, Abstand zum Mittel der Gruppe -5.28, erwartet -5.34
+Vereinslose 24–31 Jahre: 25120 Spieler, Abstand zum Mittel der Gruppe 3.70, erwartet 3.70
+Vereinslose 32–34 Jahre: 5236 Spieler, Abstand zum Mittel der Gruppe -0.17, erwartet -0.03
+Vereinslose 35–37 Jahre: 2014 Spieler, Abstand zum Mittel der Gruppe -5.76, erwartet -5.61
+Rivalen am selben Ort: 5 Paare in der Standardwelt, 120 Paare in der Welt mit zwölf Orten je Sprachraum.
+Farbpaare: 36 von 288 Vereinen neu gezogen, alle Paare je Nation verschieden.
+Spitznamen: 288 Einträge in sechs Sprachräumen, alle verschieden, keiner gesperrt.
+Standardwelt inkl. Regeln und Prüfung 518 ms, speichern 440 ms, laden inkl. Prüfung 218 ms, roh 8422267 Bytes, komprimiert 3925251 Bytes.
+Datenprüfung: 8 Nationen, 288 Vereine, 576 vollständige Kader, 24 gültige Wettbewerbe, 80000 Personen, 17979 Sperreinträge, keine Namen beanstandet.
+Alter: Profis 17–37 im Mittel 26.99, Reserve 16–23 im Mittel 19.51, vereinslose Spieler 17–37 im Mittel 27.01.
+Beschädigte Spielstände: 185 abgelehnt, 15 als gültige Welt geladen und bytegleich gespeichert.
+Zufallsströme: 293 Startpunkte, kleinster Abstand 2^49.7 Züge.
+SHA-256 Standardwelt F9C4DD0E26BA07FA93FBDE7F47AD04343D3FE62E0E426312985D1157965E459F
+
+Test Run Successful.
+Total tests: 178
+     Passed: 178
+ Total time: 17.5163 Seconds
+```
+
+**Neue Standardwelt.** Die Wertepaare geben je Nation die erste und zweite Liga an. Die Vorgabe ist die Stärke der Liga aus den Weltdaten, für die Reserve vermindert um den Reserveabstand von 24 Punkten. Der Test lässt 2,0 Punkte Abstand zu. Die grössten Abstände sind 1,4 Punkte bei den Profis der ersten Liga von Italien und bei der Reserve der zweiten Liga von Deutschland. Die Zahl der Personen je Beruf ist unverändert.
+
+| Nation | Vereine | Stärke Profis | Vorgabe | Stärke Reserve | Vorgabe | Finanzkraft | Infrastruktur |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Schweiz | 12 / 12 | 112,6 / 92,1 | 112 / 91 | 88,3 / 67,0 | 88 / 67 | 38,0 / 23,2 | 11,8 / 9,1 |
+| Deutschland | 18 / 18 | 144,0 / 120,8 | 144 / 121 | 120,0 / 95,6 | 120 / 97 | 70,7 / 49,2 | 16,0 / 13,2 |
+| Österreich | 12 / 16 | 110,9 / 88,4 | 111 / 88 | 87,0 / 63,4 | 87 / 64 | 36,2 / 19,1 | 12,1 / 9,1 |
+| England | 20 / 24 | 154,9 / 130,4 | 155 / 130 | 131,0 / 105,2 | 131 / 106 | 81,0 / 58,4 | 16,8 / 14,2 |
+| Spanien | 20 / 22 | 149,1 / 124,2 | 148 / 124 | 125,1 / 99,6 | 124 / 100 | 70,5 / 47,0 | 16,4 / 12,8 |
+| Italien | 20 / 20 | 141,6 / 118,4 | 143 / 119 | 118,2 / 94,4 | 119 / 95 | 68,7 / 42,8 | 14,6 / 11,7 |
+| Frankreich | 18 / 18 | 137,7 / 114,6 | 137 / 115 | 113,1 / 90,2 | 113 / 91 | 63,1 / 39,3 | 15,1 / 12,2 |
+| Niederlande | 18 / 20 | 126,4 / 100,8 | 126 / 102 | 102,2 / 77,5 | 102 / 78 | 51,5 / 28,6 | 13,7 / 10,9 |
+
+**Vergleich mit den Beobachtungen vor der Änderung.** Die Werte der neuen Welt stammen aus dem Messprogramm ausserhalb des Repositorys.
+
+| Beobachtung in der mittleren Standardwelt | Vorher | Nachher |
+| --- | --- | --- |
+| Stärke und Potenzial der Profis nach Alter | 17–20 Jahre 123,9 und 152,9 · 21–24 Jahre 124,7 und 143,4 · 25–28 Jahre 125,0 und 132,3 · 29–32 Jahre 123,7 und 123,7 · 33–37 Jahre 124,9 und 124,9 | 17–20 Jahre 108,7 und 138,3 · 21–24 Jahre 122,7 und 141,3 · 25–28 Jahre 128,5 und 136,0 · 29–32 Jahre 128,9 und 128,9 · 33–37 Jahre 121,5 und 121,5 |
+| Spitznamen | 77 verschiedene bei 288 Vereinen, 79 Gruppen gleicher Spitznamen innerhalb einer Nation | 246 verschiedene bei 288 Vereinen, keine Dublette innerhalb einer Nation |
+| Gleiche Farbpaare | 23 Vereinspaare in 16 Ligen | Keines, weder in einer Liga noch in einer Nation |
+| Vereine am selben Ort | Fünf Gruppen, keine als Rivalität eingetragen | Fünf Paare, alle gegenseitige Rivalen |
+| Spielstand | 8 421 441 Bytes roh, 3 917 730 Bytes komprimiert | 8 422 267 Bytes roh, 3 925 251 Bytes komprimiert |
+
+**Grenzen des Nachweises.** Die neue Startwelt ist nur unter Linux mit .NET geprüft. Unity hat diesen Quellstand weder kompiliert noch getestet. Der Unity-Test `WorldFactoryTests` erwartet bereits die neue Prüfsumme. Auf dem Mac soll `bash scripts/build-mac.command --test` 178 .NET-Tests, sechs Unity-Tests und die Prüfsumme `F9C4DD0E…E459F` bestätigen. Die Abnahme von Paket 2 bezieht sich weiterhin auf den Quellstand `e0597e6` mit der früheren Standardwelt.
+
+**Folgen der Änderung.**
+
+- Ein Spielstand der früheren Standardwelt lässt sich nicht mehr laden. Im Experiment wurde sie mit dem Quellstand `d792491` gespeichert (3 917 730 Bytes) und mit dem neuen Stand geladen. Die Weltprüfung lehnte sie mit «Doppelter Spitzname.» ab. Eine Migration gibt es nicht. Spielstände entstanden bisher nur in Tests und wurden dort wieder gelöscht.
+- Zwölf Vereine haben ihren Rivalen in der anderen Liga derselben Nation. Drei der fünf Ortspaare verbinden beide Ligastufen, ihre früheren Partner bilden drei weitere Paare über die Ligagrenze.
+- Der Ausgleich der Profis ist gerundet. Im Erwartungswert liegt ein Profikader damit 0,30 Punkte über der Stärke seines Vereins.
+- Kein Ort der Standardwelt hat mehr als zwei Vereine. Dieser Fall ist nur mit der Testwelt geprüft.
+- Die Ausschlussliste hat keine eigene Quelle für Spitznamen realer Vereine. Die 288 Spitznamen sind erfunden und von Hand auf bekannte Spitznamen durchgesehen. Ein datengestützter Nachweis fehlt.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
 | --- | --- | --- |
 | 1 Projektgerüst | Abgenommen | Keiner |
-| 2 Simulationskern | Abgenommen, Härtung vom 18. Dezember nur unter Linux geprüft | Mac- und Unity-Lauf zum Quellstand `bbfa5cf` |
+| 2 Simulationskern | Abgenommen zum Quellstand `e0597e6`. Härtung und Startwelt nach F13 nur unter Linux geprüft | Mac- und Unity-Lauf zum Quellstand `52a496f` mit 178 .NET-Tests, sechs Unity-Tests und der neuen Weltprüfsumme |
 | 3 Match-Engine und Labor | Wartet auf «weiter» | Vollsimulation, Rechenkern der Schnellsimulation, 30 Szenentests, 2D-Debugger, Geräte- und Build-Vergleich |
 | 4 Engine-Abnahme | Offen | Mindestens 10 000 Partien, Vergleich beider Simulationen, alle Grenzwerte und Sichtprüfung von 200 Szenen |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
@@ -254,6 +359,7 @@ Für die weitere Arbeit sind folgende Punkte offen.
 
 - **F8–F11** betreffen Wettbewerbsregeln, Grenzen zwischen den Etappen, Vereinsführung und Kontodienste. Der [Fragenkatalog](PLAN-E1.md#offene-fragen) nennt die ausstehenden Entscheide. Neun Ersatzspieler und die Wechselregeln der Engine gelten als Laborwerte, bis F8 entschieden ist.
 - **Eigene Zielwerte.** Die Bezugstabelle der erwarteten Tore und fast alle Szenenkorridore im [Messprotokoll](VORSCHLAG-ENGINE-E1.md) sind eigene Festlegungen ohne Datengrundlage (Kennzeichnung E). Erweist sich ein Wert in der ersten vollständigen Messung als unhaltbar, folgt ein begründeter Änderungsantrag. Die Ziele werden nicht still an die Engine angepasst.
+- **Startwelt nach F13.** Der Mac- und Unity-Lauf steht aus. Spielstände der früheren Standardwelt werden beim Laden abgelehnt, eine Migration gibt es nicht. Zwölf Vereine haben ihren Rivalen in der anderen Liga. Für die Spitznamen fehlt ein datengestützter Abgleich mit realen Vereinen. Die Einzelheiten stehen im Abschnitt [Startwelt nach F13](#startwelt-nach-f13).
 - **Sitzung.** Eine Abfrage wartet, solange ein Befehl läuft. Lange Abläufe wie der Tagesfortschritt müssen in Paket 6 in kurze Befehle zerlegt werden oder eine entkoppelte Ansicht erhalten, damit der Hauptthread frei bleibt.
 - **Spielstand.** Nach einem harten Absturz während des Speicherns bleibt die temporäre Datei im Zielordner liegen. Ein Aufräumen ist noch nicht gebaut. Der Austausch eines bestehenden Spielstands ist auf dem Mac mit .NET geprüft, unter Unity nur das erste Speichern.
 - **F12** betrifft die Testumgebung. Der aktuelle Arbeitsbereich läuft unter Linux x86_64 und hat keinen direkten Zugriff auf den vorgesehenen Mac. Die Unity-CLI meldet hier keinen installierten Editor. Das Mac-Werkzeug `hdiutil` fehlt. Für QS-05 fehlt weiterhin das Referenzgerät mit 8 GB RAM.
