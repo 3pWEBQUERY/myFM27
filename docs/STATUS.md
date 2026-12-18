@@ -2,6 +2,10 @@
 
 **Paket 4 bleibt gesperrt. Der Entwicklungsstand 4BW liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
+## In Arbeit
+
+4BX prüft die freigegebene Erinnerung aus dem vorigen Ligaspiel für ME-19. Messverfahren vorab festgehalten. Bis zur Messung bleibt 4BW der letzte untersuchte Stand.
+
 ## Erledigt
 
 - Die hochgeladene Fassung «Football Legacy – PRD Mac (Gesamtumfang).md» vom 15. Dezember 2026 wurde unverändert als [PRD.md](PRD.md) abgelegt. Alle 30 Kapitel einschliesslich Anhang wurden gelesen.

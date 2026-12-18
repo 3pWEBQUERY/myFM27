@@ -143,7 +143,7 @@ Die [erste Saison mit den Teilen von ME-18](Abnahme-E1/Runde-56/README.md), die 
 | ID | Ergebnis und Prüfung |
 | --- | --- |
 | ME-18 (Teil) | Ab 4BQ mit Zustimmung des Projektinhabers vorgezogen. Lokale Überzahl erkennen, die Seite wechseln, das Tempo anziehen oder drosseln. Gespiegelte Szenen mit gedecktem und freiem Ziel sowie Zeitmessung bis zum Abspiel. Die übrigen Teile bleiben E2. |
-| ME-19 | Mit Zustimmung des Projektinhabers aus E2 vorgezogen. Vergleichbare Angriffe dürfen in Aufbau, Tempo und Abschluss variieren. Die Grenzen aus Kapitel 11.9 und F3 bleiben unverändert. |
+| ME-19 | Ab 4BX darf ein Spieler die letzte vergleichbare eigene Aktion aus der vorigen Begegnung seines Vereins berücksichtigen. Vereinsbindung, Seitenwechsel, Wechselspieler, Verfall und isolierte Wiederholung prüfen. Mit Zustimmung des Projektinhabers aus E2 vorgezogen. Vergleichbare Angriffe dürfen in Aufbau, Tempo und Abschluss variieren. Die Grenzen aus Kapitel 11.9 und F3 bleiben unverändert. |
 | ME-07 | Erst nach dokumentiertem Bestehen der kompletten E1-Abnahme darf der weitere Ausbau beginnen. Bei einem fehlenden oder verfehlten Ziel anhalten, Fehler reproduzieren, korrigieren und erneut prüfen. |
 | QS-03 | Nächtlicher Balancing-Lauf der Match-Engine mit Bericht gegen die Korridore aus Kapitel 27. Für E1 ist die Match-Engine Gegenstand dieses Laufs. |
 
