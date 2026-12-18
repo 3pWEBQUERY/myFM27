@@ -1,6 +1,6 @@
 # Football Legacy – E1 «Spielbarer Kern»
 
-**Arbeitsplan · Pakete 1 und 2 abgenommen, [Paket 4 ohne Freigabe](Abnahme-E1/Runde-55/README.md).** Grundlage ist die [PRD vom 15. Dezember 2026](PRD.md), insbesondere Kapitel 28 und die E1-Anteile der Kapitel 5–27. Die Paketfolge stammt aus dem Auftrag. Alle Abnahmekriterien sind Sollwerte. Der [Status](STATUS.md) führt die tatsächlich erbrachten Nachweise.
+**Arbeitsplan · Pakete 1 und 2 abgenommen, [Paket 4 ohne Freigabe](Abnahme-E1/Runde-59/README.md).** Grundlage ist die [PRD vom 15. Dezember 2026](PRD.md), insbesondere Kapitel 28 und die E1-Anteile der Kapitel 5–27. Die Paketfolge stammt aus dem Auftrag. Alle Abnahmekriterien sind Sollwerte. Der [Status](STATUS.md) führt die tatsächlich erbrachten Nachweise.
 
 **Ziel** ist eine lokal spielbare Mac-Karriere über drei fehlerfreie Saisons am Stück in acht Nationen mit zwei Ligastufen und je einem Pokal. Konto und Cloud sind optional für den Spieler. Die Freigabe verlangt zusätzlich die abgenommene Match-Engine, die Messungen auf dem Referenzgerät und eine von Hand gespielte Saison.
 
@@ -137,6 +137,8 @@ Bei gestaffelten IDs gilt nur der bezeichnete E1-Anteil. Wo «Kern», «Basis» 
 **Abnahme.** Engine und Labor kompilieren. Jede Regel besitzt einen aussagekräftigen Test. Für den Kandidaten liegen tatsächliche Szenenverteilungen, Wiederholungs- und Gerätevergleich, Sichtprüfung des Debuggers, Massensimulationsbericht und Build-Vergleich vor. Paket 4 entscheidet über die Freigabe dieses Builds. Ein funktionierendes Labor allein hebt die Sperre nicht auf.
 
 ## 4 Abnahme der Match-Engine
+
+Die [erste Saison mit den Teilen von ME-18](Abnahme-E1/Runde-56/README.md), die [Nachprüfung der Abwehrkontakte](Abnahme-E1/Runde-57/README.md) und die Gesamtläufe von [4BS](Abnahme-E1/Runde-58/README.md) und [4BT](Abnahme-E1/Runde-59/README.md) sind getrennt zu beurteilen. Die Freigabe erfordert alle Nachweise an derselben Fassung.
 
 | ID | Ergebnis und Prüfung |
 | --- | --- |

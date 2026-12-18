@@ -1962,6 +1962,12 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 - **ME-10, ME-16, ME-31, ME-41.** Bei gesehenem Handbesitz kehrt der Gegenspieler in die Deckung zurück. Für Ballführung am Fuss und für unkontrollierte Bälle gilt weiter das normale Pressing. Die Bewegung bleibt träge. Im isolierten Zweiervergleich steigt der kleinste Abstand von 600 auf 2541 mm. Es gibt keine vorgeschriebene Mindestdistanz und keinen neuen Pfiff. Beim Abpraller gilt die erste Stelle, an der sowohl der Abstand als auch die Höhe zur jeweiligen Körperzone passen. Beim nachgestellten Kontakt sind es 490 mm.
 - **Messung.** Erst 6/14 neue Tests zum Fang rot, danach 14 grün. Weitere 11/14 Tests zur Höhe zunächst rot. Danach 28/28 gezielte und 2417/2417 .NET-Tests grün, Gesamtzeit 1,3699 Minuten. Statische Prüfung aller 237 Dateien ohne Befund. Die Referenzpartie mit Startwert 42 und den Teams 1 und 2 ergab zweimal je Modus 6:2 bei 113 840 Schritten und 32 493 identischen Ereignissen. In der ersten Ligasaison 331 Tore in beiden Modi. Team 9 übersteigt mit 4 von 25 Treffern die 15-%-Grenze. Der vollständige Vergleich dient der Ursachenprüfung. Keine Freigabe.
 
+### Gesamtmessung 4BT · 18. Dezember 2026
+
+- **[4BT im Labor](Abnahme-E1/Runde-59/README.md).** Code `a218224`. 69/73 Prüfzeilen erfüllt, drei verfehlt und eine offen. In 10 032 Ligaspielen je Modus 26 413 Tore, alle Verläufe identisch. Die 132 Spiele des ersten Laufs mit drei Threads entsprechen den ersten 132 des vollständigen Laufs mit vier Threads. Alle 30 Szenen, die Stärkereihen, 51 Attribute, neun Anweisungen, die Pressingvergleiche und die Taktiksuche bestanden. 2417/2417 Tests auch beim Commit und im entpackten Quellarchiv.
+- **Grenzen.** 10,840 Schüsse und 4,397 Ecken je Mannschaft statt mindestens 11 bzw. 4,5. 126 von 912 Mannschaftssaisons überschreiten die zulässigen 15 %. Maximum 5/18 bei Team 4 in Saison 74. Team 2 erzielt in Saison 2 und 28 je [sechs verschiedene Tore](Abnahme-E1/Runde-59/Einzeltore.md). Allein ein Treffer je Kombination zählt dann 16,67 %. In den 124 anderen Fällen gibt es Wiederholungen. Alle Fälle bleiben enthalten.
+- **Noch ausstehend.** Persönliche Prüfung 0/200. Die 200 Ausschnitte wurden aus 196 Partien ohne Abweichung rekonstruiert. Unity-EditMode und der Vergleich auf dem Mac sind für diese Version offen. Weitere Arbeiten müssen auf dem Platz ansetzen. Die Abnahmegrenzen, der Spielplan und die Startwerte bleiben fest. Kein Beginn von Paket 5.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1969,7 +1975,7 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt · 4BT | 2417/2417 Tests. Erste Saison mit 4/25 bei Team 9 über 15 %. Vollständige Vergleiche und die menschliche Sichtprüfung offen. |
+| 4 Engine-Abnahme | Gesperrt · 4BT | [69/73 erfüllt](Abnahme-E1/Runde-59/README.md). 2417/2417 .NET-Tests. Schüsse, Ecken, Muster und 0/200 persönliche Bewertungen offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
