@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4BB liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4BC liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1875,6 +1875,14 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 - **ME-81.** Das Labor setzt beim Start das Drittel anhand der Ballposition und bei vorgegebener Flugbahn die zuletzt spielende Seite anhand des letzten Kontakts. Sechs von sieben neuen Tests wiesen den Fehler nach. Im isolierten Vergleich auf Basis von 4AY mit Startwert 42 waren vor der Änderung 25 der 30 Startdrittel falsch, danach keines. In 3 380 Schritten mit 936 Ereignissen stimmen sämtliche Verläufe und Szenenergebnisse überein. Der Originalkatalog enthält keinen Gastpass im Flug. Dafür gibt es zwei eigene Gegenproben. Szenenvorgaben und F3 sind unverändert.
 - **Technik.** 2 220 .NET-Tests bestanden. Statische Unity-Prüfung mit 233 Dateien ohne Befund. Startwert 42 mit Heim 1 und Gast 2 bleibt bei 1:1 mit 110 760 Schritten und 32 384 Ereignissen. Die Mac-Prüfung und die persönliche Sichtung stehen aus.
 
+### 4BC · Spezialisten für ruhende Bälle · 18. Dezember 2026
+
+- **Kontrolle 4BB.** [Die Laborkorrekturen](Abnahme-E1/Runde-50/README.md) verändern in den ersten 396 Ligaspielen gegenüber 4BA keinen einzigen Verlauf. Alle 30 Szenen mit je 100 Versuchen bestehen. Die vier bereits abgeschlossenen Mannschaftssaisons über 15 % sperren den Stand weiterhin.
+- **ME-15, ME-50 und ME-71.** Bei Strafstössen, Eckbällen und direkten Freistössen aus dem bisherigen Schussbereich hat die Fähigkeit für diesen Standard Vorrang vor der Nähe zum Ball. Bei Gleichstand für eine Ecke bleiben die fünf zum Kopfball aufrückenden Spieler nach Möglichkeit im Strafraum. Ansonsten entscheidet bei gleicher Eignung der kürzere Weg. Die Schützen müssen den Ball auf dem Platz erreichen. Ein bereits vorgegebener Schütze bleibt gesetzt.
+- **Vorversuch mit 4BA.** In 44 von 48 Eckballsituationen, 16 von 24 direkten Freistössen und sechs von 24 Strafstössen steht ein besserer Spezialist zur Verfügung. Der Versuch umfasst die zwölf Laborvereine mit gespiegelten Ausgangslagen. Alle Alternativen erreichen den Ort innerhalb der bestehenden Vorbereitungszeit. Eine bessere Torquote lässt sich daraus nicht ableiten.
+- **Gegenprobe.** Die Messdateien von 4BA und 4BC bestätigen je 96 von 96 erwarteten Ausführungen einschliesslich Schütze, Ankunft und Strafraumbesetzung. 68 Schützen ändern sich, 66 davon haben einen höheren Wert für den Standard. Bei direkten Freistössen entstehen 18 Schüsse und sechs Pässe statt 24 Schüssen.
+- **Technik.** Zehn von 14 neuen Tests schlugen vorher fehl. Alle 14 und die vollständige Suite mit 2 234 .NET-Tests bestehen. Statische Unity-Prüfung von 233 Dateien ohne Befund. Startwert 42 mit Heim 1 und Gast 2 ergibt 2:2 in 111 840 Schritten mit 32 703 identischen Ereignissen in beiden Modi. Die vollständige Ligamessung läuft. Mac und persönliche Sichtprüfung sind offen.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1882,7 +1890,7 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt · 4BB | Korrekte Zuordnung nach Standards und beim Start von Szenen. Die 15-%-Grenze gilt unverändert pro Mannschaft und Saison. |
+| 4 Engine-Abnahme | Gesperrt · 4BC | Schützenwahl über 96 Lagen geprüft. Abnahme mit je 10 032 Partien im Vergleich mit 4AW gestartet. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

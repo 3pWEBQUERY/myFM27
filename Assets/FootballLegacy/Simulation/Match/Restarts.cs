@@ -9,23 +9,51 @@ namespace FootballLegacy.Simulation
         private int detourUntil;
         private int kickerIndex, wait, stoppage, normalPreparation, preparationAtStart;
 
+        private bool DirectShotArea(int side, int x, int y) =>
+            Depth(side, x) > 77000 && Math.Abs(y - 34000) < 17000;
+
         private int FindKicker(int side, Restart type, int x, int y)
         {
-            int choice = -1, best = int.MaxValue;
+            // Bei vorbereiteten Abschlüssen und Ecken kann ein Spezialist
+            // zum Ball laufen. Bei gleicher Eignung bleiben die fünf
+            // vorgesehenen Kopfballspieler nach Möglichkeit im Strafraum.
+            PlayerAttribute? speciality = type switch
+            {
+                Restart.Penalty => PlayerAttribute.Penalties,
+                Restart.Corner => PlayerAttribute.Corners,
+                Restart.DirectFreeKick when DirectShotArea(side, x, y) => PlayerAttribute.FreeKicks,
+                _ => null
+            };
+            int choice = -1, best = int.MaxValue, bestSkill = -1;
+            bool bestRunner = false;
             for (int i = side * 11; i < (side + 1) * 11; i++)
             {
                 var p = Players[i]; if (!p.Active) continue;
                 if (type == Restart.GoalKick && p.Keeper) return i;
-                int value = MatchMath.Distance(x, y, p);
                 if (type == Restart.KickOff && i % 11 == 9) return i;
+                int value = MatchMath.Distance(x, y, p);
                 if (p.Keeper) value += 160000;
-                if (type == Restart.Penalty) value -= 15000 * p.Skill(PlayerAttribute.Penalties);
-                if (type == Restart.Corner) value -= 1200 * p.Skill(PlayerAttribute.Corners);
-                if (type == Restart.DirectFreeKick) value -= 1400 * p.Skill(PlayerAttribute.FreeKicks);
-                if (value < best) { choice = i; best = value; }
+                if (speciality is PlayerAttribute attribute)
+                {
+                    int skill = p.Keeper ? -1 : p.Skill(attribute);
+                    bool runner = type == Restart.Corner && CornerAttackSlot(i);
+                    if (skill < bestSkill || skill == bestSkill &&
+                        (runner != bestRunner ? runner : value >= best)) continue;
+                    bestSkill = skill;
+                    bestRunner = runner;
+                }
+                else
+                {
+                    if (type == Restart.DirectFreeKick) value -= 1400 * p.Skill(PlayerAttribute.FreeKicks);
+                    if (value >= best) continue;
+                }
+                choice = i;
+                best = value;
             }
             return choice;
         }
+
+        private static bool CornerAttackSlot(int index) => index % 11 >= 6;
 
         internal void Stop(int side, Restart type, int x, int y, int kicker = -1)
         {
@@ -118,7 +146,7 @@ namespace FootballLegacy.Simulation
             else if (type == Restart.Corner && !p.Keeper)
             {
                 int lane = (slot - 1) % 5;
-                bool front = p.Side == team ? slot >= 6 : slot <= 5;
+                bool front = p.Side == team ? CornerAttackSlot(p.Index) : slot <= 5;
                 // Angreifer und Bewacher beziehen dieselbe Spur. Der
                 // Verteidiger steht jeweils zwischen Gegenspieler und Tor.
                 int d = front ? 97000 - (lane % 3) * 1300 : 55000 + lane * 5500;
@@ -380,8 +408,7 @@ namespace FootballLegacy.Simulation
                 Send(p, outlet.Action, outlet.X, outlet.Y, type);
                 return;
             }
-            if (type == Restart.DirectFreeKick && Depth(team, Ball.X) > 77000 &&
-                Math.Abs(Ball.Y - 34000) < 17000)
+            if (type == Restart.DirectFreeKick && DirectShotArea(team, Ball.X, Ball.Y))
             {
                 p.Vision.Observe(p, Players, Ball, owner, team, Tick);
                 p.Receiver = DecisionEngine.FreeKickReceiver(p, random);
