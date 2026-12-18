@@ -1813,6 +1813,10 @@ Entwicklungsmessung · gesperrt · 558 s
 - **ME-80, ME-81 und ME-83.** Die [Messung zu 4AV](Abnahme-E1/Runde-44/README.md) mit 396 Spielen pro Modus, 500 Stärkespielen und 30 Szenen zu je 100 Versuchen ergibt 65 erfüllte, drei verfehlte und fünf offene Kriterien. Keine Abweichung zwischen Voll- und Schnelllauf. Die 51 Attribute und neun Anweisungen bestehen. Pressingpaare, Taktiksuche und persönliche Sichtung sind in dieser Zwischenmessung offen.
 - **ME-07.** Bei 21,88 % Standardtoren und fünf Mannschaftssaisons über der Mustergrenze liegt keine Freigabe vor. Die auffälligste Wiederholung sind zwei gleichartige Strafstosstore unter neun Treffern. Die 396 festgelegten Partien bleiben eine Entwicklungsmessung. Als Nächstes folgen die Abwehrkontakte in 4AW und der Lauf mit 10 032 Partien je Modus.
 
+### Vergleichsarchiv 4AV
+
+Das eigenständige Mac-Projekt enthält den unveränderten Simulationsstand der Entwicklungsmessung. Im Referenzspiel treffen zwei Kopfballschützen nach Ecke und ein Spieler mit Vollspann. Die [Einstiege](../README.md) wurden mit der Verlaufsprüfsumme abgeglichen. Der ältere Testlauf von 4AU auf dem Mac gilt nur für den Vorgänger.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
