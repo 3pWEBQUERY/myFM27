@@ -27,3 +27,9 @@ Vor dem ersten Lauf dieser Zusatzprüfung festgelegt. Die bestehende Messung des
 - Raum hinter der Abwehr als mittlerer Abstand des zweitletzten aktiven Spielers zur eigenen Torlinie bei gegnerischen Pässen aus dem Spiel. Standards und Befreiungsschläge entfallen. Die Ballposition und die Mittellinie begrenzen diese Distanz nicht.
 
 Jeder der drei Mittelwerte muss bei höherem Pressing strikt steigen. Ohne Daten bleibt die jeweilige Zeile offen. Gleichstand oder Rückgang verfehlt das Kriterium. Diese Zusatzprüfung ersetzt keine der festgelegten Reihen.
+
+## Zusatzprüfung der Angriffsvarianten ab 4BM
+
+Der Projektinhaber hat ME-19 für Paket 4 freigegeben. F3 und die übrigen Abnahmebedingungen bleiben bestehen. Vergleichsbasis ist 4BC. Die Messung beginnt mit 42, den identischen Eingaben und dem unveränderten Schweizer Ligaplan. Zum Nachweis der Wirkung werden ausser den Toren auch Pässe, Abschlüsse und Ecken in den ersten zwölf Ligapartien untersucht. Diese Diagnose hat keine eigenen Freigabegrenzen. Die Stichprobe steht vorab fest und wird auch bei unveränderten oder ungünstigen Ergebnissen beibehalten.
+
+Eine Spielentscheidung darf von wahrgenommenen Spielsituationen und den eigenen vorherigen Aktionen abhängen. Weder die Musterklassifikation noch Prüfgrenzen, Torhäufigkeiten oder Laboridentifikatoren dürfen in diese Auswahl einfliessen. Nach einer vollständigen Saison kann eine Überschreitung einen Versuch bereits ausschliessen. Die vollständige Abnahme erfordert weiterhin mindestens 10 000 Ligaspiele, die Zusatzprüfungen und die persönliche Sichtprüfung.
