@@ -58,7 +58,7 @@ namespace FootballLegacy.Simulation
             NextScan = Math.Min(NextScan, p.NextThink);
         }
 
-        internal (int Tick, int Y)? OwnCorner;
+        internal (int Tick, int Y, MatchAction Action)? OwnCorner;
         internal int CrowdNoise;
         internal MatchAction BallAction;
         internal int BallAge;

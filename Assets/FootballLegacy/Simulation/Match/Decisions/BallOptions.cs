@@ -89,6 +89,21 @@ namespace FootballLegacy.Simulation
                     lane = other;
                 }
             }
+            // Nur zwischen vergleichbar freien Schussbahnen variieren.
+            // Die Korrektur für die tatsächliche Torwartposition folgt
+            // wie bisher, sobald die Entscheidung auf den Schuss fällt.
+            if (!p.Keeper && distanceToGoal <= 18000 && wide < 7500 && lane <= 24 &&
+                p.Attack.SameCorner(p, tick, Centre + corner) &&
+                PitchVision.Visible(p, goal, Centre + corner) && PitchVision.Visible(p, goal, Centre - corner))
+            {
+                int alternative = LaneRisk(p, goal, Centre - corner,
+                    shotTick: fromBall ? tick : -1, fromBall: fromBall);
+                if (alternative <= lane)
+                {
+                    corner = -corner;
+                    lane = alternative;
+                }
+            }
             int face = p.Direction * p.FacingX;
             // Eine Drehung im Strafraum oder ein Gegner direkt vorm
             // Schussbein kostet die Zeit für einen sauberen Abschluss.
@@ -194,7 +209,14 @@ namespace FootballLegacy.Simulation
                 int block = (fx - p.X) * p.Direction < 0
                     ? ReturnRisk(p, fx, fy, MatchAction.Foot, surface, preparation)
                     : LaneRisk(p, fx, fy, steps);
-                Offer(MatchAction.Foot, service - block, fx, fy, i);
+                // Eine frische, freie Passlinie kann einen ähnlich guten
+                // Wiederholungsweg übertreffen. Ein verdeckter oder gedeckter
+                // Empfänger erhält diesen Vorteil nicht.
+                int variety = depth >= 42000 && forward >= 1800 && offside == 0 &&
+                    mate.SeenAt == tick && pressure < 16 && alignment > 0
+                    ? 2 + (p.Skill(Flair) + p.Skill(Decisions)) / 5 : 0;
+                int change = variety > 0 && block <= 8 && p.Attack.NewLane(p, tick, fy) ? variety : 0;
+                Offer(MatchAction.Foot, service + change - block, fx, fy, i);
 
                 int lx = Math.Clamp(mate.X + Math.Clamp(mate.VX * steps, -4800, 4800), 0, Length);
                 int ly = Math.Clamp(mate.Y + Math.Clamp(mate.VY * steps, -4800, 4800), 0, 2 * Centre);
@@ -205,7 +227,8 @@ namespace FootballLegacy.Simulation
                     int laneToRunner = !p.Keeper && (lx - p.X) * p.Direction < 0
                         ? ReturnRisk(p, lx, ly, Lead, surface, preparation)
                         : LaneRisk(p, lx, ly, steps);
-                    Offer(Lead, service + movement / 36 + call - laneToRunner, lx, ly, i);
+                    int route = variety > 0 && laneToRunner <= 8 && p.Attack.NewLane(p, tick, ly) ? variety : 0;
+                    Offer(Lead, service + movement / 36 + call + route - laneToRunner, lx, ly, i);
                 }
 
                 if (forward > 2300 && receiverDepth < 99000)
@@ -267,6 +290,20 @@ namespace FootballLegacy.Simulation
             if (p.Action == Dribble) Move(p, p.AimX, p.AimY, 150 + plan.Tempo);
             else if (p.Action == Hold) Move(p, p.X, p.Y, 0);
             else Move(p, p.AimX, p.AimY, p.Keeper ? 0 : 75);
+        }
+
+        internal static bool EarlyRun(MatchPlayer p, int tick, TeamPlan plan)
+        {
+            if (p.Receiver < 0 || plan.TimeWasting > plan.Tempo || Depth(p, p.X) < 42000 ||
+                !p.Attack.PreparedPass(p, tick)) return false;
+            ref var runner = ref p.Vision.Contacts[p.Receiver];
+            int age = tick - runner.SeenAt;
+            if (!runner.Known || age < 0 || age > MatchMath.Hertz ||
+                runner.VX * p.Direction <= WalkingSpeed || (runner.X - p.X) * p.Direction < 1800 ||
+                Depth(p, runner.X) > ObservedLine(p)) return false;
+            int distance = MatchMath.Length(p.AimX - p.X, p.AimY - p.Y);
+            int flight = Math.Clamp(distance / (400 + distance / 52), 3, 27);
+            return LaneRisk(p, p.AimX, p.AimY, flight) <= 8;
         }
 
         // Im Strafraum kann der Torhüter die nähere Ecke mit einem Sprung
@@ -357,6 +394,19 @@ namespace FootballLegacy.Simulation
                 targetY = y;
             }
             return receiver >= 0;
+        }
+
+        // Ein direkter Eckpass kennt kein Abseits. Er muss vor dem
+        // ersten Ballkontakt frei sein und am Boden ankommen können.
+        internal bool OpenCornerPass(MatchPlayer p, int slot, int tick)
+        {
+            ref var mate = ref p.Vision.Contacts[slot];
+            ref var ball = ref p.Vision.Ball;
+            if (!mate.Known || mate.SeenAt != tick || !ball.Known || ball.SeenAt != tick) return false;
+            int distance = MatchMath.Length(mate.X - ball.X, mate.Y - ball.Y);
+            if (distance < 2000 || distance > 13500) return false;
+            int speed = Kicking.GroundSpeed(distance, MatchAction.Foot, surface);
+            return LaneRisk(p, mate.X, mate.Y, Kicking.FlightSteps(distance, speed), fromBall: true) == 0;
         }
 
         // Ohne sichtbare Anspielstation klärt der Schütze aus dem

@@ -69,6 +69,10 @@ namespace FootballLegacy.Simulation
             var plan = plans[p.Side];
             int time = 65 - plan.Tempo / 2 + (plan.TimeWasting - 50) / 2;
             if (Tick - controlSince >= time || Pressure(p) > 32) return false;
+            // Nach einer langen Vorbereitung den nächsten offenen Lauf
+            // früher bedienen. Annahme, Abseits und Passsperre gelten weiter.
+            if (p.Action is Lead or Through && Tick - controlSince < MatchMath.Hertz &&
+                DecisionEngine.EarlyRun(p, Tick, plan)) return false;
             if (Depth(p.Side, p.X) < 35000 && p.Action is MatchAction.Foot or Lead &&
                 p.Receiver >= 0 && PressingRun(p)) return false;
             // Ohne direkten Gegner den Ball im eigenen Lauf halten. Ein
@@ -287,6 +291,7 @@ namespace FootballLegacy.Simulation
         {
             p.Action = action; p.AimX = tx; p.AimY = ty;
             var shot = Kicking.Kick(Ball, p, action, tx, ty, Pressure(p), setup.Surface, setup.Rain, restart, random);
+            p.Attack.Record(p, Tick, controlSince, restart, shot);
             Ball.Age = 0; Ball.LastTouch = p.Index; Ball.Action = action;
             caught = false;
             if (action == Dribble || action == Hold)

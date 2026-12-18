@@ -6,7 +6,11 @@ namespace FootballLegacy.Simulation
     {
         private Restart pending;
         private const int CornerLaneWidth = 5500;
-        private int detourUntil;
+        private int detourUntil, supportDetourUntil;
+        // Nur die zuletzt von diesem Schützen anvisierte Person zählt.
+        // Der tatsächliche Abnehmer oder Ausgang der Ecke bleibt ohne Einfluss.
+        private readonly (int Taker, int Runner)[] lastCornerCross = new (int, int)[2];
+        private int cornerSupport = -1, cornerRebound = -1;
         private int kickerIndex, wait, stoppage, normalPreparation, preparationAtStart;
 
         private bool DirectShotArea(int side, int x, int y) =>
@@ -72,7 +76,7 @@ namespace FootballLegacy.Simulation
             Ball.X = x; Ball.Y = y; Ball.Z = 110;
             Ball.VX = Ball.VY = Ball.VZ = Ball.Spin = Ball.Age = 0;
             pending = type; stoppage++;
-            detourUntil = 0;
+            detourUntil = supportDetourUntil = 0;
             if (type == Restart.Corner) totals[side].Corners++;
             // Regelmässige Rüstzeit läuft auf der Spieluhr. Nur der wirkliche
             // Zeitverlust darüber hinaus zählt zur Nachspielzeit.
@@ -94,6 +98,7 @@ namespace FootballLegacy.Simulation
             ProcessWindow();
             kickerIndex = kicker < 0 ? FindKicker(side, type, x, y) : kicker;
             if (!Players[kickerIndex].Active) kickerIndex = FindKicker(side, type, x, y);
+            if (type == Restart.Corner) PrepareCornerOptions();
             Ball.LastTouch = kickerIndex;
             Log(Players[kickerIndex], EventKind.Restart, true, type);
             foreach (var p in Players) if (p.Active) Prepare(p, type, x, y);
@@ -114,6 +119,58 @@ namespace FootballLegacy.Simulation
                 }
             }
             return Depth(p.Side, Math.Min(cap, depth));
+        }
+
+        private bool PreferShortCorner()
+        {
+            var plan = plans[team];
+            return plan.Passing < 50 || plan.TimeWasting > 50 && plan.Mentality < 50;
+        }
+
+        // Die fünf Abnehmer vor dem Tor behalten ihre Laufwege. Neben dem
+        // kurzen Angebot besetzt ein weiterer Spieler den Rückraum für eine
+        // Kopfballablage oder einen zweiten Ball. Zwei Spieler sichern ab.
+        private void PrepareCornerOptions()
+        {
+            cornerSupport = cornerRebound = -1;
+            var last = lastCornerCross[team];
+            if (!PreferShortCorner() && (plans[team].Passing > 50 || last.Runner == 0 ||
+                last.Taker != Players[kickerIndex].PersonId)) return;
+            int available = 0;
+            for (int i = team * 11 + 1; i <= team * 11 + 5; i++)
+            {
+                if (!Players[i].Active || i == kickerIndex || Players[i].Keeper) continue;
+                available++;
+                if (cornerSupport < 0) cornerSupport = i;
+                else cornerRebound = i;
+            }
+            if (available < 4) cornerRebound = -1;
+            if (available < 3) cornerSupport = -1;
+        }
+
+        // Nach der Aufstellung die Deckung des letzten Ziels neu prüfen.
+        // Es zählen ausschliesslich Kontakte aus dem Blick vor der Abgabe.
+        private bool LastCornerRunnerMarked(MatchPlayer taker)
+        {
+            var last = lastCornerCross[team];
+            if (last.Taker != taker.PersonId || last.Runner == 0) return false;
+            int first = team * 11;
+            for (int i = first + 1; i < first + 11; i++)
+            {
+                ref var runner = ref taker.Vision.Contacts[i];
+                if (!runner.Known || runner.SeenAt != Tick || Players[i].PersonId != last.Runner ||
+                    !InBox(team, runner.X, runner.Y)) continue;
+                // Beide Spieler können vor dem Kopfball zum Ball springen.
+                int rival = (1 - team) * 11;
+                for (int j = rival; j < rival + 11; j++)
+                {
+                    ref var marker = ref taker.Vision.Contacts[j];
+                    if (marker.Known && marker.SeenAt == Tick &&
+                        MatchMath.Length(marker.X - runner.X, marker.Y - runner.Y) <= 2 * Duels.FirstHeaderRange)
+                        return true;
+                }
+            }
+            return false;
         }
 
         private void Prepare(MatchPlayer p, Restart type, int x, int y)
@@ -153,6 +210,23 @@ namespace FootballLegacy.Simulation
                 tx = Depth(team, d + (p.Side == team ? 0 : 1150));
                 int width = front ? 23000 + lane * CornerLaneWidth : 4500 + lane * 14000;
                 ty = y == 0 ? width : MatchMath.WidthMm - width;
+                if (p.Index == cornerSupport)
+                {
+                    tx = Depth(team, 99000);
+                    ty = y == 0 ? 5300 : MatchMath.WidthMm - 5300;
+                }
+                else if (p.Index == cornerRebound)
+                {
+                    tx = Depth(team, 87000);
+                    ty = y == 0 ? 29500 : 38500;
+                }
+                // Bei hohem Pressing die kurze Ecke abschirmen, ohne
+                // den gegnerischen Plan oder das Anspielziel zu kennen.
+                if (p.Side != team && slot == 6 && plans[p.Side].Press > 50)
+                {
+                    tx = Depth(team, 97500);
+                    ty = y == 0 ? 7000 : MatchMath.WidthMm - 7000;
+                }
             }
             else if (type == Restart.GoalKick || type == Restart.Corner && p.Keeper)
             {
@@ -298,19 +372,19 @@ namespace FootballLegacy.Simulation
             return option;
         }
 
-        // Steht der Schütze unmittelbar vor einem anderen Spieler, läuft
+        // Steht der Schütze oder der kurze Anspielpartner unmittelbar vor einem anderen Spieler, läuft
         // er erst seitlich an diesem vorbei. Er bleibt an Beschleunigung,
         // Körperkontakt und den tatsächlichen Ort des ruhenden Balls gebunden.
-        private void ApproachRestart(MatchPlayer taker)
+        private void ApproachRestart(MatchPlayer taker, int xGoal, int yGoal, ref int avoidUntil)
         {
-            if (taker.TargetX != Ball.X || taker.TargetY != Ball.Y)
+            if (taker.TargetX != xGoal || taker.TargetY != yGoal)
             {
-                if (Tick < detourUntil && MatchMath.Distance(taker.TargetX, taker.TargetY, taker) > 240) return;
-                taker.TargetX = Ball.X;
-                taker.TargetY = Ball.Y;
+                if (Tick < avoidUntil && MatchMath.Distance(taker.TargetX, taker.TargetY, taker) > 240) return;
+                taker.TargetX = xGoal;
+                taker.TargetY = yGoal;
             }
             if (Math.Abs(taker.VX) + Math.Abs(taker.VY) > 30) return;
-            int dx = Ball.X - taker.X, dy = Ball.Y - taker.Y;
+            int dx = xGoal - taker.X, dy = yGoal - taker.Y;
             int distance = MatchMath.Length(dx, dy);
             if (distance <= 680) return;
             foreach (var q in Players)
@@ -323,7 +397,7 @@ namespace FootballLegacy.Simulation
                 int sx = -dy * 1400 / distance, sy = dx * 1400 / distance;
                 if (taker.X + sign * sx < 0 || taker.X + sign * sx > MatchMath.LengthMm ||
                     taker.Y + sign * sy < 0 || taker.Y + sign * sy > MatchMath.WidthMm) sign = -sign;
-                detourUntil = Tick + MatchMath.Hertz;
+                avoidUntil = Tick + MatchMath.Hertz;
                 taker.TargetX = Math.Clamp(taker.X + sign * sx, 0, MatchMath.LengthMm);
                 taker.TargetY = Math.Clamp(taker.Y + sign * sy, 0, MatchMath.WidthMm);
                 return;
@@ -337,7 +411,10 @@ namespace FootballLegacy.Simulation
             bool quick = wait > 0 && wait == normalPreparation && CanRestartEarly();
             if (wait > 0 && !quick || MatchMath.Distance(Ball.X, Ball.Y, p) > 680)
             {
-                ApproachRestart(p);
+                ApproachRestart(p, Ball.X, Ball.Y, ref detourUntil);
+                if (pending == Restart.Corner && cornerSupport >= 0)
+                    ApproachRestart(Players[cornerSupport], Depth(team, 99000),
+                        Ball.Y == 0 ? 5300 : MatchMath.WidthMm - 5300, ref supportDetourUntil);
                 foreach (var q in Players)
                 {
                     if (!q.Active) continue;
@@ -367,6 +444,25 @@ namespace FootballLegacy.Simulation
             }
             if (type == Restart.Corner)
             {
+                int support = cornerSupport;
+                if (support >= 0)
+                {
+                    p.FacingX = 0;
+                    p.FacingY = Ball.Y == 0 ? 1000 : -1000;
+                    p.Vision.Observe(p, Players, Ball, owner, team, Tick);
+                    if ((PreferShortCorner() || plans[team].Passing == 50 && LastCornerRunnerMarked(p)) &&
+                        decisions.OpenCornerPass(p, support, Tick))
+                    {
+                        var mate = p.Vision.Contacts[support];
+                        lastCornerCross[team] = default;
+                        p.Receiver = support;
+                        Motion.Face(p, mate.X, mate.Y);
+                        p.Vision.OwnCorner = (Tick, Ball.Y, MatchAction.Foot);
+                        Send(p, MatchAction.Foot, mate.X, mate.Y, type);
+                        DecisionEngine.SupportCorner(p, Ball.Y, MatchAction.Foot);
+                        return;
+                    }
+                }
                 // Der Eckball wird in einen Raum vor dem Tor geschlagen.
                 // Das Vorzeichen des Versatzes folgt der Eckseite.
                 int x = Depth(team, random.NextInt(94700, 100000));
@@ -392,8 +488,10 @@ namespace FootballLegacy.Simulation
                     nearest = gap;
                     p.Receiver = i;
                 }
-                p.Vision.OwnCorner = (Tick, Ball.Y);
+                lastCornerCross[team] = (p.PersonId, p.Receiver < 0 ? 0 : Players[p.Receiver].PersonId);
+                p.Vision.OwnCorner = (Tick, Ball.Y, MatchAction.Cross);
                 Send(p, MatchAction.Cross, x, y, type);
+                if (support >= 0) DecisionEngine.SupportCorner(p, Ball.Y, MatchAction.Cross);
                 return;
             }
             p.FacingX = p.Direction * 1000; p.FacingY = 0;
