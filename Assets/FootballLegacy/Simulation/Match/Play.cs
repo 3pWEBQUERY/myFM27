@@ -208,7 +208,8 @@ namespace FootballLegacy.Simulation
             checkBehind = false;
             int dx = p.AimX - Ball.X, dy = p.AimY - Ball.Y;
             int length = MatchMath.Length(dx, dy);
-            if (length < 2500) return false;
+            if (length == 0) return false;
+            bool close = length < 2500;
             bool blind = !PitchVision.Visible(p, p.AimX, p.AimY);
             bool visibleBlock = false;
             int flight = Kicking.FlightSteps(length, Kicking.PassSpeed(p, length, p.Action, setup.Surface));
@@ -218,7 +219,7 @@ namespace FootballLegacy.Simulation
                 if (!q.Active) continue;
                 if (!PitchVision.Visible(p, q.X, q.Y))
                 {
-                    if (blind && RememberedPressure(p, i, dx, dy, length))
+                    if (!close && blind && RememberedPressure(p, i, dx, dy, length))
                     {
                         checkBehind = true;
                         return true;
@@ -228,6 +229,19 @@ namespace FootballLegacy.Simulation
                 int x = q.X - Ball.X, y = q.Y - Ball.Y;
                 int along = (int)(((long)x * dx + (long)y * dy) / length);
                 if (along < 100) continue;
+                if (close)
+                {
+                    // Bei einer kurzen Ablage zählt nur ein sichtbarer Gegner
+                    // in direkter Reichweite des Balls. Im Abspielschritt
+                    // haben die Spieler ihre Bewegung bereits ausgeführt.
+                    for (int t = 1; t <= flight; t++)
+                    {
+                        int rx = x + (t - 1) * q.VX - dx * t / flight;
+                        int ry = y + (t - 1) * q.VY - dy * t / flight;
+                        if ((long)rx * rx + (long)ry * ry <= StandingReach * StandingReach) return true;
+                    }
+                    continue;
+                }
                 // Auch ein Gegner hinter dem Ziel kann dem Pass entgegenlaufen.
                 // Nur bis zur Ankunft des Balls vorausblicken und erst dann
                 // entscheiden, ob der Gegner zu weit hinter dem Empfänger ist.
@@ -671,6 +685,7 @@ namespace FootballLegacy.Simulation
             bool returned = Ball.Action == Clear && reboundAt > 0 && Tick - reboundAt == Ball.Age &&
                 InBox(1 - team, Ball.X, Ball.Y);
             int defending = returned ? team : 1 - team;
+            bool blindKeeper = false;
             if (owner < 0 && Ball.Z < 3350)
             {
                 var gk = Players[defending * 11];
@@ -685,7 +700,9 @@ namespace FootballLegacy.Simulation
                     }
                     var end = new BallPhysics.Segment(Ball, 0, 0);
                     int spin = Ball.Spin;
-                    var save = Keeping.TrySave(gk, Ball, PenaltyInFlight(), random, path);
+                    bool penalty = PenaltyInFlight();
+                    blindKeeper = Ball.Action == Shoot && !penalty && gk.Vision.UnseenShotSteps > 0;
+                    var save = Keeping.TrySave(gk, Ball, penalty, random, path);
                     if (save != SaveResult.Miss)
                     {
                         bool onTarget = false;
@@ -730,8 +747,10 @@ namespace FootballLegacy.Simulation
             // dieselbe Geometrie wie im letzten Schritt vor der Auslinie.
             // Bei einer Direktabgabe setzt Send das Ballalter auf null.
             // Der alte Flugweg gehört dann nicht mehr zum aktuellen Ball.
+            // Auch ein langsamer Schuss auf Brusthöhe kann den Torhüter
+            // treffen, bevor er den verdeckten Abschluss kontrollieren kann.
             if (!fast && owner < 0 && Ball.Age > 0 && pending == Restart.None &&
-                (Ball.Z < 1100 || blindHeader))
+                (Ball.Z < 1100 || blindHeader || blindKeeper))
                 BlockOnPath(fromX, fromY, fromZ, ballPath.AsSpan(0, count));
         }
 

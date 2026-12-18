@@ -116,6 +116,17 @@ namespace FootballLegacy.Simulation
             return Depth(p.Side, Math.Min(cap, depth));
         }
 
+        // Für eine kurze Ecke löst sich ein Spieler aus der Absicherung.
+        // Die vorgesehenen Abnehmer der Flanke bleiben vor dem Tor.
+        private int CornerSupport()
+        {
+            var plan = plans[team];
+            if (plan.Passing >= 50 && (plan.TimeWasting <= 50 || plan.Mentality >= 50)) return -1;
+            for (int i = team * 11 + 1; i <= team * 11 + 5; i++)
+                if (Players[i].Active && i != kickerIndex && !Players[i].Keeper) return i;
+            return -1;
+        }
+
         private void Prepare(MatchPlayer p, Restart type, int x, int y)
         {
             int slot = p.Index % 11;
@@ -153,6 +164,18 @@ namespace FootballLegacy.Simulation
                 tx = Depth(team, d + (p.Side == team ? 0 : 1150));
                 int width = front ? 23000 + lane * CornerLaneWidth : 4500 + lane * 14000;
                 ty = y == 0 ? width : MatchMath.WidthMm - width;
+                if (p.Side == team && p.Index == CornerSupport())
+                {
+                    tx = Depth(team, 99000);
+                    ty = y == 0 ? 5300 : MatchMath.WidthMm - 5300;
+                }
+                // Bei hohem Pressing die kurze Ecke abschirmen, ohne
+                // den gegnerischen Plan oder das Anspielziel zu kennen.
+                if (p.Side != team && slot == 6 && plans[p.Side].Press > 50)
+                {
+                    tx = Depth(team, 97500);
+                    ty = y == 0 ? 7000 : MatchMath.WidthMm - 7000;
+                }
             }
             else if (type == Restart.GoalKick || type == Restart.Corner && p.Keeper)
             {
@@ -367,6 +390,23 @@ namespace FootballLegacy.Simulation
             }
             if (type == Restart.Corner)
             {
+                int support = CornerSupport();
+                if (support >= 0)
+                {
+                    p.FacingX = 0;
+                    p.FacingY = Ball.Y == 0 ? 1000 : -1000;
+                    p.Vision.Observe(p, Players, Ball, owner, team, Tick);
+                    if (decisions.OpenCornerPass(p, support, Tick))
+                    {
+                        var mate = p.Vision.Contacts[support];
+                        p.Receiver = support;
+                        Motion.Face(p, mate.X, mate.Y);
+                        p.Vision.OwnCorner = (Tick, Ball.Y, MatchAction.Foot);
+                        Send(p, MatchAction.Foot, mate.X, mate.Y, type);
+                        DecisionEngine.SupportCorner(p, Ball.Y, MatchAction.Foot);
+                        return;
+                    }
+                }
                 // Der Eckball wird in einen Raum vor dem Tor geschlagen.
                 // Das Vorzeichen des Versatzes folgt der Eckseite.
                 int x = Depth(team, random.NextInt(94700, 100000));
@@ -392,8 +432,9 @@ namespace FootballLegacy.Simulation
                     nearest = gap;
                     p.Receiver = i;
                 }
-                p.Vision.OwnCorner = (Tick, Ball.Y);
+                p.Vision.OwnCorner = (Tick, Ball.Y, MatchAction.Cross);
                 Send(p, MatchAction.Cross, x, y, type);
+                if (support >= 0) DecisionEngine.SupportCorner(p, Ball.Y, MatchAction.Cross);
                 return;
             }
             p.FacingX = p.Direction * 1000; p.FacingY = 0;
