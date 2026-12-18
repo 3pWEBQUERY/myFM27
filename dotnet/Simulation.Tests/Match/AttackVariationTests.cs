@@ -35,9 +35,9 @@ namespace FootballLegacy.Simulation.Tests
             return game;
         }
 
-        private (int Pass, int Receiver, int Aim, MatchAction Action, ulong State) NextChoice(
+        private (int Pass, int Lead, int Receiver, int Aim, MatchAction Action, ulong State) NextChoice(
             int side, int previousY, bool shot, int elapsed = 100, bool blocked = false,
-            int offset = 0, bool blind = false)
+            int offset = 0, bool blind = false, int forward = 8200, int velocity = 0, int lateral = 7000)
         {
             int depth = shot ? 94100 : 76500;
             var game = PastRelease(side, depth, previousY, shot);
@@ -51,8 +51,8 @@ namespace FootballLegacy.Simulation.Tests
             p.Role = shot ? 8 : 5;
             p.FacingX = 1000 * d * (blind ? -1 : 1);
             p.FacingY = p.VY = p.VX = 0;
-            outlet.X = p.X + d * 8200; outlet.Y = 41000;
-            outlet.VX = outlet.VY = 0;
+            outlet.X = p.X + d * forward; outlet.Y = 34000 + lateral;
+            outlet.VX = d * velocity; outlet.VY = 0;
             marker.Active = blocked;
             marker.X = p.X + d * (shot ? 5450 : 4100);
             marker.Y = shot ? 35300 : 37500;
@@ -61,7 +61,7 @@ namespace FootballLegacy.Simulation.Tests
             var ball = new MatchBall { X = p.X, Y = p.Y, LastTouch = p.Index, Action = MatchAction.Hold };
             new DecisionEngine(Data.Value.RoleText).Think(p, game.Players, ball, p.Index, side,
                 new TeamPlan(), game.Tick + elapsed, 0, rng);
-            return (p.Options[(int)MatchAction.Foot], p.Receiver, p.AimY, p.Action, rng.State);
+            return (p.Options[(int)MatchAction.Foot], p.Options[(int)MatchAction.Lead], p.Receiver, p.AimY, p.Action, rng.State);
         }
 
         [TestCase(0)]
@@ -85,6 +85,30 @@ namespace FootballLegacy.Simulation.Tests
         {
             Assert.That(NextChoice(side, 27000, false, age, blocked, offset),
                 Is.EqualTo(NextChoice(side, 41000, false, age, blocked, offset)));
+        }
+
+        [TestCase(0, 2000, -250, 7000, false, false)]
+        [TestCase(1, 2000, -250, 7000, false, false)]
+        [TestCase(0, 5000, -200, 13000, true, false)]
+        [TestCase(1, 5000, -200, 13000, true, false)]
+        [TestCase(0, 5000, 150, 13000, true, true)]
+        [TestCase(1, 5000, 150, 13000, true, true)]
+        public void AttackVariationChecksEachProjectedReceivingPoint(int side,
+            int forward, int speed, int lateral, bool foot, bool lead)
+        {
+            // Bei 5 m Vorsprung und 13 m seitlichem Abstand bremst der
+            // entgegenkommende Spieler für den Fusspass nach 14 Schritten.
+            // Das Laufziel liegt nach 20 Schritten nur noch 1 m vor dem Passgeber.
+            var repeat = NextChoice(side, 34000 + lateral, false, forward: forward, velocity: speed, lateral: lateral);
+            var other = NextChoice(side, 27000, false, forward: forward, velocity: speed, lateral: lateral);
+            Assert.That(repeat.Pass, Is.GreaterThan(-1000));
+            Assert.That(repeat.Lead, Is.GreaterThan(-1000));
+            Assert.That(other.State, Is.EqualTo(repeat.State));
+            Assert.Multiple(() =>
+            {
+                Assert.That(other.Pass > repeat.Pass, Is.EqualTo(foot), "Pass in den Fuss");
+                Assert.That(other.Lead > repeat.Lead, Is.EqualTo(lead), "Pass in den Lauf");
+            });
         }
 
         [TestCase(0)]

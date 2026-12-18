@@ -215,7 +215,7 @@ namespace FootballLegacy.Simulation
                 int variety = depth >= 42000 && forward >= 1800 && offside == 0 &&
                     mate.SeenAt == tick && pressure < 16 && alignment > 0
                     ? 2 + (p.Skill(Flair) + p.Skill(Decisions)) / 5 : 0;
-                int change = variety > 0 && block <= 8 && p.Attack.NewLane(p, tick, fy) ? variety : 0;
+                int change = variety > 0 && block <= 8 && p.Attack.NewLane(p, tick, fx, fy) ? variety : 0;
                 Offer(MatchAction.Foot, service + change - block, fx, fy, i);
 
                 int lx = Math.Clamp(mate.X + Math.Clamp(mate.VX * steps, -4800, 4800), 0, Length);
@@ -227,7 +227,7 @@ namespace FootballLegacy.Simulation
                     int laneToRunner = !p.Keeper && (lx - p.X) * p.Direction < 0
                         ? ReturnRisk(p, lx, ly, Lead, surface, preparation)
                         : LaneRisk(p, lx, ly, steps);
-                    int route = variety > 0 && laneToRunner <= 8 && p.Attack.NewLane(p, tick, ly) ? variety : 0;
+                    int route = variety > 0 && laneToRunner <= 8 && p.Attack.NewLane(p, tick, lx, ly) ? variety : 0;
                     Offer(Lead, service + movement / 36 + call + route - laneToRunner, lx, ly, i);
                 }
 

@@ -37,14 +37,19 @@ namespace FootballLegacy.Simulation
             if (p.Action == MatchAction.Shoot && finish != ShotKind.Header)
                 shot = contact;
             else if (p.Action is MatchAction.Foot or MatchAction.Lead or MatchAction.Through or
-                MatchAction.Switch or MatchAction.Cross && (p.AimX - p.X) * p.Direction >= 1800)
+                MatchAction.Switch or MatchAction.Cross && ForwardTarget(p, p.AimX))
                 pass = contact;
         }
 
+        // Ein entgegenkommender Spieler kann das Zuspiel auf Höhe des
+        // Passgebers annehmen. Wie bei der Abgabe zählt der Zielpunkt.
+        private static bool ForwardTarget(MatchPlayer p, int x) => (x - p.X) * p.Direction >= 1800;
+
         // Ein Mitspieler kann im Nachbarraum auftauchen, ohne den ganzen
         // Flügel zu wechseln. Die Erinnerung gilt für einen kurzen Spielabschnitt.
-        internal bool NewLane(MatchPlayer p, int tick, int y) =>
-            pass.Comparable(p, tick, 5 * 60 * MatchMath.Hertz) && Math.Abs(pass.TargetY - y) >= 6500;
+        internal bool NewLane(MatchPlayer p, int tick, int x, int y) =>
+            ForwardTarget(p, x) && pass.Comparable(p, tick, 5 * 60 * MatchMath.Hertz) &&
+            Math.Abs(pass.TargetY - y) >= 6500;
 
         internal bool PreparedPass(MatchPlayer p, int tick) =>
             pass.Prepared && pass.Comparable(p, tick, 5 * 60 * MatchMath.Hertz);

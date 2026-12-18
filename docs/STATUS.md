@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4BN liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4BO liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1907,6 +1907,12 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 - **Tests.** Vorab scheiterten sechs von elf neuen Eckballtests und vier von acht Abschlusstests. Beide Gruppen bestehen mit den Änderungen. Im ersten Kompilierlauf des kombinierten Entwurfs kollidierten zwei lokale Namen. Nach der Korrektur bestehen 2 315 von 2 315 .NET-Tests, die statische Unity-Prüfung meldet bei 235 Dateien keinen Fehler und keine Warnung. Referenz 42 mit Heim 1 und Gast 2 endet 3:1 mit 111 920 Schritten und 32 337 übereinstimmenden Ereignissen.
 - **Erste Saison.** 132 Spiele pro Modus mit identischen Verläufen, 356 Tore und 30 bestandene Szenenreihen. Team 2 mit vier Mustern zu je 2 von 13 Toren und Team 5 mit einem Muster zu 4 von 26 liegen bei je 15,38 %. Im [Vergleich der zwölf Partien](Abnahme-E1/Runde-53/Aktionen.md) gibt es 30 kurze von 85 Ecken. Bei der Passart in derselben Zielzone sinkt die Wiederholungsquote gegenüber 4BC von 23,00 auf 22,79 %. Die erste Saison verletzt F3. Vollständige Messung, persönliche Sichtprüfung und Mac-Prüfung stehen zu diesem Zeitpunkt noch aus.
 
+### 4BO · Tatsächliche Richtung des Zuspiels · 18. Dezember 2026
+
+- **Fehler.** Ein entgegenkommender Mitspieler stand beim Blick noch vor dem Ballführenden. Sein vorausberechneter Annahmeort lag bereits hinter ihm. Trotzdem erhielt der Pass einen Vorteil für einen neuen Vorwärtsweg. Die Auswahl prüft jetzt für Fuss- und Laufpass jeweils den eigenen berechneten Zielpunkt mit demselben Mindestvorsprung von 1,8 m wie die Erinnerung an gespielte Bälle.
+- **Prüfung.** Vor der Korrektur scheiterten vier der sechs neuen Tests. Danach bestanden alle 22 Prüfungen der Angriffsvariation und 2 321 von 2 321 .NET-Tests. Statische Unity-Prüfung ohne Befund bei 235 Dateien. Die Referenz 42, Heim 1, Gast 2 endet 3:1 nach 111 800 Schritten und 32 227 identischen Ereignissen.
+- **Erste Saison.** 132 Spiele je Modus, 350 Tore, alle Verläufe identisch und 30 Szenenreihen bestanden. Zwei Teams über 15 %. Höchster Wert bei Team 3 mit 4 von 19 Toren nach schnellen zentralen Angriffen mit Schlenzer, also 21,05 %. Der Fehler ist behoben. Die Häufung in dieser Saison ist gestiegen. Keine Freigabe, keine persönliche Sichtprüfung, kein Mac-Lauf.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1914,7 +1920,7 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt · 4BN | ME-19 · 2 315 .NET-Tests, 30 Szenenreihen. Erste Saison mit 15,38 % bei zwei Teams. ME-07 bleibt aktiv. |
+| 4 Engine-Abnahme | Gesperrt · 4BO | ME-19 · 2 321 .NET-Tests, 30 Szenenreihen. Erste Saison mit 21,05 % bei Team 3. ME-07 bleibt aktiv. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
