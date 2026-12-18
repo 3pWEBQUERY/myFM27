@@ -3,6 +3,7 @@
     "rootNamespace": "FootballLegacy.Tests",
     "references": [
         "FootballLegacy.Client",
+        "FootballLegacy.Editor",
         "FootballLegacy.Simulation",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",

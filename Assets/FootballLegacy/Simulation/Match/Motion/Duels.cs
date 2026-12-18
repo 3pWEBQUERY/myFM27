@@ -1,0 +1,72 @@
+using System;
+using static FootballLegacy.Simulation.PlayerAttribute;
+
+namespace FootballLegacy.Simulation
+{
+    internal static class Duels
+    {
+        internal static DuelResult Challenge(MatchPlayer tackler, MatchPlayer carrier,
+            int aggression, SimulationRandom rng)
+        {
+            int dx = carrier.X - tackler.X, dy = carrier.Y - tackler.Y;
+            int distance = MatchMath.Length(dx, dy);
+            if (distance > 1750) return DuelResult.Miss;
+
+            // Die Rückseite des Ballführenden deckt den Ball ab. Wer schon
+            // am Gegner vorbeiläuft, hat ein schlechteres Zeitfenster.
+            int range = Math.Max(1, distance);
+            int behind = Math.Max(0, (dx * carrier.FacingX + dy * carrier.FacingY) / range);
+            int approach = (dx * tackler.FacingX + dy * tackler.FacingY) / range;
+            int closing = ((tackler.VX - carrier.VX) * dx + (tackler.VY - carrier.VY) * dy) / range;
+            int tackle = tackler.Skill(tackler.Keeper ? OneOnOnes : Tackling);
+            int control = carrier.Skill(carrier.Keeper ? Footwork : Dribbling);
+            int timing = 7 * tackler.Skill(Anticipation) - Math.Abs(distance - 760) / 8
+                - Math.Abs(closing - 90) / 4 - tackler.Fatigue;
+            int force = aggression + 3 * tackler.Skill(Aggression);
+            bool slide = distance > 1250 || (force > 105 && closing > 210);
+            if (slide && force < 75) return DuelResult.Miss;
+
+            // Grätschen aus vollem Lauf und Eingriffe von hinten riskieren
+            // einen Treffer am Körper. Halten stoppt vor allem einen Durchbruch.
+            int risk = Math.Clamp(10 + force / 2 + behind / 11 - 2 * tackle - timing / 5
+                + (slide ? 85 : 0), 8, 450);
+            int roll = rng.NextInt(0, 1000);
+            if (roll < risk)
+            {
+                if ((slide || force > 95) && roll < risk / (slide ? 4 : 12)) return DuelResult.Reckless;
+                if (behind > 450 && force > 80 && (closing > 20 || aggression > 70) && roll < risk / 3) return DuelResult.TacticalFoul;
+                return DuelResult.Foul;
+            }
+            int shoulder = 4 * (tackler.Skill(Strength) - carrier.Skill(Strength)) +
+                3 * (tackler.Skill(Balance) - carrier.Skill(Balance));
+            int win = Math.Clamp(360 + timing + 15 * (tackle - control) + shoulder +
+                approach / 15 - behind / 5 + carrier.Fatigue - (slide ? 35 : 0), 30, 740);
+            if (roll < risk + win) return DuelResult.Won;
+            if (roll < risk + win + (slide ? 180 : 110)) return DuelResult.Deflected;
+            return DuelResult.Miss;
+        }
+
+        internal static MatchPlayer Air(MatchPlayer a, MatchPlayer b, MatchBall ball, SimulationRandom rng)
+        {
+            int first = AerialScore(a, ball), second = AerialScore(b, ball);
+            if (first < 0) return second < 0 ? null : b;
+            if (second < 0) return a;
+            // Gleiches Zufallsquantil bei Vergleichsläufen mit anderen Attributen.
+            return rng.NextInt(0, 10000) * (first + second) < first * 10000 ? a : b;
+        }
+
+        private static int AerialScore(MatchPlayer player, MatchBall ball)
+        {
+            int range = MatchMath.Distance(ball.X, ball.Y, player);
+            int jump = player.Skill(Jumping);
+            int delay = Math.Max(0, 12 - player.Skill(Anticipation) / 3 - ball.Age);
+            int reach = player.Profile.JumpReachCm * 10 + 110 + 9 * (jump - 10) - delay * 55;
+            if (range > 1000 || ball.Z > reach) return -1;
+            // Absprung auf den Kontaktpunkt abstimmen. Bei schnellem Sinkflug
+            // wiegt verspätetes Abspringen besonders schwer.
+            int late = delay * Math.Max(0, -ball.VZ) / 8;
+            return Math.Max(1, 100 + 12 * player.Skill(Bravery) + (reach - ball.Z) / 4
+                - range / 4 - late - player.Fatigue);
+        }
+    }
+}

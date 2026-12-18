@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 2 «Simulationskern» ist abgenommen.** Auf dem Mac bestanden alle 141 Tests. Unity und .NET auf dem Mac sowie .NET unter Linux erzeugten dieselbe Standardwelt. Paket 3 wartet auf «weiter».
+**Paket 3 «Match-Engine und Labor» liegt als Prüfkandidat vor.** Der Kandidat bleibt auf dem Zweig `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -14,6 +14,8 @@
 - **F2** ist geklärt. E1 liefert eine interne, unsignierte .dmg ohne Notarisierung. Die automatische lokale Signatur der App durch Unity ist ausdrücklich erlaubt.
 - **F4** ist geklärt. Die mittlere Welt hat 80 000 Personen und je Liga 12–24 Vereine. Jeder Verein hat 25 Profis und 20 Reservespieler. Die Wertebereiche beider Ligastufen überlappen sich. Als Grundlage für die interne Ausschlussliste sind öffentliche Fussballdaten und kuratierte Ergänzungen bestätigt. Nur die Prüfsummen der Sperreinträge kommen ins Spiel.
 - **F12** ist teilweise geklärt. Der Mac des Projektinhabers hat 16 GB RAM. Unity 6000.7.0f1 ist dort einsatzbereit. Die Testumgebung für QS-05 bleibt offen.
+
+- **F3, F5, F6 und F7** sind geklärt. Siehe [Prüfverfahren](MESSPROTOKOLL-E1.md) und [30 Ausgangslagen](SZENEN-E1.md). Auch fremde Partien benötigen den physischen Torlinienübertritt und alle Einzelereignisse.
 
 ## Nachweise aus Schritt 0
 
@@ -160,13 +162,80 @@ Standardwelt Unity · Aufbau 1116 ms · Speichern 401 ms · Laden 592 ms · 3917
 
 **Grenzen des Nachweises.** Der Modus `--test` endet vor dem App-Build. Die .dmg aus Paket 1 bleibt unverändert. Die Messwerte aus dem Unity-Editor gelten für den getesteten Mac mit 16 GB RAM. Der Referenztest auf einem MacBook Air M1 mit 8 GB gemäss QS-05 folgt in Paket 11.
 
+## Paket 3 · Match-Engine und Labor
+
+**Kandidat für ME-01 bis ME-05, ME-07, ME-10 bis ME-16, ME-20 bis ME-22, ME-24 bis ME-27, ME-29 bis ME-33, ME-40 bis ME-42, ME-50, ME-52, ME-63, ME-71 und ME-73.** Der [Kern](../Assets/FootballLegacy/Simulation/Match/) berechnet 22 Spieler und den Ball alle 50 ms in ganzzahligen Millimetern. Jedes Tor setzt den vollständigen Linienübertritt voraus. Die Wirkung der Attribute ist für [Entscheidungen](ATTRIBUTE-ENTSCHEIDUNG.md), [Bewegung](ATTRIBUTE-BEWEGUNG.md) und [Ballabgabe](ATTRIBUTE-BALL.md) dokumentiert. Die Aufzeichnung enthält Startbedingungen und Befehle. Ein Prüflauf vergleicht den wiederhergestellten Verlauf. Der Trainer erteilt seine Anweisungen über dieselben Regeln. QS-09 prüft gleiche Verläufe bis zur ersten Anweisung.
+
+**DAT-01, DAT-02 und SPI-17.** Spielereignisse, Laufwege und Einzelstatistiken einschliesslich Noten sind für beide Modi verfügbar. Die Auswertung umfasst Schussqualität, erwartete Tore, Passlängen, progressive Pässe und hohe Ballgewinne. Sperren liefern die betroffenen Personen-IDs. Saisonübergreifende Daten und die Anwendung von Sperren auf spätere Spieltage folgen im Saisonbetrieb.
+
+**ME-80, ME-81 und ME-83.** Das [Labor](../tools/MatchLab/README.md) misst Partien ohne Anzeige, prüft 30 feste Szenen, vergleicht Builds mit identischen Eingaben und erstellt Berichte in Markdown und JSON. Im Schnelllauf werden Rechenschritte gebündelt. Die Berechnung überspringt keine Physik und keine Ereignisse. Der Geschwindigkeitsgewinn im späteren Hintergrundbetrieb ist noch ungemessen.
+
+Der erste Entwicklungslauf A ergab 24 von 30 Szenen im Zielbereich, 13,33 Tore und 9,67 rote Karten je Partie. Nach Korrekturen an Ballkontakten, Zweikämpfen und Torhüterentscheidungen erreichte der Zwischenstand K alle Szenenkorridore bei je 100 Startwerten. 51 Attributtests mit +5 Punkten und neun Anweisungen zeigten bei je 100 Messpaaren die erwartete Wirkung. Der Linux-Gesamtlauf ergab 469 von 469 Tests in 20,8202 Sekunden. Bei je zwölf Partien ab Startwert 42 waren Voll- und Schnelllauf identisch. 10,75 Tore pro Spiel und 56,63 % Passquote verfehlten die Ziele deutlich.
+
+**Letzter Stand der Simulation.** Die Vorbereitung auf reguläre Spielfortsetzungen zählt jetzt zur normalen Spielzeit. Die Engine misst die zusätzliche Zeit für Wechsel, Torjubel und Verzögerungen und berücksichtigt sie in der Nachspielzeit. Beim Freistoss haben Verteidiger eigene Positionen mit dem nötigen Abstand zum Ball. Bei Ballbesitz der eigenen Mannschaft bietet sich der Torhüter seitlich an. Tests prüfen auch die Abstände beim Anstoss, den Pass zum zurücklaufenden Torhüter und die Ballannahme ohne Gegnerdruck.
+
+Auszug aus `bash scripts/test.sh` unter Linux x86_64 mit .NET 8.0.428 im Release-Modus
+
+```text
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+Partie 42 · 111590 Schritte · 28210 Ereignisse · 3:0 · E7313EF7EC22443D0A368914B561A47DCB1DBBF905CA2E8342F40A4C0FA18B55
+Test Run Successful.
+Total tests: 478
+     Passed: 478
+ Total time: 22.2254 Seconds
+```
+
+**Laborserie mit dem aktuellen Kandidaten.** Beide Modi spielten dieselben 132 Begegnungen der ersten Schweizer Liga mit den Startwerten ab 42 und drei parallelen Aufgaben. Zusammen benötigten sie 23 322 ms. Diese Serie ist eine Entwicklungsmessung. Sie ersetzt weder den späteren Saisonbetrieb noch die Abnahme. Im gesonderten Build-Vergleich änderten sich alle zwölf Verläufe gegenüber A bei identischen Eingaben. Der letzte Kandidat erzielte dabei 7,00 Tore je Spiel. Für beide Builds bleibt die Übernahme gesperrt.
+
+| Messung in der Laborserie | Ergebnis |
+| --- | --- |
+| Voll- und Schnelllauf | Je 835 Tore, 60 Heimsiege, 32 Unentschieden, 40 Auswärtssiege. 0 von 132 abweichende Verläufe |
+| Szenen | 30 von 30 im vorab festgelegten Korridor bei je 100 Starts, 792 ms |
+| Wirkungen | 51 von 51 Attributen und 9 von 9 Anweisungen mit je 100 Paaren bestanden. Sachfremde Abweichung in den Kontrollen 0 |
+| Unter anderem im Ziel | Heimsiege 45,45 %, Unentschieden 24,24 %, Auswärtssiege 30,30 %, 64,32 % Schüsse aus dem Strafraum, 0,117585 erwartete Tore je Schuss, 106,04 km je Team |
+| Verfehlt | 6,33 Tore je Spiel, 19,14 Schüsse je Team, 43,00 % Schüsse aufs Tor, 56,40 % Passquote, 8,82 Fouls, 3,27 Ecken und 0,36 Abseits je Team |
+| Ebenfalls verfehlt | Je Spiel 2,39 gelbe und 0,258 rote Karten sowie 0,54 Strafstösse. 0 % torlose Spiele, 48,74 % Tore nach der Pause, 13,65 % Standardtore, 84,51 % verwandelte Strafstösse und 5,75 % Kopfballtore |
+| Angriffsmuster | Alle zwölf Teams über 15 %. Höchster Anteil 25 von 67 Toren, also 37,31 % bei Verein 5 |
+| Freigabe | 44 von 70 Berichtszeilen erfüllt. Das Labor meldet wie vorgesehen Exitcode 2 |
+
+Die [Laboranleitung](../tools/MatchLab/README.md) beschreibt die Auswertung. Zur Wiederholung im Projektordner nach dem Release-Build mit einem neuen Ausgabeordner und verfügbarem .NET 8
+
+```bash
+dotnet tools/MatchLab/bin/Release/net8.0/FootballLegacy.MatchLab.dll run Build/Labor/Serie 42 132 100 3
+dotnet tools/MatchLab/bin/Release/net8.0/FootballLegacy.MatchLab.dll effects Build/Labor/Serie 100
+```
+
+**ME-82 und QS-02.** Das [Editorfenster](../Assets/FootballLegacy/Editor/MatchLab/) zeigt Sichtfeld, bewertete Optionen, Laufziele, Deckung und Abseitslinien. Es unterstützt alle 30 Szenen, die Vereinswahl und den Sprung zu einem Prüfschritt. Der separate Test der Wiedergabesteuerung ohne Unity durchlief alle 30 Szenen mit 3 380 Schritten, verglich Einzelschritt und Zeitraffer und stoppte beim Sprung auf Schritt 1 501. Die Referenzpartie endete bei Schritt 111 590 mit 3 zu 0. Sechs Rückennummern änderten sich durch Wechsel. Die statische Prüfung ergab 41 eindeutige UXML-Namen, 73 deutsche Sprachschlüssel und keine C#-Syntaxfehler. Die Unity-CLI meldete bei 233 Dateien null Fehler und null Warnungen. ShellCheck und Bash-Syntaxprüfung bestanden.
+
+Vier neue EditMode-Tests ergänzen die sechs bestehenden Mac-Tests. Die [Anleitung für den Mac](../README.md) beschreibt den Aufruf von `bash scripts/build-mac.command --test` und die Sichtprüfung im Menü «Football Legacy → ME-82». Der Lauf erzeugt keine .app, .dmg oder Signatur. Die gemeinsame Prüfsumme steht in [MatchReference.txt](../Assets/StreamingAssets/FootballLegacy/MatchReference.txt). Die Simulation mischt die Positionen, Geschwindigkeiten, Ausrichtungen, Bewegungsziele, Aktionen, Ballwerte und den Generatorzustand aller Schritte in vier fortlaufende 64-Bit-Werte und bildet über diese Werte und die vollständige Ereignisliste SHA-256.
+
+**Mac-Prüflauf für Paket 3.** Die übermittelte Ausgabe zu `Simulation_net8.0_20261216100634.trx` bestätigt auf Apple Silicon mit macOS 26.6.2 und Unity 6000.7.0f1 alle 478 .NET- und zehn EditMode-Tests. Zusammen mit der Einrichtung dauerte der Lauf 66 Sekunden. Die 478 Testnamen einschliesslich aller 30 Szenen stimmen mit dem Linux-Lauf überein. QS-02 ist für die Referenzpartie belegt. Linux .NET, Mac .NET und Unity auf dem Mac lieferten denselben Verlauf und dieselbe Standardwelt.
+
+```text
+Partie 42 · 111590 Schritte · 28210 Ereignisse · 3:0 · E7313EF7EC22443D0A368914B561A47DCB1DBBF905CA2E8342F40A4C0FA18B55
+Der Testlauf war erfolgreich.
+Gesamtzahl Tests: 478
+     Bestanden: 478
+ Gesamtzeit: 8.8332 Sekunden
+Unity EditMode · Passed · 10 bestanden · 0 nicht bestanden
+Match Unity · Startwert 42 · 3:0 · 402 ms · Verlauf E7313EF7EC22443D0A368914B561A47DCB1DBBF905CA2E8342F40A4C0FA18B55
+```
+
+**Sichtprüfung auf dem Mac · ME-82.** Der Screenshot zeigt das geöffnete «Match-Labor» mit 22 Spielern, Ball, Sichtfeld, Laufzielen, Deckung und Abseitslinien. Szene 02 «Ecke von links» mit Startwert 1 endet nach 8 Sekunden bei Schritt 160 mit 0:0. Der gewählte Spieler Heim Nr. 6 (ID 18) hat in diesem Schritt keine bewerteten Ballaktionen.
+
+**Abgleich mit der Simulation.** Die Wiedergabe unter Linux bestätigt Spielstand, Schritt, Ballposition (66,5 / 37,2 m), Ballhöhe (0,11 m), Abseitslinien (97,2 und 46,0 m) sowie Position, Laufziel und Sichtwinkel (220°) von Heim Nr. 6. «Am Ball» wählt Gast Nr. 10 aus. Die Wiedergabe liefert für ihn acht bewertete Optionen, darunter «Pass in den Fuss» mit 64 und «Dribbling» mit 60 Punkten. Im Screenshot ist noch Heim Nr. 6 ausgewählt.
+
+**Noch offen.** Der direkte [Terminalstart](../README.md#2d-debugger-im-unity-editor) ist anhand des Bildes nicht überprüfbar. Die statistische Abnahme mit mindestens 10 000 Spielen, die Taktiksuche und 200 menschliche Sichtproben je Build gehören zu Paket 4. Die Sichtprüfung des Debuggerfensters zählt separat.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
 | --- | --- | --- |
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
-| 3 Match-Engine und Labor | Wartet auf «weiter» | Vollsimulation, Rechenkern der Schnellsimulation, 30 Szenentests, 2D-Debugger, Geräte- und Build-Vergleich |
+| 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
 | 4 Engine-Abnahme | Offen | Mindestens 10 000 Partien, Vergleich beider Simulationen, alle Grenzwerte und Sichtprüfung von 200 Szenen |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
@@ -180,8 +249,7 @@ Standardwelt Unity · Aufbau 1116 ms · Speichern 401 ms · Laden 592 ms · 3917
 
 Für die weitere Arbeit sind folgende Punkte offen.
 
-- **F3** betrifft die Prüfung der Angriffsmuster je Mannschaft und Saison vor dem Saisonbetrieb in Paket 6.
-- **F5–F11** betreffen Grenzen der E1-Funktionen, Messverfahren, Wettbewerbsregeln, Vereinsführung und Kontodienste. Der [Fragenkatalog](PLAN-E1.md#offene-fragen) nennt die ausstehenden Entscheide.
+- **F8–F11** betreffen Wettbewerbsregeln, Vereinsführung, Oberfläche und Kontodienste. Der [Fragenkatalog](PLAN-E1.md#offene-fragen) nennt die ausstehenden Entscheide.
 - **F12** betrifft die Testumgebung. Der aktuelle Arbeitsbereich läuft unter Linux x86_64 und hat keinen direkten Zugriff auf den vorgesehenen Mac. Die Unity-CLI meldet hier keinen installierten Editor. Das Mac-Werkzeug `hdiutil` fehlt. Für QS-05 fehlt weiterhin das Referenzgerät mit 8 GB RAM.
 
 Das .NET SDK 8.0.428, die NuGet-Testabhängigkeiten, ShellCheck und die Unity-CLI 1.3.0 liegen im ignorierten Verzeichnis `.local-tools/` dieses Arbeitsbereichs. In der Linux-Umgebung wurden keine Konten verwendet, keine kostenpflichtigen Ressourcen angelegt und keine Builds signiert oder veröffentlicht.

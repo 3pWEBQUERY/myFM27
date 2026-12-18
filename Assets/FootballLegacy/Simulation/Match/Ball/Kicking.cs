@@ -1,0 +1,196 @@
+using System;
+using static FootballLegacy.Simulation.MatchAction;
+using static FootballLegacy.Simulation.PlayerAttribute;
+
+namespace FootballLegacy.Simulation
+{
+    internal static class Kicking
+    {
+        // Der Kontakt bestimmt ausschliesslich den neuen Impuls. Ab hier bewegt
+        // sich der Ball frei, auch beim Dribbling und beim Abschirmen.
+        internal static ShotKind Kick(MatchBall ball, MatchPlayer actor, MatchAction action,
+            int targetX, int targetY, int pressure, PitchSurface surface, bool rain, Restart restart,
+            SimulationRandom rng)
+        {
+            int dx = targetX - ball.X, dy = targetY - ball.Y;
+            if (dx == 0 && dy == 0) dx = actor.Direction * 1000;
+            int distance = MatchMath.Length(dx, dy);
+            int headingX = dx * 1000 / distance, headingY = dy * 1000 / distance;
+            var shot = action == Shoot ? Shot(actor, restart, distance, dy, ball.Z) : ShotKind.None;
+            var primary = SkillFor(actor, action, shot, restart, distance);
+            bool headedClearance = action == Clear && ball.Z >= 1100;
+            if (headedClearance) primary = Heading;
+            int skill = actor.Skill(primary);
+            int pace = MatchMath.Length(actor.VX, actor.VY);
+            int spread = Spread(actor, ball, headingX, headingY, pace, action, primary, pressure, surface, rain);
+            // Bei ruhendem Ball hat der Schütze Zeit für den Anlauf. Ein
+            // Distanzschuss aus dem Spiel braucht dagegen mehr Kraft und Präzision.
+            if (restart == Restart.Penalty) spread = spread * 3 / 5;
+            else if (action == Shoot && restart == Restart.None)
+            {
+                // Präzision unter Zeitdruck. Der Fehler in der Höhe und
+                // der im Schusswinkel werden unabhängig voneinander gezogen.
+                spread += (20 - skill) * 5 + pressure / 2;
+                if (primary == LongShots) spread += Math.Min(150, (distance - 15000) * (30 - skill) / 2400);
+            }
+            else if (primary == LongShots) spread += Math.Min(150, (distance - 15000) * (30 - skill) / 2400);
+            else if (action is MatchAction.Foot or Lead or Through or Switch)
+            {
+                // Bei enger Deckung bleibt für einen Pass gegen die
+                // Körperrichtung keine Zeit, das Standbein neu zu setzen.
+                int facing = (actor.FacingX * headingX + actor.FacingY * headingY) / 1000;
+                int rushed = Math.Max(0, pressure - 50) * (1800 - facing) / 410;
+                spread = (spread + 2) / 4 + pressure / 8 + rushed;
+            }
+            int speed = Speed(actor, action, shot, restart, skill, distance, pace, surface);
+            if (headedClearance) speed = 430 + 13 * skill;
+            if (restart == Restart.DirectFreeKick && shot != ShotKind.None)
+            {
+                speed = Math.Clamp(810 + distance / 85, 980, 1310);
+                spread = spread * 9 / 10;
+            }
+            int flight = Math.Max(1, distance * 108 / (speed * 100));
+
+            // Unabhängige Streuung von Richtung und Schärfe in Promille.
+            int angle = spread * rng.NextInt(-1000, 1001) / 1000;
+            int power = spread * rng.NextInt(-1000, 1001) / 1000;
+            int vertical = spread * rng.NextInt(-1000, 1001) / 1000;
+            if (shot != ShotKind.None) angle = angle * (shot == ShotKind.Placed ? 3 : 4) / 2;
+            speed += speed * power / 1000;
+            ball.Spin = 0;
+            if (shot == ShotKind.Curled)
+            {
+                int bend = 10 + actor.Skill(Technique) / 2;
+                ball.Spin = Math.Sign(dy) * actor.Direction * bend;
+                // Der Schütze zielt am Ziel vorbei und rechnet mit der Kurve.
+                angle -= ball.Spin * Math.Min(flight, bend) / 3;
+            }
+
+            ball.VX = speed * (headingX - headingY * angle / 1000) / 1000;
+            ball.VY = speed * (headingY + headingX * angle / 1000) / 1000;
+            ball.VZ = headedClearance ? Math.Clamp(220 + vertical / 3, 110, 350) : Loft(ball.Z, action, shot, restart, primary, flight, speed, vertical);
+            if (restart == Restart.DirectFreeKick && shot != ShotKind.None)
+            {
+                // Hoher Bogen über die Mauer. Die zusätzliche Flugzeit
+                // durch Luftwiderstand wächst mit der Schussdistanz.
+                int airTicks = Math.Max(1, distance * (1000 + distance / 132) / (speed * 1000));
+                ball.VZ = Math.Clamp(13 * airTicks + 1400 / airTicks + vertical / 2, 220, 550);
+            }
+            return shot;
+        }
+
+        private static ShotKind Shot(MatchPlayer actor, Restart restart, int range, int lateral, int height)
+        {
+            if (height >= 1100) return ShotKind.Header;
+            if (restart == Restart.Penalty || range <= 13500) return ShotKind.Placed;
+            if (Math.Abs(lateral) >= 2500 && actor.Skill(Technique) >= 13 && range <= 28000)
+                return ShotKind.Curled;
+            return ShotKind.Power;
+        }
+
+        private static PlayerAttribute SkillFor(MatchPlayer actor, MatchAction action,
+            ShotKind shot, Restart restart, int range)
+        {
+            if (actor.Keeper)
+            {
+                if (restart == Restart.GoalKick || action == Clear) return PlayerAttribute.Kicking;
+                return action == Lead ? Throwing : Footwork;
+            }
+            switch (restart)
+            {
+                case Restart.Corner: return Corners;
+                case Restart.ThrowIn: return LongThrows;
+                case Restart.Penalty: return Penalties;
+                case Restart.DirectFreeKick:
+                case Restart.IndirectFreeKick: return FreeKicks;
+            }
+            return action switch
+            {
+                Shoot when shot == ShotKind.Header => Heading,
+                Shoot => range > 18000 ? LongShots : Finishing,
+                Cross => Crossing,
+                Dribble or Hold => Dribbling,
+                _ => Passing
+            };
+        }
+
+        private static int Spread(MatchPlayer actor, MatchBall ball, int headingX, int headingY,
+            int pace, MatchAction action, PlayerAttribute primary, int pressure, PitchSurface surface, bool rain)
+        {
+            int error = 8 + 5 * (20 - actor.Skill(primary));
+            if (!actor.Keeper && primary is not (LongThrows or Heading))
+            {
+                int control = actor.Skill(action is Dribble or Hold ? FirstTouch : Technique);
+                error += 3 * (20 - control);
+            }
+
+            int alignment = (actor.FacingX * headingX + actor.FacingY * headingY) / 1000;
+            error += Math.Clamp(1000 - alignment, 0, 2000) / 35;
+            if (primary is not (LongThrows or Throwing or Heading))
+            {
+                int side = (actor.FacingX * (ball.Y - actor.Y) - actor.FacingY * (ball.X - actor.X)) / 1000;
+                int dominant = actor.Profile.StrongFoot == FootballLegacy.Simulation.Foot.Left ? -1 : 1;
+                if (side * dominant < -70)
+                    error += 5 * (20 - actor.Profile.WeakFootSkill);
+            }
+
+            error += pressure / 2 + pace / 10 + actor.Fatigue / 2;
+            if (surface == PitchSurface.Poor) error += 28;
+            if (surface == PitchSurface.Wet) error += 12;
+            if (rain) error += 14;
+            return error;
+        }
+
+        // Geschwindigkeit in mm je 50 ms. Das Ziel ist eine Richtung und
+        // Entfernung, keine garantierte Ankunft an einem bestimmten Punkt.
+        private static int Speed(MatchPlayer actor, MatchAction action, ShotKind shot,
+            Restart restart, int skill, int distance, int pace, PitchSurface surface)
+        {
+            if (shot == ShotKind.Header) return 840;
+            if (shot == ShotKind.Power) return 1390;
+            if (shot == ShotKind.Curled) return 1280;
+            if (shot == ShotKind.Placed) return restart == Restart.Penalty ? 1310 : 1130;
+            if (restart == Restart.ThrowIn) return Math.Min(680 + skill * 7, 350 + distance / 58);
+            if (restart == Restart.GoalKick) return Math.Min(1420, 880 + distance / 100);
+            if (restart == Restart.Corner) return Math.Min(1150, 710 + distance / 100);
+            if (actor.Keeper && action == Lead) return Math.Min(980, 420 + distance / 60);
+            if (action is Dribble or Hold)
+            {
+                int touch = 4 * (20 - skill) + 3 * (20 - actor.Skill(FirstTouch));
+                return action == Hold ? 40 + pace / 3 + touch / 3 : pace + 76 + touch;
+            }
+            // Längere Zuspiele verlieren über die gesamte Strecke Tempo. Auf
+            // stumpfem Rasen muss besonders bei langen Pässen stärker gespielt werden.
+            int resistance = surface == PitchSurface.Poor ? distance / 190 :
+                surface == PitchSurface.Wet ? -distance / 500 : 0;
+            int ground = Math.Min(1500, 410 + distance / 52 + resistance);
+            if (distance < 13500) ground -= (13500 - distance) / 74;
+            return action switch
+            {
+                Switch => Math.Min(1240, 760 + distance / 105),
+                Cross => Math.Min(1090, 700 + distance / 140),
+                Clear => 1340,
+                Through => ground + 140,
+                Lead => ground + 65,
+                _ => ground
+            };
+        }
+
+        private static int Loft(int z, MatchAction action, ShotKind shot, Restart restart,
+            PlayerAttribute primary, int flight, int speed, int vertical)
+        {
+            // Aus z(t) = z(0) + v*t - g*t²/2, mit g ≈ 25 mm/Schritt².
+            int lift = 13 * flight;
+            if (shot != ShotKind.None)
+                return Math.Clamp(lift + (1180 - z) / flight + vertical * speed / 1000, -440, 610);
+            if (restart == Restart.ThrowIn || primary == Throwing)
+                return Math.Clamp(lift + (600 - z) / flight + vertical / 2, 50, 500);
+            if (restart == Restart.GoalKick || action == Clear)
+                return Math.Clamp(lift + vertical / 2, 440, 760);
+            if (action == Cross || restart == Restart.Corner)
+                return Math.Clamp(lift + (1680 - z) / flight + vertical / 2, 145, 590);
+            if (action == Switch) return Math.Clamp(lift + vertical / 2, 175, 650);
+            return 0;
+        }
+    }
+}

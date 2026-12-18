@@ -1,0 +1,6 @@
+# Labor E1. Spielzeit, halbe Verlängerung in Minuten, Wechsel, Wechselfenster
+rules|45|15|5|3
+# Formation, je Spieler x:y in Metern, Rolle mit Ball, Rolle gegen den Ball, Wunschposition
+4-4-2|4:34:0:9:Goalkeeper|27:8:3:12:LeftBack|27:26:1:10:CentreBack|27:42:2:11:CentreBack|27:60:3:12:RightBack|50:8:6:14:LeftMidfield|50:26:4:13:CentralMidfield|50:42:5:13:CentralMidfield|50:60:6:14:RightMidfield|73:26:8:15:Striker|73:42:8:15:Striker
+4-3-3|4:34:0:9:Goalkeeper|27:8:3:12:LeftBack|27:26:1:10:CentreBack|27:42:2:11:CentreBack|27:60:3:12:RightBack|50:16:5:13:CentralMidfield|44:34:4:13:DefensiveMidfield|50:52:5:13:CentralMidfield|73:8:6:14:LeftWing|73:34:8:15:Striker|73:60:6:14:RightWing
+4-2-3-1|4:34:0:9:Goalkeeper|27:8:3:12:LeftBack|27:26:1:10:CentreBack|27:42:2:11:CentreBack|27:60:3:12:RightBack|43:26:4:13:DefensiveMidfield|43:42:5:13:CentralMidfield|60:12:6:14:LeftWing|60:34:7:15:AttackingMidfield|60:56:6:14:RightWing|73:34:8:15:Striker

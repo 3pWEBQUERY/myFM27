@@ -1,0 +1,113 @@
+using System;
+using System.Collections.Generic;
+
+namespace FootballLegacy.Simulation
+{
+    public sealed partial class MatchEngine
+    {
+        private int advantageSide, advantageUntil, advantageX, advantageY;
+        private readonly HashSet<int> booked = new HashSet<int>();
+        private readonly List<int> suspended = new List<int>();
+        public IReadOnlyList<int> Suspended => suspended.AsReadOnly();
+
+        private bool Challenge(MatchPlayer carrier)
+        {
+            if (caught) return false;
+            MatchPlayer tackler = null;
+            int aggression = plans[1 - carrier.Side].Tackling;
+            int nearest = aggression > 68 ? 1520 : 1120;
+            for (int i = (1 - carrier.Side) * 11; i < (2 - carrier.Side) * 11; i++)
+            {
+                var opponent = Players[i];
+                if (!opponent.Active || Math.Abs(opponent.X - carrier.X) > nearest) continue;
+                int gap = MatchMath.Distance(carrier.X, carrier.Y, opponent);
+                if (gap >= nearest || !opponent.Vision.Ball.Known) continue;
+                int dx = Ball.X - opponent.X, dy = Ball.Y - opponent.Y;
+                int range = MatchMath.Length(dx, dy);
+                if (range > nearest || dx * opponent.FacingX + dy * opponent.FacingY < -150 * range) continue;
+                // Kein blinder Zugriff durch den Körper des Ballführenden.
+                if (range > gap + 300 && aggression < 75) continue;
+                if (range > 1250 && (opponent.VX - carrier.VX) * dx + (opponent.VY - carrier.VY) * dy < 120 * range)
+                    continue;
+                nearest = gap; tackler = opponent;
+            }
+            if (tackler == null) return false;
+            duelAfter = Tick + Math.Max(16, tackler.Reaction + 8);
+            var action = Duels.Challenge(tackler, carrier, aggression, random);
+            Log(tackler, EventKind.Duel, action == DuelResult.Won, target: carrier.PersonId);
+            switch (action)
+            {
+                case DuelResult.Won:
+                    Take(tackler);
+                    return true;
+                case DuelResult.Deflected:
+                    Ball.VX = carrier.VX - tackler.VX;
+                    Ball.VY = carrier.VY - tackler.VY;
+                    BallPhysics.Deflect(Ball, carrier.X - tackler.X, carrier.Y - tackler.Y, 65);
+                    Ball.VZ = 60; Ball.LastTouch = tackler.Index; Ball.Age = 0;
+                    owner = -1;
+                    return true;
+                case DuelResult.Miss: return false;
+                default:
+                    Foul(tackler, carrier, action, false);
+                    return Finished || pending != Restart.None;
+            }
+        }
+
+        internal void Card(MatchPlayer p, bool straightRed)
+        {
+            if (!straightRed)
+            {
+                totals[p.Side].Yellow++;
+                Log(p, EventKind.Yellow, false);
+                if (booked.Add(p.PersonId)) return;
+            }
+            EndRun(p.Index);
+            p.Active = false;
+            totals[p.Side].Red++;
+            suspended.Add(p.PersonId);
+            Log(p, EventKind.Red, false);
+            if (totals[p.Side].Red >= 5) Finish();
+        }
+
+        internal void Foul(MatchPlayer offender, MatchPlayer victim, DuelResult kind, bool hands)
+        {
+            int side = 1 - offender.Side;
+            int x = offender.X, y = offender.Y;
+            bool penalty = InBox(side, x, y);
+            bool denied = !hands && Depth(side, x) > 78500 && Math.Abs(y - 34000) < 11000 &&
+                victim.VX * Direction(side) > 100 && Math.Abs(victim.VY) < Math.Abs(victim.VX) &&
+                MatchMath.Distance(Ball.X, Ball.Y, victim) < 1100;
+            if (denied)
+            {
+                foreach (var q in Players)
+                    if (q.Active && q.Side == offender.Side && q != offender && !q.Keeper &&
+                        Depth(side, q.X) > Depth(side, x) - 800 && Math.Abs(q.Y - y) < 9500) denied = false;
+            }
+            totals[offender.Side].Fouls++;
+            Log(offender, EventKind.Foul, false, target: victim.PersonId);
+            int scrutiny = offender.Side == 1 ? pressureFromCrowd : 0;
+            if (denied && !penalty || kind == DuelResult.Reckless && random.NextInt(0, 100) < 5 + scrutiny / 3)
+                Card(offender, true);
+            else if (kind != DuelResult.Foul || denied || random.NextInt(0, 100) < 5 + scrutiny)
+                Card(offender, false);
+            if (Finished) return;
+            if (!penalty && !hands && offender.Active && owner == victim.Index && victim.VX * Direction(side) > 80)
+            {
+                advantageUntil = Tick + 50; advantageSide = side; advantageX = x; advantageY = y;
+                return;
+            }
+            if (penalty) Stop(side, Restart.Penalty, Depth(side, 94000), 34000);
+            else Stop(side, Restart.DirectFreeKick, x, y);
+        }
+
+        private void RecallAdvantage() => Stop(advantageSide, Restart.DirectFreeKick, advantageX, advantageY);
+        private bool PlayAdvantage()
+        {
+            if (Tick >= advantageUntil || (Ball.X - advantageX) * Direction(advantageSide) > 5000 || shotIndex >= 0)
+                advantageUntil = 0;
+            else if (team != advantageSide) { RecallAdvantage(); return false; }
+            return true;
+        }
+    }
+}

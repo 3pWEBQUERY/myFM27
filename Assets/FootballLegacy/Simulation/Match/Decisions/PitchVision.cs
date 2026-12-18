@@ -1,0 +1,124 @@
+using System;
+using static FootballLegacy.Simulation.PlayerAttribute;
+
+namespace FootballLegacy.Simulation
+{
+    internal sealed partial class MatchPlayer
+    {
+        // Gehört zur Person und ihrer Partie. Das Regelwerk kann zwischen Partien geteilt werden.
+        internal readonly PitchVision Vision = new();
+    }
+
+    // Gespeichert werden nur tatsächlich beobachtete Positionen und Geschwindigkeiten.
+    // Ohne neuen Sichtkontakt wird die letzte Bewegung kurz fortgeschrieben und dann vergessen.
+    internal sealed class PitchVision
+    {
+        internal struct Contact
+        {
+            internal int X, Y, VX, VY, SeenAt;
+            internal bool Known;
+            private int originX, originY;
+
+            internal void See(int x, int y, int vx, int vy, int tick)
+            {
+                X = originX = x;
+                Y = originY = y;
+                VX = vx;
+                VY = vy;
+                SeenAt = tick;
+                Known = true;
+            }
+
+            internal void Predict(int tick, int memory, int foresight)
+            {
+                if (!Known) return;
+                int age = tick - SeenAt;
+                if (age > memory || age < 0)
+                {
+                    Known = false;
+                    return;
+                }
+                int steps = Math.Min(age, foresight);
+                X = Math.Clamp(originX + steps * VX, 0, MatchMath.LengthMm);
+                Y = Math.Clamp(originY + steps * VY, 0, MatchMath.WidthMm);
+            }
+        }
+
+        internal readonly Contact[] Contacts = new Contact[22];
+        internal Contact Ball;
+        internal int NextScan, Owner = -1, AttackingSide = -1, Height, VerticalSpeed;
+        private bool started, missedBall;
+        private int direction;
+
+        // Der Skalarprodukttest vermeidet Winkel, Wurzel und Gleitkomma.
+        private static bool Visible(MatchPlayer p, int x, int y)
+        {
+            int dx = x - p.X, dy = y - p.Y;
+            long dot = (long)dx * p.LookX + (long)dy * p.LookY;
+            if (dot >= 0) return true;
+            long distanceSquared = (long)dx * dx + (long)dy * dy;
+            return dot * dot <= (long)p.ViewCos * p.ViewCos * distanceSquared;
+        }
+
+        internal void Observe(MatchPlayer p, MatchPlayer[] players, MatchBall ball, int owner,
+            int attackingSide, int tick)
+        {
+            if (started && direction != p.Direction)
+            {
+                Array.Clear(Contacts, 0, Contacts.Length);
+                Ball = default;
+                Owner = AttackingSide = -1;
+                started = missedBall = false;
+            }
+            direction = p.Direction;
+            int vision = p.Skill(PlayerAttribute.Vision), anticipation = p.Skill(Anticipation);
+            int memory = 20 + 2 * vision + anticipation;
+            int foresight = 3 + anticipation;
+            bool glance = started && (tick >= NextScan || missedBall);
+            if (!started || glance)
+                NextScan = tick + 70 - vision * 2 - anticipation;
+            p.ViewCos = -260 - 9 * vision;
+            p.LookX = glance ? -p.FacingX : p.FacingX;
+            p.LookY = glance ? -p.FacingY : p.FacingY;
+            if (p.LookX == 0 && p.LookY == 0) p.LookX = 1000 * p.Direction;
+
+            for (int i = 0; i < players.Length; i++)
+            {
+                var other = players[i];
+                ref var seen = ref Contacts[i];
+                if (other == null || !other.Active || other == p)
+                    seen.Known = false;
+                else if (Visible(p, other.X, other.Y))
+                    seen.See(other.X, other.Y, other.VX, other.VY, tick);
+                else
+                    seen.Predict(tick, memory, foresight);
+            }
+
+            bool surprised = false;
+            if (owner == p.Index || Visible(p, ball.X, ball.Y))
+            {
+                int observedOwner = owner == p.Index || owner >= 0 && Contacts[owner].Known &&
+                    Contacts[owner].SeenAt == tick ? owner : -1;
+                surprised = started && (!Ball.Known || Owner != observedOwner ||
+                    Math.Abs(Ball.VX - ball.VX) + Math.Abs(Ball.VY - ball.VY) > 450);
+                Ball.See(ball.X, ball.Y, ball.VX, ball.VY, tick);
+                Height = ball.Z;
+                VerticalSpeed = ball.VZ;
+                Owner = observedOwner;
+                AttackingSide = attackingSide;
+                missedBall = false;
+            }
+            else
+            {
+                missedBall = !glance;
+                Ball.Predict(tick, memory, foresight);
+                if (!Ball.Known) Owner = AttackingSide = -1;
+                else if (Owner == p.Index || Owner >= 0 && !Contacts[Owner].Known) Owner = -1;
+            }
+            started = true;
+            p.Reaction = Math.Clamp(14 - (p.Skill(Concentration) + anticipation) / 4 +
+                p.Fatigue / 18 + (surprised ? 4 : 0), 4, 20);
+            p.NextThink = tick + p.Reaction;
+        }
+    }
+}

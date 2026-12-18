@@ -1,0 +1,157 @@
+using System;
+using static FootballLegacy.Simulation.PlayerAttribute;
+
+namespace FootballLegacy.Simulation
+{
+    internal static class Keeping
+    {
+        private const int Centre = MatchMath.WidthMm / 2;
+
+        internal static void Position(MatchPlayer keeper, MatchBall ball)
+        {
+            int goal = keeper.Direction > 0 ? 0 : MatchMath.LengthMm;
+            int forward = Math.Max(0, (ball.X - goal) * keeper.Direction);
+            int lateral = ball.Y - Centre;
+            int skill = keeper.Skill(GoalPositioning);
+            int depth = 950 + forward / 8;
+            // Mit wachsendem Winkel wird der kurze Pfosten wichtiger. Fehler
+            // der Winkelschätzung lassen auf der kurzen Seite mehr Platz.
+            int cover = lateral * Math.Min(depth, forward) / Math.Max(forward, 1);
+            int y = Centre + Math.Clamp(cover * (80 + skill) / 100, -3100, 3100);
+            keeper.Speed = 170 + skill * 4;
+
+            if (ball.Action == MatchAction.Shoot && ball.Age >= 4 && keeper.Direction * ball.VX < -200)
+            {
+                int flight = Math.Clamp((keeper.X - ball.X) / ball.VX, 0, 20);
+                y = Math.Clamp(ball.Y + ball.VY * flight, Centre - 3550, Centre + 3550);
+                depth = Math.Max(300, (keeper.X - goal) * keeper.Direction);
+                keeper.Speed = 280 + 6 * skill;
+            }
+            else if (ball.Z < 1100 && forward < 18000 && Math.Abs(lateral) < 12000 &&
+                     ball.Action is MatchAction.Lead or MatchAction.Foot or MatchAction.Through)
+            {
+                int rush = keeper.Skill(RushingOut);
+                int lead = Math.Clamp(forward / 1050, 1, 15);
+                // Schnittpunkt mit Pass oder Rückpass. Im Fünfmeterraum
+                // sichern die Füsse die Linie auch bei verbotener Handaufnahme.
+                depth = Math.Clamp(forward + lead * ball.VX * keeper.Direction, 300, 6000 + 220 * rush);
+                y = Math.Clamp(ball.Y + ball.VY * lead, 24000, 44000);
+                keeper.Speed = 290 + 6 * rush;
+            }
+            else if (ball.Action == MatchAction.Cross && forward < 16500 && Math.Abs(lateral) < 20500)
+            {
+                // Schnittpunkt mit dem herabsinkenden Ball über dem Strafraum.
+                int flight = 0;
+                while (flight < 14 && ball.Z + ball.VZ * flight - 12 * flight * flight > 2050) flight++;
+                int step = forward + keeper.Direction * ball.VX * flight;
+                int intercept = ball.Y + ball.VY * flight;
+                int command = keeper.Skill(CommandOfArea);
+                if (step >= 0 && step < 7500 + 275 * command && Math.Abs(intercept - Centre) < 12500)
+                {
+                    int path = MatchMath.Distance(goal + keeper.Direction * step, intercept, keeper);
+                    keeper.Speed = 260 + command * 10;
+                    if (path <= 1600 + flight * keeper.Speed)
+                    {
+                        depth = Math.Max(250, step);
+                        y = intercept;
+                    }
+                    else
+                    {
+                        // Bei einer unerreichbaren Flanke den Winkel verkürzen
+                        // und den nächsten Abschluss absichern.
+                        depth = Math.Max(950, Math.Min(3000, step / 3));
+                        y = Centre + Math.Clamp((intercept - Centre) / 5, -1900, 1900);
+                    }
+                }
+            }
+            else if ((ball.Action == MatchAction.Dribble || ball.Action == MatchAction.Hold) &&
+                forward < 15500 && Math.Abs(lateral) < 9200)
+            {
+                int rush = keeper.Skill(RushingOut);
+                depth = Math.Max(250, forward * (45 + 2 * rush) / 100);
+                y = Centre + lateral * (45 + 2 * rush) / 100;
+                if (forward > 10500 || Math.Abs(lateral) > 6500)
+                {
+                    depth = Math.Min(depth, 3200 + 60 * rush);
+                    y = Centre + Math.Clamp(lateral * depth / Math.Max(forward, depth), -3550, 3550);
+                }
+                keeper.Speed = 255 + rush * 10;
+            }
+            keeper.TargetX = goal + keeper.Direction * depth;
+            keeper.TargetY = y;
+        }
+
+        internal static SaveResult TrySave(MatchPlayer keeper, MatchBall ball, bool penalty, SimulationRandom rng)
+        {
+            // Nächster Kontakt auf dem letzten Bewegungsabschnitt, auch wenn
+            // ein schneller Schuss die Ebene des Torhüters schon gekreuzt hat.
+            int dx = ball.X - keeper.X, dy = ball.Y - keeper.Y;
+            int speed2 = ball.VX * ball.VX + ball.VY * ball.VY;
+            long projection = Math.Clamp((long)dx * ball.VX + (long)dy * ball.VY, 0, speed2);
+            int divisor = Math.Max(1, speed2);
+            dx -= (int)(ball.VX * projection / divisor);
+            dy -= (int)(ball.VY * projection / divisor);
+            int height = Math.Max(110, ball.Z - (int)(ball.VZ * projection / divisor));
+            bool cross = ball.Action == MatchAction.Cross;
+            bool oneOnOne = ball.Action == MatchAction.Dribble || ball.Action == MatchAction.Hold;
+            int reflex = keeper.Skill(Reflexes);
+            int reaction = Math.Max(1, 6 + keeper.Reaction / 3 + keeper.Fatigue / 25 - reflex / 4);
+            // Beim erkennbaren Ausholen kann der Keeper die Körperstellung
+            // vorwegnehmen. Bei einem Elfmeter bleibt die kurze Reaktionszeit.
+            int preparation = !penalty && ball.Action == MatchAction.Shoot && ball.Age > 2
+                ? 2 + keeper.Skill(Anticipation) / 4 + keeper.Skill(GoalPositioning) / 5 : 0;
+            // Bei einem nahen freien Durchbruch vor dem Strafraum kann der
+            // Keeper vor dem Schuss nur einen Teil der Ecke antizipieren.
+            int line = keeper.Direction > 0 ? keeper.X : MatchMath.LengthMm - keeper.X;
+            if (line > 3800 && ball.Age <= 10)
+            {
+                preparation = Math.Max(0, preparation - 4);
+                // Eine Bewegung in die entgegengesetzte Richtung muss zuerst
+                // abgebremst werden, bevor der Absprung möglich ist.
+                if (keeper.VY * dy < 0) reaction += Math.Abs(keeper.VY) / 35;
+            }
+            int dive = Math.Max(0, ball.Age + preparation - reaction) * (158 + 4 * reflex);
+            int stature = keeper.Profile.HeightCm;
+            int reach = 210 + stature + Math.Min(dive, 600 + keeper.Profile.JumpReachCm * 5);
+            if (!penalty && ball.Action == MatchAction.Shoot && ball.Age > 2)
+                reach += 190 + keeper.Skill(Reflexes) * 10 + Math.Min(500, Math.Max(0, ball.Age - 9) * 70);
+            if (penalty) reach += keeper.Skill(SavingPenalties) * 26;
+            if (oneOnOne) reach += keeper.Skill(OneOnOnes) * 24;
+            int vertical = stature * 10 + 365 + Math.Min(dive / 2, 10 * (keeper.Profile.JumpReachCm - stature));
+            int depth = cross ? 960 : 540;
+            if (Math.Abs(dx) > depth || height > vertical) return SaveResult.Miss;
+            // Kein gleichzeitiges Ausschöpfen der maximalen Tiefe und Breite.
+            if ((long)dx * dx * 1000 / (depth * depth) + (long)dy * dy * 1000 / (reach * reach) > 1000)
+                return SaveResult.Miss;
+
+            ball.X = keeper.X + dx;
+            ball.Y = keeper.Y + dy;
+            ball.Z = height;
+            ball.Age = 0;
+            ball.Spin = 0;
+            int speed = MatchMath.Length(ball.VX, ball.VY);
+            int grip = 825 + 22 * keeper.Skill(Handling) - speed / 2 -
+                Math.Abs(dy) * 560 / reach - keeper.Fatigue;
+            if (cross) grip += 25 * keeper.Skill(ClaimingCrosses) - 300;
+            if (rng.NextInt(0, 1000) < grip)
+            {
+                ball.VX = ball.VY = ball.VZ = 0;
+                return SaveResult.Caught;
+            }
+
+            int side = dy == 0 ? (ball.VY < 0 ? -1 : 1) : Math.Sign(dy);
+            if (cross && height >= 1500)
+            {
+                int punch = keeper.Skill(Punching);
+                ball.VX = keeper.Direction * (290 + 22 * punch);
+                ball.VY = side * (180 + speed / 6);
+                ball.VZ = 140 + 10 * punch;
+                return SaveResult.Punched;
+            }
+            BallPhysics.Deflect(ball, 1000 * keeper.Direction, 570 * side, 50);
+            ball.VY += side * (90 + 4 * keeper.Skill(Handling));
+            ball.VZ = Math.Max(45, Math.Abs(ball.VZ) / 2);
+            return SaveResult.Parried;
+        }
+    }
+}
