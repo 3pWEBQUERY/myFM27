@@ -30,3 +30,9 @@ Die Zahlen sind Bewertungen der Optionen. In den [ersten zwölf nachgespielten P
 - Die Referenzpartie 1 gegen 2 bei Startwert 42 endet 5:0. 112 200 Schritte und 33 851 identische Ereignisse in beiden Modi. 239 Dateien statisch ohne Fehler und Warnungen mit der Unity-CLI geprüft. Die Ausführung im Mac-Editor steht aus.
 - Der getrennte [Vergleich mit 4CB](Verlauf.md) bestätigt den Ausschluss. In beiden Fassungen überschreiten sechs von 36 Mannschaftssaisons die Grenze. Die Höchstquote sinkt von 24 auf 20 %. Die Mittelwerte für Schüsse und Ecken sinken ebenfalls und liegen unter den Zielwerten. Weder die [erste Saison](Muster.md) noch [alle drei zusammen](Serie-Muster.md) können die vollständige Abnahme ersetzen.
 - Ohne Annahme über die Häufigkeit bestimmter Spielzüge gilt bei 7–13 Toren pro Saison bereits das zweite Vorkommen eines Musters als Überschreitung. Bei 1–6 Toren kann ein Verein die Vorgabe rechnerisch nie erfüllen. Im [letzten vollständigen Lauf](../Runde-59/Einzeltore.md) betraf dies zwei Mannschaftssaisons. Bei 4CD gibt es unter den drei Saisons keinen solchen Fall. Die beobachteten sechs Überschreitungen stammen aus wiederholten Mustern.
+
+## Sichtung
+
+Spiel 116 im dritten Ausschnitt des Offline-Players beginnt bei Schritt 104702. Alle fünf Abstände in der Deckung liegen zwischen 778 und 1430 mm. Die frühere Anzeige zeichnete Linien unter den Trikots. Beim Einschalten der Deckung blieb das Bild deshalb identisch. Der gemeinsame Umriss zeigt jetzt auch enge Paare. Die übrigen Deckungslinien bleiben gestrichelt.
+
+Die offline geprüften 200 Ausschnitte sind an den Lauf der ersten Saison gebunden und haben keine Bewertungen. Die [Anleitung](../../../tools/MatchReview/Fenster/Anleitung.md) beschreibt die Bedienung. Persönliche Urteile zu diesem ausgeschlossenen Stand können nicht für eine spätere Abnahme verwendet werden.

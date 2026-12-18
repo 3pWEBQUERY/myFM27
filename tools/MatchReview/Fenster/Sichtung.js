@@ -88,6 +88,23 @@
     if ($('offside').checked) {
       f.lines.forEach((a,i) => line(x(a),y0,x(a),y(68000),colour(i*11),2,i?[4,3]:[10,4]));
     }
+    const r=bounded(k*1550,6,zoom?13:12);
+    function marking(p,m) {
+      const ax=x(p[0]), ay=y(p[1]), bx=x(m[0]), by=y(m[1]);
+      const width=focus<0?1.5:2.5;
+      if (Math.hypot(bx-ax,by-ay)>2*r+10) {
+        line(ax,ay,bx,by,'#ff9e94',width,[6,4]);
+        return;
+      }
+      // Die Verbindung liegt bei enger Deckung hinter den Trikots.
+      // Die beiden äusseren Halbkreise halten die Nummern lesbar.
+      const angle=Math.atan2(by-ay,bx-ax), pad=r+(focus<0?3:6);
+      c.beginPath();
+      c.arc(ax,ay,pad,angle+Math.PI/2,angle+3*Math.PI/2);
+      c.arc(bx,by,pad,angle-Math.PI/2,angle+Math.PI/2);
+      c.closePath();
+      c.strokeStyle='#ff9e94';c.lineWidth=width;c.stroke();
+    }
     for (const [i,p] of f.players.entries()) {
       if (!p[2] || (focus>=0 && focus!==i)) continue;
       if ($('targets').checked) {
@@ -95,8 +112,7 @@
         dot(x(p[5]),y(p[6]),focus<0?2:4,'#ffdb80');
       }
       const m=f.players[p[7]];
-      if($('mark').checked && m && m[2])
-        line(x(p[0]),y(p[1]),x(m[0]),y(m[1]),'#ff9e94',focus<0?1.5:2.5,[6,4]);
+      if($('mark').checked && m && m[2]) marking(p,m);
     }
     if ($('trail').checked) {
       for (let i=frameIndex; i>Math.max(0,frameIndex-16); i--) {
@@ -107,7 +123,6 @@
       }
       c.globalAlpha=1;
     }
-    const r=bounded(k*1550,6,zoom?13:12);
     markers=f.players.map((p,i)=>({p,i,x:x(p[0]),y:y(p[1]),r})).filter(v=>v.p[2]);
     const order=m=>m.i===focus?2:m.i===f.owner?1:0;
     markers.sort((a,b)=>order(a)-order(b));

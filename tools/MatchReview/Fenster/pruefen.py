@@ -31,6 +31,15 @@ def artificial():
                                   'frames': [{'players': players, 'lines': [60000, 32000], 'owner': -1,
                                               'score': [0, 0], 'ball': [20000+t*1000, 30000, 150]}
                                              for t in range(3)]})
+    # Eigene Szene mit nur einem eng gedeckten Paar. Wie im Fall 116
+    # von 4CD liegt der Abstand bei weniger als einem Meter.
+    for frame in fixture['scenes'][-1]['frames']:
+        isolated = frame['players'] = deepcopy(players)
+        for player in isolated:
+            player[7] = -1
+        isolated[1][:2] = [50182, 33368]
+        isolated[12][:2] = [49517, 32964]
+        isolated[1][7] = 12
     return fixture
 
 
@@ -95,7 +104,7 @@ def view(browser, page, html, data, image):
     marked = next(i for i, s in enumerate(data['scenes'])
                   if any(p[2] and p[7]>=0 and s['frames'][0]['players'][p[7]][2]
                          for p in s['frames'][0]['players']))
-    page.select_option('#scene', str(marked))
+    page.select_option('#scene', index=marked)
     original = page.evaluate("()=>document.querySelector('#pitch').toDataURL()")
     for selector in ['#offside', '#mark', '#targets', '#zoom']:
         page.click(selector)
@@ -133,6 +142,20 @@ def controls(page, fixture, html):
             ok(download.suggested_filename == 'review.json', 'Dateiname')
         return result
 
+    def pixels():
+        return page.evaluate("()=>document.querySelector('#pitch').toDataURL()")
+
+    page.select_option('#scene', index=199)
+    ok(page.locator('#scene').input_value() == '199', 'Enge Deckung in Szene 200 erwartet')
+    for focus, visible in [('-1', True), ('1', True), ('12', False)]:
+        page.select_option('#player', focus)
+        before = pixels()
+        page.click('#mark')
+        ok((pixels() != before) == visible, 'Enge Deckung bei Spielerauswahl '+focus)
+        page.click('#mark')
+        ok(pixels() == before, 'Ausschalten der engen Deckung')
+    print('Enge Deckung · Gesamtbild und beide Spielerauswahlen geprüft', flush=True)
+    page.select_option('#scene', '0')
     count(0)
     page.click('#yes')
     count(1)
@@ -191,7 +214,7 @@ def controls(page, fixture, html):
     ok(page.locator('#result').get_attribute('class') == 'yes', 'Grenze 4')
     ok(page.locator('#open').is_disabled(), 'Alle geprüft')
     ok(save('#finish') == completed, 'Abschlussdatei')
-    page.select_option('#scene','199')
+    page.select_option('#scene', index=199)
     page.click('#no')
     ok(page.locator('#result').get_attribute('class') == 'no', 'Grenze 5')
     page.click('#unset')

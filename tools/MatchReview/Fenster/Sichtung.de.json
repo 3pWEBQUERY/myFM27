@@ -67,7 +67,7 @@
   "help": "Hilfe zur Sichtprüfung",
   "close": "Schliessen",
   "guide1": "Betrachte die Szene rund um den markierten Zielschritt. Jedes Bild stammt direkt aus der aufgezeichneten Partie. Die Zeit auf der Leiste ist relativ zum Ziel. Ein Schritt dauert 50 ms.",
-  "guide2": "Wähle auf dem Feld einen Spieler, um dessen Position und Laufziel zu sehen. Bei Auswahl «Ball» erscheinen die Ballposition und der Ballbesitz. Die Lupe vergrössert den Ausschnitt. Die Anzeige blendet Laufziele und Deckung für alle Spieler ein, bei Auswahl eines Spielers nur für diesen.",
+  "guide2": "Wähle auf dem Feld einen Spieler, um dessen Position und Laufziel zu sehen. Bei Auswahl «Ball» erscheinen die Ballposition und der Ballbesitz. Die Lupe vergrössert den Ausschnitt. Die Anzeige blendet Laufziele und Deckung für alle Spieler ein, bei Auswahl eines Spielers nur für diesen. Bei enger Deckung umschliesst eine gemeinsame Linie beide Spieler.",
   "guide3": "Entscheide für jede Szene einzeln. «Wieder öffnen» entfernt das Urteil. Die Felder in der Übersicht führen direkt zu den Szenen. Die Sichtprüfung ist bestanden, wenn bei 200 Urteilen höchstens 4 Szenen unplausibel sind.",
   "guide4": "Sichere regelmässig einen Zwischenstand und lade die Datei bei der nächsten Sitzung. Prüfe, ob der Download abgeschlossen ist. Die Seite speichert nichts im Browser. Erst nach 200 Bewertungen steht die fertige review.json für das Labor bereit.",
   "shortcuts": "Tastatur",

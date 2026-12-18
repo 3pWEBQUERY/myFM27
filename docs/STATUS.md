@@ -2024,6 +2024,12 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 - **ME-80 bis ME-83.** [Erster Ausschluss](Abnahme-E1/Runde-69/README.md) bei 132 Spielen mit 350 Toren und drei Mannschaften über der Grenze. Alle elf betroffenen Treffer in zehn Spielen nachgestellt. 30 Szenenreihen bestanden. Beim ersten Browsertest blieb die Deckungslinie in einer engen Gruppe unsichtbar. Persönliche Bewertungen 0/200.
 - **Zusatzdiagnose.** [396 Spiele je Modus](Abnahme-E1/Runde-69/Verlauf.md), 1045 Tore, keine Abweichung der Voll- und Schnellverläufe. Sechs von 36 Mannschaftssaisons über 15 %, Höchstwert 4/20. 10,7652 Schüsse und 4,3649 Ecken je Team und Spiel. Der Ausschluss bleibt bestehen.
 
+### 4CD · Enge Deckung im Offline-Player · 18. Dezember 2026
+
+- In Spiel 116 bei Schritt 104702 verschwanden alle fünf Deckungslinien hinter den Trikots. Ein isoliertes Testpaar im Abstand von 778 mm zeigte denselben Fehler. Die Anzeige fasst enge Paare jetzt mit einem gemeinsamen Umriss ein. Der Browsertest wählt Szenen anhand ihres Listenindex, damit bei dreistelligen Nummern die sichtbare Nummer und der interne Index nicht verwechselt werden.
+- Getestet in Chromium mit vier Fenstergrössen, der Gesamtansicht und zwei Spielerauswahlen. Die Wiedergabe der 200 Zielschritte gelang ohne externe Anfragen und JavaScript-Fehler. 32 200 Zustände und 708 400 Spielerpositionen geprüft. Persönliche Bewertungen bleiben 0/200. Die neue Anzeige ändert keine Messwerte.
+- Der Probelauf für die Nachtprüfung bestätigte die Prüfsummen, 51 Attribut- und neun Anweisungsreihen sowie die erwartete Sperre bei unvollständigem Nachweis. Es wurde kein Dienst installiert.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
