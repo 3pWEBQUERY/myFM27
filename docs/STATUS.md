@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die [Korrektur 4AV](Abnahme-E1/Runde-44/README.md) liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Die Korrektur 4AW liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1813,6 +1813,14 @@ Entwicklungsmessung · gesperrt · 558 s
 - **ME-80, ME-81 und ME-83.** Die [Messung zu 4AV](Abnahme-E1/Runde-44/README.md) mit 396 Spielen pro Modus, 500 Stärkespielen und 30 Szenen zu je 100 Versuchen ergibt 65 erfüllte, drei verfehlte und fünf offene Kriterien. Keine Abweichung zwischen Voll- und Schnelllauf. Die 51 Attribute und neun Anweisungen bestehen. Pressingpaare, Taktiksuche und persönliche Sichtung sind in dieser Zwischenmessung offen.
 - **ME-07.** Bei 21,88 % Standardtoren und fünf Mannschaftssaisons über der Mustergrenze liegt keine Freigabe vor. Die auffälligste Wiederholung sind zwei gleichartige Strafstosstore unter neun Treffern. Die 396 festgelegten Partien bleiben eine Entwicklungsmessung. Als Nächstes folgen die Abwehrkontakte in 4AW und der Lauf mit 10 032 Partien je Modus.
 
+### Korrektur 4AW · Abpraller und Kopfball im Rücken · 18. Dezember 2026
+
+- **ME-25, ME-30, ME-31 und ME-52.** Nach einer verpassten Annahme kann ein langsamer Ball bereits vor dem letzten Schritt zur Linie am Körper abprallen. Die Kollisionsprüfung folgt den tatsächlichen Teilstrecken des Balls, auch vor einem Aufsprung. Ohne Kontakt bleiben Geschwindigkeit, Effet und Schwerkraft des Schritts erhalten. Eine Direktklärung setzt das Ballalter auf null. Die frühere Flugstrecke kann danach keinen zweiten Kontakt auslösen. Zwei gespiegelte Fälle scheiterten bei der ersten Fassung und bestehen mit dieser Sicherung.
+- **ME-10, ME-11 und ME-25.** Ein hoher geklärter Ball im Rücken erlaubt ohne neue Beobachtung keinen gezielten Kopfball. Entscheidend bleibt die Berührung mit dem Körper. Der isolierte Ausschnitt aus 4AU mit Startwert 1160 und Schritt 90 031 führte bei 451 mm Abstand in beiden Richtungen zu einem Abschluss. Nun fliegt der Ball vorbei. Vier getrennte Fälle mit Berührung ergeben einen Abpraller. Die tatsächliche Sichtung der Flugbahn lässt die Kopfballentscheidung weiter zu.
+- **ME-25 und ME-33.** Auch eine schnelle Kopfballverlängerung oder eine abgefälschte Klärung zum eigenen Tor kann ein bedrängter oder rückwärts laufender Verteidiger seitlich am Pfosten vorbeiköpfen. Die bisherigen Grenzen für Entfernung und seitlichen Abstand gelten weiterhin. Die Flugrichtung ist massgebend. Erst der tatsächliche Linienübertritt löst eine Ecke aus.
+- **Messung.** Auf dem Stand 4AV scheiterten 16 der 32 neuen Prüffälle. 4AW besteht alle 129 gezielten Prüfungen einschliesslich dreier Reihen mit je 30 Szenen sowie insgesamt 2 123 .NET-Tests. 233 Dateien bestehen die statische Unity-Prüfung. Die 2 376 kontrollierten Ecken ergeben 656 angekommene Flanken, 424 Abschlüsse, 403 Kopfballabschlüsse und 63 Tore.
+- **QS-02.** Die beiden Ausführungen des Referenzspiels mit Heim 1 und Gast 2, Startwert 42, stimmen in allen 112 720 Schritten und 33 633 Ereignissen überein. Beim Stand von 6:0 entsteht das fünfte Tor durch eine abgelenkte Flanke. Die Startstärken sind 128 und 91. Das Einzelspiel ersetzt keine Liga- oder Sichtprüfung.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1820,7 +1828,7 @@ Entwicklungsmessung · gesperrt · 558 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Zwischenmessung 4AV mit 65 von 73 Kriterien | Abwehrkontakte in 4AW, Mindestumfang der Abnahme, Sichtung und Mac-Prüfung offen. |
+| 4 Engine-Abnahme | Gesperrt, Messung von 4AW läuft | 10 032 Ligapartien je Modus, ergänzende Versuche, persönliche Sichtung und Mac-Prüfung. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

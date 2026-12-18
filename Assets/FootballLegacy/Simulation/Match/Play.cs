@@ -423,7 +423,11 @@ namespace FootballLegacy.Simulation
                 int aimY = header ? 34000 + random.NextInt(-2100, 2101) : p.Y < 34000 ? 4800 : 63200;
                 // Bei einer Hereingabe im Rückwärtslauf kann der Verteidiger
                 // den Ball neben dem eigenen Pfosten über die Linie lenken.
-                if (distance > 88000 && lateral > 2800 && Ball.Action is Cross or Switch &&
+                // Eine schnelle gegnerische Kopfballverlängerung oder ein
+                // abgefälschter Befreiungsschlag kann dieselbe Gefahr erzeugen.
+                // Massgeblich ist die Bewegung zum eigenen Tor.
+                bool incoming = Ball.Action == Clear && Ball.VX * p.Direction < -180;
+                if (distance > 88000 && lateral > 2800 && (Ball.Action is Cross or Switch || incoming) &&
                     (retreating || ContestedHeader(p)))
                 {
                     aimX = 0;
@@ -636,7 +640,7 @@ namespace FootballLegacy.Simulation
                     var path = ballPath.AsSpan(0, count);
                     if (Ball.Action == Cross && EarlierHeader(gk, path))
                     {
-                        ReceiveBall(defending, MatchMath.Length(Ball.VX, Ball.VY));
+                        ReceiveBall(defending, MatchMath.Length(Ball.VX, Ball.VY), out _);
                         return;
                     }
                     var end = new BallPhysics.Segment(Ball, 0, 0);
@@ -672,19 +676,28 @@ namespace FootballLegacy.Simulation
             {
                 // Hier folgt keine Ballannahme mehr. Auch ein langsamer freier
                 // Ball kann vor der Linie noch einen Körper gestreift haben.
-                if (owner < 0 && BlockBeforeExit(fromX, fromY, fromZ, ballPath.AsSpan(0, count))) return;
+                if (owner < 0 && BlockOnPath(fromX, fromY, fromZ, ballPath.AsSpan(0, count))) return;
                 Out(exit);
                 return;
             }
             int speed = MatchMath.Length(Ball.VX, Ball.VY);
-            if (owner < 0 && (speed > 930 || Ball.Action is Shoot or Cross && speed > 550) &&
-                Block(fromX, fromY, fromZ)) return;
+            bool fast = speed > 930 || Ball.Action is Shoot or Cross && speed > 550;
+            if (owner < 0 && fast && Block(fromX, fromY, fromZ)) return;
             if (owner >= 0 || Ball.Z > 3250) return;
-            ReceiveBall(defending, speed);
+            ReceiveBall(defending, speed, out bool blindHeader);
+            // Ein annehmbarer Ball kann trotzdem am Körper abprallen,
+            // wenn ihn niemand unter Kontrolle bringt. Auch im Feld gilt
+            // dieselbe Geometrie wie im letzten Schritt vor der Auslinie.
+            // Bei einer Direktabgabe setzt Send das Ballalter auf null.
+            // Der alte Flugweg gehört dann nicht mehr zum aktuellen Ball.
+            if (!fast && owner < 0 && Ball.Age > 0 && pending == Restart.None &&
+                (Ball.Z < 1100 || blindHeader))
+                BlockOnPath(fromX, fromY, fromZ, ballPath.AsSpan(0, count));
         }
 
-        private void ReceiveBall(int defending, int speed)
+        private void ReceiveBall(int defending, int speed, out bool blindHeader)
         {
+            blindHeader = false;
             MatchPlayer nearest = null, opponent = null;
             int best = 1500, other = 1500;
             for (int i = 0; i < 22; i++)
@@ -710,9 +723,19 @@ namespace FootballLegacy.Simulation
                         continue;
                     // Solange ein zügiges Zuspiel im Rücken ungesehen bleibt,
                     // kann der Spieler höchstens den nahen Ball berühren.
-                    if (d > 480 && speed > 140 &&
+                    if (speed > 140 &&
                         (Ball.X - p.X) * p.FacingX + (Ball.Y - p.Y) * p.FacingY < -400 * d &&
-                        (!p.Vision.Ball.Known || p.Vision.Ball.SeenAt <= Tick - Ball.Age)) continue;
+                        (!p.Vision.Ball.Known || p.Vision.Ball.SeenAt <= Tick - Ball.Age))
+                    {
+                        if (d > 480) continue;
+                        // Ohne Sichtung der neuen Flugbahn kann eine hohe
+                        // Klärung im Rücken nur am Körper abprallen.
+                        if (Ball.Action == Clear && Ball.Z >= 1560)
+                        {
+                            blindHeader = true;
+                            continue;
+                        }
+                    }
                 }
                 // Erst prüfen, wer die Ballhöhe erreicht. Sonst verdrängt
                 // ein näherer Spieler ohne ausreichende Sprunghöhe den

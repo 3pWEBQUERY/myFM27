@@ -7,29 +7,31 @@ namespace FootballLegacy.Simulation
         private int reboundAt;
         internal const int GroundBlockRadius = 270;
 
-        // Die Teilstrecken enden an Boden, Torrahmen oder Linie. Bei einem
-        // Fehlschlag stellt der letzte Abschnitt den Austritt wieder her.
-        private bool BlockBeforeExit(int x, int y, int z, ReadOnlySpan<BallPhysics.Segment> path)
+        // Die Teilstrecken enden an Boden, Torrahmen oder Linie. Ohne
+        // Kontakt bleiben Reibung, Effet und Schwerkraft des Schritts erhalten.
+        private bool BlockOnPath(int x, int y, int z, ReadOnlySpan<BallPhysics.Segment> path)
         {
+            var end = new BallPhysics.Segment(Ball, 0, 0);
             foreach (var segment in path)
             {
                 segment.Apply(Ball);
-                if (Block(x, y, z, beforeExit: true)) return true;
+                if (Block(x, y, z, precise: true)) return true;
                 x = Ball.X; y = Ball.Y; z = Ball.Z;
             }
+            end.Apply(Ball);
             return false;
         }
 
         // Schnelle Bälle können einen Oberkörper in weniger als 50 ms passieren.
-        // Die Kugel trifft den ersten Körper auf der Strecke vor der Auslinie.
-        private bool Block(int x, int y, int z, bool beforeExit = false)
+        // Die Kugel trifft den ersten Körper auf der Strecke im aktuellen Schritt.
+        private bool Block(int x, int y, int z, bool precise = false)
         {
             int dx = Ball.X - x, dy = Ball.Y - y;
             int length2 = dx * dx + dy * dy;
-            if (length2 < (beforeExit ? 1 : 10000) || Math.Min(z, Ball.Z) > 2150) return false;
+            if (length2 < (precise ? 1 : 10000) || Math.Min(z, Ball.Z) > 2150) return false;
             int length = MatchMath.Length(dx, dy);
-            int scale = beforeExit ? length2 : length;
-            int first = beforeExit ? scale : scale + 1;
+            int scale = precise ? length2 : length;
+            int first = precise ? scale : scale + 1;
             MatchPlayer blocker = null;
             foreach (var q in Players)
             {
@@ -37,18 +39,18 @@ namespace FootballLegacy.Simulation
                 int rx = q.X - x, ry = q.Y - y;
                 if (Math.Abs(rx) > length + 410 || Math.Abs(ry) > length + 410) continue;
                 int dot = rx * dx + ry * dy;
-                int along = beforeExit ? dot : dot / length;
-                if (along <= 0 || !beforeExit && along > length + 410) continue;
+                int along = precise ? dot : dot / length;
+                if (along <= 0 || !precise && along > length + 410) continue;
                 int height = z + (int)((long)(Ball.Z - z) * Math.Min(scale, along) / scale);
                 if (height > q.Profile.HeightCm * 10 + 110) continue;
                 int radius = height < 490 ? GroundBlockRadius : height < 1450 ? 390 : 250;
                 int cross = rx * dy - ry * dx;
                 int contact;
-                if (beforeExit)
+                if (precise)
                 {
                     // Auch bei wenigen Millimetern Restweg den Kreisschnitt
                     // ohne gerundete Streckenlänge prüfen. Die Zeit ist ein
-                    // Bruch mit Nenner Länge². Nur vor dem Austritt ablenken.
+                    // Bruch mit Nenner Länge². Nur vor dem Endpunkt ablenken.
                     long delta = (long)radius * radius * length2 - (long)cross * cross;
                     if (delta <= 0) continue;
                     int root = (int)MatchMath.IntegerRoot(delta);
