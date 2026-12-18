@@ -345,14 +345,25 @@ namespace FootballLegacy.Simulation
                 return;
             }
             p.FacingX = p.Direction * 1000; p.FacingY = 0;
-            if (type == Restart.DirectFreeKick && Depth(team, Ball.X) > 77000 &&
-                Math.Abs(Ball.Y - 34000) < 17000)
+            if (type == Restart.DirectFreeKick && Depth(team, Ball.X) > 77000)
             {
                 p.Vision.Observe(p, Players, Ball, owner, team, Tick);
-                p.Receiver = DecisionEngine.FreeKickReceiver(p, random);
-                if (p.Receiver >= 0)
+                int receiver = DecisionEngine.FreeKickReceiver(p, random);
+                if (Math.Abs(Ball.Y - 34000) >= 17000)
                 {
-                    var target = p.Vision.Contacts[p.Receiver];
+                    var wide = DecisionEngine.WideFreeKick(p, setup.Surface, receiver);
+                    if (wide.Receiver >= 0)
+                    {
+                        p.Receiver = wide.Receiver;
+                        Motion.Face(p, wide.X, wide.Y);
+                        Send(p, wide.Action, wide.X, wide.Y, type);
+                        return;
+                    }
+                }
+                else if (receiver >= 0)
+                {
+                    p.Receiver = receiver;
+                    var target = p.Vision.Contacts[receiver];
                     Motion.Face(p, target.X, target.Y);
                     Send(p, MatchAction.Foot, target.X, target.Y, type);
                     return;
@@ -416,6 +427,70 @@ namespace FootballLegacy.Simulation
                 if (cost < best) { target = q; best = cost; }
             }
             return target;
+        }
+    }
+
+    internal sealed partial class DecisionEngine
+    {
+        // Auf dem Flügel kann der Schütze nach der Prüfung des freien
+        // Kurzpasses in den Strafraum flanken oder den Ball sichern.
+        internal static (int Receiver, MatchAction Action, int X, int Y) WideFreeKick(
+            MatchPlayer p, PitchSurface surface, int shortPass)
+        {
+            ref var ball = ref p.Vision.Ball;
+            // Ohne zwei beobachtete Gegner ist nur ein Abnehmer bis zur
+            // Höhe des Balls sicher vor einem Abseitspfiff.
+            int opponents = 0;
+            for (int i = 11 * (1 - p.Side); i < 11 * (2 - p.Side); i++)
+                if (p.Vision.Contacts[i].Known) opponents++;
+            int line = opponents >= 2 ? ObservedLine(p) : Depth(p, ball.X);
+            if (shortPass >= 0)
+            {
+                ref var free = ref p.Vision.Contacts[shortPass];
+                if (Depth(p, free.X) <= line) return (shortPass, MatchAction.Foot, free.X, free.Y);
+            }
+
+            int threat = Threat(Depth(p, ball.X), Math.Abs(ball.Y - Centre));
+            int best = int.MinValue;
+            var choice = (-1, MatchAction.Foot, 0, 0);
+            for (int i = 11 * p.Side + 1; i < 11 * (p.Side + 1); i++)
+            {
+                ref var mate = ref p.Vision.Contacts[i];
+                if (i == p.Index || !mate.Known) continue;
+                int depth = Depth(p, mate.X), wide = Math.Abs(mate.Y - Centre);
+                if (depth > line) continue;
+                int distance = MatchMath.Length(mate.X - ball.X, mate.Y - ball.Y);
+                if (distance < 2000) continue;
+                if (distance <= 18000)
+                {
+                    int steps = Kicking.FlightSteps(distance, Kicking.GroundSpeed(distance, MatchAction.Foot, surface));
+                    int risk = LaneRisk(p, mate.X, mate.Y, steps, fromBall: true);
+                    int value = Threat(depth, wide) - risk - distance / 1000;
+                    if (risk < 28 && value > best)
+                    {
+                        best = value;
+                        choice = (i, MatchAction.Foot, mate.X, mate.Y);
+                    }
+                }
+                // Abseits zählt am Start. Der Vorhalt darf die Linie kreuzen.
+                int target = Math.Min(100000, depth + 1700);
+                if (target < Length - 16500 || wide >= 15000) continue;
+                int x = Depth(p, target);
+                int lead = Math.Clamp(distance / (400 + distance / 52), 3, 27);
+                int y = mate.Y + Math.Clamp(mate.VY * lead, -4800, 4800);
+                int flight = AerialFlight(p, x, y, true);
+                // Gleiche Reaktions- und Bremszeit wie beim Flankenentscheid
+                // aus dem Spiel, danach höchstens 5 m/s zum Kopfball.
+                int drift = Math.Min(flight, 9 + MatchMath.Length(mate.VX, mate.VY) / 40);
+                int remaining = MatchMath.Length(x - mate.X - mate.VX * drift, y - mate.Y - mate.VY * drift);
+                if (remaining > Duels.FirstHeaderRange + 250 * (flight - drift)) continue;
+                int interception = LaneRisk(p, x, y, flight, 1680, fromBall: true);
+                int gain = Threat(target, Math.Abs(y - Centre)) - interception / 3;
+                if (gain <= threat || gain <= best) continue;
+                choice = (i, MatchAction.Cross, x, y);
+                best = gain;
+            }
+            return choice;
         }
     }
 }

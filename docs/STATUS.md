@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Die Korrektur 4AW liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Der Versuch 4AX liegt auf `e1/paket-4ax-fluegel` und bleibt von der 4AW-Messung auf `e1/paket-4-abnahme` getrennt.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1827,6 +1827,13 @@ Entwicklungsmessung · gesperrt · 558 s
 - **Persönliche Entscheidung.** Alle Urteile sind anfangs offen. Ein Zwischenstand lässt sich lokal sichern und für denselben Lauf wieder laden. Der Export der endgültigen Datei verlangt 200 Urteile. Das Labor übernimmt sie nur in eine neue Kopie des passenden Protokolls. Es findet keine automatische Bewertung statt.
 - **Technische Prüfung.** An der 4AU-Stichprobe stimmen 157 vollständige Partien und 32 200 Zustände mit 708 400 Spielerpositionen überein. Der Export mit öffentlichen Abfragen erzeugt dieselbe Datei wie die Kontrollmessung. Sechs beschädigte Vorlagen und der Import einer leeren Sichtung werden abgewiesen. Der Chromium-Test unter Linux kontrolliert alle 200 Zielschritte und vier Fenstergrössen ohne externe Anfrage oder JavaScript-Fehler. 15 fehlerhafte Dateien, die letzten beiden Zustände beim Export und die Grenze von vier unplausiblen Szenen wurden ausschliesslich mit synthetischen Daten geprüft. Der Mac- und Safari-Test für 4AW steht aus.
 
+### Versuch 4AX · Direkte Freistösse auf dem Flügel · 18. Dezember 2026
+
+- **ME-10, ME-11, ME-25, ME-33, ME-50 und ME-52.** Bei direkten Freistössen weniger als 28 m vor der gegnerischen Torlinie und mindestens 17 m seitlich der Mitte prüft der Schütze die sichtbaren Mitspieler und die geschätzte Abseitslinie. Er kann ein sicheres kurzes Zuspiel wählen oder einen tatsächlich erreichbaren Ball in den Strafraum flanken. Ohne zwei beobachtete Gegner muss der Empfänger bei der Abgabe höchstens auf Ballhöhe stehen. Fehlt ein geeigneter Empfänger, bleibt der eigene Schuss möglich.
+- **Gezielte Prüfung.** 15 neue Fälle scheiterten auf 4AW. Die [1 056 gepaarten Freistösse](Abnahme-E1/Runde-46/Freistoesse.md) beginnen auf identischem Stand in Schritt 341. 4AX erhält alle 601 zuvor gelungenen Zuspiele und erreicht in weiteren 247 Fällen den eigenen Spieler. Es gibt 616 flache Pässe und 440 Flanken. Alle Adressaten sind sichtbar. Keine Abseits- oder Abstandsverletzung bei der Ausführung. Die Angriffe mit Abschluss steigen von 48 auf 146. In beiden Fassungen fallen 13 Tore.
+- **QS-02 und ME-81.** 2 138 von 2 138 .NET-Tests und 30 von 30 Szenen ab Startwert 42 bestehen. Die beiden Ausführungen von Heim 1 gegen Gast 2 ergeben übereinstimmend 6:0 bei 112 680 Schritten und 32 654 Ereignissen. 4AW endet ebenfalls 6:0, hat aber einen anderen Verlauf. Die statische Prüfung des Unity-Projekts mit 233 Dateien ergibt keine Befunde.
+- **Grenzen des Vergleichs.** Dieser Zweig bleibt vom vollständigen Abnahmelauf 4AW getrennt. Ein Ergebnis oder eine Sichtprüfung des früheren Builds gilt ausschliesslich für dessen eigene Simulationsdatei.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1834,7 +1841,7 @@ Entwicklungsmessung · gesperrt · 558 s
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt, Messung von 4AW läuft | 10 032 Ligapartien je Modus, ergänzende Versuche, persönliche Sichtung und Mac-Prüfung. |
+| 4 Engine-Abnahme | Gesperrt, 4AX im Vergleich zu 4AW | Messreihe der beiden Versionen, vollständiger Abnahmelauf des neuen Stands, Sichtung und Mac-Prüfung. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
