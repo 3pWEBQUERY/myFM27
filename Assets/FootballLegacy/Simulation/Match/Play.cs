@@ -671,6 +671,7 @@ namespace FootballLegacy.Simulation
             bool returned = Ball.Action == Clear && reboundAt > 0 && Tick - reboundAt == Ball.Age &&
                 InBox(1 - team, Ball.X, Ball.Y);
             int defending = returned ? team : 1 - team;
+            bool blindKeeper = false;
             if (owner < 0 && Ball.Z < 3350)
             {
                 var gk = Players[defending * 11];
@@ -685,7 +686,9 @@ namespace FootballLegacy.Simulation
                     }
                     var end = new BallPhysics.Segment(Ball, 0, 0);
                     int spin = Ball.Spin;
-                    var save = Keeping.TrySave(gk, Ball, PenaltyInFlight(), random, path);
+                    bool penalty = PenaltyInFlight();
+                    blindKeeper = Ball.Action == Shoot && !penalty && gk.Vision.UnseenShotSteps > 0;
+                    var save = Keeping.TrySave(gk, Ball, penalty, random, path);
                     if (save != SaveResult.Miss)
                     {
                         bool onTarget = false;
@@ -730,8 +733,10 @@ namespace FootballLegacy.Simulation
             // dieselbe Geometrie wie im letzten Schritt vor der Auslinie.
             // Bei einer Direktabgabe setzt Send das Ballalter auf null.
             // Der alte Flugweg gehört dann nicht mehr zum aktuellen Ball.
+            // Auch ein langsamer Schuss auf Brusthöhe kann den Torhüter
+            // treffen, bevor er den verdeckten Abschluss kontrollieren kann.
             if (!fast && owner < 0 && Ball.Age > 0 && pending == Restart.None &&
-                (Ball.Z < 1100 || blindHeader))
+                (Ball.Z < 1100 || blindHeader || blindKeeper))
                 BlockOnPath(fromX, fromY, fromZ, ballPath.AsSpan(0, count));
         }
 

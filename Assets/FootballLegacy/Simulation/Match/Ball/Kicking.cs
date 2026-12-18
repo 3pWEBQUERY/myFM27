@@ -210,8 +210,9 @@ namespace FootballLegacy.Simulation
 
             // Die Ecke wird vor der Ausführungsstreuung auf die gewählte
             // Zielebene geschlagen. Richtung und Schärfe bleiben unverändert.
+            bool cornerCross = restart == Restart.Corner && action == Cross;
             int cornerLift = 0;
-            if (restart == Restart.Corner)
+            if (cornerCross)
             {
                 int height = 1680 - ball.Z;
                 cornerLift = BallPhysics.CornerLift(dx, dy, speed, height, 13 * flight + height / flight);
@@ -252,9 +253,9 @@ namespace FootballLegacy.Simulation
                 // Zur Ablage den Ball auf Kniehöhe des Läufers senken.
                 : headedPass ? Math.Clamp(13 * flight + (500 - ball.Z) / flight + vertical / 3, -240, 300)
                 : headedClearance ? Math.Clamp(220 + vertical / 3, 110, 350)
-                : restart == Restart.Corner ? cornerLift + vertical / 2
+                : cornerCross ? cornerLift + vertical / 2
                 : Loft(ball.Z, action, restart, primary, flight, vertical);
-            if (restart == Restart.Corner && shot == ShotKind.None)
+            if (cornerCross)
             {
                 // Seitlicher und vertikaler Trefffehler lenken den Impuls um.
                 // Seine Stärke ergibt sich aus Anlauf und Kraftstreuung.
@@ -499,7 +500,7 @@ namespace FootballLegacy.Simulation
             }
             switch (restart)
             {
-                case Restart.Corner: return Corners;
+                case Restart.Corner: return action == MatchAction.Foot ? Passing : Corners;
                 case Restart.ThrowIn: return LongThrows;
                 case Restart.Penalty: return Penalties;
                 case Restart.DirectFreeKick:
@@ -564,7 +565,7 @@ namespace FootballLegacy.Simulation
             if (shot == ShotKind.Placed) return restart == Restart.Penalty ? 1310 : PlacedSpeed;
             if (restart == Restart.ThrowIn) return Math.Min(680 + skill * 7, 350 + distance / 58);
             if (restart == Restart.GoalKick) return Math.Min(1420, 880 + distance / 100);
-            if (restart == Restart.Corner) return Math.Min(1150, 710 + distance / 100);
+            if (restart == Restart.Corner && action == Cross) return Math.Min(1150, 710 + distance / 100);
             if (action is Dribble or Hold)
             {
                 int touch = 4 * (20 - skill) + 3 * (20 - actor.Skill(FirstTouch));

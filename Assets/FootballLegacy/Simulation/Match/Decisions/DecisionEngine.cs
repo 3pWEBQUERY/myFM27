@@ -54,10 +54,9 @@ namespace FootballLegacy.Simulation
             // tatsächliche Abseitslinie kennt der Schütze dabei nicht.
             if (seen.OwnCorner is { } corner)
             {
-                if (tick - corner.Tick <= 3 * MatchMath.Hertz && seen.OwnFlight(p.Side, corner.Tick, MatchAction.Cross))
+                if (tick - corner.Tick <= 3 * MatchMath.Hertz && seen.OwnFlight(p.Side, corner.Tick, corner.Action))
                 {
-                    Move(p, Depth(p, Length - 11000), corner.Y < Centre ? 5500 : 2 * Centre - 5500,
-                        355 + 4 * p.Skill(WorkRate));
+                    SupportCorner(p, corner.Y, corner.Action);
                     return;
                 }
                 seen.OwnCorner = null;
@@ -91,17 +90,26 @@ namespace FootballLegacy.Simulation
                 bool cross = seen.BallAction == MatchAction.Cross;
                 bool reachable = !covering || distance < 26000;
                 int arrival = 0, contactHeight = 0;
-                // Bei langen Hereingaben kann der Abnehmer im Strafraum
-                // die Flugbahn schon vom Flügel aus lesen. Den Lauf zum
-                // ersten erreichbaren Punkt planen, nicht zur Eckfahne.
-                bool delivery = cross && attacking && Depth(p, p.X) >= Length - 16500 &&
-                    Math.Abs(p.Y - Centre) <= 20160 && (long)dx * seen.Ball.VX + (long)dy * seen.Ball.VY < 0;
+                // Bei einer langen Flanke darf ein freier Verteidiger
+                // schon den ersten erreichbaren Kontakt anlaufen. Solange
+                // ein Angreifer in seiner Deckungszone ist, bleibt er auch
+                // nach einer Übergabe zur Absicherung in der Nähe.
+                bool approaching = cross && (long)dx * seen.Ball.VX + (long)dy * seen.Ball.VY < 0;
+                bool earlyCover = covering && distance >= 26000 && approaching &&
+                    !RunnerInZone(p, role.Mark);
+                bool delivery = earlyCover || approaching && attacking &&
+                    Depth(p, p.X) >= Length - 16500 && Math.Abs(p.Y - Centre) <= 20160;
                 if (free && (distance < 26000 || delivery))
                 {
                     if (cross)
                     {
                         reachable = FindCross(p, tick, out tx, out ty, out arrival);
                         if (reachable) contactHeight = forecast.Z;
+                        // Vor dem Verlassen der Zone zuerst prüfen, ob ein
+                        // näher stehender Mitspieler abfangen kann. Der
+                        // eigene Anlauffehler ist dafür nicht massgebend.
+                        if (earlyCover && reachable)
+                            reachable = ClosestTo(p, players, tx, ty, arrival, contactHeight, tick);
                     }
                     else
                         Intercept(p, seen, out tx, out ty);
@@ -253,6 +261,15 @@ namespace FootballLegacy.Simulation
         // Alle Tiefenangaben laufen vom eigenen zum fremden Tor. Die Transformation
         // ist ihre eigene Umkehrung und gilt auch nach einem Seitenwechsel.
         private static int Depth(MatchPlayer p, int x) => p.Direction > 0 ? x : Length - x;
+
+        // Der Schütze plant den Anschlusslauf schon vor der Ausführung.
+        // Nach einer kurzen Ecke bietet er sich aussen zum Rückpass an.
+        internal static void SupportCorner(MatchPlayer p, int edge, MatchAction action)
+        {
+            int width = action == MatchAction.Foot ? 1700 : 5500;
+            Move(p, Depth(p, Length - 11000), edge < Centre ? width : 2 * Centre - width,
+                355 + 4 * p.Skill(WorkRate));
+        }
 
         private static void Move(MatchPlayer p, int x, int y, int speed)
         {
@@ -548,6 +565,18 @@ namespace FootballLegacy.Simulation
             p.Mark = view.Owner;
             Move(p, x, y, 240 + 4 * p.Skill(WorkRate));
             return true;
+        }
+
+        private static bool RunnerInZone(MatchPlayer p, int radius)
+        {
+            int first = (1 - p.Side) * 11;
+            for (int i = first; i < first + 11; i++)
+            {
+                ref var opponent = ref p.Vision.Contacts[i];
+                if (opponent.Known && Depth(p, opponent.X) <= 16500 && Math.Abs(opponent.Y - Centre) <= 20160 &&
+                    MatchMath.Distance(opponent.X, opponent.Y, p) < radius) return true;
+            }
+            return false;
         }
 
         private static void Defend(MatchPlayer p, DecisionRole role, TeamPlan plan, int previousMark,

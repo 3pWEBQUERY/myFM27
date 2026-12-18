@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4BC liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4BG liegt auf `e1/paket-4bg-kombination`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -1883,6 +1883,12 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 - **Gegenprobe.** Die Messdateien von 4BA und 4BC bestätigen je 96 von 96 erwarteten Ausführungen einschliesslich Schütze, Ankunft und Strafraumbesetzung. 68 Schützen ändern sich, 66 davon haben einen höheren Wert für den Standard. Bei direkten Freistössen entstehen 18 Schüsse und sechs Pässe statt 24 Schüssen.
 - **Technik.** Zehn von 14 neuen Tests schlugen vorher fehl. Alle 14 und die vollständige Suite mit 2 234 .NET-Tests bestehen. Statische Unity-Prüfung von 233 Dateien ohne Befund. Startwert 42 mit Heim 1 und Gast 2 ergibt 2:2 in 111 840 Schritten mit 32 703 identischen Ereignissen in beiden Modi. Die vollständige Ligamessung läuft. Mac und persönliche Sichtprüfung sind offen.
 
+### 4BG · Gemeinsamer Versuch zu Flanken, Ecken und Reaktionszeit · 18. Dezember 2026
+
+- **ME-10 bis ME-13, ME-15, ME-16, ME-33, ME-41 und ME-50.** Die Änderungen aus den drei isolierten Versuchen 4BD, 4BE und 4BF sind hier zusammengeführt. Freie Verteidiger sichern erreichbare hohe Flanken ab. Bei passender Taktik und freiem Zuspiel ist eine kurze Ecke möglich. Ein Torhüter reagiert erst auf einen gesehenen Schuss. Die 60 neuen Einzelfälle stammen aus den drei Versuchen. Es bestehen alle 2 294 .NET-Prüfungen und die statische Unity-Prüfung mit 233 Dateien.
+- **Erste Saison.** Bei 128 veränderten Verläufen gegenüber 4BC hat keine der zwölf Mannschaften mehr als 15 % ihrer Tore mit dem gleichen Muster erzielt. Team 10 erzielt vier aus 38 Treffern aus dem vorher auffälligen Eckballmuster. In 4BC waren es sechs von 27. Mit 3,614 Toren je Partie liegt der Schnitt über dem Korridor.
+- **Erweiterung.** Drei vollständige Saisons mit 396 Partien je Modus, 500 gesonderten Stärkespielen und 30 bestandenen Szenenreihen. Das Maximum beträgt 19,05 % bei Team 2 in der zweiten Saison. Zwei von 36 Mannschaftssaisons überschreiten die Grenze. Ausserdem 3,783 Tore je Partie, 1,26 % torlose Begegnungen und 21,56 % Standardtore. Die beiden Modi ergeben in jeder Partie denselben Verlauf. Der Kandidat ist ausgeschlossen. Die persönliche Sichtung und der Mac-Test sind offen.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -1890,7 +1896,7 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt · 4BC | Schützenwahl über 96 Lagen geprüft. Abnahme mit je 10 032 Partien im Vergleich mit 4AW gestartet. |
+| 4 Engine-Abnahme | Gesperrt · 4BG | Drei Saisons, zwei Überschreitungen der Mustergrenze und 3,783 Tore je Spiel. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
