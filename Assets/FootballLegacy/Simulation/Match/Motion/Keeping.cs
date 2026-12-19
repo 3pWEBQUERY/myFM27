@@ -200,7 +200,7 @@ namespace FootballLegacy.Simulation
         }
 
         internal static bool CanReach(MatchPlayer keeper, MatchBall ball, bool penalty,
-            int duration, int remaining, out (int X, int Y, int Height, int Reach, long Projection) contact)
+            int duration, int remaining, out (int X, int Y, int Height, int Reach, long Projection, int SupportWidth) contact)
         {
             var nearest = BallPhysics.ClosestPoint(ball, keeper, duration);
             if (ReachAt(keeper, ball, penalty, remaining, nearest, out contact)) return true;
@@ -220,7 +220,7 @@ namespace FootballLegacy.Simulation
 
         private static bool ReachAt(MatchPlayer keeper, MatchBall ball, bool penalty, int remaining,
             (int DX, int DY, int Height, long Projection, int Divisor) point,
-            out (int X, int Y, int Height, int Reach, long Projection) contact)
+            out (int X, int Y, int Height, int Reach, long Projection, int SupportWidth) contact)
         {
             contact = default;
             var (dx, dy, height, projection, divisor) = point;
@@ -290,13 +290,27 @@ namespace FootballLegacy.Simulation
             int shoulder = stature * 8;
             int lift = Math.Max(0, height - shoulder);
             int overhead = vertical - shoulder;
-            long horizontal = (long)dx * dx * 1000 / (depth * depth)
-                + (long)dy * dy * 1000 / (reach * reach);
+            long forward = (long)dx * dx * 1000 / (depth * depth);
+            long horizontal = forward + (long)dy * dy * 1000 / (reach * reach);
             if (horizontal > 1000 || (long)lift * lift * 1000 > (1000 - horizontal) * overhead * overhead)
                 return false;
 
+            // Der zweite Handschuh muss bei derselben Tiefe und Höhe
+            // neben den Ball passen. Die volle Sprungweite bleibt für die
+            // Körperhaltung und die Richtung des Abprallers massgebend.
+            int supportWidth = reach;
+            if (ball.Action == MatchAction.Shoot)
+            {
+                // Die Kontaktprüfung rundet den seitlichen Anteil ab.
+                // Die nächste volle Stufe muss also strikt verfehlt werden.
+                long heightScale = (long)overhead * overhead;
+                long up = ((long)lift * lift * 1000 + heightScale - 1) / heightScale;
+                long square = ((1001 - forward - up) * reach * reach - 1) / 1000;
+                supportWidth = (int)Math.Sqrt(square);
+            }
+
             // Beide Kontaktzeiten in den Einheiten von ClosestPoint zurückgeben.
-            contact = (dx, dy, height, reach, projection * speed2 / divisor);
+            contact = (dx, dy, height, reach, projection * speed2 / divisor, supportWidth);
             return true;
         }
 
@@ -304,7 +318,7 @@ namespace FootballLegacy.Simulation
             SimulationRandom rng, int duration, int remaining)
         {
             if (!CanReach(keeper, ball, penalty, duration, remaining, out var contact)) return SaveResult.Miss;
-            var (dx, dy, height, reach, _) = contact;
+            var (dx, dy, height, reach, _, supportWidth) = contact;
             int stature = keeper.Profile.HeightCm;
             int shoulder = stature * 8;
             int line = keeper.Direction > 0 ? keeper.X : MatchMath.LengthMm - keeper.X;
@@ -334,7 +348,7 @@ namespace FootballLegacy.Simulation
             // genügt eine Hand. Ein Abpraller bleibt physisch im Spiel.
             if (grip > 0 && ball.Action == MatchAction.Shoot && Math.Abs(dy) > stature * 2)
             {
-                int margin = reach - Math.Abs(dy) - BallPhysics.Radius;
+                int margin = supportWidth - Math.Abs(dy) - BallPhysics.Radius;
                 int support = Math.Clamp(margin * 1000 / (stature * 2), 0, 1000);
                 int impact = Math.Clamp((speed - 400) * 2, 0, 1000);
                 grip -= grip * (1000 - support) * impact / 1000000;

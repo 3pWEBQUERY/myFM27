@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4CF liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4CG liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -2040,6 +2040,10 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 
 [4CF](Abnahme-E1/Runde-71/README.md) verlangt einen erkannten Passgeber und prüft vor der frühen Ablage die beobachtete Laufbahn. 2648/2648 Tests bestanden. In 132 Spielen je Modus stimmen alle Verläufe überein. 7633 kurze Rückspiele mit mindestens drei Metern Raumgewinn, zuvor 7352. 367 Tore, F3 mit 3/14 und 2/13 verfehlt. 200 Szenen technisch geprüft, 0 persönliche Urteile. Die [Serienkontrolle](Abnahme-E1/Runde-71/Verlauf.md) ergibt 7/36 Überschreitungen und 1062 Tore in 396 Spielen je Modus. 26 Aufzeichnungen belegen die Überschreitungen. Die seitliche Reichweite der zweiten Hand bei Torwartparaden bleibt zu korrigieren.
 
+### 4CG · Fangen am Rand der Sprungreichweite · 19. Dezember 2026
+
+[4CG](Abnahme-E1/Runde-72/README.md) ermittelt den verfügbaren Platz für die zweite Hand bei derselben Tiefe und Höhe wie beim ersten Kontakt. 2660/2660 .NET-Tests. In 132 Spielen je Modus erreichen 11,5189 Schüsse und 4,5152 Ecken die Zielbereiche. 451 statt 429 Ecken nach Torwartabwehr. 341 Tore und 4/12 Mannschaften über 15 %. Die 13 auffälligen Treffer sind nachspielbar. 0/200 persönliche Urteile. Die Gefahr beim Herausdribbeln vor dem eigenen Tor ist noch offen.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -2047,7 +2051,7 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt · 4CF | [4CF in Saison 1 ausgeschlossen](Abnahme-E1/Runde-71/README.md). 2648/2648 .NET-Tests. Letzter Gesamtlauf [4BT mit 69/73](Abnahme-E1/Runde-59/README.md). Schüsse, Ecken, Muster und 0/200 persönliche Bewertungen offen. |
+| 4 Engine-Abnahme | Gesperrt · 4CG | [4CG in Saison 1 ausgeschlossen](Abnahme-E1/Runde-72/README.md). 2660/2660 .NET-Tests. Letzter Gesamtlauf [4BT mit 69/73](Abnahme-E1/Runde-59/README.md). Schüsse, Ecken, Muster und 0/200 persönliche Bewertungen offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
