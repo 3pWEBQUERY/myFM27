@@ -10,6 +10,8 @@
 
 ## Bestätigte Entscheide
 
+- **ME-17** ist seit dem 19. Dezember 2026 für 4CE freigegeben. Gemeinsame Einsätze, Teamwork und Vertrautheit mit der Formation dürfen Laufwege, Doppelpässe und Übergaben verbessern. F3 bleibt unverändert.
+
 - **ME-19 und Teile von ME-18** sind für Paket 4 freigegeben. Ab 4BQ kommen Überzahl, Seitenwechsel und Tempowechsel hinzu. Weitere Änderungen zur Verwaltung von Führungen oder zum Risiko bei Rückstand bleiben E2. Das Musterkriterium gilt weiterhin für jede volle Mannschaftssaison.
 
 - **F1** ist geklärt. Der Rechenkern der Schnellsimulation entsteht in Paket 3 für den vollständigen Vergleich in Paket 4. Paket 5 integriert ihn für fremde Partien. ME-07 gilt weiterhin.

@@ -4,7 +4,7 @@ Fussball-Manager für macOS. Verbindliche Spezifikation ist [docs/PRD.md](docs/P
 
 ## Auftrag und Freigaben
 
-- Bearbeite ausschliesslich E1 «Spielbarer Kern» gemäss Kapitel 28 und allen E1-Anteilen in Kapitel 5–27. Bei gemischten Etappen gilt nur der E1-Anteil. Der Projektinhaber hat ME-19 sowie Überzahl, Seitenwechsel und Tempowechsel aus ME-18 der Etappe E2 für die Abnahme in Paket 4 freigegeben. Ab 4BX ist auch eine spielübergreifende taktische Erinnerung für ME-19 freigegeben. Keine weiteren Funktionen aus E2–E5 vorziehen.
+- Bearbeite ausschliesslich E1 «Spielbarer Kern» gemäss Kapitel 28 und allen E1-Anteilen in Kapitel 5–27. Bei gemischten Etappen gilt nur der E1-Anteil. Der Projektinhaber hat ME-19 sowie Überzahl, Seitenwechsel und Tempowechsel aus ME-18 der Etappe E2 für die Abnahme in Paket 4 freigegeben. Ab 4BX ist auch eine spielübergreifende taktische Erinnerung für ME-19 freigegeben. Ab 4CE ist ME-17 für die Abstimmung von Laufwegen, Doppelpässen und Übergaben freigegeben. Keine weiteren Funktionen aus E2–E5 vorziehen.
 - Lies vor Beginn [Plan](docs/PLAN-E1.md), [Status](docs/STATUS.md) und die zugehörigen PRD-Abschnitte. Der Plan ordnet die Anforderungen den Paketen zu. Der Status dokumentiert den tatsächlich erreichten Stand.
 - Schritt 0 umfasst nur Lesen, Planen, Projektregeln, Status und offene Fragen. Danach anhalten und auf das ausdrückliche «OK» warten. Kein Implementierungscode vor diesem OK.
 - Bei Widersprüchen und Blockaden anhalten und eine präzise Frage stellen. Keine Annahme als Entscheidung ausgeben, keine Sperre umgehen. Klärungen in Plan und Status nachführen.
