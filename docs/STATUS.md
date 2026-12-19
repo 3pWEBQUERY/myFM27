@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4CI liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4CJ liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -2052,6 +2052,10 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 
 [4CI](Abnahme-E1/Runde-74/README.md) erhält den sofort spielbaren Laufpass von Spieler 541 und korrigiert die Entscheidung aus 4CH. 2666/2666 .NET- und 27/27 Python-Tests bestanden. Die 132 Ligaergebnisse einschliesslich aller Verläufe und Vereinszustände entsprechen wieder 4CG. Vier Teams bleiben über der Grenze, 0/200 persönliche Sichturteile. Im letzten Gesamtlauf hätten bei festem Torverlauf selbst frei wählbare Fussabschlüsse 23 der 126 Überschreitungen nicht auflösen können. Die zwei direkt verwandelten Flanken nach Einwürfen von 4CF sind separat nachzuprüfen.
 
+### 4CJ · Laufziel und Blick bei flachen Hereingaben · 19. Dezember 2026
+
+[4CJ](Abnahme-E1/Runde-75/README.md) prüft die Ankunft am Torwart und verfolgt eine bekannte, aufs Tor laufende Flanke. Die historischen Gegenproben sind getrennt von der Ligamessung dokumentiert. 2684/2684 .NET-Tests, 27/27 Python-Tests, 30/30 Szenenreihen zu je 100 Versuchen. 396 Verläufe je Modus identisch, 1041 Tore, 11,1465 Schüsse und 4,4937 Ecken je Mannschaft und Spiel. 55/73 Kriterien erfüllt. 6/36 Mannschaftssaisons über 15 %, maximal 5/17. 21 wiederholbare Partien. Tore ohne Schuss nach Einwürfen sinken gegenüber 4CF von 10 auf 4. [Vier Kopfballtore nach Ecken](Abnahme-E1/Runde-75/Ecken.md) bleiben bei festem Verlauf auch durch andere Fussabschlüsse nicht vermeidbar. Neue Standardvarianten nach ME-51 liegen ausserhalb der aktuellen Freigabe. Keine persönliche Bewertung und kein Mac-Test für 4CJ.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -2059,7 +2063,7 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt · 4CI | [4CI in Saison 1 ausgeschlossen](Abnahme-E1/Runde-74/README.md). 2666/2666 .NET-Tests. Letzter Gesamtlauf [4BT mit 69/73](Abnahme-E1/Runde-59/README.md). Schüsse, Ecken, Muster und 0/200 persönliche Bewertungen offen. |
+| 4 Engine-Abnahme | Gesperrt · 4CJ | [4CJ in Saison 1 ausgeschlossen](Abnahme-E1/Runde-75/README.md). 2684/2684 .NET-Tests. Letzter Gesamtlauf [4BT mit 69/73](Abnahme-E1/Runde-59/README.md). 4CJ mit 6 von 36 Mannschaftssaisons über 15 %. 0/200 persönliche Bewertungen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

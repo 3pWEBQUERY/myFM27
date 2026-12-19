@@ -174,17 +174,28 @@ namespace FootballLegacy.Simulation
             p.LookY = 1000 * ly / length;
         }
 
-        // Beim Anlauf unter eine hohe Flanke kann die Laufrichtung quer zur
+        // Beim Anlauf zu einer Flanke kann die Laufrichtung quer zur
         // Blickrichtung stehen. Den Blick nur nach dem zuletzt gesehenen Flug
         // ausrichten. Eine unbemerkte Ablenkung verändert die Schätzung nicht.
-        private void TrackHighCross(MatchPlayer keeper, int tick, int foresight)
+        private void TrackIncomingCross(MatchPlayer keeper, int tick, int foresight)
         {
             int age = tick - Ball.SeenAt;
             if (keeper.VX == 0 && keeper.VY == 0) return;
-            if (age < 0 || age > foresight || Height <= 2050 ||
-                (keeper.Direction > 0 ? keeper.X : MatchMath.LengthMm - keeper.X) > 16500) return;
+            int depth = keeper.Direction > 0 ? keeper.X : MatchMath.LengthMm - keeper.X;
+            if (age < 0 || age > foresight || depth > 16500) return;
             var (x, y) = Ball.RelativeTo(keeper, age);
             if ((long)x * Ball.VX + (long)y * Ball.VY >= 0) return;
+            if (Height <= 2050)
+            {
+                // Auch nach dem Aufspringen kann die Flanke direkt ins
+                // Tor rollen. Beim Rückwärtslaufen den erwarteten Ball
+                // verfolgen, solange er sich von vorne aufs Tor bewegt.
+                int closing = -keeper.Direction * Ball.VX;
+                int ahead = keeper.Direction * x;
+                if (closing <= 0 || ahead <= 0) return;
+                int goalY = keeper.Y + y + Ball.VY * (depth + ahead) / closing;
+                if (Math.Abs(goalY - MatchMath.WidthMm / 2) > 3550) return;
+            }
             int distance = MatchMath.Length(x, y);
             keeper.LookX = 1000 * x / distance;
             keeper.LookY = 1000 * y / distance;
@@ -308,7 +319,7 @@ namespace FootballLegacy.Simulation
                 WatchBreak(p, tick, foresight);
             else if (!glance && Owner < 0 && AttackingSide == 1 - p.Side && Ball.Known && BallAction == MatchAction.Cross)
             {
-                if (p.Keeper) TrackHighCross(p, tick, foresight);
+                if (p.Keeper) TrackIncomingCross(p, tick, foresight);
                 else WatchCross(p, tick, foresight);
             }
 

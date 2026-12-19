@@ -92,7 +92,11 @@ namespace FootballLegacy.Simulation
                 // den momentanen Ballort für den Fangpunkt zu halten.
                 int closing = -keeper.Direction * ball.VX;
                 int distance = (ball.X - keeper.X) * keeper.Direction;
-                if (flight == 0 && distance > 0 && closing > 0 && forward <= 14 * closing &&
+                // Bei flachen Hereingaben entscheidet die Ankunft am
+                // Torwart über den Reaktionsweg. Die Torlinie liegt
+                // weiter hinten und bestimmt nur, ob der Ball aufs Tor läuft.
+                int approach = ball.Z < 1100 ? distance : forward;
+                if (flight == 0 && distance > 0 && closing > 0 && approach <= horizon * closing &&
                     Math.Abs(lateral + ball.VY * forward / closing) <= 3550)
                 {
                     int arrival = (distance + closing - 1) / closing;
