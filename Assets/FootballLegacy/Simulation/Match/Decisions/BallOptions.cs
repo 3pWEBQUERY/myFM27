@@ -146,7 +146,9 @@ namespace FootballLegacy.Simulation
                  MatchMath.Length(p.VX, p.VY) > WalkingSpeed))
                 gainOnRun = ApproachGain(p, tick, distanceToGoal, ownThreat, ref obstruction);
             int space = p.Keeper || depth < Halfway || depth > 89500 ? 0 : Math.Max(0, 12 - obstruction - pressure);
-            int incoming = PressureAtControl(p, tick, preparation);
+            int incoming = preparation > 0
+                ? PressureAtControl(p, tick, preparation)
+                : GoalAreaPressure(p, tick, carryX, carryY, 150 + plan.Tempo);
             runPressure = Math.Max(runPressure, incoming);
             int carry = 44 + (p.Skill(Flair) + control) / 2 + role.Carry + risk / 2 + space
                 - runPressure - (plan.Tempo - 50) / 5 - obstruction / 2 + gainOnRun;
@@ -617,6 +619,63 @@ namespace FootballLegacy.Simulation
             int risk = (4500 - (int)Math.Sqrt(nearest)) / 120;
             obstruction = contested ? Math.Max(obstruction, risk) : risk;
             return contested ? 0 : Math.Max(0, Math.Max(shotGain, gain));
+        }
+
+        // Vor dem eigenen Tor genügt ein freier erster Kontakt nicht.
+        // Beim geplanten Dribbling bis zum nächsten Entscheid können
+        // Ball und Spieler gemeinsam in Zweikampfreichweite geraten.
+        private static int GoalAreaPressure(MatchPlayer p, int tick, int x, int y, int speed)
+        {
+            var view = p.Vision;
+            if (p.Keeper || view.BallAction is not (Hold or Dribble) || view.Height != BallPhysics.Radius ||
+                !view.Ball.Known || view.Ball.SeenAt != tick || Depth(p, p.X) > 5500 ||
+                Depth(p, view.Ball.X) > 5500 || Math.Abs(p.Y - Centre) > 9160 ||
+                Math.Abs(view.Ball.Y - Centre) > 9160 || MatchMath.Distance(view.Ball.X, view.Ball.Y, p) > 1250)
+                return 0;
+
+            // Für den fremden Antritt nur die gesehene Laufrichtung und
+            // dieselben Richtwerte wie bei der Freistossablage verwenden.
+            const int acceleration = 15, topSpeed = 340;
+            int first = (1 - p.Side) * 11;
+            int horizon = 3 + p.Skill(Anticipation);
+            int lead = 560 + 10 * p.Skill(FirstTouch);
+            for (int i = first + 1; i < first + 11; i++)
+            {
+                ref var rival = ref view.Contacts[i];
+                if (!rival.Known || rival.SeenAt != tick) continue;
+                int rx = rival.X, ry = rival.Y, vx = rival.VX, vy = rival.VY;
+                int dx = p.X - rx, dy = p.Y - ry;
+                int gap = MatchMath.Length(dx, dy);
+                if (gap <= Duels.SlideReach || gap > Duels.SlideReach + p.Reaction * (topSpeed + speed) ||
+                    dx * vx + dy * vy <= WalkingSpeed * gap) continue;
+
+                var runner = p.ProjectRun(x, y, speed, 0);
+                for (int step = 1; step <= p.Reaction; step++)
+                {
+                    Motion.Step(runner);
+                    dx = runner.X - rx; dy = runner.Y - ry;
+                    // Nach dem Vorausschauzeitraum nur geradlinig fortsetzen.
+                    if (step <= horizon)
+                    {
+                        int range = Math.Max(1, MatchMath.Length(dx, dy));
+                        int ax = topSpeed * dx / range - vx, ay = topSpeed * dy / range - vy;
+                        int change = Math.Max(acceleration, MatchMath.Length(ax, ay));
+                        vx += ax * acceleration / change;
+                        vy += ay * acceleration / change;
+                    }
+                    rx += vx; ry += vy;
+                    int distance = MatchMath.Distance(rx, ry, runner);
+                    if (distance >= Duels.SlideReach) continue;
+                    // Wie bei der Vorbereitung den Ball kurz vorlegen.
+                    // Wer nur den Rücken erreicht, kommt nicht zum Ball.
+                    int length = Math.Max(1, MatchMath.Length(x - runner.X, y - runner.Y));
+                    int bx = runner.X + lead * (x - runner.X) / length;
+                    int by = runner.Y + lead * (y - runner.Y) / length;
+                    if (MatchMath.Length(bx - rx, by - ry) <= distance)
+                        return (7000 - distance) / 250;
+                }
+            }
+            return 0;
         }
 
         // Zwischen der Annahme und der nächsten möglichen Ballberührung

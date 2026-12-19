@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4CG liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4CH liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -2044,6 +2044,10 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 
 [4CG](Abnahme-E1/Runde-72/README.md) ermittelt den verfügbaren Platz für die zweite Hand bei derselben Tiefe und Höhe wie beim ersten Kontakt. 2660/2660 .NET-Tests. In 132 Spielen je Modus erreichen 11,5189 Schüsse und 4,5152 Ecken die Zielbereiche. 451 statt 429 Ecken nach Torwartabwehr. 341 Tore und 4/12 Mannschaften über 15 %. Die 13 auffälligen Treffer sind nachspielbar. 0/200 persönliche Urteile. Die Gefahr beim Herausdribbeln vor dem eigenen Tor ist noch offen.
 
+### 4CH · Zweikampfgefahr vor dem eigenen Tor · 19. Dezember 2026
+
+[4CH](Abnahme-E1/Runde-73/README.md) prüft die Gefahr beim Herausdribbeln bis zum nächsten Blick. 2664/2664 .NET-Tests und alle 30 Szenenreihen bestanden. In 132 Spielen je Modus fallen 332 Tore. 4/12 Teams über 15 %, maximal 2/10. 0/200 persönliche Urteile. In Partie 158 verdrängt die neue Bewertung einen ausführbaren Laufpass. Alle sechs veränderten Verläufe sind beim Nachspielen reproduzierbar.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -2051,7 +2055,7 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt · 4CG | [4CG in Saison 1 ausgeschlossen](Abnahme-E1/Runde-72/README.md). 2660/2660 .NET-Tests. Letzter Gesamtlauf [4BT mit 69/73](Abnahme-E1/Runde-59/README.md). Schüsse, Ecken, Muster und 0/200 persönliche Bewertungen offen. |
+| 4 Engine-Abnahme | Gesperrt · 4CH | [4CH in Saison 1 ausgeschlossen](Abnahme-E1/Runde-73/README.md). 2664/2664 .NET-Tests. Letzter Gesamtlauf [4BT mit 69/73](Abnahme-E1/Runde-59/README.md). Schüsse, Ecken, Muster und 0/200 persönliche Bewertungen offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

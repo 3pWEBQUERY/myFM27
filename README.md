@@ -2,7 +2,7 @@
 
 ## Paket 4 · Match-Engine und Match-Labor auf dem Mac
 
-[4CG](docs/Abnahme-E1/Runde-72/README.md) berücksichtigt die verfügbare Reichweite beider Hände beim Fangen. Vier Mannschaften überschreiten die Mustergrenze. [4BX](docs/Abnahme-E1/Runde-63/README.md) führt die Erinnerung aus dem vorigen Ligaspiel ein. Die letzte vollständige Messung stammt von [4BT](docs/Abnahme-E1/Runde-59/README.md).
+[4CH](docs/Abnahme-E1/Runde-73/README.md) prüft vor dem eigenen Tor die Gefahr eines Ballverlustes beim Dribbling. In der ersten Saison überschreiten vier Teams die Mustergrenze. [4BX](docs/Abnahme-E1/Runde-63/README.md) führt die Erinnerung aus dem vorigen Ligaspiel ein. Die letzte vollständige Messung stammt von [4BT](docs/Abnahme-E1/Runde-59/README.md).
 
 Der Simulationskern erzeugt eine Standardwelt mit 80 000 Personen und 288 Vereinen oder eine neue Welt mit eigenem Startwert. Die Startszene zeigt weiterhin die URP-Vorlage. Die Match-Engine läuft im Labor. Das Fenster für die Entwicklung öffnet sich im Editor. Die Spieloberfläche folgt in Paket 8.
 
@@ -11,7 +11,7 @@ Der Simulationskern erzeugt eine Standardwelt mit 80 000 Personen und 288 Verein
 Das ZIP in einen eigenen Ordner entpacken, damit die bisherige Projektkopie erhalten bleibt. Der folgende Befehl setzt voraus, dass der entpackte Projektordner direkt im persönlichen Ordner liegt. Bei einem anderen Ablageort den Pfad anpassen. Der folgende Testlauf startet Unity ohne Fenster und beendet den Editor wieder. Für das sichtbare Spielfeld direkt zum Abschnitt [2D-Debugger](#2d-debugger-im-unity-editor) gehen.
 
 ```bash
-cd "$HOME/Football-Legacy-E1-Paket-4CG" && bash scripts/build-mac.command --test
+cd "$HOME/Football-Legacy-E1-Paket-4CH" && bash scripts/build-mac.command --test
 ```
 
 Das Skript kompiliert, führt die .NET-Tests und elf Unity-EditMode-Tests aus und endet vor dem App-Build. Die Prüfung erzeugt weder eine App noch eine Signatur. Zwei Referenzen vergleichen den Mac mit der unabhängigen Simulation unter Linux. Der erste Test prüft die Standardwelt, der zweite den vollständigen Verlauf der Partie mit Startwert 42. Die Prüfsumme erfasst die festen Schritte und die Ereignisliste. Die Ausgabe enthält den Berichtsordner unter `Build/`. Bitte die .NET-Zusammenfassung und die Zeilen «Unity EditMode», «Standardwelt Unity» und «Match Unity» sichern. Bei einem Fehler die erste Meldung in `dotnet.log` oder `editmode.log` prüfen.
@@ -22,14 +22,14 @@ Im ausführlichen .NET-Protokoll gehören zwei Meldungen «Fehler im Match-Labor
 
 Der Debugger heisst **Match-Labor** und gehört zum Projekt. Es ist keine weitere Installation nötig.
 
-1. In Unity Hub unter «Projects» den entpackten Ordner `Football-Legacy-E1-Paket-4CG` hinzufügen und öffnen. Der richtige Ordner enthält `Assets`, `Packages` und `ProjectSettings`. Nach dem Laden in das Editorfenster klicken. Ganz oben am Mac in der Menüleiste **Football Legacy → ME-82** wählen. Das Fenster «Match-Labor» öffnet sich. Der Play-Modus ist dafür nicht erforderlich.
+1. In Unity Hub unter «Projects» den entpackten Ordner `Football-Legacy-E1-Paket-4CH` hinzufügen und öffnen. Der richtige Ordner enthält `Assets`, `Packages` und `ProjectSettings`. Nach dem Laden in das Editorfenster klicken. Ganz oben am Mac in der Menüleiste **Football Legacy → ME-82** wählen. Das Fenster «Match-Labor» öffnet sich. Der Play-Modus ist dafür nicht erforderlich.
 2. Unter «Ausgangslage» die erste Szene «Konter zwei gegen eins» wählen. Startwert 42 und Zielschritt 0 verwenden. Auf «Neu starten», «Einzelschritt» und «Am Ball» klicken. Optionswerte, Sichtfeld, Laufziele, Deckung und Abseitslinien kontrollieren. «Abspielen» im Match-Labor startet die Bewegung.
-3. Eine unabhängige Partie mit Heim-ID, Gast-ID und Startwert starten. Für Ligaspiele mit Vorgeschichte «Aufzeichnung öffnen …» wählen, zum Beispiel [Spiel 89](docs/Abnahme-E1/Runde-72/Spiel-89.flrp). Als Zielschritt 55150 eingeben und «Neu starten» wählen. «Zurück zur Auswahl» kehrt zur vorherigen Partie zurück.
+3. Eine unabhängige Partie mit Heim-ID, Gast-ID und Startwert starten. Für Ligaspiele mit Vorgeschichte «Aufzeichnung öffnen …» wählen, zum Beispiel [Spiel 89](docs/Abnahme-E1/Runde-73/Spiel-89.flrp). Als Zielschritt 55150 eingeben und «Neu starten» wählen. «Zurück zur Auswahl» kehrt zur vorherigen Partie zurück.
 
 **Direkter Start aus dem Terminal.** Wenn das Projekt geschlossen ist, im entpackten Projektordner den folgenden Befehl ausführen. Bei einer abweichenden Editorinstallation den Pfad zur Unity.app anpassen.
 
 ```bash
-cd "$HOME/Football-Legacy-E1-Paket-4CG" && open -n -a "/Applications/Unity/Hub/Editor/6000.7.0f1/Unity.app" --args \
+cd "$HOME/Football-Legacy-E1-Paket-4CH" && open -n -a "/Applications/Unity/Hub/Editor/6000.7.0f1/Unity.app" --args \
     -projectPath "$PWD" -executeMethod FootballLegacy.Editor.MatchLab.MatchDebuggerWindow.Open
 ```
 
@@ -48,7 +48,7 @@ Wenn das Fenster fehlt, im aktiven Editor oben unter «Hilfe» nach `ME-82` such
 | 4:0 · Spieler 7 | 42 | 1 | 2 | 96915 |
 | 5:0 · Spieler 23 | 42 | 1 | 2 | 105578 |
 
-Die Einstiege der Referenzpartie liegen je sechs Sekunden vor dem Tor. Die Nummern sind Personen-IDs. In der Ligaserie spielt bei Startwert 42 das Team 12 gegen Team 1. Für die [Beispiele mit Erinnerung](docs/Abnahme-E1/Runde-72/Beispiele.md) jeweils die Aufzeichnung derselben Engine-Version laden.
+Die Einstiege der Referenzpartie liegen je sechs Sekunden vor dem Tor. Die Nummern sind Personen-IDs. In der Ligaserie spielt bei Startwert 42 das Team 12 gegen Team 1. Für die [Beispiele mit Erinnerung](docs/Abnahme-E1/Runde-73/Beispiele.md) jeweils die Aufzeichnung derselben Engine-Version laden.
 
 Die [Bedienung des Offline-Players](tools/MatchReview/README.md) beschreibt die Sichtung der 200 Ausschnitte. Eine Sichtprüfung gilt nur für den zugehörigen Lauf.
 
@@ -57,7 +57,7 @@ Die [Bedienung des Offline-Players](tools/MatchReview/README.md) beschreibt die 
 Nach dem erfolgreichen Aufruf mit `--test` lassen sich die 30 Laborszenen mit jeweils 100 Versuchen ohne Editorfenster prüfen. Der folgende Befehl legt einen eigenen Berichtsordner unter `Build` an.
 
 ```bash
-cd "$HOME/Football-Legacy-E1-Paket-4CG" && bericht=$(mktemp -d Build/Szenen-XXXXXX) &&
+cd "$HOME/Football-Legacy-E1-Paket-4CH" && bericht=$(mktemp -d Build/Szenen-XXXXXX) &&
   PATH="$PWD/.local-tools/sdk:$PATH" dotnet tools/MatchLab/bin/Release/net8.0/FootballLegacy.MatchLab.dll run "$bericht" 42 1 100 1
 ```
 
