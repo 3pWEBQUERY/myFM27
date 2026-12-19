@@ -4,7 +4,7 @@ Fussball-Manager für macOS. Verbindliche Spezifikation ist [docs/PRD.md](docs/P
 
 ## Auftrag und Freigaben
 
-- Bearbeite ausschliesslich E1 «Spielbarer Kern» gemäss Kapitel 28 und allen E1-Anteilen in Kapitel 5–27. Bei gemischten Etappen gilt nur der E1-Anteil. Keine Funktionen aus E2–E5 vorziehen.
+- Bearbeite ausschliesslich E1 «Spielbarer Kern» gemäss Kapitel 28 und allen E1-Anteilen in Kapitel 5–27. Bei gemischten Etappen gilt nur der E1-Anteil. Der Projektinhaber hat ME-19 sowie Überzahl, Seitenwechsel und Tempowechsel aus ME-18 der Etappe E2 für die Abnahme in Paket 4 freigegeben. Ab 4BX ist auch eine spielübergreifende taktische Erinnerung für ME-19 freigegeben. Ab 4CE ist ME-17 für die Abstimmung von Laufwegen, Doppelpässen und Übergaben freigegeben. Keine weiteren Funktionen aus E2–E5 vorziehen.
 - Lies vor Beginn [Plan](docs/PLAN-E1.md), [Status](docs/STATUS.md) und die zugehörigen PRD-Abschnitte. Der Plan ordnet die Anforderungen den Paketen zu. Der Status dokumentiert den tatsächlich erreichten Stand.
 - Schritt 0 umfasst nur Lesen, Planen, Projektregeln, Status und offene Fragen. Danach anhalten und auf das ausdrückliche «OK» warten. Kein Implementierungscode vor diesem OK.
 - Bei Widersprüchen und Blockaden anhalten und eine präzise Frage stellen. Keine Annahme als Entscheidung ausgeben, keine Sperre umgehen. Klärungen in Plan und Status nachführen.
@@ -36,7 +36,7 @@ Ein Zeitplan ersetzt keine bestandene Abnahme. Kein automatischer Wechsel zum n�
 3. Baue erst danach die zugehörige Oberfläche auf den geprüften Befehlen und Abfragen. Prüfe auch die Integration.
 4. Schliesse jeden Implementierungsschritt mit erfolgreicher Kompilierung, grünen Tests und gemessenem Ergebnis ab. Zeige die echten Ausgaben der Testläufe. Dokumentiere Messbedingungen und Abweichungen. Keine Attrappen, leeren Methoden, Platzhalter für spätere Arbeit oder erfundenen Ergebnisse.
 5. Pflege [docs/STATUS.md](docs/STATUS.md) mit Erledigtem, Offenem, bekannten Mängeln und Nachweisen. Halte Unfertiges dort fest. Erstelle pro abgeschlossenem Arbeitsschritt einen lokalen Git-Commit.
-6. Berichte in fünf Zeilen. Erste Zeile «Gebaut», zweite «Getestet» mit Zahlen, dritte «Nicht erreicht», vierte «Offene Fragen», fünfte «Nächstes Paket». Danach anhalten und jeweils auf «weiter» warten. Die technischen Abnahmebedingungen bleiben verbindlich.
+6. Berichte in fünf Zeilen. Erste Zeile «Gebaut», zweite «Getestet» mit Zahlen, dritte «Nicht erreicht», vierte «Offene Fragen», fünfte «Nächstes Paket». Innerhalb von Paket 4 sind weitere Versuche bis zur Abnahme freigegeben. Am Paketende anhalten und auf «weiter» warten. Die technischen Abnahmebedingungen bleiben verbindlich.
 
 ## Technische Grenzen
 
@@ -66,10 +66,12 @@ Football-Legacy/
 ├── docs/
 │   ├── PRD.md                  Verbindliche Spezifikation
 │   ├── NAMEN.md               Herkunft und Prüfung der Sperrliste
+│   ├── MESSPROTOKOLL-E1.md   Festgelegte Messverfahren und E1-Auswahl
+│   ├── SZENEN-E1.md           30 Prüfungen für ME-81
 │   ├── PLAN-E1.md              Pakete, IDs, Abnahme und Fragen
 │   └── STATUS.md               Stand und Nachweise
 ├── Assets/
-│   ├── StreamingAssets/FootballLegacy/  Weltdaten, Namen und Positionen
+│   ├── StreamingAssets/FootballLegacy/  Welt, Matchregeln, Szenen und Labortexte
 │   └── FootballLegacy/
 │       ├── Simulation/         Reines C# mit eigener .asmdef
 │       ├── Client/             Unity-Anbindung, Befehle, Abfragen und Cloud

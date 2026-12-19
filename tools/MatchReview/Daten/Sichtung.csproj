@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>FootballLegacy.MatchReview</AssemblyName>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultItems>false</EnableDefaultItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Reference Include="FootballLegacy.Simulation"><HintPath>$(Quelle)/FootballLegacy.Simulation.dll</HintPath></Reference>
+    <Reference Include="FootballLegacy.MatchLab"><HintPath>$(Quelle)/FootballLegacy.MatchLab.dll</HintPath></Reference>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,6 @@
+132/132 unabhängige Partien wie in 4BW, einschliesslich aller Teamwerte. 30/30 identische Szenenreihen.
+264/264 Erinnerungen geprüft. 6/6 identische Partien zum Auftakt.
+99/126 geänderte Verläufe ab Spieltag 2. Erste Änderung bei Startwert 48.
+Änderungen je Spieltag [0, 4, 5, 6, 2, 4, 2, 6, 5, 5, 5, 6, 6, 3, 2, 4, 6, 6, 5, 6, 5, 6]
+Modus False Zeit 50307 ms Tore 340
+Modus True Zeit 49612 ms Tore 346

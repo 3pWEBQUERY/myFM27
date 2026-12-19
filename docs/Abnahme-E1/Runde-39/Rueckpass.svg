@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 870" width="1260" height="870" role="img" aria-labelledby="heading desc">
+<title id="heading">Zwei Rückpässe in 4AP und 4AQ</title><desc id="desc">In Partie 61 hält ein Fusspass den Ball im Team. In Partie 53 fängt Gast Nummer 10 den neuen Laufpass sofort ab. Die gestrichelte Linie zeigt den geplanten Weg.</desc>
+<rect x="0" y="0" width="1260" height="870" rx="0" fill="#0b1922"/>
+<text x="42" y="38" fill="#60efd2" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="700" text-anchor="start" letter-spacing="2">FOOTBALL LEGACY     /     MATCH-LABOR     /     4AQ</text>
+<text x="40" y="92" fill="#edf6f6" font-family="DejaVu Sans, sans-serif" font-size="38" font-weight="700" text-anchor="start" letter-spacing="0">Zwei Rückpässe im Vergleich</text>
+<path d="M 750.00,82.00 L 789.00,82.00" fill="none" stroke="#ffc372" stroke-width="4" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="802" y="88" fill="#edf6f6" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="600" text-anchor="start" letter-spacing="0">4AP</text>
+<path d="M 875.00,82.00 L 914.00,82.00" fill="none" stroke="#60efd2" stroke-width="4" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="927" y="88" fill="#edf6f6" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="600" text-anchor="start" letter-spacing="0">4AQ</text>
+<path d="M 1000.00,82.00 L 1039.00,82.00" fill="none" stroke="#60efd2" stroke-width="4" stroke-dasharray="7 7" stroke-linecap="round"/>
+<text x="1052" y="88" fill="#edf6f6" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="600" text-anchor="start" letter-spacing="0">Geplantes Ziel</text>
+<rect x="40" y="126" width="580" height="672" rx="14" fill="#122b36"/>
+<text x="66" y="161" fill="#a4bcc7" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="600" text-anchor="start" letter-spacing="0">Startwert 61    ·    Heim 3    /    Gast 5    ·    Schritt 674</text>
+<text x="66" y="201" fill="#edf6f6" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" text-anchor="start" letter-spacing="0">Der Ball bleibt im Team</text>
+<rect x="66" y="235" width="44" height="442" rx="0" fill="#1b4c47"/>
+<rect x="110" y="235" width="44" height="442" rx="0" fill="#17433e"/>
+<rect x="154" y="235" width="44" height="442" rx="0" fill="#1b4c47"/>
+<rect x="198" y="235" width="44" height="442" rx="0" fill="#17433e"/>
+<rect x="242" y="235" width="44" height="442" rx="0" fill="#1b4c47"/>
+<rect x="286" y="235" width="44" height="442" rx="0" fill="#17433e"/>
+<rect x="330" y="235" width="44" height="442" rx="0" fill="#1b4c47"/>
+<rect x="374" y="235" width="44" height="442" rx="0" fill="#17433e"/>
+<rect x="418" y="235" width="44" height="442" rx="0" fill="#1b4c47"/>
+<rect x="462" y="235" width="44" height="442" rx="0" fill="#17433e"/>
+<rect x="506" y="235" width="44" height="442" rx="0" fill="#1b4c47"/>
+<rect x="550" y="235" width="44" height="442" rx="0" fill="#17433e"/>
+<path d="M 66.00,235.00 L 594.00,235.00" fill="none" stroke="#5b847a" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M 66.00,677.00 L 594.00,677.00" fill="none" stroke="#5b847a" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M 381.25,235.00 L 381.25,677.00" fill="none" stroke="#5b847a" stroke-width="1.5" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="381.25" cy="456.00" r="59.475" fill="none" stroke="#5b847a" stroke-width="1.5"/>
+<circle cx="381.25" cy="456.00" r="2.2" fill="#5b847a" stroke="none" stroke-width="2"/>
+<path d="M 66.00,324.96 L 147.25,324.96" fill="none" stroke="#5b847a" stroke-width="1.5" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M 66.00,587.04 L 147.25,587.04" fill="none" stroke="#5b847a" stroke-width="1.5" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M 147.25,324.96 L 147.25,587.04" fill="none" stroke="#5b847a" stroke-width="1.5" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="111.50" cy="456.00" r="2" fill="#5b847a" stroke="none" stroke-width="2"/>
+<path d="M147.25,408.47 a59.475 59.475 0 0 1 0 95.07" stroke="#5b847a" stroke-width="1.5" fill="none"/>
+<path d="M 66.00,396.46 L 75.75,396.46" fill="none" stroke="#5b847a" stroke-width="1.5" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M 66.00,515.54 L 75.75,515.54" fill="none" stroke="#5b847a" stroke-width="1.5" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M 75.75,396.46 L 75.75,515.54" fill="none" stroke="#5b847a" stroke-width="1.5" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M 309.93,422.90 L 284.99,304.66" fill="none" stroke="#ffc372" stroke-width="2.4" stroke-dasharray="6 7" stroke-linecap="round"/>
+<circle cx="284.99" cy="304.66" r="6" fill="#0b1922" stroke="#ffc372" stroke-width="2.4"/>
+<polyline points="309.93,422.90 308.83,417.70 307.75,412.58 306.69,407.55 305.65,402.60 304.63,397.74 303.63,392.96 302.65,388.25 301.69,383.62 300.75,379.07 299.82,374.60 298.92,370.21 298.04,365.88 297.17,361.63 296.33,357.45 295.50,353.34 294.68,349.29 293.87,345.31 293.08,341.39 292.30,337.52 291.53,333.72 290.78,329.98 290.04,326.29 289.31,322.67 288.59,319.10 287.89,315.58 287.20,312.12 286.53,308.70 285.86,305.34 285.21,302.03 284.58,298.78 283.95,295.57 283.34,292.42 282.74,289.32 282.16,286.27 281.59,283.26 281.03,280.29 280.48,277.37 279.95,274.50 279.43,271.67 278.92,268.89 278.43,266.15 277.95,263.46 277.48,260.82 277.02,258.22 276.58,255.66 276.15,253.15 275.74,250.67 275.33,248.23 274.92,245.84 274.53,243.48 274.14,241.16 273.75,238.87 273.38,236.63 273.01,234.43 272.99,234.28" stroke-width="4.5" stroke="#ffc372" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="272.99" cy="234.28" r="7" fill="#ffc372" stroke="#0b1922" stroke-width="2.5"/>
+<text x="291.99" y="259.28" fill="#ffc372" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="700" text-anchor="start" letter-spacing="0">Aus · 740</text>
+<path d="M 222.99,304.66 L 273.99,304.66" fill="none" stroke="#ffc372" stroke-width="1.5" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="213.99" y="310.66" fill="#ffc372" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="600" text-anchor="end" letter-spacing="0">Ziel Nr. 6</text>
+<polyline points="309.93,422.90 309.91,428.77 309.90,434.55 309.89,440.23 309.89,445.81 309.89,451.30 309.89,456.69 309.89,461.99 309.89,467.20 309.89,472.33 309.89,477.37 309.89,482.33 309.89,487.21 309.89,492.02 309.89,496.74 309.89,501.39 309.89,505.96 309.89,510.45 309.89,514.87 309.89,519.22 309.89,523.50 309.89,527.71 309.89,531.86 309.89,535.94 309.89,539.95 309.89,543.91 309.89,547.81 309.89,551.65 309.89,555.44 309.89,559.16 309.89,562.83 309.89,566.43" stroke-width="4.5" stroke="#60efd2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="309.89" cy="566.43" r="7" fill="#60efd2" stroke="#0b1922" stroke-width="2.5"/>
+<text x="291.89" y="571.43" fill="#60efd2" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="700" text-anchor="end" letter-spacing="0">Nr. 9 · 716</text>
+<circle cx="309.93" cy="422.90" r="5.5" fill="#edf6f6" stroke="#0b1922" stroke-width="2"/>
+<path d="M 318.93,426.90 L 352.93,442.90" fill="none" stroke="#edf6f6" stroke-width="1.7" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="358.93" y="448.9" fill="#edf6f6" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="700" text-anchor="start" letter-spacing="0">Nr. 7 · 686</text>
+<text x="66" y="719" fill="#ffc372" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="700" text-anchor="start" letter-spacing="0">4AP</text>
+<text x="128" y="719" fill="#edf6f6" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="start" letter-spacing="0">Laufpass zu Nr. 6</text>
+<text x="594" y="719" fill="#ffc372" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="700" text-anchor="end" letter-spacing="0">68 Punkte</text>
+<text x="66" y="760" fill="#60efd2" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="700" text-anchor="start" letter-spacing="0">4AQ</text>
+<text x="128" y="760" fill="#edf6f6" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="start" letter-spacing="0">Fusspass zu Nr. 9</text>
+<text x="594" y="760" fill="#60efd2" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="700" text-anchor="end" letter-spacing="0">53 Punkte</text>
+<rect x="640" y="126" width="580" height="672" rx="14" fill="#122b36"/>
+<text x="666" y="161" fill="#a4bcc7" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="600" text-anchor="start" letter-spacing="0">Startwert 53    ·    Heim 8    /    Gast 7    ·    Schritt 185</text>
+<text x="666" y="201" fill="#edf6f6" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" text-anchor="start" letter-spacing="0">Der Gegner liest den Pass</text>
+<rect x="666" y="235" width="44" height="442" rx="0" fill="#1b4c47"/>
+<rect x="710" y="235" width="44" height="442" rx="0" fill="#17433e"/>
+<rect x="754" y="235" width="44" height="442" rx="0" fill="#1b4c47"/>
+<rect x="798" y="235" width="44" height="442" rx="0" fill="#17433e"/>
+<rect x="842" y="235" width="44" height="442" rx="0" fill="#1b4c47"/>
+<rect x="886" y="235" width="44" height="442" rx="0" fill="#17433e"/>
+<rect x="930" y="235" width="44" height="442" rx="0" fill="#1b4c47"/>
+<rect x="974" y="235" width="44" height="442" rx="0" fill="#17433e"/>
+<rect x="1018" y="235" width="44" height="442" rx="0" fill="#1b4c47"/>
+<rect x="1062" y="235" width="44" height="442" rx="0" fill="#17433e"/>
+<rect x="1106" y="235" width="44" height="442" rx="0" fill="#1b4c47"/>
+<rect x="1150" y="235" width="44" height="442" rx="0" fill="#17433e"/>
+<path d="M 666.00,235.00 L 1193.99,235.00" fill="none" stroke="#5b847a" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M 666.00,677.00 L 1193.99,677.00" fill="none" stroke="#5b847a" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M 981.25,235.00 L 981.25,677.00" fill="none" stroke="#5b847a" stroke-width="1.5" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="981.25" cy="456.00" r="59.475" fill="none" stroke="#5b847a" stroke-width="1.5"/>
+<circle cx="981.25" cy="456.00" r="2.2" fill="#5b847a" stroke="none" stroke-width="2"/>
+<path d="M 666.00,324.96 L 747.25,324.96" fill="none" stroke="#5b847a" stroke-width="1.5" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M 666.00,587.04 L 747.25,587.04" fill="none" stroke="#5b847a" stroke-width="1.5" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M 747.25,324.96 L 747.25,587.04" fill="none" stroke="#5b847a" stroke-width="1.5" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="711.50" cy="456.00" r="2" fill="#5b847a" stroke="none" stroke-width="2"/>
+<path d="M747.25,408.47 a59.475 59.475 0 0 1 0 95.07" stroke="#5b847a" stroke-width="1.5" fill="none"/>
+<path d="M 666.00,396.46 L 675.75,396.46" fill="none" stroke="#5b847a" stroke-width="1.5" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M 666.00,515.54 L 675.75,515.54" fill="none" stroke="#5b847a" stroke-width="1.5" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M 675.75,396.46 L 675.75,515.54" fill="none" stroke="#5b847a" stroke-width="1.5" stroke-dasharray="none" stroke-linecap="round"/>
+<polyline points="932.21,560.04 929.30,564.37 926.43,568.64 923.61,572.83 920.85,576.95 918.13,581.01 915.46,585.00 912.84,588.92 910.26,592.79 907.72,596.58 905.23,600.31 902.79,603.98 900.39,607.58 898.03,611.12 895.71,614.61 893.43,618.03 891.19,621.40 888.98,624.71 886.80,627.98 884.65,631.19 882.54,634.35 880.47,637.45 878.43,640.51 876.43,643.51 874.46,646.47" stroke-width="4.5" stroke="#ffc372" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="874.46" cy="646.47" r="7" fill="#ffc372" stroke="#0b1922" stroke-width="2.5"/>
+<text x="856.46" y="651.47" fill="#ffc372" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="700" text-anchor="end" letter-spacing="0">Nr. 5 · 220</text>
+<path d="M 932.21,560.04 L 903.90,422.95" fill="none" stroke="#60efd2" stroke-width="2.4" stroke-dasharray="6 7" stroke-linecap="round"/>
+<circle cx="903.90" cy="422.95" r="6" fill="#0b1922" stroke="#60efd2" stroke-width="2.4"/>
+<polyline points="932.21,560.04 930.91,554.53" stroke-width="4.5" stroke="#60efd2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="887.9" y="427.95" fill="#60efd2" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="600" text-anchor="end" letter-spacing="0">Ziel Nr. 7</text>
+<circle cx="930.91" cy="554.53" r="10" fill="none" stroke="#ff9791" stroke-width="2.8"/>
+<path d="M 940.91,547.53 L 971.91,520.53" fill="none" stroke="#ff9791" stroke-width="1.8" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="979.91" y="523.53" fill="#ff9791" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="700" text-anchor="start" letter-spacing="0">Gast Nr. 10</text>
+<text x="979.91" y="543.53" fill="#edf6f6" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="400" text-anchor="start" letter-spacing="0">Ballgewinn · 197</text>
+<circle cx="932.21" cy="560.04" r="5.5" fill="#edf6f6" stroke="#0b1922" stroke-width="2"/>
+<path d="M 941.21,564.04 L 975.21,580.04" fill="none" stroke="#edf6f6" stroke-width="1.7" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="981.21" y="586.04" fill="#edf6f6" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="700" text-anchor="start" letter-spacing="0">Nr. 8 · 197</text>
+<text x="666" y="719" fill="#ffc372" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="700" text-anchor="start" letter-spacing="0">4AP</text>
+<text x="728" y="719" fill="#edf6f6" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="start" letter-spacing="0">Laufpass zu Nr. 5</text>
+<text x="1194" y="719" fill="#ffc372" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="700" text-anchor="end" letter-spacing="0">71 Punkte</text>
+<text x="666" y="760" fill="#60efd2" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="700" text-anchor="start" letter-spacing="0">4AQ</text>
+<text x="728" y="760" fill="#edf6f6" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="start" letter-spacing="0">Laufpass zu Nr. 7</text>
+<text x="1194" y="760" fill="#60efd2" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="700" text-anchor="end" letter-spacing="0">42 Punkte</text>
+<text x="42" y="836" fill="#a4bcc7" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" text-anchor="start" letter-spacing="0">Gezeigt sind Ballwege ab der Abgabe. Die Punkte gelten für die Wahl im angegebenen Entscheidungsschritt.</text>
+</svg>

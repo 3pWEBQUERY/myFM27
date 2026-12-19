@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>{{title}}</title>
+<style><!--STIL--></style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" class="defs">
+<defs>
+<symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="i-load" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="i-no" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4 19 12 6 20Z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" d="M6 5h3v14H6zM15 5h3v14h-3z"/></symbol>
+<symbol id="i-start" viewBox="0 0 24 24"><path d="M5 5v14M19 5 9 12l10 7z"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M6 5v14m11-13-7 6 7 6"/></symbol>
+<symbol id="i-forward" viewBox="0 0 24 24"><path d="M18 5v14M7 6l7 6-7 6"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2l-2 2v.5M12 17v-.2"/></symbol>
+<symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></symbol>
+</defs>
+</svg>
+<header>
+<nav aria-label="{{lab}}">
+  <div class="brand"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 5h28v15q-1 5-14 11Q4 25 3 20zM3 15h28M12 5v5h10V5"/><circle cx="17" cy="15" r="4"/></svg>
+    <strong>{{brand}}</strong><span>{{lab}}</span></div>
+  <div class="file">
+    <button class="bare" id="help" title="{{info}}" aria-label="{{info}}"><svg><use href="#i-help"/></svg></button>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+    <button id="load" title="{{loadTip}}"><svg><use href="#i-load"/></svg>{{load}}</button>
+    <button id="save" title="{{saveTip}}"><svg><use href="#i-save"/></svg>{{save}}</button>
+    <button id="finish" title="{{finishTip}}" disabled><svg><use href="#i-save"/></svg>{{finish}}</button>
+  </div>
+</nav>
+</header>
+<main>
+<section class="labor" aria-label="{{lab}}">
+  <div class="scoreboard">
+    <span class="stat" id="stepDisplay">{{step}} <b id="step"></b></span>
+    <div class="score"><span><i class="home"></i>{{home}} <b id="home"></b></span>
+      <strong id="score"></strong><span>{{away}} <b id="away"></b><i class="away"></i></span></div>
+    <span class="stat">{{ball}} · {{height}} <b id="height"></b></span>
+  </div>
+  <div class="field"><canvas id="pitch" aria-label="{{football}}" role="img"></canvas><button id="zoom" aria-label="{{zoom}}" title="{{zoom}}" aria-pressed="false"><svg><use href="#i-zoom"/></svg></button></div>
+  <div class="inspect">
+    <div class="who">
+      <select id="player" aria-label="{{player}}" title="{{selectTip}}"></select>
+      <span id="position"></span>
+    </div>
+    <div class="layers" role="group" aria-label="{{movement}}">
+      <label><input type="checkbox" id="trail" checked>{{trail}}</label>
+      <label><input type="checkbox" id="targets">{{targets}}</label>
+      <label><input type="checkbox" id="mark">{{mark}}</label>
+      <label><input type="checkbox" id="offside">{{offside}}</label>
+    </div>
+  </div>
+  <div class="controls">
+    <div class="playback">
+      <button class="bare" id="start" title="{{start}}" aria-label="{{start}}"><svg><use href="#i-start"/></svg></button>
+      <button class="bare" id="back" title="{{back}}" aria-label="{{back}}"><svg><use href="#i-back"/></svg></button>
+      <button id="play" title="{{play}}" aria-label="{{play}}"><svg><use id="playIcon" href="#i-play"/></svg></button>
+      <button class="bare" id="forward" title="{{forward}}" aria-label="{{forward}}"><svg><use href="#i-forward"/></svg></button>
+    </div>
+    <output id="time" for="timeline" title="{{offset}}"></output>
+    <div class="timeline"><div class="line"></div><span></span>
+      <input id="timeline" type="range" min="0" max="160" value="0" step="1" aria-label="{{position}}">
+    </div>
+    <button id="target" title="{{targetTip}}"><svg><use href="#i-target"/></svg>{{target}}</button>
+    <select id="speed" aria-label="{{speed}}">
+      <option value="0.25">0,25×</option><option value="0.5">0,5×</option>
+      <option value="1" selected>1×</option><option value="2">2×</option>
+    </select>
+  </div>
+</section>
+<aside>
+  <div class="review">
+    <div class="eyebrow">{{header}}</div>
+    <div class="row">
+      <h1>{{scene}} <span class="picker"><select id="scene" aria-label="{{choose}}" title="{{choose}}"></select><svg><use href="#i-next"/></svg></span></h1>
+      <div class="arrows">
+        <button id="prev" title="{{previous}}" aria-label="{{previous}}"><svg><use href="#i-prev"/></svg></button>
+        <button id="next" title="{{next}}" aria-label="{{next}}"><svg><use href="#i-next"/></svg></button>
+      </div>
+    </div>
+    <dl class="metadata">
+      <div><dt>{{match}}</dt><dd id="match"></dd></div>
+      <div><dt>{{seed}}</dt><dd id="seed"></dd></div>
+      <div><dt><svg><use href="#i-target"/></svg>{{target}}</dt><dd id="goal"></dd></div>
+    </dl>
+    <h2>{{question}}</h2>
+    <p>{{criteria}}</p>
+    <div class="judge">
+      <button id="yes" aria-pressed="false"><svg><use href="#i-check"/></svg>{{yes}}</button>
+      <button id="no" aria-pressed="false"><svg><use href="#i-no"/></svg>{{no}}</button>
+    </div>
+    <div class="actions">
+      <button class="bare" id="unset" title="{{unsetTip}}" disabled><svg><use href="#i-reset"/></svg>{{unset}}</button>
+      <button id="open">{{nextOpen}}<svg><use href="#i-arrow"/></svg></button>
+    </div>
+  </div>
+  <div class="progress">
+    <div class="row">
+      <span><b id="count">0</b> {{from}} 200 {{evaluated}}</span>
+      <span id="status" aria-live="polite"></span>
+    </div>
+    <div id="grid" role="group" aria-label="{{sceneTable}}"></div>
+    <div class="legend">
+      <span><i></i>{{open}} <b id="remaining">200</b></span>
+      <span><i></i>{{yes}} <b id="positive">0</b></span>
+      <span><i></i>{{no}} <b id="negative">0</b></span>
+    </div>
+  </div>
+  <div id="result" hidden></div>
+  <div id="notice" role="status">{{local}}</div>
+</aside>
+</main>
+<dialog id="instructions" aria-labelledby="helpTitle">
+<div class="row"><h2 id="helpTitle">{{help}}</h2><button id="close" aria-label="{{close}}"><svg><use href="#i-no"/></svg></button></div>
+<p>{{guide1}}</p><p>{{guide2}}</p><p>{{guide3}}</p><p>{{guide4}}</p>
+<h3>{{shortcuts}}</h3>
+<dl class="keyboard">
+  <dt>{{space}}</dt><dd>{{toggle}}</dd>
+  <dt>← / →</dt><dd>{{move}}</dd>
+  <dt>Z</dt><dd>{{target}}</dd>
+  <dt>N</dt><dd>{{nextOpen}}</dd>
+</dl>
+<h3>{{hashes}}</h3>
+<dl class="hashes">
+  <dt>{{run}}</dt><dd id="runHash"></dd>
+  <dt>{{build}}</dt><dd id="buildHash"></dd>
+  <dt>{{data}}</dt><dd id="dataHash"></dd>
+  <dt>{{trace}}</dt><dd id="traceHash"></dd>
+</dl>
+</dialog>
+<script type="application/json" id="de"><!--SPRACHE--></script>
+<script type="application/json" id="data"><!--DATEN--></script>
+<script><!--LOGIK--></script>
+</body>
+</html>

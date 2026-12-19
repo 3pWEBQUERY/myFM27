@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 840" width="1280" height="840" role="img" aria-labelledby="fl4autitel fl4autext"><title id="fl4autitel">Wann tritt der Torhüter zur Seite?</title><desc id="fl4autext">Antritt vor dem Eintreffen des Balls. 4AT ab 42 bei 5 von 96 Schüssen. 4AU ab 42 bei 67 von 84 Schüssen. 4AT ab 1042 bei 6 von 100 Schüssen. 4AU ab 1042 bei 99 von 120 Schüssen.</desc>
+<rect x="0" y="0" width="1280" height="840" rx="0" fill="#0A1920"/>
+<text x="42" y="44" text-anchor="start" font-family="DejaVu Sans, Helvetica Neue, Arial, sans-serif" font-size="16" font-weight="700" fill="#66EAC7">FOOTBALL LEGACY     /     MATCH-LABOR     /     4AT → 4AU</text>
+<text x="40" y="97" text-anchor="start" font-family="DejaVu Sans, Helvetica Neue, Arial, sans-serif" font-size="39" font-weight="700" fill="#F3FAFB">Wann tritt der Torhüter zur Seite?</text>
+<text x="42" y="137" text-anchor="start" font-family="DejaVu Sans, Helvetica Neue, Arial, sans-serif" font-size="21" font-weight="400" fill="#B1C9D2">Strafstösse aufs Tor · Zeit vom ersten seitlichen Schritt bis zum Tor oder ersten Torwartkontakt</text>
+<rect x="42" y="168" width="18" height="18" rx="4" fill="#F6A2AC"/>
+<text x="72" y="184" text-anchor="start" font-family="DejaVu Sans, Helvetica Neue, Arial, sans-serif" font-size="19" font-weight="600" fill="#F3FAFB">Kein Schritt zur Seite</text>
+<rect x="337" y="168" width="18" height="18" rx="4" fill="#FFD086"/>
+<text x="367" y="184" text-anchor="start" font-family="DejaVu Sans, Helvetica Neue, Arial, sans-serif" font-size="19" font-weight="600" fill="#F3FAFB">Erst beim Eintreffen</text>
+<rect x="635" y="168" width="18" height="18" rx="4" fill="#82BDFC"/>
+<text x="665" y="184" text-anchor="start" font-family="DejaVu Sans, Helvetica Neue, Arial, sans-serif" font-size="19" font-weight="600" fill="#F3FAFB">50–100 ms vorher</text>
+<rect x="936" y="168" width="18" height="18" rx="4" fill="#66EAC7"/>
+<text x="966" y="184" text-anchor="start" font-family="DejaVu Sans, Helvetica Neue, Arial, sans-serif" font-size="19" font-weight="600" fill="#F3FAFB">Ab 150 ms vorher</text>
+<rect x="32" y="214" width="1216" height="233" rx="17" fill="#102831"/>
+<text x="59" y="252" text-anchor="start" font-family="DejaVu Sans, Helvetica Neue, Arial, sans-serif" font-size="23" font-weight="700" fill="#F3FAFB">Hauptreihe ab Startwert 42</text>
+<text x="1206" y="251" text-anchor="end" font-family="DejaVu Sans, Helvetica Neue, Arial, sans-serif" font-size="18" font-weight="500" fill="#B1C9D2">Mindestens 50 ms vorher</text>
+<rect x="57" y="268" width="1160" height="1" rx="0" fill="#2C4B55"/>
+<g><title>4AT · Kein Schritt zur Seite 73, Erst beim Eintreffen 18, 50–100 ms vorher 4, Ab 150 ms vorher 1</title>
+<text x="60" y="320" text-anchor="start" font-family="DejaVu Sans, Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="700" fill="#F3FAFB">4AT</text>
+<rect x="153" y="289" width="605" height="22" rx="2" fill="#F6A2AC"/>
+<rect x="760" y="289" width="147" height="22" rx="2" fill="#FFD086"/>
+<rect x="909" y="289" width="32" height="22" rx="2" fill="#82BDFC"/>
+<rect x="943" y="289" width="6" height="22" rx="2" fill="#66EAC7"/>
+<rect x="153" y="328" width="11" height="11" rx="2" fill="#F6A2AC"/>
+<text x="174" y="340" text-anchor="start" font-family="DejaVu Sans, Helvetica Neue, Arial, sans-serif" font-size="17" font-weight="500" fill="#B1C9D2">73 · 76,0 %</text>
+<rect x="343" y="328" width="11" height="11" rx="2" fill="#FFD086"/>
+<text x="364" y="340" text-anchor="start" font-family="DejaVu Sans, Helvetica Neue, Arial, sans-serif" font-size="17" font-weight="500" fill="#B1C9D2">18 · 18,8 %</text>
+<rect x="533" y="328" width="11" height="11" rx="2" fill="#82BDFC"/>
+<text x="554" y="340" text-anchor="start" font-family="DejaVu Sans, Helvetica Neue, Arial, sans-serif" font-size="17" font-weight="500" fill="#B1C9D2">4 · 4,2 %</text>
+<rect x="723" y="328" width="11" height="11" rx="2" fill="#66EAC7"/>
+<text x="744" y="340" text-anchor="start" font-family="DejaVu Sans, Helvetica Neue, Arial, sans-serif" font-size="17" font-weight="500" fill="#B1C9D2">1 · 1,0 %</text>
+<text x="1206" y="310" text-anchor="end" font-family="DejaVu Sans, Helvetica Neue, Arial, sans-serif" font-size="25" font-weight="700" fill="#F3FAFB">5 von 96</text>
+<text x="1206" y="339" text-anchor="end" font-family="DejaVu Sans, Helvetica Neue, Arial, sans-serif" font-size="19" font-weight="500" fill="#B1C9D2">5,2 %</text>
+</g>
+<g><title>4AU · Kein Schritt zur Seite 4, Erst beim Eintreffen 13, 50–100 ms vorher 49, Ab 150 ms vorher 18</title>
+<text x="60" y="400" text-anchor="start" font-family="DejaVu Sans, Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="700" fill="#F3FAFB">4AU</text>
+<rect x="153" y="369" width="36" height="22" rx="2" fill="#F6A2AC"/>
+<rect x="191" y="369" width="122" height="22" rx="2" fill="#FFD086"/>
+<rect x="315" y="369" width="463" height="22" rx="2" fill="#82BDFC"/>
+<rect x="780" y="369" width="169" height="22" rx="2" fill="#66EAC7"/>
+<rect x="153" y="408" width="11" height="11" rx="2" fill="#F6A2AC"/>
+<text x="174" y="420" text-anchor="start" font-family="DejaVu Sans, Helvetica Neue, Arial, sans-serif" font-size="17" font-weight="500" fill="#B1C9D2">4 · 4,8 %</text>
+<rect x="343" y="408" width="11" height="11" rx="2" fill="#FFD086"/>
+<text x="364" y="420" text-anchor="start" font-family="DejaVu Sans, Helvetica Neue, Arial, sans-serif" font-size="17" font-weight="500" fill="#B1C9D2">13 · 15,5 %</text>
+<rect x="533" y="408" width="11" height="11" rx="2" fill="#82BDFC"/>
+<text x="554" y="420" text-anchor="start" font-family="DejaVu Sans, Helvetica Neue, Arial, sans-serif" font-size="17" font-weight="500" fill="#B1C9D2">49 · 58,3 %</text>
+<rect x="723" y="408" width="11" height="11" rx="2" fill="#66EAC7"/>
+<text x="744" y="420" text-anchor="start" font-family="DejaVu Sans, Helvetica Neue, Arial, sans-serif" font-size="17" font-weight="500" fill="#B1C9D2">18 · 21,4 %</text>
+<text x="1206" y="390" text-anchor="end" font-family="DejaVu Sans, Helvetica Neue, Arial, sans-serif" font-size="25" font-weight="700" fill="#66EAC7">67 von 84</text>
+<text x="1206" y="419" text-anchor="end" font-family="DejaVu Sans, Helvetica Neue, Arial, sans-serif" font-size="19" font-weight="500" fill="#B1C9D2">79,8 %</text>
+</g>
+<rect x="32" y="465" width="1216" height="233" rx="17" fill="#102831"/>
+<text x="59" y="503" text-anchor="start" font-family="DejaVu Sans, Helvetica Neue, Arial, sans-serif" font-size="23" font-weight="700" fill="#F3FAFB">Gegenprobe ab Startwert 1042</text>
+<text x="1206" y="502" text-anchor="end" font-family="DejaVu Sans, Helvetica Neue, Arial, sans-serif" font-size="18" font-weight="500" fill="#B1C9D2">Mindestens 50 ms vorher</text>
+<rect x="57" y="519" width="1160" height="1" rx="0" fill="#2C4B55"/>
+<g><title>4AT · Kein Schritt zur Seite 80, Erst beim Eintreffen 14, 50–100 ms vorher 6, Ab 150 ms vorher 0</title>
+<text x="60" y="571" text-anchor="start" font-family="DejaVu Sans, Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="700" fill="#F3FAFB">4AT</text>
+<rect x="153" y="540" width="636" height="22" rx="2" fill="#F6A2AC"/>
+<rect x="791" y="540" width="110" height="22" rx="2" fill="#FFD086"/>
+<rect x="903" y="540" width="46" height="22" rx="2" fill="#82BDFC"/>
+<rect x="153" y="579" width="11" height="11" rx="2" fill="#F6A2AC"/>
+<text x="174" y="591" text-anchor="start" font-family="DejaVu Sans, Helvetica Neue, Arial, sans-serif" font-size="17" font-weight="500" fill="#B1C9D2">80 · 80,0 %</text>
+<rect x="343" y="579" width="11" height="11" rx="2" fill="#FFD086"/>
+<text x="364" y="591" text-anchor="start" font-family="DejaVu Sans, Helvetica Neue, Arial, sans-serif" font-size="17" font-weight="500" fill="#B1C9D2">14 · 14,0 %</text>
+<rect x="533" y="579" width="11" height="11" rx="2" fill="#82BDFC"/>
+<text x="554" y="591" text-anchor="start" font-family="DejaVu Sans, Helvetica Neue, Arial, sans-serif" font-size="17" font-weight="500" fill="#B1C9D2">6 · 6,0 %</text>
+<rect x="723" y="579" width="11" height="11" rx="2" fill="#66EAC7"/>
+<text x="744" y="591" text-anchor="start" font-family="DejaVu Sans, Helvetica Neue, Arial, sans-serif" font-size="17" font-weight="500" fill="#B1C9D2">0 · 0,0 %</text>
+<text x="1206" y="561" text-anchor="end" font-family="DejaVu Sans, Helvetica Neue, Arial, sans-serif" font-size="25" font-weight="700" fill="#F3FAFB">6 von 100</text>
+<text x="1206" y="590" text-anchor="end" font-family="DejaVu Sans, Helvetica Neue, Arial, sans-serif" font-size="19" font-weight="500" fill="#B1C9D2">6,0 %</text>
+</g>
+<g><title>4AU · Kein Schritt zur Seite 5, Erst beim Eintreffen 16, 50–100 ms vorher 73, Ab 150 ms vorher 26</title>
+<text x="60" y="651" text-anchor="start" font-family="DejaVu Sans, Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="700" fill="#F3FAFB">4AU</text>
+<rect x="153" y="620" width="31" height="22" rx="2" fill="#F6A2AC"/>
+<rect x="186" y="620" width="105" height="22" rx="2" fill="#FFD086"/>
+<rect x="293" y="620" width="483" height="22" rx="2" fill="#82BDFC"/>
+<rect x="778" y="620" width="171" height="22" rx="2" fill="#66EAC7"/>
+<rect x="153" y="659" width="11" height="11" rx="2" fill="#F6A2AC"/>
+<text x="174" y="671" text-anchor="start" font-family="DejaVu Sans, Helvetica Neue, Arial, sans-serif" font-size="17" font-weight="500" fill="#B1C9D2">5 · 4,2 %</text>
+<rect x="343" y="659" width="11" height="11" rx="2" fill="#FFD086"/>
+<text x="364" y="671" text-anchor="start" font-family="DejaVu Sans, Helvetica Neue, Arial, sans-serif" font-size="17" font-weight="500" fill="#B1C9D2">16 · 13,3 %</text>
+<rect x="533" y="659" width="11" height="11" rx="2" fill="#82BDFC"/>
+<text x="554" y="671" text-anchor="start" font-family="DejaVu Sans, Helvetica Neue, Arial, sans-serif" font-size="17" font-weight="500" fill="#B1C9D2">73 · 60,8 %</text>
+<rect x="723" y="659" width="11" height="11" rx="2" fill="#66EAC7"/>
+<text x="744" y="671" text-anchor="start" font-family="DejaVu Sans, Helvetica Neue, Arial, sans-serif" font-size="17" font-weight="500" fill="#B1C9D2">26 · 21,7 %</text>
+<text x="1206" y="641" text-anchor="end" font-family="DejaVu Sans, Helvetica Neue, Arial, sans-serif" font-size="25" font-weight="700" fill="#66EAC7">99 von 120</text>
+<text x="1206" y="670" text-anchor="end" font-family="DejaVu Sans, Helvetica Neue, Arial, sans-serif" font-size="19" font-weight="500" fill="#B1C9D2">82,5 %</text>
+</g>
+<text x="42" y="747" text-anchor="start" font-family="DejaVu Sans, Helvetica Neue, Arial, sans-serif" font-size="18" font-weight="400" fill="#B1C9D2">Gemessen wird am Ende jedes 50-ms-Schritts. Unter jedem Balken stehen die Anzahl und der Anteil je Gruppe.</text>
+<text x="42" y="780" text-anchor="start" font-family="DejaVu Sans, Helvetica Neue, Arial, sans-serif" font-size="18" font-weight="400" fill="#B1C9D2">Gemessen wird die Bewegung des Torhüters. Seine Hände können auch ohne seitlichen Schritt einen Ball erreichen.</text>
+<text x="42" y="813" text-anchor="start" font-family="DejaVu Sans, Helvetica Neue, Arial, sans-serif" font-size="18" font-weight="400" fill="#B1C9D2">Auswertbar waren 400 von 402 Schüssen aufs Tor. Ausschlüsse für die Bewegungsmessung sind im Bericht erklärt.</text>
+</svg>
