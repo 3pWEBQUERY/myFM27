@@ -2038,7 +2038,7 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 
 ### 4CF · Wahrnehmung und Zeitpunkt der Rückgabe · 19. Dezember 2026
 
-[4CF](Abnahme-E1/Runde-71/README.md) verlangt einen erkannten Passgeber und prüft vor der frühen Ablage die beobachtete Laufbahn. 2648/2648 Tests bestanden. In 132 Spielen je Modus stimmen alle Verläufe überein. 7633 kurze Rückspiele mit mindestens drei Metern Raumgewinn, zuvor 7352. 367 Tore, F3 mit 3/14 und 2/13 verfehlt. 200 Szenen technisch geprüft, 0 persönliche Urteile. Die seitliche Reichweite der zweiten Hand bei Torwartparaden bleibt zu korrigieren.
+[4CF](Abnahme-E1/Runde-71/README.md) verlangt einen erkannten Passgeber und prüft vor der frühen Ablage die beobachtete Laufbahn. 2648/2648 Tests bestanden. In 132 Spielen je Modus stimmen alle Verläufe überein. 7633 kurze Rückspiele mit mindestens drei Metern Raumgewinn, zuvor 7352. 367 Tore, F3 mit 3/14 und 2/13 verfehlt. 200 Szenen technisch geprüft, 0 persönliche Urteile. Die [Serienkontrolle](Abnahme-E1/Runde-71/Verlauf.md) ergibt 7/36 Überschreitungen und 1062 Tore in 396 Spielen je Modus. 26 Aufzeichnungen belegen die Überschreitungen. Die seitliche Reichweite der zweiten Hand bei Torwartparaden bleibt zu korrigieren.
 
 ## Stand der Arbeitspakete
 

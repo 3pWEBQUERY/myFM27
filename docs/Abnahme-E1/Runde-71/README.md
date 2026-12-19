@@ -14,3 +14,9 @@ Bei der Ballvorbereitung kann der Empfänger einen bereits gewählten Laufpass a
 - [4CE](../Runde-70/Kombinationen-4CE.md) und [4CF](Kombinationen.md) wurden je 132-mal nachgespielt. 22 521 bzw. 22 950 kurze Rückspiele, davon 7352 bzw. 7633 mit mindestens drei Metern Gewinn. Die ersten sechs Partien ohne Vorgeschichte stimmen auch in den Einzelereignissen der Rückspiele überein.
 - [Laborbericht](Erste/report.json) mit 367 Toren, 11,4205 Schüssen und 4,3220 Ecken je Team und Spiel. 51/73 Kriterien erfüllt, 30/30 Szenenreihen mit je 100 Versuchen bestanden. Die [Aktionen](Aktionen.md) und [ersten zwei Spieltage](Varianten.md) sind zusätzliche Diagnosen.
 - 200 Szenen mit 32 200 Schritten technisch abgespielt. Der Offline-Player bestand die Prüfung in vier Fenstergrössen. Persönliche Beurteilung 0/200. Keine Freigabe.
+
+## Zusatzvergleich mit 4CE
+
+In [drei vollständigen Saisons](Verlauf.md) steigt die Zahl der Mannschaftssaisons über 15 % von 2 auf 7 bei 36 untersuchten Fällen. 378 von 396 Verläufen ändern sich. Alle 396 Spiele stimmen zwischen Voll- und Schnellsimulation überein. Die separat gemessene erste Saison ist in diesen 396 Spielen bereits enthalten. Die 26 [Aufzeichnungen](Alle.md) lassen sich mit dem Stand 4CF prüfen.
+
+Im [Serienbericht](Serie/report.json) stehen 1062 Tore, 11,2247 Schüsse und 4,3245 Ecken je Mannschaft und Spiel. Der höchste [Musteranteil](Serie-Muster.md) beträgt 6/27 in Saison 3. Der grössere Raumgewinn bei Rückspielen in der ersten Saison belegt keine bessere Verteilung der Tormuster.
