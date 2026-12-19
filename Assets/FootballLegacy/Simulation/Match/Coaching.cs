@@ -54,6 +54,8 @@ namespace FootballLegacy.Simulation
 
         private void ChangePlan(int side, TeamPlan plan)
         {
+            AccumulatePractice(side);
+            if (combinationRunner?.Side == side) ResetCombination();
             plans[side] = plan;
             SetShape(side);
             Log(Players[side * 11], EventKind.Change, true);
@@ -146,6 +148,8 @@ namespace FootballLegacy.Simulation
                     Log(old, EventKind.Change, false);
                     continue;
                 }
+                AccumulatePractice(side);
+                if (combinationRunner?.Side == side) ResetCombination();
                 EndRun(i);
                 totals[side].Distance += old.Distance;
                 Players[i] = new MatchPlayer(i, profile, id)

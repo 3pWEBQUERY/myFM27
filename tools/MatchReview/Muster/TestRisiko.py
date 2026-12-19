@@ -40,7 +40,7 @@ def check(run, report):
     return risk.diagnose(raw, json.dumps(report).encode())
 
 
-def history_text(version, players, club=4):
+def history_text(version, players, club=4, extra=b""):
     data = bytearray(struct.pack("<BiB", version, club, len(players)))
     for player, flags, target in players:
         data.extend(struct.pack("<iB", player, flags))
@@ -49,7 +49,16 @@ def history_text(version, players, club=4):
                 data.extend(struct.pack("<iii", 104999, 67777, 32000))
         if target is not None:
             data.extend(struct.pack("<i", target))
-    return b64encode(data).decode()
+    return b64encode(data + extra).decode()
+
+
+def experience(roster, pairs=()):
+    data = bytearray([len(roster)])
+    for row in roster:
+        data.extend(struct.pack("<iHHH", *row))
+    for minutes in pairs:
+        data.extend(struct.pack("<H", minutes))
+    return data
 
 
 class Memory(unittest.TestCase):
@@ -67,7 +76,7 @@ class Memory(unittest.TestCase):
         with self.assertRaises(ValueError):
             risk.state(largest + "A"*52, 4)
 
-    def test_corner_requires_version_two_and_valid_target(self):
+    def test_corner_requires_supported_version_and_valid_target(self):
         for version, entries in [(2, []), (2, [(3, 7, None)]), (3, [(3, 8, 9)]),
                                  (1, [(3, 8, 9)]), (1, [(3, 15, 9)]), (1, [(3, 1, 9)]),
                                  (2, [(3, 8, 3)]), (2, [(3, 12, 0)]), (2, [(3, 15, -1)]),
@@ -75,6 +84,63 @@ class Memory(unittest.TestCase):
                                  (2, [(3, 24, 9)]), (2, [(3, 0, None), (9, 8, 3)])]:
             with self.subTest(version=version, entries=entries), self.assertRaises(ValueError):
                 risk.state(history_text(version, entries), 4)
+
+
+class Partnerships(unittest.TestCase):
+    def test_formation_minutes_do_not_require_a_contact_or_corner(self):
+        data = experience([(1, 0, 0, 1)])
+        for players in ([], [(9, 4, None)], [(9, 8, 12)], [(9, 15, 12)]):
+            with self.subTest(players=players):
+                risk.state(history_text(3, players, extra=data), 4)
+
+    def test_full_roster_and_all_pairs(self):
+        players = [(i, 15, 2147483647) for i in range(1, 23)]
+        data = experience([(i, 540, 540, 540) for i in range(1, 26)], [540]*300)
+        encoded = history_text(3, players, extra=data)
+        self.assertTrue(1024 < len(encoded) <= 2304)
+        risk.state(encoded, 4)
+
+    def test_pair_minutes_have_two_individual_limits_and_one_shared_limit(self):
+        # Reihenfolge der Dreiecksmatrix für vier Spieler
+        # 2/1, 3/1, 3/2, 4/1, 4/2, 4/3.
+        roster = [(1, 540, 3, 8), (2, 9, 20, 60), (3, 300, 340, 0), (4, 0, 1, 0)]
+        limits = [89, 540, 89, 1, 1, 1]
+        for values in (limits, [0]*6):
+            risk.state(history_text(3, [], extra=experience(roster, values)), 4)
+        for i in range(6):
+            invalid = limits.copy()
+            invalid[i] += 1
+            with self.subTest(pair=i), self.assertRaises(ValueError):
+                risk.state(history_text(3, [], extra=experience(roster, invalid)), 4)
+
+    def test_canonical_roster(self):
+        for ids in ([], [0], [-1], [7, 7], [8, 7], list(range(1, 27))):
+            data = experience([(i, 1, 0, 0) for i in ids], [0]*(len(ids)*(len(ids)-1)//2))
+            with self.subTest(ids=ids), self.assertRaises(ValueError):
+                risk.state(history_text(3, [], extra=data), 4)
+
+    def test_formation_bounds_are_independent(self):
+        for minutes in ((0, 0, 0), (541, 1, 2), (13, 541, 0), (1, 2, 541), (65535, 0, 0)):
+            with self.subTest(minutes=minutes), self.assertRaises(ValueError):
+                risk.state(history_text(3, [], extra=experience([(7, *minutes)])), 4)
+
+    def test_exact_block_size_and_version(self):
+        data = experience([(2, 40, 0, 1), (3, 10, 5, 6)], [9])
+        for length in range(len(data)):
+            with self.subTest(length=length), self.assertRaises(ValueError):
+                risk.state(history_text(3, [], extra=data[:length]), 4)
+        for version in (1, 2, 3, 4):
+            with self.subTest(version=version), self.assertRaises(ValueError):
+                risk.state(history_text(version, [(3, 8, 9)], extra=data+b"x"), 4)
+        for version in (1, 2, 4):
+            with self.subTest(version=version), self.assertRaises(ValueError):
+                risk.state(history_text(version, [(3, 8, 9)] if version == 2 else [], extra=data), 4)
+
+    def test_contact_rules_remain_in_force(self):
+        for contacts in ([(1, 8, 1)], [(1, 10, 2)], [(1, 16, None)],
+                         [(i, 4, None) for i in range(1, 24)]):
+            with self.subTest(contacts=contacts), self.assertRaises(ValueError):
+                risk.state(history_text(3, contacts, extra=experience([(1, 1, 0, 0)])), 4)
 
 
 class Enumeration(unittest.TestCase):
@@ -154,7 +220,7 @@ class Source(unittest.TestCase):
                 check(run, report)
 
     def test_history(self):
-        def chain(broken):
+        def chain(broken, joint=False):
             run, report = sample()
             run["tacticalMemory"] = True
             before = {}
@@ -165,6 +231,8 @@ class Source(unittest.TestCase):
                 for side, club in (("home", h), ("away", a)):
                     state = (history_text(1, [], club) if (ip["seed"] // 6) % 2
                              else history_text(2, [(3, 8, 9)], club))
+                    if joint:
+                        state = history_text(3, [], club, experience([(1, 1, 0, 0), (2, 1, 0, 0)], [1]))
                     words[side+"Before"] = before.get(club, "")
                     words[side+"After"] = state
                     before[club] = state
@@ -175,6 +243,7 @@ class Source(unittest.TestCase):
                 words["digest"] = sha256("\n".join(seq).encode()).hexdigest().upper()
                 game["history"] = words
             return check(run, report)
+        self.assertIn("12 von 12", chain(False, joint=True))
         self.assertIn("12 von 12", chain(False))
         with self.assertRaisesRegex(ValueError, "Unterbrochene Erinnerung"):
             chain(True)

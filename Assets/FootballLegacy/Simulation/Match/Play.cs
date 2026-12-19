@@ -372,6 +372,7 @@ namespace FootballLegacy.Simulation
                 ready = Tick + (action == Dribble ? Kicking.DribbleTicks : 8);
                 return;
             }
+            StartCombination(p, action, restart);
             ResolveFlight(-1, false);
             MarkOffside(p, restart);
             lastRelease = p.Index;
@@ -458,6 +459,7 @@ namespace FootballLegacy.Simulation
                 Stop(1 - p.Side, Restart.IndirectFreeKick, p.X, p.Y);
                 return;
             }
+            ReceiveCombination(p);
             ResolveFlight(p.Index, false);
             attempt = shooter = -1;
             offsideMask = 0; lastRestart = Restart.None; lastRelease = -1;

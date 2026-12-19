@@ -5,13 +5,15 @@ using System.Linq;
 
 namespace FootballLegacy.Simulation
 {
-    // Momentaufnahme einer Mannschaft. Nur die eigenen Kontakte der letzten
-    // Partie verlassen die Engine. Alle Koordinaten zeigen in Angriffsrichtung.
+    // Eigene Kontakte der letzten Partie und gemeinsame Einsatzzeiten.
+    // Alle Koordinaten zeigen in Angriffsrichtung.
     public sealed class TacticalHistory
     {
         private const byte CornerVersion = 2;
         private const int MaxPlayers = 22;
-        internal const int MaxChars = 1024;
+        private const byte PracticeVersion = 3;
+        internal const int MaxChars = 2304;
+        internal TeamPractice Practice { get; private set; } = TeamPractice.Empty;
         private readonly SortedDictionary<int, AttackMemory.Previous> players = new SortedDictionary<int, AttackMemory.Previous>();
         public static TacticalHistory Empty { get; } = new TacticalHistory(0);
         public int ClubId { get; }
@@ -32,6 +34,7 @@ namespace FootballLegacy.Simulation
             var result = new TacticalHistory(clubId);
             foreach (var player in participants)
             {
+                if (player.CompletedPractice != null) result.Practice = player.CompletedPractice;
                 var memory = player.Attack.Current();
                 if (memory.Flags != 0) result.players.Add(player.PersonId, memory);
             }
@@ -43,8 +46,8 @@ namespace FootballLegacy.Simulation
             if (ClubId == 0) return "";
             using var stream = new MemoryStream();
             using var writer = new BinaryWriter(stream);
-            // Nur eine tatsächlich erinnerte Flanke benötigt das neue Format.
-            writer.Write(players.Values.Any(p => p.CornerTarget != 0) ? CornerVersion : (byte)1);
+            writer.Write(Practice.Count != 0 ? PracticeVersion :
+                players.Values.Any(p => p.CornerTarget != 0) ? CornerVersion : (byte)1);
             writer.Write(ClubId);
             writer.Write(checked((byte)players.Count));
             foreach (var pair in players)
@@ -55,6 +58,7 @@ namespace FootballLegacy.Simulation
                 if (pair.Value.Shot.Direction != 0) Write(writer, pair.Value.Shot);
                 if (pair.Value.CornerTarget != 0) writer.Write(pair.Value.CornerTarget);
             }
+            if (Practice.Count != 0) Practice.Write(writer);
             return Convert.ToBase64String(stream.ToArray());
         }
 
@@ -83,7 +87,7 @@ namespace FootballLegacy.Simulation
             {
                 using var reader = new BinaryReader(new MemoryStream(Convert.FromBase64String(text), false));
                 int version = reader.ReadByte();
-                if (version != 1 && version != CornerVersion) throw Invalid();
+                if (version != 1 && version != CornerVersion && version != PracticeVersion) throw Invalid();
                 int clubId = reader.ReadInt32(), count = reader.ReadByte();
                 if (clubId <= 0 || count > MaxPlayers) throw Invalid();
                 var result = new TacticalHistory(clubId);
@@ -91,7 +95,7 @@ namespace FootballLegacy.Simulation
                 for (int i = 0; i < count; i++)
                 {
                     int id = reader.ReadInt32(), flags = reader.ReadByte();
-                    if (id <= previousId || flags == 0 || flags > (version == CornerVersion ? 15 : 7) || (flags & 3) == 2) throw Invalid();
+                    if (id <= previousId || flags == 0 || flags > (version >= CornerVersion ? 15 : 7) || (flags & 3) == 2) throw Invalid();
                     previousId = id;
                     var pass = (flags & 1) != 0 ? Read(reader, (flags & 2) != 0) : default;
                     var shot = (flags & 4) != 0 ? Read(reader, false) : default;
@@ -103,6 +107,7 @@ namespace FootballLegacy.Simulation
                     }
                     result.players.Add(id, new AttackMemory.Previous(pass, shot, corner));
                 }
+                if (version == PracticeVersion) result.Practice = TeamPractice.Read(reader);
                 if (result.ToString() != text) throw Invalid();
                 return result;
             }

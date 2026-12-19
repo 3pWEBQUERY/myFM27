@@ -157,7 +157,10 @@ namespace FootballLegacy.Simulation
                 if (booked.Add(p.PersonId)) return;
             }
             EndRun(p.Index);
+            AccumulatePractice(p.Side);
+            if (p == combinationRunner || p == combinationWall) ResetCombination();
             p.Active = false;
+            AssignPartnerships(p.Side);
             totals[p.Side].Red++;
             suspended.Add(p.PersonId);
             Log(p, EventKind.Red, false);

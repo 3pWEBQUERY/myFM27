@@ -1,6 +1,6 @@
 # Football Legacy – Status E1 «Spielbarer Kern»
 
-**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4CD liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
+**Paket 4 bleibt gesperrt. Der Entwicklungsstand 4CE liegt auf `e1/paket-4-abnahme`.** Der unveränderte Ausgangsstand liegt auf `e1/paket-3-kandidat`. Paket 2 ist der letzte abgenommene Stand. ME-07 und ME-83 sperren die Übernahme.
 
 ## Erledigt
 
@@ -2032,6 +2032,10 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 - Getestet in Chromium mit vier Fenstergrössen, der Gesamtansicht und zwei Spielerauswahlen. Die Wiedergabe der 200 Zielschritte gelang ohne externe Anfragen und JavaScript-Fehler. 32 200 Zustände und 708 400 Spielerpositionen geprüft. Persönliche Bewertungen bleiben 0/200. Die neue Anzeige ändert keine Messwerte.
 - Der Probelauf für die Nachtprüfung bestätigte die Prüfsummen, 51 Attribut- und neun Anweisungsreihen sowie die erwartete Sperre bei unvollständigem Nachweis. Es wurde kein Dienst installiert.
 
+### 4CE · Gemeinsame Einsätze, Doppelpässe und Übergaben · 19. Dezember 2026
+
+[ME-17 und Prüfdaten](Abnahme-E1/Runde-70/README.md) umfassen die Einsatzuhr, Teamwork, Formationspraxis, Laufwege, Rückspiel und Übergabe. 2630/2630 .NET- und 20/20 Python-Tests bestanden. Die 132 unabhängigen Kontrollspiele bleiben unverändert. In der ersten Saison steigen kurze Rückspiele mit mindestens drei Metern Gewinn von 6124 auf 7352. Bei 396 Partien je Modus stimmen alle Verläufe überein. 1107 Tore, 11,1629 Schüsse und 4,4217 Ecken je Team und Partie. Die ersten zwei Saisons halten F3 ein. Saison 3 mit 7/32 und 2/12 schliesst 4CE aus. Alle neun Tore sind nachspielbar. Eigene Wahrnehmung des Zuspiels und Zeit bis zur Rückgabe bleiben offen. 0/200 persönliche Sichturteile.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
@@ -2039,7 +2043,7 @@ Startwert 42 · 112720 Schritte · 33633 identische Ereignisse · 6:0 · Voll- u
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen | Keiner |
 | 3 Match-Engine und Labor | Prüfkandidat erstellt, Sichtprüfung bestätigt | Freigabe der Engine in Paket 4 |
-| 4 Engine-Abnahme | Gesperrt · 4CD | [4CD in Saison 1 ausgeschlossen](Abnahme-E1/Runde-69/README.md). 2574/2574 .NET-Tests. Letzter Gesamtlauf [4BT mit 69/73](Abnahme-E1/Runde-59/README.md). Schüsse, Ecken, Muster und 0/200 persönliche Bewertungen offen. |
+| 4 Engine-Abnahme | Gesperrt · 4CE | [4CE in Saison 3 ausgeschlossen](Abnahme-E1/Runde-70/README.md). 2630/2630 .NET-Tests. Letzter Gesamtlauf [4BT mit 69/73](Abnahme-E1/Runde-59/README.md). Schüsse, Ecken, Muster und 0/200 persönliche Bewertungen offen. |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |

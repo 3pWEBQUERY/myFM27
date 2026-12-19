@@ -126,6 +126,7 @@ namespace FootballLegacy.Simulation
             if ((long)nx * Ball.VX + (long)ny * Ball.VY >= 0) return false;
             Ball.X = blocker.X + nx; Ball.Y = blocker.Y + ny;
             Ball.Z = z + (int)((long)(Ball.Z - z) * first / scale);
+            ResetCombination();
             ResolveFlight(-1, false);
             BallPhysics.Deflect(Ball, nx, ny, 48);
             reboundAt = Tick;

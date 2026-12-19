@@ -438,6 +438,7 @@ namespace FootballLegacy.Simulation
                 return;
             }
             if (OfferCutback(p, tick, bx, by)) return;
+            if (FollowPass(p, role, plan, tick)) return;
             // Laufstart zeitlich staffeln, damit nicht alle Anspielstationen zugleich
             // nach vorne verschwinden. Ein tiefer Mitspieler bietet sich kurz an.
             int phase = (tick / 10 * 7 + p.Index % 11 * 13) % 100;
@@ -605,6 +606,61 @@ namespace FootballLegacy.Simulation
             return true;
         }
 
+        // Erst die normale Zonenwahl treffen. Nur eine tatsächlich
+        // gesicherte Doppelbesetzung gibt den Weg zum zweiten Läufer frei.
+        private static void HandOverMark(MatchPlayer p, int tick, int x, int y, int best, int radius)
+        {
+            var view = p.Vision;
+            if (view.Owner < 0 || view.InHands || view.Ball.SeenAt != tick ||
+                view.Contacts[view.Owner].SeenAt != tick) return;
+            int current = p.Mark;
+            ref var runner = ref view.Contacts[current];
+            if (runner.SeenAt != tick) return;
+
+            int first = p.Side * 11, allowance = 0;
+            int own = MatchMath.Distance(runner.X, runner.Y, p);
+            int later = MatchMath.Length(runner.X - p.X + 4 * (runner.VX - p.VX),
+                runner.Y - p.Y + 4 * (runner.VY - p.VY));
+            for (int i = first + 1; i < first + 11; i++)
+            {
+                int familiarity = p.CoordinationWith(i);
+                if (familiarity == 0) continue;
+                ref var mate = ref view.Contacts[i];
+                if (!mate.Known || mate.SeenAt != tick) continue;
+                int dx = mate.X - runner.X, dy = mate.Y - runner.Y;
+                if (dx * p.Direction > 0) continue;
+                int gap = MatchMath.Length(dx, dy);
+                if (gap > Duels.ChallengeReach || gap >= own) continue;
+                // Beim Kreuzen der Laufwege genügt die momentane Nähe
+                // nicht. Auch nach vier Schritten muss der Partner näher
+                // und zwischen Angreifer und Tor sein.
+                dx += 4 * (mate.VX - runner.VX);
+                dy += 4 * (mate.VY - runner.VY);
+                if (dx * p.Direction > 0) continue;
+                int future = MatchMath.Length(dx, dy);
+                if (future > Duels.ChallengeReach || future >= later) continue;
+                int advantage = Math.Min(own - gap, later - future);
+                allowance = Math.Max(allowance, 2 * advantage * familiarity / 20);
+            }
+            if (allowance == 0) return;
+
+            // Der Deckungsradius bleibt verbindlich. Ohne frische Sicht
+            // auf einen näheren, ungedeckten Läufer bleibt die Zuordnung.
+            int limit = Math.Min(radius, best + allowance);
+            int rivals = 11 - first;
+            for (int i = rivals + 1; i < rivals + 11; i++)
+            {
+                ref var other = ref view.Contacts[i];
+                if (i == current || i == view.Owner || !other.Known || other.SeenAt != tick) continue;
+                int zone = MatchMath.Length(Depth(p, other.X) - x, other.Y - y);
+                if (zone >= limit) continue;
+                int distance = MatchMath.Distance(other.X, other.Y, p);
+                if (distance >= own || CoveredByTeammate(p, in other, distance, tick)) continue;
+                p.Mark = i;
+                limit = zone;
+            }
+        }
+
         private static void Defend(MatchPlayer p, DecisionRole role, TeamPlan plan, int previousMark,
             int tick, bool covering)
         {
@@ -640,6 +696,8 @@ namespace FootballLegacy.Simulation
                 best = distance;
                 p.Mark = i;
             }
+
+            if (!covering && p.Mark >= 0) HandOverMark(p, tick, x, y, best, role.Mark);
 
             bool tracking = false;
             int runnerPace = 0;

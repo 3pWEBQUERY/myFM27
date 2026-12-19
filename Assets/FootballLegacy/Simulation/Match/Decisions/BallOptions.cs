@@ -243,6 +243,8 @@ namespace FootballLegacy.Simulation
                         : LaneRisk(p, lx, ly, steps);
                     int route = variety > 0 && laneToRunner <= 8 && p.Attack.NewLane(p, tick, lx, ly) ? variety : 0;
                     if (extra > 0 && OpenOutlet(p, lx, ly, laneToRunner)) route += extra;
+                    if (offside == 0 && receiverDepth <= line)
+                        route += ReturnBenefit(p, i, tick, plan, lx, ly, laneToRunner);
                     Offer(Lead, service + movement / 36 + call + route - laneToRunner, lx, ly, i);
                 }
 

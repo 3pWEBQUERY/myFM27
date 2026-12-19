@@ -74,6 +74,8 @@ namespace FootballLegacy.Simulation
                 travelFatigue = home.Place == away.Place ? 0 : home.NationId == away.NationId ? 2 : 5;
                 for (int i = 11; i < 22; i++) ApplyAwayConditions(Players[i]);
             }
+            for (int side = 0; side < 2; side++)
+                practice[side] = new PracticeClock(rosters[side], History(side).Practice);
             StartPeriod();
         }
 
@@ -102,6 +104,7 @@ namespace FootballLegacy.Simulation
                 p.BaseX = Depth(side, slot.X); p.BaseY = p.Direction > 0 ? slot.Y : 68000 - slot.Y;
                 p.Role = slot.Role; p.DefRole = slot.DefRole;
             }
+            AssignPartnerships(side);
         }
 
         private void StartPeriod()
@@ -208,6 +211,7 @@ namespace FootballLegacy.Simulation
         private void Finish()
         {
             if (shootout && !finishRequested) { finishRequested = true; return; }
+            CompletePractice();
             foreach (var p in Players) totals[p.Side].Distance += p.Distance;
             result = new MatchResult(totals, trace.Finish(Events), Events, Tick, fieldTicks, rosters);
         }

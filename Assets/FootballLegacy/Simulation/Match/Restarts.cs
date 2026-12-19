@@ -67,6 +67,7 @@ namespace FootballLegacy.Simulation
             if (type == Restart.IndirectFreeKick && Depth(side, x) > 99500 &&
                 Math.Abs(y - 34000) <= 9160)
                 x = Depth(side, 99500);
+            ResetCombination();
             ResolveFlight(-1, false);
             caught = false;
             advantageUntil = 0;

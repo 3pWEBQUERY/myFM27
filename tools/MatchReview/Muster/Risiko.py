@@ -80,19 +80,43 @@ def digest(value):
     return isinstance(value, str) and re.fullmatch("[A-F0-9]{64}", value)
 
 
+def check_experience(blob, offset):
+    """V3 enthält je Spieler drei Formationszeiten und je Paar eine gemeinsame Zeit."""
+    require(offset < len(blob), "Fehlende Einsatzzeiten.")
+    count = blob[offset]
+    offset += 1
+    require(1 <= count <= 25, "Ungültige Anzahl Spieler mit Einsätzen.")
+    # Je Spieler zehn Bytes, danach zwei Bytes je ungeordnetem Paar.
+    require(offset + 10*count + count*(count-1) == len(blob), "Ungültige Länge der Einsatzzeiten.")
+    totals = []
+    previous = 0
+    for _ in range(count):
+        player, *minutes = struct.unpack_from("<iHHH", blob, offset)
+        offset += 10
+        require(player > previous and 0 < max(minutes) <= 540, "Ungültiger Spieler oder Formationszeit.")
+        previous = player
+        totals.append(sum(minutes))
+    for i in range(1, count):
+        for j in range(i):
+            shared, = struct.unpack_from("<H", blob, offset)
+            offset += 2
+            require(shared <= min(540, totals[i], totals[j]), "Ungültige gemeinsame Einsatzzeit.")
+    return offset
+
+
 def state(text, club):
-    require(isinstance(text, str) and 0 < len(text) <= 1024, "Fehlende Folgeerinnerung.")
+    require(isinstance(text, str) and 0 < len(text) <= 2304, "Fehlende oder zu lange Folgeerinnerung.")
     blob = b64decode(text, validate=True)
     require(len(blob) >= 6, "Unvollständige Erinnerung.")
     version, team, count = struct.unpack_from("<BiB", blob)
-    require(version in (1, 2) and team == club and count <= 22, "Ungültige Version oder Vereinszuordnung.")
+    require(version in (1, 2, 3) and team == club and count <= 22, "Ungültige Version oder Vereinszuordnung.")
     has_corner = False
     offset, previous = 6, 0
     for _ in range(count):
         require(offset + 5 <= len(blob), "Unvollständige Spielererinnerung.")
         player, flags = struct.unpack_from("<iB", blob, offset)
         offset += 5
-        require(previous < player and 0 < flags < (16 if version == 2 else 8)
+        require(previous < player and 0 < flags < (8 if version == 1 else 16)
                 and (flags & 3) != 2, "Ungültige Spielererinnerung.")
         previous = player
         for mask in (1, 4):
@@ -108,7 +132,10 @@ def state(text, club):
             require(recipient > 0 and recipient != player, "Ungültiger Empfänger der Ecke.")
             offset += 4
             has_corner = True
-    require(has_corner == (version == 2), "Version 2 erfordert mindestens eine Ecke mit Empfänger.")
+    if version == 2:
+        require(has_corner, "Version 2 erfordert mindestens eine Ecke mit Empfänger.")
+    if version == 3:
+        offset = check_experience(blob, offset)
     require(offset == len(blob) and b64encode(blob).decode() == text, "Ungültige Kodierung.")
 
 
