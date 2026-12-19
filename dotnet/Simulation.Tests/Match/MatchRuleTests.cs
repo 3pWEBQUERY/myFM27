@@ -435,6 +435,49 @@ namespace FootballLegacy.Simulation.Tests
             Assert.That(counts[3, 0], Is.GreaterThanOrEqualTo(12), "Den Kopfball eines Mitspielers darf er aufnehmen.");
         }
 
+        // Regel 12: Die Sperre nach dem Rückpass gilt, bis ein anderer Spieler den Ball berührt. Spielt der Torhüter den
+        // Rückpass selbst kurz weiter, darf er ihn danach nicht mit der Hand aufnehmen.
+        [Test]
+        public void TheKeepersOwnKickDoesNotLiftTheBackPassRule()
+        {
+            int kicks = 0, hands = 0, feet = 0;
+            for (ulong seed = 1; seed <= 20; seed++)
+            {
+                var engine = MatchKit.Scene(seed);
+                engine.ScenePlayer(0, 0, -490, 0);
+                MatchKit.Statue(engine, 1, 9, -100, 0);
+                var back = MatchKit.Statue(engine, 0, 2, -380, 60);
+                var keeper = MatchKit.Player(engine, 0, 0);
+                engine.SceneOwner(0, 2);
+                MatchKit.Force(engine, back, PlanKind.Pass, -490 * Dm, 0);
+                back.PlanReceiver = 0;
+                bool kicked = false;
+                int from = -1;
+                for (int t = 0; t < 300 && engine.Phase == MatchPhase.Play; t++)
+                {
+                    // Sobald der Torhüter den Rückpass am Fuss hat, spielt er ihn drei Meter weit ins Leere und entscheidet danach wieder frei.
+                    if (!kicked && engine.Owner == 0)
+                    {
+                        kicked = true;
+                        MatchKit.Force(engine, keeper, PlanKind.Pass, keeper.X + 3 * Pitch.Metre, keeper.Y);
+                    }
+                    engine.Step();
+                    if (kicked && from < 0 && engine.Owner != 0)
+                    {
+                        (from, keeper.NextDecision) = (engine.Events.Count, engine.Tick);
+                        kicks++;
+                    }
+                    if (from >= 0 && engine.LastTouch != 0) break;
+                    if (from >= 0 && engine.Holder == 0) { hands++; break; }
+                    if (from >= 0 && engine.Owner == 0) { feet++; break; }
+                }
+            }
+            TestContext.Progress.WriteLine($"Torhüter spielt den Rückpass in {kicks} von 20 Szenen kurz weiter: danach mit der Hand {hands}, mit dem Fuss {feet}");
+            Assert.That(kicks, Is.GreaterThanOrEqualTo(16), "Der Torhüter spielt den Rückpass mit dem Fuss weiter.");
+            Assert.That(hands + feet, Is.GreaterThanOrEqualTo(1), "Der Torhüter holt sich den eigenen kurzen Ball wieder.");
+            Assert.That(hands, Is.EqualTo(0), "Auch nach der eigenen Berührung bleibt der Rückpass für die Hand gesperrt.");
+        }
+
         [Test]
         public void ABackPassToTheKeeperStaysOnTheGround()
         {

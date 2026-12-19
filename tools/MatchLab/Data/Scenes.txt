@@ -1,0 +1,129 @@
+# Die 30 Szenen des Labors nach ME-81 und V25. Korridore in Prozent, eingefroren mit V25.
+# Szene|Nummer|Titel
+# Ausgang|Nummer|Schlüssel|Bezeichnung|Von|Bis
+# «mindestens 85» steht als 85 bis 100, «höchstens 8» als 0 bis 8, ein fester Wert als gleiche Grenzen.
+Szene|1|Strafstoss
+Ausgang|1|Tor|Tor|74|80
+Ausgang|1|Torhueter|Torhüter wehrt ab|13|20
+Ausgang|1|Daneben|Pfosten, Latte oder daneben|4|9
+Szene|2|Eins-gegen-eins
+Ausgang|2|Tor|Tor|30|42
+Ausgang|2|Torhueter|Torhüter wehrt ab oder sichert|28|40
+Ausgang|2|Daneben|Neben das Tor|8|16
+Ausgang|2|Gestellt|Vom Verteidiger gestellt|10|22
+Szene|3|Freier Schuss aus 11 m
+Ausgang|3|Tor|Tor|28|40
+Ausgang|3|Parade|Parade|35|48
+Ausgang|3|Daneben|Neben oder über das Tor|15|28
+Szene|4|Schuss aus 20 m
+Ausgang|4|Tor|Tor|3|7
+Ausgang|4|Parade|Parade|22|34
+Ausgang|4|Geblockt|Geblockt|18|30
+Ausgang|4|Daneben|Neben oder über das Tor|35|50
+Szene|5|Spitzer Winkel
+Ausgang|5|Tor|Tor|5|10
+Ausgang|5|Parade|Parade|35|50
+Ausgang|5|Daneben|Neben das Tor|40|55
+Szene|6|Kopfball nach Flanke
+Ausgang|6|Luftduell|Angreifer gewinnt das Luftduell|42|58
+Ausgang|6|AufsTor|Kopfball aufs Tor|16|28
+Ausgang|6|Tor|Tor|6|12
+Szene|7|Direkter Freistoss aus 22 m
+Ausgang|7|Tor|Tor|4|9
+Ausgang|7|Parade|Parade|15|28
+Ausgang|7|Mauer|In die Mauer|22|35
+Ausgang|7|Daneben|Neben oder über das Tor|35|50
+Szene|8|Abpraller
+Ausgang|8|Stuermer|Stürmer zuerst am Ball|42|58
+Ausgang|8|Tor|Tor innert 3 s|15|28
+Szene|9|Konter 2 gegen 1
+Ausgang|9|Abschluss|Abschluss|70|88
+Ausgang|9|Tor|Tor|28|42
+Ausgang|9|Ballgewinn|Ballgewinn des Verteidigers|8|20
+Ausgang|9|Abseits|Abseits|2|10
+Szene|10|Konter 3 gegen 2
+Ausgang|10|Abschluss|Abschluss|60|80
+Ausgang|10|Tor|Tor|20|32
+Ausgang|10|Ballgewinn|Ballgewinn der Verteidiger|15|30
+Ausgang|10|Abseits|Abseits|3|10
+Szene|11|Flanke vom rechten Flügel
+Ausgang|11|Mitspieler|Mitspieler zuerst am Ball|20|33
+Ausgang|11|Abschluss|Abschluss|14|26
+Ausgang|11|Tor|Tor|3|7
+Ausgang|11|Torhueter|Torhüter fängt oder faustet|8|18
+Ausgang|11|Klaerung|Verteidiger klärt|45|62
+Szene|12|Hinterlaufen
+Ausgang|12|Angespielt|Hinterlaufender angespielt|35|55
+Ausgang|12|Flanke|Flanke oder Eindringen in den Strafraum innert 8 s|45|65
+Ausgang|12|Ballverlust|Ballverlust|20|35
+Szene|13|Steilpass
+Ausgang|13|Stuermer|Stürmer frei am Ball|18|30
+Ausgang|13|Abseits|Abseits|12|25
+Ausgang|13|Abgefangen|Abgefangen|30|45
+Ausgang|13|Torhueter|Torhüter läuft ab|8|18
+Ausgang|13|Aus|Ball im Aus|3|10
+Szene|14|Positionsangriff gegen tiefen Block
+Ausgang|14|Abschluss|Abschluss|15|28
+Ausgang|14|Ballverlust|Ballverlust|35|52
+Ausgang|14|Gehalten|Ballbesitz gehalten|25|42
+Szene|15|Dribbling 1 gegen 1 am Flügel
+Ausgang|15|Vorbei|Vorbei|32|46
+Ausgang|15|Ballgewinn|Sauberer Ballgewinn|28|42
+Ausgang|15|Foul|Foul|8|16
+Ausgang|15|Frei|Ball im Aus oder frei|8|20
+Szene|16|Verlagerung über 45 m
+Ausgang|16|Annahme|Kontrollierte Annahme|62|80
+Ausgang|16|Abgefangen|Abgefangen|8|20
+Ausgang|16|Aus|Im Aus|8|20
+Szene|17|Pressingfalle an der Seitenlinie
+Ausgang|17|Ballgewinn|Ballgewinn innert 6 s|28|42
+Ausgang|17|Befreiung|Langer Befreiungsschlag|22|36
+Ausgang|17|Loesung|Spielerische Lösung|15|28
+Ausgang|17|FoulEinwurf|Foul oder Einwurf|8|20
+Szene|18|Kurzer Abstoss gegen hohes Pressing
+Ausgang|18|Ballgewinn|Ballgewinn im Angriffsdrittel innert 10 s|12|24
+Ausgang|18|Aufbau|Aufbau über die Mittellinie|50|68
+Ausgang|18|LangerBall|Langer Ball|15|30
+Szene|19|Hohe Abwehrlinie gegen langen Ball
+Ausgang|19|Abseits|Abseits|25|42
+Ausgang|19|Verteidiger|Verteidiger oder Torhüter zuerst am Ball|35|50
+Ausgang|19|Stuermer|Stürmer frei am Ball|15|28
+Szene|20|Letzter Mann
+Ausgang|20|Ballgewinn|Sauberer Ballgewinn|25|40
+Ausgang|20|FoulRot|Foul mit Roter Karte|8|18
+Ausgang|20|Abschluss|Abschluss|45|62
+Szene|21|Luftduell nach Abschlag
+Ausgang|21|Sieg|Sieg im Luftduell je Spieler|44|56
+Ausgang|21|Foul|Foul|4|10
+Ausgang|21|ZweiterBall|Zweiter Ball bei der Mannschaft des Siegers|50|65
+Szene|22|Rücklage in den Rückraum
+Ausgang|22|Abschluss|Abschluss|40|58
+Ausgang|22|Tor|Tor|10|18
+Ausgang|22|Geblockt|Geblockt oder geklärt|40|55
+Szene|23|Ecke
+Ausgang|23|Angreifer|Angreifer zuerst am Ball|20|32
+Ausgang|23|Abschluss|Abschluss|16|28
+Ausgang|23|Tor|Tor|2.5|4.5
+Ausgang|23|Torhueter|Torhüter fängt oder faustet|8|18
+Ausgang|23|Konter|Gegner in der anderen Hälfte am Ball innert 15 s|3|10
+Szene|24|Freistoss aus dem Halbfeld
+Ausgang|24|Angreifer|Angreifer zuerst am Ball|18|30
+Ausgang|24|Abschluss|Abschluss|12|22
+Ausgang|24|Tor|Tor|2|4
+Szene|25|Einwurf im Angriffsdrittel
+Ausgang|25|Gehalten|Ballbesitz nach 5 s gehalten|60|78
+Szene|26|Langer Abstoss
+Ausgang|26|ZweiterBall|Eigene Mannschaft kontrolliert den zweiten Ball|40|55
+Szene|27|Anstoss
+Ausgang|27|Gehalten|Ballbesitz nach 10 s gehalten|85|100
+Ausgang|27|Regelverstoss|Regelverstoss|0|0
+Szene|28|Elfmeterschiessen
+Ausgang|28|Verwandelt|Verwandelt|74|80
+Ausgang|28|Sieger|Sieger steht fest|100|100
+Ausgang|28|Regelgerecht|Reihenfolge und Abbruch regelgerecht|100|100
+Szene|29|Rückpass zum Torhüter unter Druck
+Ausgang|29|Hand|Torhüter nimmt den Ball mit der Hand auf|0|0
+Ausgang|29|Sicher|Ball sicher aus dem eigenen Drittel gespielt|85|100
+Ausgang|29|Ballverlust|Ballverlust im eigenen Drittel|0|8
+Szene|30|Laufduell über 40 m
+Ausgang|30|Schneller|Der schnellere Spieler zuerst am Ball|90|100

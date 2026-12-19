@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>FootballLegacy.MatchLab</AssemblyName>
+    <RootNamespace>FootballLegacy.MatchLab</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredPGO>true</TieredPGO>
+    <SatelliteResourceLanguages>de</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../dotnet/Simulation/FootballLegacy.Simulation.csproj" />
+    <InternalsVisibleTo Include="FootballLegacy.Simulation.Tests" />
+    <None Include="../../Assets/StreamingAssets/FootballLegacy/*.txt" Link="Data/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Data/*.txt" Link="Lab/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Referenz/*.txt" Link="Lab/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Debugger/Debugger.html" LogicalName="Debugger.html" />
+  </ItemGroup>
+</Project>

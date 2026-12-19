@@ -39,6 +39,33 @@ Das .NET-Projekt bindet die C#-Quellen direkt aus `Assets/FootballLegacy/Simulat
 
 Im bestehenden Git-Repository ist `.githooks/pre-commit` lokal aktiv. In einem frischen Git-Klon aktiviert `git config --local core.hooksPath .githooks` die Prüfung vor Commits. Das ZIP enthält den versionierten Quellstand ohne Git-Verwaltung.
 
+## Labor der Match-Engine
+
+Das Labor unter `tools/MatchLab/` rechnet Partien ohne Darstellung und prüft die Engine gegen die Zielwerte der PRD. Es läuft mit .NET 8 unter Linux und auf dem Mac und verwendet dieselben Quellen und Datendateien wie das Spiel. `bash scripts/lab.sh` baut es und führt einen Befehl aus. Das Skript nutzt das .NET SDK und den Paketordner des Testskripts und lädt nichts herunter. Nach einem frischen Entpacken darum zuerst `bash scripts/test.sh` ausführen.
+
+```bash
+bash scripts/lab.sh hilfe
+```
+
+| Befehl | Zweck |
+| --- | --- |
+| `masse` | Massensimulation einer Liga mit Bericht über Soll, Ist und Abweichung für alle Zielwerte (ME-80) |
+| `szenen` | Die 30 Szenen mit ihren Zielkorridoren, je 2 000 Läufe (ME-81, V25) |
+| `debugger` | 2D-Debugger als eigenständige HTML-Datei für eine Szene oder einen Ausschnitt einer Partie (ME-82, V24) |
+| `pruefsummen` | Prüfsummen von 200 Partien gegen die mitgelieferte Referenz `tools/MatchLab/Referenz/Pruefsummen.txt` (QS-02, V33) |
+| `build` | Vergleich zweier gespeicherter Läufe mit denselben Startwerten (ME-83) |
+| `vergleich` | Vollsimulation gegen Schnellsimulation auf denselben Paarungen (V23) |
+| `kurve` | Siegquote der stärkeren Mannschaft über neun Stärkeunterschiede (V19) |
+| `staerken`, `spur`, `optionen` | Diagnose: Mannschaften einer Liga, Ereignisse eines Ausschnitts, gewählte Aktionen am Ball |
+
+**Gerätevergleich auf dem Mac.** Der folgende Befehl rechnet 200 Partien und vergleicht ihre Prüfsummen mit der Referenz aus der Linux-Umgebung. Er dauert rund eine Minute, schreibt nichts ausserhalb des Projektordners und endet mit «Ergebnis: gleich» oder nennt die abweichenden Partien.
+
+```bash
+bash scripts/lab.sh pruefsummen
+```
+
+Eine Laufdatei aus `masse --lauf Datei` und `szenen --lauf Datei` hält alle Partien und Szenenzählungen eines Standes fest. `build LaufA LaufB` stellt zwei solche Läufe nebeneinander. Die Datei des Debuggers öffnet jeder Browser ohne Netzwerkzugriff.
+
 ## Herkunft und Stand
 
 - [Weltparameter](Assets/StreamingAssets/FootballLegacy/World.txt) · [Namensprüfung und Quellen](docs/NAMEN.md)

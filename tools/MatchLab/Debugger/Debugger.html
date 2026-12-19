@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Football Legacy · 2D-Debugger</title>
+<style>
+  :root { --bg:#14181c; --panel:#1c2228; --line:#2c353e; --text:#e6eaee; --dim:#93a0ad; --home:#e8b53a; --away:#58a6e8; --accent:#7bd389; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  header { padding:10px 16px; border-bottom:1px solid var(--line); display:flex; gap:16px; align-items:baseline; flex-wrap:wrap; }
+  header h1 { font-size:16px; margin:0; font-weight:600; }
+  header span { color:var(--dim); font-size:12px; }
+  main { display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:12px; padding:12px 16px; }
+  @media (max-width:1000px) { main { grid-template-columns:1fr; } }
+  canvas { width:100%; display:block; background:#1d5b34; border-radius:6px; cursor:crosshair; }
+  .bar { display:flex; gap:10px; align-items:center; margin-top:10px; flex-wrap:wrap; }
+  button { background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:5px; padding:6px 10px; font:inherit; cursor:pointer; }
+  button:hover { border-color:var(--dim); }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+  input[type=range] { flex:1; min-width:200px; accent-color:var(--accent); }
+  select { background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:5px; padding:5px; font:inherit; }
+  .clock { font-variant-numeric:tabular-nums; min-width:150px; color:var(--dim); }
+  aside section { background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:10px 12px; margin-bottom:12px; }
+  aside h2 { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--dim); margin:0 0 8px; font-weight:600; }
+  label { display:flex; gap:8px; align-items:center; padding:2px 0; cursor:pointer; }
+  input[type=checkbox] { accent-color:var(--accent); }
+  dl { display:grid; grid-template-columns:auto 1fr; gap:2px 10px; margin:0; }
+  dt { color:var(--dim); } dd { margin:0; font-variant-numeric:tabular-nums; }
+  table { border-collapse:collapse; width:100%; font-size:12.5px; font-variant-numeric:tabular-nums; }
+  td, th { text-align:left; padding:2px 4px; border-bottom:1px solid var(--line); }
+  th { color:var(--dim); font-weight:500; }
+  tr.pick td { color:var(--accent); font-weight:600; }
+  #log { max-height:230px; overflow:auto; font-size:12.5px; }
+  #log div { padding:2px 0; border-bottom:1px solid var(--line); cursor:pointer; }
+  #log div.now { color:var(--accent); }
+  #log time { color:var(--dim); display:inline-block; width:54px; font-variant-numeric:tabular-nums; }
+  .empty { color:var(--dim); }
+  .key { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">2D-Debugger</h1>
+  <span id="state"></span>
+  <span><i class="key" style="background:var(--home)"></i>Heim spielt nach rechts · <i class="key" style="background:var(--away)"></i>Gast spielt nach links</span>
+</header>
+<main>
+  <div>
+    <canvas id="pitch" width="1500" height="1000" aria-label="Spielfeld mit Spielern und Ball"></canvas>
+    <div class="bar">
+      <button id="play" type="button">Abspielen</button>
+      <button id="back" type="button" title="Einen Rechenschritt zurück (Pfeil links)">−1</button>
+      <button id="next" type="button" title="Einen Rechenschritt vor (Pfeil rechts)">+1</button>
+      <input id="time" type="range" min="0" max="0" value="0" aria-label="Zeitleiste">
+      <span class="clock" id="clock"></span>
+      <select id="speed" aria-label="Tempo">
+        <option value="0.25">¼ Tempo</option><option value="0.5">½ Tempo</option><option value="1" selected>Echtzeit</option><option value="2">2-fach</option><option value="4">4-fach</option>
+      </select>
+    </div>
+  </div>
+  <aside>
+    <section>
+      <h2>Ebenen</h2>
+      <label><input type="checkbox" id="lView" checked> Sichtfelder</label>
+      <label><input type="checkbox" id="lOptions" checked> Bewertete Optionen</label>
+      <label><input type="checkbox" id="lTargets" checked> Laufziele</label>
+      <label><input type="checkbox" id="lMarks" checked> Deckungszuordnungen</label>
+      <label><input type="checkbox" id="lOffside" checked> Abseitslinien</label>
+      <label><input type="checkbox" id="lAll"> Sichtfeld aller Spieler statt des gewählten</label>
+    </section>
+    <section>
+      <h2>Gewählter Spieler</h2>
+      <div id="player" class="empty">Auf einen Spieler klicken. Ohne Wahl gilt der Spieler am Ball.</div>
+    </section>
+    <section>
+      <h2>Bewertete Optionen der letzten Entscheidung</h2>
+      <div id="options" class="empty">Noch keine Entscheidung im Ausschnitt.</div>
+    </section>
+    <section>
+      <h2>Ereignisse</h2>
+      <div id="log"></div>
+    </section>
+  </aside>
+</main>
+<script>
+"use strict";
+const D = /*DATEN*/null;
+const $ = id => document.getElementById(id);
+const INTENT = ["Ordnung","zum Ball","Annahme","Ballführung","Pressing","Absichern","Deckung","Lauf in die Tiefe","Entgegenkommen","Hinterlaufen","Lauf in den Strafraum","Freilaufen","Torhüter","Spielfortsetzung","am Boden"];
+const PLAN = ["–","Pass","Schuss","Klärung","Dribbling","Halten"];
+const PASS = ["flach","hoch","steil","Flanke","zurück","direkt","Einwurf"];
+const PHASE = ["Spiel läuft","Unterbrechung","Elfmeterschiessen","beendet"];
+const HOME = "#e8b53a", AWAY = "#58a6e8";
+const canvas = $("pitch"), g = canvas.getContext("2d");
+const LEN = 5250, WID = 3400, PAD = 300, S = canvas.width / (2 * (LEN + PAD));
+canvas.height = Math.round(2 * (WID + PAD) * S);
+const px = x => (x + LEN + PAD) * S, py = y => (y + WID + PAD) * S;
+let frame = 0, picked = -1, playing = false, last = 0, carry = 0;
+
+if (!D) {
+  $("title").textContent = "2D-Debugger ohne Daten";
+  $("state").textContent = "Diese Datei ist die Vorlage. Das Labor schreibt sie mit Daten: lab debugger --ziel Datei.html";
+} else {
+  $("title").textContent = D.titel;
+  $("state").textContent = D.stand;
+  $("time").max = D.schritte.length - 1;
+  const log = $("log");
+  D.schritte.forEach((f, i) => f[12].forEach(e => {
+    const row = document.createElement("div");
+    row.dataset.frame = i;
+    row.innerHTML = "<time>" + (f[0] / 20).toFixed(2) + " s</time>";
+    row.appendChild(document.createTextNode(D.ereignisse[e]));
+    row.onclick = () => { frame = i; draw(); };
+    log.appendChild(row);
+  }));
+  if (!log.children.length) log.innerHTML = '<span class="empty">Keine Ereignisse im Ausschnitt.</span>';
+  draw();
+}
+
+function player(f, i) { const p = f[9], o = i * 8; return { x:p[o], y:p[o+1], face:p[o+2], intent:p[o+3], tx:p[o+4], ty:p[o+5], mark:p[o+6], flags:p[o+7], off:(p[o+7] & 8) !== 0 }; }
+
+function field() {
+  g.fillStyle = "#1d5b34"; g.fillRect(0, 0, canvas.width, canvas.height);
+  g.strokeStyle = "rgba(255,255,255,.75)"; g.lineWidth = 2;
+  g.strokeRect(px(-LEN), py(-WID), 2 * LEN * S, 2 * WID * S);
+  g.beginPath(); g.moveTo(px(0), py(-WID)); g.lineTo(px(0), py(WID)); g.stroke();
+  g.beginPath(); g.arc(px(0), py(0), 915 * S, 0, 2 * Math.PI); g.stroke();
+  for (const d of [-1, 1]) {
+    g.strokeRect(px(d > 0 ? LEN - 1650 : -LEN), py(-2016), 1650 * S, 4032 * S);
+    g.strokeRect(px(d > 0 ? LEN - 550 : -LEN), py(-916), 550 * S, 1832 * S);
+    g.strokeRect(px(d > 0 ? LEN : -LEN - 200), py(-366), 200 * S, 732 * S);
+    g.beginPath(); g.arc(px(d * (LEN - 1100)), py(0), 3, 0, 2 * Math.PI); g.fillStyle = "#fff"; g.fill();
+  }
+}
+
+function sight(p, colour) {
+  const a = p.face / 256 * 2 * Math.PI, x = px(p.x), y = py(p.y);
+  g.fillStyle = colour;
+  g.beginPath(); g.moveTo(x, y); g.arc(x, y, 3500 * S, a - Math.PI / 2, a + Math.PI / 2); g.closePath(); g.fill();
+  g.strokeStyle = colour.replace(/[\d.]+\)$/, "0.6)"); g.lineWidth = 1;
+  g.strokeRect(x - D.sinn * S, y - D.sinn * S, 2 * D.sinn * S, 2 * D.sinn * S);
+}
+
+function decision(actor) {
+  for (let i = frame; i >= 0 && i > frame - 60; i--) {
+    const o = D.schritte[i][10], c = D.schritte[i][11], list = [];
+    for (let k = 0; k < o.length; k += 7) if (o[k] === actor) list.push({ kind:o[k+1], pass:o[k+2], to:o[k+3], x:o[k+4], y:o[k+5], use:o[k+6] });
+    if (!list.length) continue;
+    let pick = null;
+    for (let k = 0; k < c.length; k += 5) if (c[k] === actor) pick = { kind:c[k+1], x:c[k+2], y:c[k+3], use:c[k+4] };
+    return { at:i, list, pick };
+  }
+  return null;
+}
+
+function draw() {
+  if (!D) return;
+  const f = D.schritte[frame], focus = picked >= 0 ? picked : f[4];
+  field();
+  if ($("lOffside").checked) {
+    for (const [side, colour] of [[0, HOME], [1, AWAY]]) {
+      g.strokeStyle = colour; g.setLineDash([10, 8]); g.lineWidth = 2;
+      g.beginPath(); g.moveTo(px(f[6 + side]), py(-WID)); g.lineTo(px(f[6 + side]), py(WID)); g.stroke(); g.setLineDash([]);
+    }
+  }
+  if ($("lView").checked) {
+    if ($("lAll").checked) { for (let i = 0; i < 22; i++) { const p = player(f, i); if (!p.off) sight(p, i < 11 ? "rgba(232,181,58,0.05)" : "rgba(88,166,232,0.05)"); } }
+    else if (focus >= 0) { const p = player(f, focus); if (!p.off) sight(p, focus < 11 ? "rgba(232,181,58,0.16)" : "rgba(88,166,232,0.16)"); }
+  }
+  for (let i = 0; i < 22; i++) {
+    const p = player(f, i); if (p.off) continue;
+    if ($("lTargets").checked && Math.hypot(p.tx - p.x, p.ty - p.y) > 80) {
+      g.strokeStyle = "rgba(255,255,255,.45)"; g.lineWidth = 1; g.setLineDash([4, 4]);
+      g.beginPath(); g.moveTo(px(p.x), py(p.y)); g.lineTo(px(p.tx), py(p.ty)); g.stroke(); g.setLineDash([]);
+      g.strokeRect(px(p.tx) - 3, py(p.ty) - 3, 6, 6);
+    }
+    if ($("lMarks").checked && p.mark >= 0) {
+      const m = player(f, p.mark);
+      if (!m.off) { g.strokeStyle = "rgba(255,90,90,.8)"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(px(p.x), py(p.y)); g.lineTo(px(m.x), py(m.y)); g.stroke(); }
+    }
+  }
+  const dec = focus >= 0 ? decision(focus) : null;
+  if ($("lOptions").checked && dec) {
+    const from = player(D.schritte[dec.at], focus), top = Math.max(...dec.list.map(o => o.use)), low = Math.min(...dec.list.map(o => o.use));
+    for (const o of dec.list) {
+      const share = top > low ? (o.use - low) / (top - low) : 1, pick = dec.pick && o.kind === dec.pick.kind && o.x === dec.pick.x && o.y === dec.pick.y;
+      g.strokeStyle = pick ? "#7bd389" : "rgba(255,255,255," + (0.15 + 0.5 * share) + ")"; g.lineWidth = pick ? 3 : 1 + 2 * share;
+      g.beginPath(); g.moveTo(px(from.x), py(from.y)); g.lineTo(px(o.x), py(o.y)); g.stroke();
+      g.fillStyle = pick ? "#7bd389" : "rgba(255,255,255,.85)"; g.font = "11px system-ui"; g.fillText(o.use, px(o.x) + 4, py(o.y) - 4);
+    }
+  }
+  for (let i = 0; i < 22; i++) {
+    const p = player(f, i); if (p.off) continue;
+    const x = px(p.x), y = py(p.y), a = p.face / 256 * 2 * Math.PI, r = 9;
+    g.fillStyle = i < 11 ? HOME : AWAY; g.globalAlpha = p.flags & 1 ? 0.45 : 1;
+    g.beginPath(); g.arc(x, y, r, 0, 2 * Math.PI); g.fill(); g.globalAlpha = 1;
+    g.strokeStyle = i === focus ? "#fff" : "rgba(0,0,0,.6)"; g.lineWidth = i === focus ? 3 : 1; g.stroke();
+    g.strokeStyle = "#000"; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 14, y + Math.sin(a) * 14); g.stroke();
+    if (p.flags & 2) { g.strokeStyle = "#fff"; g.lineWidth = 1; g.beginPath(); g.arc(x, y, r + 4, 0, 2 * Math.PI); g.stroke(); }
+    if (p.flags & 4) { g.fillStyle = "#ff5a5a"; g.fillRect(x + 8, y - 14, 6, 6); }
+    g.fillStyle = "#111"; g.font = "bold 10px system-ui"; g.textAlign = "center"; g.fillText(i % 11 + 1, x, y + 3.5); g.textAlign = "left";
+  }
+  const bx = px(f[1]), by = py(f[2]), lift = f[3] * S;
+  g.fillStyle = "rgba(0,0,0,.35)"; g.beginPath(); g.arc(bx, by, 4, 0, 2 * Math.PI); g.fill();
+  g.fillStyle = "#fff"; g.beginPath(); g.arc(bx, by - lift, 4 + Math.min(4, f[3] / 150), 0, 2 * Math.PI); g.fill(); g.strokeStyle = "#000"; g.lineWidth = 1; g.stroke();
+  $("time").value = frame;
+  $("clock").textContent = (f[0] / 20).toFixed(2) + " s · " + PHASE[f[8]] + " · Ball " + (f[3] / 100).toFixed(1) + " m hoch";
+  panel(f, focus, dec);
+  for (const row of $("log").children) if (row.dataset) row.classList.toggle("now", +row.dataset.frame === frame);
+}
+
+function panel(f, focus, dec) {
+  const box = $("player"), opt = $("options");
+  if (focus < 0 || player(f, focus).off) { box.className = "empty"; box.textContent = "Auf einen Spieler klicken. Ohne Wahl gilt der Spieler am Ball."; }
+  else {
+    const p = player(f, focus), before = frame > 0 ? player(D.schritte[frame - 1], focus) : p;
+    const speed = Math.hypot(p.x - before.x, p.y - before.y) * 20 / 100;
+    box.className = "";
+    box.innerHTML = "<dl><dt>Spieler</dt><dd>" + (focus < 11 ? "Heim " : "Gast ") + (focus % 11 + 1) + " · " + D.rollen[focus] + "</dd>"
+      + "<dt>Absicht</dt><dd>" + INTENT[p.intent] + "</dd><dt>Tempo</dt><dd>" + speed.toFixed(1) + " m/s</dd>"
+      + "<dt>Ort</dt><dd>" + (p.x / 100).toFixed(1) + " / " + (p.y / 100).toFixed(1) + " m</dd>"
+      + "<dt>Laufziel</dt><dd>" + (p.tx / 100).toFixed(1) + " / " + (p.ty / 100).toFixed(1) + " m</dd>"
+      + "<dt>Deckt</dt><dd>" + (p.mark >= 0 ? (p.mark < 11 ? "Heim " : "Gast ") + (p.mark % 11 + 1) : "–") + "</dd>"
+      + "<dt>Zustand</dt><dd>" + ((p.flags & 1 ? "am Boden " : "") + (p.flags & 2 ? "Schulterblick " : "") + (p.flags & 4 ? "im Abseits " : "") || "–") + "</dd></dl>";
+  }
+  if (!dec) { opt.className = "empty"; opt.textContent = "Noch keine Entscheidung im Ausschnitt."; return; }
+  opt.className = "";
+  const rows = dec.list.slice().sort((a, b) => b.use - a.use).slice(0, 12).map(o => {
+    const pick = dec.pick && o.kind === dec.pick.kind && o.x === dec.pick.x && o.y === dec.pick.y;
+    return "<tr" + (pick ? ' class="pick"' : "") + "><td>" + PLAN[o.kind] + (o.kind === 1 ? " " + PASS[o.pass] : "") + "</td><td>"
+      + (o.to >= 0 ? (o.to < 11 ? "Heim " : "Gast ") + (o.to % 11 + 1) : "–") + "</td><td>" + o.use + "</td></tr>";
+  }).join("");
+  opt.innerHTML = "<div class='empty'>Entscheidung bei " + (D.schritte[dec.at][0] / 20).toFixed(2) + " s · " + dec.list.length + " Optionen · gewählt ist grün</div>"
+    + "<table><tr><th>Aktion</th><th>Ziel</th><th>Nutzen</th></tr>" + rows + "</table>";
+}
+
+function step(now) {
+  if (!playing) return;
+  carry += (now - last) / 50 * +$("speed").value; last = now;
+  const jump = Math.floor(carry);
+  if (jump > 0) { carry -= jump; frame = Math.min(D.schritte.length - 1, frame + jump); draw(); }
+  if (frame >= D.schritte.length - 1) toggle(false); else requestAnimationFrame(step);
+}
+function toggle(on) {
+  playing = on; $("play").textContent = on ? "Anhalten" : "Abspielen";
+  if (on) { if (frame >= D.schritte.length - 1) frame = 0; last = performance.now(); carry = 0; requestAnimationFrame(step); }
+}
+if (D) {
+  $("play").onclick = () => toggle(!playing);
+  $("back").onclick = () => { toggle(false); frame = Math.max(0, frame - 1); draw(); };
+  $("next").onclick = () => { toggle(false); frame = Math.min(D.schritte.length - 1, frame + 1); draw(); };
+  $("time").oninput = e => { frame = +e.target.value; draw(); };
+  for (const id of ["lView", "lOptions", "lTargets", "lMarks", "lOffside", "lAll"]) $(id).onchange = draw;
+  document.addEventListener("keydown", e => {
+    if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+    if (e.key === "ArrowLeft") $("back").click(); else if (e.key === "ArrowRight") $("next").click(); else if (e.key === " ") { e.preventDefault(); $("play").click(); }
+  });
+  canvas.onclick = e => {
+    const r = canvas.getBoundingClientRect(), k = canvas.width / r.width, x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k;
+    const f = D.schritte[frame]; let best = -1, near = 18;
+    for (let i = 0; i < 22; i++) { const p = player(f, i); if (p.off) continue; const d = Math.hypot(px(p.x) - x, py(p.y) - y); if (d < near) { near = d; best = i; } }
+    picked = best; draw();
+  };
+}
+</script>
+</body>
+</html>

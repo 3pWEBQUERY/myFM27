@@ -419,7 +419,8 @@ namespace FootballLegacy.Simulation.Match
         {
             (actor.Plan, actor.FirstTime, Owner, kicker, kickTick, headed) = (PlanKind.None, false, -1, actor.Index, Tick, head);
             // Rückpassregel: Den absichtlichen Pass eines Mitspielers mit dem Fuss und seinen Einwurf darf der Torhüter nicht aufnehmen.
-            backPass = deliberatePass;
+            // Spielt der Torhüter den gesperrten Ball selbst weiter, bleibt die Sperre, bis ein anderer Spieler ihn berührt.
+            backPass = deliberatePass || backPass && actor.Keeper && lastTeam == actor.Team;
             actor.NextTouch = Tick + V(P.KickRecovery);
             Predict();
             int keep = kickReceiver;

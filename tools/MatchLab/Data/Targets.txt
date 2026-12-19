@@ -1,0 +1,23 @@
+# Zielwerte der Massensimulation (ME-80). Quelle sind Kapitel 27 und 11.9 der PRD, die Zählweise steht in V17.
+# Schlüssel|Bezeichnung|Einheit|Von|Bis|Nachkommastellen|Quelle
+Tore|Tore je Spiel||2.6|3.0|2|Kapitel 27
+Heimsieg|Heimsieg|%|42|46|1|Kapitel 27
+Unentschieden|Unentschieden|%|23|27|1|Kapitel 27
+Auswaertssieg|Auswärtssieg|%|28|33|1|Kapitel 27
+Schuesse|Schüsse je Team||11|14|2|Kapitel 27
+AufsTor|Anteil Schüsse aufs Tor|%|32|38|1|Kapitel 27
+Passquote|Passquote|%|78|86|1|Kapitel 27
+Fouls|Fouls je Team||10|13|2|Kapitel 27
+Gelb|Gelbe Karten je Spiel||3.5|4.5|2|Kapitel 27
+Rot|Rote Karten je Spiel||0.15|0.25|3|Kapitel 27
+Ecken|Ecken je Team||4.5|5.5|2|Kapitel 27
+Strafstoesse|Strafstösse je Spiel||0.25|0.35|3|Kapitel 27
+Abseits|Abseits je Team||1.5|2.5|2|Kapitel 27
+Torlos|Torlose Partien|%|6|9|1|Kapitel 11.9
+ZweiteHalbzeit|Tore in der zweiten Halbzeit|%|53|57|1|Kapitel 11.9
+Strafraum|Schüsse aus dem Strafraum|%|55|65|1|Kapitel 11.9
+XgJeSchuss|Erwartete Tore je Schuss||0.09|0.12|3|Kapitel 11.9
+Standardtore|Tore nach Standards mit Strafstössen|%|25|32|1|Kapitel 11.9
+Verwandelt|Verwandelte Strafstösse|%|74|80|1|Kapitel 11.9
+Kopfballtore|Kopfballtore|%|14|20|1|Kapitel 11.9
+Laufleistung|Laufleistung je Mannschaft|km|105|116|1|Kapitel 11.9

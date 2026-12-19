@@ -368,8 +368,8 @@ Das Paket läuft seit dem 18. Dezember 2026. Es ist noch nicht abgeschlossen. Di
 | 3.5 | Spielkern mit Wahrnehmung, Entscheidungen, Aktionen, Zweikämpfen und Torhüter | Erledigt, Commit `d9a00cd` |
 | 3.6 | Regeln, Standards, Heimvorteil und KI-Trainer im Spiel | Erledigt, Commit `280e134` |
 | 3.7 | Ereignisdaten, Kennzahlen und Matchaufzeichnung | Erledigt, Commit `90be126` |
-| 3.8 | Rechenkern der Schnellsimulation | Erledigt |
-| 3.9 | Labor mit Massensimulation, 30 Szenen, HTML-Debugger und Build-Vergleich | Offen |
+| 3.8 | Rechenkern der Schnellsimulation | Erledigt, Commit `659521e` |
+| 3.9 | Labor mit Massensimulation, 30 Szenen, HTML-Debugger und Build-Vergleich | Erledigt |
 | 3.10 | Dokumentation und Bericht | Offen |
 
 ### Schritt 3.1 · Festkomma-Rechenkern
@@ -721,7 +721,7 @@ Fünf von elf Korridoren aus Kapitel 27 sind in der Probe getroffen (Tore, Schü
 - Die Gewichte der Spielernote sind an acht Partien und an der heutigen, ungleichen Ballverteilung eingestellt. Nach der Abnahme des Spielkerns müssen sie neu eingestellt werden. F10 ist offen.
 - Eine Aufzeichnung lässt sich nur mit denselben Regeldaten abspielen. Der Fingerabdruck umfasst `Match.txt` und `Tactics.txt`. Eine Migration älterer Aufzeichnungen gibt es nicht. `Positions.txt` gehört nicht dazu, weil der Spielkern die Datei nicht liest.
 - Die Aufzeichnung trägt keine eigene Prüfsumme über ihre Bytes. Ein verfälschtes Attribut in einem Spielerprofil ergibt eine lesbare Aufzeichnung, die das Nachspielen dann nicht bestätigt.
-- Der Vergleich ganzer Partien zwischen Linux und dem Mac nach QS-02 und V33 steht aus. Die Prüfsummen dafür sind vorhanden, der Vergleich über 200 Partien folgt mit dem Labor in Schritt 3.9.
+- Der Vergleich ganzer Partien zwischen Linux und dem Mac nach QS-02 und V33 steht aus. Die Prüfsummen dafür sind vorhanden. Seit Schritt 3.9 liegen die Referenz über 200 Partien und der Befehl `bash scripts/lab.sh pruefsummen` vor, der Lauf auf dem Mac fehlt.
 - Ballbesitz und Laufleistung lassen sich nicht allein aus den Ereignissen berechnen. Sie stehen nur bei einer gerechneten Partie zur Verfügung.
 
 ### Schritt 3.8 · Rechenkern der Schnellsimulation
@@ -854,7 +854,383 @@ Der Rechenkern der Schnellsimulation bildet diese Ausschläge bewusst nicht nach
 - Die Wechsel liegen mit 7,28 je Partie unter den 7,65 der Vollsimulation, die Tore nach Standards mit 0,86 unter 0,94.
 - Nach einem Platzverweis des Torhüters kommt kein Ersatztorhüter. Der Trainer ersetzt wie in der Vollsimulation nur müde Feldspieler.
 - Die Siegquote steigt zwischen 20 und 30 Punkten Unterschied nicht (61,1 und 60,7 %). Der Profilgenerator vergibt bei beiden Unterschieden dieselben Grundwerte der Attribute, weil er ganzzahlig rechnet. Die Messregel von V19 lässt das zu.
-- `QuickProbeTests` und `ProbeTests` bleiben als ausdrücklich zu startende Diagnose im Testprojekt, bis das Labor in Schritt 3.9 sie ablöst.
+- `QuickProbeTests` und `ProbeTests` waren ausdrücklich zu startende Diagnosen im Testprojekt. Schritt 3.9 hat sie durch die Laborbefehle `masse`, `vergleich`, `staerken`, `spur` und `optionen` ersetzt und entfernt.
+
+### Schritt 3.9 · Labor
+
+Das Labor ist ein eigenes .NET-Programm unter `tools/MatchLab/` mit 15 Quelldateien und 2900 Zeilen C#. Es bindet die Simulation als Projekt ein, liest dieselben Datendateien wie das Spiel und rechnet jede Partie mit der unveränderten Engine. Die Simulation verweist nicht auf das Labor. Sie gewährt ihm wie dem Testprojekt nur Einblick in ihre internen Typen. `bash scripts/lab.sh <Befehl>` baut es und führt einen Befehl aus. Die Engine-Abnahme mit mindestens 10 000 Partien ist Paket 4 und hat nicht begonnen.
+
+| Befehl | PRD | Inhalt |
+| --- | --- | --- |
+| `masse` | ME-80, V16, V17 | Laborsaisons einer Liga ohne Darstellung auf allen Kernen. Der Spielplan ist eine doppelte Runde nach dem Kreisverfahren. Den Startwert jeder Partie bestimmen Basisstartwert, Saison, Runde und beide Mannschaften, das Ergebnis hängt darum nicht von der Zahl der Kerne ab. Der Bericht nennt für die 21 Zielwerte aus `Data/Targets.txt` Soll, Ist, 95-%-Vertrauensbereich, Abweichung und Urteil. Liegt eine Korridorgrenze im Vertrauensbereich, sagt das Urteil das dazu. Auf Wunsch folgt die Tabelle je Mannschaft |
+| `szenen` | ME-81, V25 | Die 30 Szenen stehen als Aufbau in `Scenes/Catalogue.cs`, ihre 95 Ausgänge mit Korridor in `Data/Scenes.txt`. Eine Bühne stellt Referenzspieler und Ball, danach rechnet die Engine wie im Spiel. Standards, Strafstoss, Anstoss und Elfmeterschiessen stellt die Engine selbst auf. Je Szene laufen 2 000 Läufe mit eigenem Startwert. Eine Szene besteht, wenn jeder Anteil im Korridor liegt |
+| `debugger` | ME-82, V24 | Eine Aufzeichnung hält je Rechenschritt Ball, 22 Spieler, Absicht, Laufziel, Deckung, Abseitslinien und die bewerteten Optionen der Entscheidung fest. Daraus entsteht eine einzelne HTML-Datei ohne Netzwerkzugriff mit Zeitleiste und schaltbaren Ebenen für Sichtfelder, bewertete Optionen, Laufziele, Deckungszuordnungen und Abseitslinien. Quelle ist eine Szene oder ein Ausschnitt einer Laborpartie |
+| `pruefsummen` | QS-02, V33 | Rechnet 200 Partien und vergleicht Startwert, Rechenschritte, Tore und SHA-256 jeder Partie mit der eingecheckten Referenz `Referenz/Pruefsummen.txt`. Der Kopf der Referenz nennt Regeldaten, Welt und Eingaben. Abweichungen werden je Partie gemeldet |
+| `build` | ME-83 | Stellt zwei gespeicherte Läufe nebeneinander: gleiche Eingaben, Partien mit gleicher Prüfsumme, jeder Zielwert in A und B mit Unterschied und Rauschen, Szenen mit anderer Zählung, Zahl der verschlechterten und verbesserten Urteile. Übernommen wird nach ME-83 nur ein Stand, der alle verglichenen Zielwerte und Szenen besteht. Sonst endet der Befehl mit Fehlercode |
+| `vergleich` | ME-02, V23 | Vollsimulation und Rechenkern der Schnellsimulation auf denselben Paarungen. Die Schnellsimulation rechnet jede Paarung mehrfach. Verbindlich sind Tore je Spiel, Heimsiegquote und Auswärtssiegquote, dazu kommen zehn Zeilen ohne Grenze |
+| `kurve` | V19 | Zwei Kader aus dem Profilgenerator im 4-4-2 mit neun Stärkeunterschieden, je zur Hälfte mit getauschtem Heimrecht, mit den vier Messregeln |
+| `staerken`, `spur`, `optionen` | – | Diagnose: Mannschaften einer Liga mit Stärke und Aufstellung, Ereignisse eines Ausschnitts, gewählte Aktionen am Ball. Sie lösen die Diagnosetests `ProbeTests`, `QuickProbeTests`, `StateTrace` und `ChoiceProbe` ab, die aus dem Testprojekt entfernt sind |
+
+Eine Laufdatei aus `masse --lauf` und `szenen --lauf` hält Programm, Regeldaten, Welt, Eingaben, jede Partie mit Prüfsumme und alle Szenenzählungen fest. Programm ist der SHA-256 der Simulations-Assembly, Regeldaten jener von `Match.txt` und `Tactics.txt`.
+
+**Tests.** 34 neue Testfälle in `LabTests` und ein neuer Regeltest in `MatchRuleTests`. Mit den bisherigen 495 sind es 530, alle 530 bestanden in 2,22 Minuten. Das Testprojekt bindet das Labor ein, damit Spielplan, Startwerte, Schätzer, Zielwert- und Szenendaten, Bühne, Regelprüfer, Debugger-Ausgabe, Prüfsummen, Build-Vergleich und Stärkekurve geprüft sind. Lauf vom 19. Dezember 2026 unter Linux.
+
+```text
+Torhüter in 20 Szenen, mit der Hand / mit dem Fuss: Rückpass 0/20, Pass des Gegners 18/14, Einwurf des Mitspielers 0/20, Kopfball des Mitspielers 20/12
+Torhüter spielt den Rückpass in 20 von 20 Szenen kurz weiter: danach mit der Hand 0, mit dem Fuss 2
+
+Test Run Successful.
+Total tests: 530
+     Passed: 530
+ Total time: 2.2206 Minutes
+```
+
+**Gefundene Fehler.** Jeder Fehler hatte zuerst einen fehlschlagenden Test.
+
+| Fehler | Test | Korrektur |
+| --- | --- | --- |
+| Das Labor baute eine andere Welt als das Spiel (Prüfsumme `CFBE627A…` statt `F9C4DD0E…`). Es lief im .NET-Modus ohne Sprachdaten, in dem die Unicode-Zerlegung der Namensprüfung nichts tut | `TheLabBuildsTheSameWorldAsTheGame` | Der Modus ist entfernt. Das Labor bricht ab, wenn die Laufzeit Unicode nicht zerlegt. Die Referenzprüfsummen sind neu geschrieben |
+| Rückpassregel der Engine: Spielte der Torhüter einen Rückpass selbst kurz weiter, durfte er den Ball danach aufnehmen. In 2 von 20 Testszenen nahm er ihn mit der Hand | `TheKeepersOwnKickDoesNotLiftTheBackPassRule` | Die Sperre bleibt, bis ein anderer Spieler den Ball berührt. In 380 Partien und 30 Szenen ändert das keine Prüfsumme und keine Zählung |
+| Szene 29 zählte eine Parade nach Balleroberung des Stürmers und einen Abpraller vom Mitspieler als Handspiel nach Rückpass (0,4 %) | `TheBackPassSceneDoesNotCountALegalClaimAsHandling`, `TheBackPassCheckerFollowsTheLawOfTheGame` | Ein eigener Regelprüfer liest die Ereignisse. Die Szene zeigt jetzt 0 von 2 000 |
+| Der Build-Vergleich endete ohne Fehlercode, obwohl sein Urteil die Übernahme ablehnte | `TheBuildComparisonCountsEqualChecksumsAndRegressions` | Fehlercode und Urteil folgen derselben Regel |
+
+Beim Bau der Szenen zeigten Ereignisspuren sechs Aufbaufehler, die vor dem ersten Bericht korrigiert sind: Die Bühne überschrieb den gesetzten Ausführenden (Szenen 13 und 19 endeten bei der eigenen Annahme), der Steilpass lief durch die Füsse des Stürmers (13), der Empfänger der Verlagerung stand im Abseits (16), vier gegen drei Spieler konnten nie aufbauen (18), der lange Ball ging immer zum Torhüter (19), die Klärung des Verteidigers blieb ungezählt (15).
+
+**Laborläufe des Kandidaten.** Linux x86_64 mit vier Kernen, .NET SDK 8.0.134, 19. Dezember 2026. Stand: Programm `69B6F505F7C5`, Regeldaten `F6805E4E2526`, Standardwelt `F9C4DD0E26BA`. Alle Ausgaben sind unverändert übernommen, entfernt sind nur die Zeilen mit dem Dateipfad des Berichts. Eine Laborsaison ist ein Werkzeuglauf und ersetzt die Abnahme nicht.
+
+Massensimulation, eine Laborsaison der Abnahmeliga:
+
+```text
+Massensimulation der Vollsimulation (ME-80)
+Stand: Programm 69B6F505F7C5 · Regeldaten F6805E4E2526 · Standardwelt F9C4DD0E26BA
+Eingaben: Auslastung 700 ‰ · Anreise 150 km · Platz trocken · Aufstellung und Wechsel durch die KI nach V10
+
+Liga EN1 «Summit Crown League» · 20 Mannschaften · 380 Partien · Laborsaison 1 · Basisstartwert 1
+| Kennzahl                             | Soll           | Ist   | ±95 % | Abweichung | Urteil                                 | Quelle       |
+| ------------------------------------ | -------------- | ----- | ----- | ---------- | -------------------------------------- | ------------ |
+| Tore je Spiel                        | 2.60–3.00      | 3.11  | 0.19  | +0.11      | verfehlt, Grenze im Vertrauensbereich  | Kapitel 27   |
+| Heimsieg                             | 42.0–46.0 %    | 49.5  | 5.0   | +3.5       | verfehlt, Grenze im Vertrauensbereich  | Kapitel 27   |
+| Unentschieden                        | 23.0–27.0 %    | 15.8  | 3.7   | −7.2       | verfehlt                               | Kapitel 27   |
+| Auswärtssieg                         | 28.0–33.0 %    | 34.7  | 4.8   | +1.7       | verfehlt, Grenze im Vertrauensbereich  | Kapitel 27   |
+| Schüsse je Team                      | 11.00–14.00    | 13.11 | 0.39  | 0          | bestanden                              | Kapitel 27   |
+| Anteil Schüsse aufs Tor              | 32.0–38.0 %    | 37.1  | 0.9   | 0          | bestanden, Grenze im Vertrauensbereich | Kapitel 27   |
+| Passquote                            | 78.0–86.0 %    | 79.0  | 0.2   | 0          | bestanden                              | Kapitel 27   |
+| Fouls je Team                        | 10.00–13.00    | 10.44 | 0.27  | 0          | bestanden                              | Kapitel 27   |
+| Gelbe Karten je Spiel                | 3.50–4.50      | 3.36  | 0.19  | −0.14      | verfehlt, Grenze im Vertrauensbereich  | Kapitel 27   |
+| Rote Karten je Spiel                 | 0.150–0.250    | 0.158 | 0.045 | 0          | bestanden, Grenze im Vertrauensbereich | Kapitel 27   |
+| Ecken je Team                        | 4.50–5.50      | 2.45  | 0.13  | −2.05      | verfehlt                               | Kapitel 27   |
+| Strafstösse je Spiel                 | 0.250–0.350    | 0.192 | 0.042 | −0.058     | verfehlt                               | Kapitel 27   |
+| Abseits je Team                      | 1.50–2.50      | 2.08  | 0.14  | 0          | bestanden                              | Kapitel 27   |
+| Torlose Partien                      | 6.0–9.0 %      | 5.5   | 2.3   | −0.5       | verfehlt, Grenze im Vertrauensbereich  | Kapitel 11.9 |
+| Tore in der zweiten Halbzeit         | 53.0–57.0 %    | 47.5  | 3.0   | −5.5       | verfehlt                               | Kapitel 11.9 |
+| Schüsse aus dem Strafraum            | 55.0–65.0 %    | 62.2  | 1.2   | 0          | bestanden                              | Kapitel 11.9 |
+| Erwartete Tore je Schuss             | 0.090–0.120    | 0.114 | 0.002 | 0          | bestanden                              | Kapitel 11.9 |
+| Tore nach Standards mit Strafstössen | 25.0–32.0 %    | 29.6  | 2.6   | 0          | bestanden, Grenze im Vertrauensbereich | Kapitel 11.9 |
+| Verwandelte Strafstösse              | 74.0–80.0 %    | 86.3  | 7.9   | +6.3       | verfehlt, Grenze im Vertrauensbereich  | Kapitel 11.9 |
+| Kopfballtore                         | 14.0–20.0 %    | 16.2  | 2.1   | 0          | bestanden                              | Kapitel 11.9 |
+| Laufleistung je Mannschaft           | 105.0–116.0 km | 137.1 | 0.5   | +21.1      | verfehlt                               | Kapitel 11.9 |
+Bestanden: 10 von 21 Zielwerten.
+Tore Heim 1.81 · Gäste 1.29 · Schüsse Heim 14.1 · Gäste 12.1 · erwartete Tore je Spiel 2.99
+Pässe je Spiel 1620 · kurz 64.0 % · mittel 26.2 % · lang 9.8 % · Flanken 22.4 · Einwürfe 33.0 · Freistösse 23.7
+Tacklings 238.1 · abgefangen 259.3 · Klärungen 21.4 · Blocks 2.2 · Paraden 7.5 · gewonnene Luftduelle 22.4
+Ballgewinne 493.2 · eigenes Drittel 23.8 % · Mitte 67.0 % · Angriffsdrittel 9.2 % · Ballbesitz Heim 50.5 % · Spieldauer 96.6 min
+
+| Nr. | Stärke | Formation | Anweisungen | Spiele | Punkte je Spiel | Tore | Gegentore | Schüsse | Gegner | Ballbesitz % |
+| --- | ------ | --------- | ----------- | ------ | --------------- | ---- | --------- | ------- | ------ | ------------ |
+| 181 | 169.0  | 4-3-3     | 2111102221  | 38     | 2.79            | 3.42 | 0.42      | 29.4    | 4.4    | 50.9         |
+| 209 | 176.3  | 4-3-3     | 2001101111  | 38     | 2.63            | 3.18 | 0.76      | 22.5    | 7.6    | 53.2         |
+| 199 | 175.0  | 4-2-3-1   | 2001101111  | 38     | 2.16            | 2.53 | 0.84      | 20.3    | 8.7    | 52.9         |
+| 215 | 134.9  | 4-3-3     | 2111102221  | 38     | 2.08            | 1.66 | 1.00      | 12.2    | 8.7    | 47.6         |
+| 211 | 143.7  | 4-3-3     | 2111102221  | 38     | 2.05            | 2.37 | 1.16      | 18.2    | 6.6    | 49.2         |
+| 189 | 155.5  | 4-3-3     | 2001101111  | 38     | 1.92            | 2.39 | 1.26      | 18.0    | 11.9   | 51.3         |
+| 193 | 174.7  | 4-4-1-1   | 2211100111  | 38     | 1.84            | 1.95 | 1.18      | 17.9    | 10.1   | 49.3         |
+| 177 | 160.8  | 4-2-3-1   | 2001101111  | 38     | 1.47            | 1.66 | 1.89      | 14.5    | 11.2   | 51.8         |
+| 179 | 148.9  | 4-3-3     | 2001101111  | 38     | 1.45            | 1.53 | 1.84      | 13.6    | 12.8   | 50.1         |
+| 187 | 179.0  | 4-4-2     | 2111101111  | 38     | 1.42            | 1.45 | 1.08      | 12.5    | 9.8    | 51.7         |
+| 213 | 164.1  | 4-4-2     | 2111101111  | 38     | 1.39            | 1.66 | 1.37      | 10.7    | 13.9   | 51.2         |
+| 197 | 155.6  | 4-2-3-1   | 2001101111  | 38     | 1.26            | 1.21 | 1.71      | 11.8    | 13.2   | 51.7         |
+| 201 | 151.0  | 4-3-3     | 2001101111  | 38     | 1.18            | 1.37 | 1.84      | 12.9    | 12.9   | 50.3         |
+| 185 | 163.1  | 4-4-2     | 2211100111  | 38     | 1.13            | 1.26 | 1.84      | 13.9    | 13.9   | 47.0         |
+| 205 | 156.6  | 4-4-2     | 2211100111  | 38     | 0.92            | 0.89 | 2.05      | 9.3     | 19.9   | 46.7         |
+| 191 | 153.9  | 4-4-1-1   | 2211100111  | 38     | 0.92            | 0.84 | 2.08      | 10.0    | 16.9   | 47.0         |
+| 183 | 159.1  | 5-4-1     | 1111100101  | 38     | 0.68            | 0.45 | 1.74      | 3.3     | 18.6   | 49.4         |
+| 207 | 148.6  | 4-4-2     | 2111101111  | 38     | 0.61            | 0.74 | 2.13      | 7.6     | 16.9   | 49.9         |
+| 203 | 158.0  | 5-4-1     | 1111100101  | 38     | 0.32            | 0.32 | 2.29      | 1.9     | 20.3   | 50.1         |
+| 195 | 148.0  | 5-4-1     | 1111100101  | 38     | 0.18            | 0.18 | 2.55      | 1.9     | 24.0   | 48.8         |
+Rechenzeit: 98.4 s auf 4 Kernen, 1.04 Kernsekunden je Partie.
+```
+
+Elf von 21 Zielwerten sind verfehlt: Tore, Heimsiege, Unentschieden, Auswärtssiege, Gelbe Karten, Ecken, Strafstösse, torlose Partien, Tore in der zweiten Halbzeit, verwandelte Strafstösse und Laufleistung. Bei sechs davon liegt die Korridorgrenze im Vertrauensbereich der einen Saison.
+
+Szenen, je 2 000 Läufe:
+
+```text
+Szenentests der Vollsimulation (ME-81, V25)
+Stand: Programm 69B6F505F7C5 · Regeldaten F6805E4E2526
+Eingaben: Referenzspieler nach V15 · trockener Platz · ohne Publikum und Anreise · 2000 Läufe je Szene · Basisstartwert 1
+
+| Nr | Szene                               | Ausgang                                            | Soll %  | Ist % | ±95 % | Versuche | Urteil    | Szene bestanden |
+| -- | ----------------------------------- | -------------------------------------------------- | ------- | ----- | ----- | -------- | --------- | --------------- |
+| 1  | Strafstoss                          | Tor                                                | 74–80   | 75.8  | 1.9   | 2000     | bestanden | nein            |
+|    |                                     | Torhüter wehrt ab                                  | 13–20   | 20.4  | 1.8   | 2000     | verfehlt  |                 |
+|    |                                     | Pfosten, Latte oder daneben                        | 4–9     | 3.6   | 0.9   | 2000     | verfehlt  |                 |
+| 2  | Eins-gegen-eins                     | Tor                                                | 30–42   | 11.4  | 1.5   | 2000     | verfehlt  | nein            |
+|    |                                     | Torhüter wehrt ab oder sichert                     | 28–40   | 33.2  | 2.1   | 2000     | bestanden |                 |
+|    |                                     | Neben das Tor                                      | 8–16    | 33.1  | 2.1   | 2000     | verfehlt  |                 |
+|    |                                     | Vom Verteidiger gestellt                           | 10–22   | 21.4  | 1.8   | 2000     | bestanden |                 |
+| 3  | Freier Schuss aus 11 m              | Tor                                                | 28–40   | 26.5  | 2.0   | 2000     | verfehlt  | nein            |
+|    |                                     | Parade                                             | 35–48   | 44.7  | 2.2   | 2000     | bestanden |                 |
+|    |                                     | Neben oder über das Tor                            | 15–28   | 28.0  | 2.0   | 2000     | verfehlt  |                 |
+| 4  | Schuss aus 20 m                     | Tor                                                | 3–7     | 0.0   | 0.2   | 2000     | verfehlt  | nein            |
+|    |                                     | Parade                                             | 22–34   | 0.0   | 0.2   | 2000     | verfehlt  |                 |
+|    |                                     | Geblockt                                           | 18–30   | 65.0  | 2.1   | 2000     | verfehlt  |                 |
+|    |                                     | Neben oder über das Tor                            | 35–50   | 35.1  | 2.1   | 2000     | bestanden |                 |
+| 5  | Spitzer Winkel                      | Tor                                                | 5–10    | 13.6  | 1.6   | 2000     | verfehlt  | nein            |
+|    |                                     | Parade                                             | 35–50   | 48.6  | 2.2   | 2000     | bestanden |                 |
+|    |                                     | Neben das Tor                                      | 40–55   | 37.3  | 2.1   | 2000     | verfehlt  |                 |
+| 6  | Kopfball nach Flanke                | Angreifer gewinnt das Luftduell                    | 42–58   | 32.6  | 2.1   | 2000     | verfehlt  | nein            |
+|    |                                     | Kopfball aufs Tor                                  | 16–28   | 23.2  | 1.9   | 2000     | bestanden |                 |
+|    |                                     | Tor                                                | 6–12    | 17.2  | 1.7   | 2000     | verfehlt  |                 |
+| 7  | Direkter Freistoss aus 22 m         | Tor                                                | 4–9     | 4.9   | 1.0   | 2000     | bestanden | nein            |
+|    |                                     | Parade                                             | 15–28   | 37.1  | 2.1   | 2000     | verfehlt  |                 |
+|    |                                     | In die Mauer                                       | 22–35   | 28.1  | 2.0   | 2000     | bestanden |                 |
+|    |                                     | Neben oder über das Tor                            | 35–50   | 30.0  | 2.0   | 2000     | verfehlt  |                 |
+| 8  | Abpraller                           | Stürmer zuerst am Ball                             | 42–58   | 63.7  | 2.1   | 2000     | verfehlt  | nein            |
+|    |                                     | Tor innert 3 s                                     | 15–28   | 25.6  | 2.0   | 2000     | bestanden |                 |
+| 9  | Konter 2 gegen 1                    | Abschluss                                          | 70–88   | 4.7   | 1.0   | 2000     | verfehlt  | nein            |
+|    |                                     | Tor                                                | 28–42   | 0.8   | 0.5   | 2000     | verfehlt  |                 |
+|    |                                     | Ballgewinn des Verteidigers                        | 8–20    | 76.9  | 1.9   | 2000     | verfehlt  |                 |
+|    |                                     | Abseits                                            | 2–10    | 0.4   | 0.4   | 2000     | verfehlt  |                 |
+| 10 | Konter 3 gegen 2                    | Abschluss                                          | 60–80   | 1.5   | 0.6   | 2000     | verfehlt  | nein            |
+|    |                                     | Tor                                                | 20–32   | 0.1   | 0.3   | 2000     | verfehlt  |                 |
+|    |                                     | Ballgewinn der Verteidiger                         | 15–30   | 83.0  | 1.7   | 2000     | verfehlt  |                 |
+|    |                                     | Abseits                                            | 3–10    | 0.7   | 0.5   | 2000     | verfehlt  |                 |
+| 11 | Flanke vom rechten Flügel           | Mitspieler zuerst am Ball                          | 20–33   | 37.0  | 2.1   | 2000     | verfehlt  | nein            |
+|    |                                     | Abschluss                                          | 14–26   | 25.8  | 2.0   | 2000     | bestanden |                 |
+|    |                                     | Tor                                                | 3–7     | 3.8   | 0.9   | 2000     | bestanden |                 |
+|    |                                     | Torhüter fängt oder faustet                        | 8–18    | 3.9   | 0.9   | 2000     | verfehlt  |                 |
+|    |                                     | Verteidiger klärt                                  | 45–62   | 58.6  | 2.2   | 2000     | bestanden |                 |
+| 12 | Hinterlaufen                        | Hinterlaufender angespielt                         | 35–55   | 28.7  | 2.0   | 2000     | verfehlt  | nein            |
+|    |                                     | Flanke oder Eindringen in den Strafraum innert 8 s | 45–65   | 16.0  | 1.7   | 2000     | verfehlt  |                 |
+|    |                                     | Ballverlust                                        | 20–35   | 58.8  | 2.2   | 2000     | verfehlt  |                 |
+| 13 | Steilpass                           | Stürmer frei am Ball                               | 18–30   | 14.7  | 1.6   | 2000     | verfehlt  | nein            |
+|    |                                     | Abseits                                            | 12–25   | 0.0   | 0.2   | 2000     | verfehlt  |                 |
+|    |                                     | Abgefangen                                         | 30–45   | 85.3  | 1.6   | 2000     | verfehlt  |                 |
+|    |                                     | Torhüter läuft ab                                  | 8–18    | 0.0   | 0.2   | 2000     | verfehlt  |                 |
+|    |                                     | Ball im Aus                                        | 3–10    | 0.0   | 0.2   | 2000     | verfehlt  |                 |
+| 14 | Positionsangriff gegen tiefen Block | Abschluss                                          | 15–28   | 20.5  | 1.8   | 2000     | bestanden | nein            |
+|    |                                     | Ballverlust                                        | 35–52   | 76.6  | 1.9   | 2000     | verfehlt  |                 |
+|    |                                     | Ballbesitz gehalten                                | 25–42   | 3.0   | 0.8   | 2000     | verfehlt  |                 |
+| 15 | Dribbling 1 gegen 1 am Flügel       | Vorbei                                             | 32–46   | 14.7  | 1.6   | 2000     | verfehlt  | nein            |
+|    |                                     | Sauberer Ballgewinn                                | 28–42   | 17.6  | 1.7   | 2000     | verfehlt  |                 |
+|    |                                     | Foul                                               | 8–16    | 1.1   | 0.6   | 2000     | verfehlt  |                 |
+|    |                                     | Ball im Aus oder frei                              | 8–20    | 66.6  | 2.1   | 2000     | verfehlt  |                 |
+| 16 | Verlagerung über 45 m               | Kontrollierte Annahme                              | 62–80   | 3.7   | 0.9   | 2000     | verfehlt  | nein            |
+|    |                                     | Abgefangen                                         | 8–20    | 26.8  | 2.0   | 2000     | verfehlt  |                 |
+|    |                                     | Im Aus                                             | 8–20    | 2.1   | 0.7   | 2000     | verfehlt  |                 |
+| 17 | Pressingfalle an der Seitenlinie    | Ballgewinn innert 6 s                              | 28–42   | 18.6  | 1.8   | 2000     | verfehlt  | nein            |
+|    |                                     | Langer Befreiungsschlag                            | 22–36   | 13.1  | 1.5   | 2000     | verfehlt  |                 |
+|    |                                     | Spielerische Lösung                                | 15–28   | 60.9  | 2.2   | 2000     | verfehlt  |                 |
+|    |                                     | Foul oder Einwurf                                  | 8–20    | 6.2   | 1.1   | 2000     | verfehlt  |                 |
+| 18 | Kurzer Abstoss gegen hohes Pressing | Ballgewinn im Angriffsdrittel innert 10 s          | 12–24   | 5.2   | 1.1   | 2000     | verfehlt  | nein            |
+|    |                                     | Aufbau über die Mittellinie                        | 50–68   | 0.4   | 0.4   | 2000     | verfehlt  |                 |
+|    |                                     | Langer Ball                                        | 15–30   | 88.6  | 1.5   | 2000     | verfehlt  |                 |
+| 19 | Hohe Abwehrlinie gegen langen Ball  | Abseits                                            | 25–42   | 0.0   | 0.2   | 2000     | verfehlt  | nein            |
+|    |                                     | Verteidiger oder Torhüter zuerst am Ball           | 35–50   | 98.9  | 0.6   | 2000     | verfehlt  |                 |
+|    |                                     | Stürmer frei am Ball                               | 15–28   | 0.5   | 0.4   | 2000     | verfehlt  |                 |
+| 20 | Letzter Mann                        | Sauberer Ballgewinn                                | 25–40   | 6.9   | 1.2   | 2000     | verfehlt  | nein            |
+|    |                                     | Foul mit Roter Karte                               | 8–18    | 0.5   | 0.4   | 2000     | verfehlt  |                 |
+|    |                                     | Abschluss                                          | 45–62   | 57.8  | 2.2   | 2000     | bestanden |                 |
+| 21 | Luftduell nach Abschlag             | Sieg im Luftduell je Spieler                       | 44–56   | 51.0  | 2.9   | 1149     | bestanden | nein            |
+|    |                                     | Foul                                               | 4–10    | 5.1   | 1.0   | 2000     | bestanden |                 |
+|    |                                     | Zweiter Ball bei der Mannschaft des Siegers        | 50–65   | 34.9  | 3.5   | 742      | verfehlt  |                 |
+| 22 | Rücklage in den Rückraum            | Abschluss                                          | 40–58   | 32.8  | 2.1   | 2000     | verfehlt  | nein            |
+|    |                                     | Tor                                                | 10–18   | 7.4   | 1.2   | 2000     | verfehlt  |                 |
+|    |                                     | Geblockt oder geklärt                              | 40–55   | 75.3  | 1.9   | 2000     | verfehlt  |                 |
+| 23 | Ecke                                | Angreifer zuerst am Ball                           | 20–32   | 58.5  | 2.2   | 2000     | verfehlt  | nein            |
+|    |                                     | Abschluss                                          | 16–28   | 57.2  | 2.2   | 2000     | verfehlt  |                 |
+|    |                                     | Tor                                                | 2.5–4.5 | 8.2   | 1.3   | 2000     | verfehlt  |                 |
+|    |                                     | Torhüter fängt oder faustet                        | 8–18    | 0.5   | 0.4   | 2000     | verfehlt  |                 |
+|    |                                     | Gegner in der anderen Hälfte am Ball innert 15 s   | 3–10    | 1.8   | 0.7   | 2000     | verfehlt  |                 |
+| 24 | Freistoss aus dem Halbfeld          | Angreifer zuerst am Ball                           | 18–30   | 23.3  | 1.9   | 2000     | bestanden | ja              |
+|    |                                     | Abschluss                                          | 12–22   | 16.1  | 1.7   | 2000     | bestanden |                 |
+|    |                                     | Tor                                                | 2–4     | 3.6   | 0.9   | 2000     | bestanden |                 |
+| 25 | Einwurf im Angriffsdrittel          | Ballbesitz nach 5 s gehalten                       | 60–78   | 47.5  | 2.2   | 2000     | verfehlt  | nein            |
+| 26 | Langer Abstoss                      | Eigene Mannschaft kontrolliert den zweiten Ball    | 40–55   | 55.9  | 2.2   | 2000     | verfehlt  | nein            |
+| 27 | Anstoss                             | Ballbesitz nach 10 s gehalten                      | 85–100  | 51.1  | 2.2   | 2000     | verfehlt  | nein            |
+|    |                                     | Regelverstoss                                      | 0       | 0.0   | 0.2   | 2000     | bestanden |                 |
+| 28 | Elfmeterschiessen                   | Verwandelt                                         | 74–80   | 74.8  | 0.6   | 21437    | bestanden | ja              |
+|    |                                     | Sieger steht fest                                  | 100     | 100.0 | 0.2   | 2000     | bestanden |                 |
+|    |                                     | Reihenfolge und Abbruch regelgerecht               | 100     | 100.0 | 0.2   | 2000     | bestanden |                 |
+| 29 | Rückpass zum Torhüter unter Druck   | Torhüter nimmt den Ball mit der Hand auf           | 0       | 0.0   | 0.2   | 2000     | bestanden | nein            |
+|    |                                     | Ball sicher aus dem eigenen Drittel gespielt       | 85–100  | 36.7  | 2.1   | 2000     | verfehlt  |                 |
+|    |                                     | Ballverlust im eigenen Drittel                     | 0–8     | 38.7  | 2.2   | 2000     | verfehlt  |                 |
+| 30 | Laufduell über 40 m                 | Der schnellere Spieler zuerst am Ball              | 90–100  | 100.0 | 0.2   | 2000     | bestanden | ja              |
+Bestanden: 3 von 30 Szenen.
+Rechenzeit: 17.0 s auf 4 Kernen.
+```
+
+Bestanden sind die Szenen 24, 28 und 30. Von 95 Ausgängen liegen 26 im Korridor.
+
+Vollsimulation gegen Schnellsimulation:
+
+```text
+Vollsimulation gegen Schnellsimulation auf denselben Paarungen (V23, ME-02)
+Stand: Programm 69B6F505F7C5 · Regeldaten F6805E4E2526 · Standardwelt F9C4DD0E26BA
+Eingaben: Auslastung 700 ‰ · Anreise 150 km · Platz trocken · Aufstellung und Wechsel durch die KI nach V10
+
+Liga EN1 «Summit Crown League» · 380 Partien der Vollsimulation · 3800 Partien der Schnellsimulation · Basisstartwert 1
+| Kennzahl                  | Vollsimulation | Schnellsimulation | Unterschied | Zufallsbereich | Grenze | Urteil      |
+| ------------------------- | -------------- | ----------------- | ----------- | -------------- | ------ | ----------- |
+| Tore je Spiel             | 3.105          | 3.245             | +0.140      | ±0.200         | 0.050  | verfehlt    |
+| Heimsiegquote in %        | 49.47          | 45.66             | −3.82       | ±5.28          | 1.00   | verfehlt    |
+| Auswärtssiegquote in %    | 34.74          | 33.05             | −1.68       | ±5.02          | 1.00   | verfehlt    |
+| Unentschieden in %        | 15.79          | 21.29             | +5.50       | ±3.90          | –      | ohne Grenze |
+| Tore der Heimelf          | 1.811          | 1.789             | −0.022      | ±0.182         | –      | ohne Grenze |
+| Schüsse je Spiel          | 26.22          | 25.96             | −0.26       | ±0.80          | –      | ohne Grenze |
+| Schüsse aufs Tor je Spiel | 9.72           | 9.95              | +0.22       | ±0.41          | –      | ohne Grenze |
+| Erwartete Tore je Spiel   | 2.989          | 2.977             | −0.012      | ±0.121         | –      | ohne Grenze |
+| Fouls je Spiel            | 20.89          | 20.77             | −0.12       | ±0.56          | –      | ohne Grenze |
+| Gelbe Karten je Spiel     | 3.36           | 3.25              | −0.11       | ±0.20          | –      | ohne Grenze |
+| Rote Karten je Spiel      | 0.158          | 0.130             | −0.028      | ±0.046         | –      | ohne Grenze |
+| Ecken je Spiel            | 4.90           | 4.90              | +0.00       | ±0.27          | –      | ohne Grenze |
+| Abseits je Spiel          | 4.16           | 4.23              | +0.07       | ±0.28          | –      | ohne Grenze |
+Verbindlich sind die ersten drei Zeilen. Bestanden: 0 von 3.
+Tordifferenz je Mannschaft und Partie: Streuung voll 1.390, schnell 0.419, Zusammenhang 0.45.
+Rechenzeit: Vollsimulation 1.02 Kernsekunden je Partie, Schnellsimulation 222 Kernmikrosekunden je Partie.
+```
+
+Mit 380 Partien ist der Zufallsbereich fünfmal so breit wie die Grenze. Der Nachweis nach V23 braucht 41 040 und 410 400 Partien und gehört zu Paket 4.
+
+Wiederholungsvergleich der Prüfsummen:
+
+```text
+Prüfsummen der Vollsimulation (QS-02, V33)
+Stand: Programm 69B6F505F7C5 · Regeldaten F6805E4E2526 · Standardwelt F9C4DD0E26BA
+Eingaben: Auslastung 700 ‰ · Anreise 150 km · Platz trocken · Aufstellung und Wechsel durch die KI nach V10
+200 Partien der Liga EN1 ab Laborsaison 1 · Basisstartwert 1 · 52.9 s
+Vergleich mit der Referenz: 200 von 200 Partien stimmen überein.
+Ergebnis: gleich. Jede Partie hat dieselbe Prüfsumme.
+```
+
+Die Referenz entstand vor der Korrektur der Rückpassregel, der Vergleich lief danach. Der Gerätevergleich auf dem Mac steht aus.
+
+Build-Vergleich, A vor und B nach der Korrektur der Rückpassregel:
+
+```text
+Build-Vergleich mit denselben Startwerten (ME-83)
+A «Lauf»: Programm 30B0E583D679 · Regeldaten F6805E4E2526 · Welt F9C4DD0E26BA
+B «Lauf»: Programm 69B6F505F7C5 · Regeldaten F6805E4E2526 · Welt F9C4DD0E26BA
+Eingaben: gleich.
+Partien mit gleicher Prüfsumme: 380 von 380.
+
+(21 Zielwerte: A und B gleich, Änderung «gleich»)
+Szenen: A besteht 3 von 30, B besteht 3 von 30. Alle Szenenzählungen sind gleich.
+
+Verschlechtert (in A bestanden, in B verfehlt): 0 · verbessert: 0 · in B verfehlt: 80
+Urteil: B besteht nicht alle Zielwerte und Szenen. Nach ME-83 wird die Änderung so nicht übernommen. Gegenüber A verschlechtert sich nichts.
+```
+
+Build-Vergleich gegen eine Variante. B verwendet einen kopierten Datenordner, in dem `PenaltySigma` von 480 auf 700 steht (grössere Streuung des Strafstosses). Gezeigt sind die Zeilen mit Änderung:
+
+```text
+Build-Vergleich mit denselben Startwerten (ME-83)
+A «Lauf»: Programm 69B6F505F7C5 · Regeldaten F6805E4E2526 · Welt F9C4DD0E26BA
+B «Lauf»: Programm 69B6F505F7C5 · Regeldaten B6953D5DE03A · Welt F9C4DD0E26BA
+Eingaben: gleich.
+Partien mit gleicher Prüfsumme: 310 von 380.
+
+Zielwerte über 380 und 380 Partien:
+| Kennzahl                             | Soll           | A     | B     | B − A  | Rauschen ± | A         | B         | Änderung    |
+| ------------------------------------ | -------------- | ----- | ----- | ------ | ---------- | --------- | --------- | ----------- |
+| Tore je Spiel                        | 2.60–3.00      | 3.11  | 3.11  | +0.00  | 0.27       | verfehlt  | verfehlt  | im Rauschen |
+| Unentschieden                        | 23.0–27.0 %    | 15.8  | 15.5  | −0.3   | 5.2        | verfehlt  | verfehlt  | im Rauschen |
+| Auswärtssieg                         | 28.0–33.0 %    | 34.7  | 35.0  | +0.3   | 6.8        | verfehlt  | verfehlt  | im Rauschen |
+| Schüsse je Team                      | 11.00–14.00    | 13.11 | 13.16 | +0.05  | 0.55       | bestanden | bestanden | im Rauschen |
+| Anteil Schüsse aufs Tor              | 32.0–38.0 %    | 37.1  | 37.0  | −0.0   | 1.3        | bestanden | bestanden | im Rauschen |
+| Passquote                            | 78.0–86.0 %    | 79.0  | 79.0  | +0.0   | 0.3        | bestanden | bestanden | im Rauschen |
+| Fouls je Team                        | 10.00–13.00    | 10.44 | 10.43 | −0.02  | 0.38       | bestanden | bestanden | im Rauschen |
+| Gelbe Karten je Spiel                | 3.50–4.50      | 3.36  | 3.33  | −0.03  | 0.27       | verfehlt  | verfehlt  | im Rauschen |
+| Ecken je Team                        | 4.50–5.50      | 2.45  | 2.44  | −0.01  | 0.18       | verfehlt  | verfehlt  | im Rauschen |
+| Strafstösse je Spiel                 | 0.250–0.350    | 0.192 | 0.208 | +0.016 | 0.063      | verfehlt  | verfehlt  | im Rauschen |
+| Abseits je Team                      | 1.50–2.50      | 2.08  | 2.04  | −0.04  | 0.19       | bestanden | bestanden | im Rauschen |
+| Tore in der zweiten Halbzeit         | 53.0–57.0 %    | 47.5  | 48.1  | +0.6   | 4.2        | verfehlt  | verfehlt  | im Rauschen |
+| Schüsse aus dem Strafraum            | 55.0–65.0 %    | 62.2  | 62.3  | +0.1   | 1.7        | bestanden | bestanden | im Rauschen |
+| Erwartete Tore je Schuss             | 0.090–0.120    | 0.114 | 0.115 | +0.001 | 0.003      | bestanden | bestanden | im Rauschen |
+| Tore nach Standards mit Strafstössen | 25.0–32.0 %    | 29.6  | 30.3  | +0.7   | 3.8        | bestanden | bestanden | im Rauschen |
+| Verwandelte Strafstösse              | 74.0–80.0 %    | 86.3  | 77.2  | −9.1   | 12.4       | verfehlt  | bestanden | im Rauschen |
+| Kopfballtore                         | 14.0–20.0 %    | 16.2  | 16.5  | +0.3   | 3.0        | bestanden | bestanden | im Rauschen |
+| Laufleistung je Mannschaft           | 105.0–116.0 km | 137.1 | 137.1 | +0.0   | 0.7        | verfehlt  | verfehlt  | im Rauschen |
+
+Szenen: A besteht 3 von 30, B besteht 2 von 30. 4 Ausgänge mit anderer Zählung:
+| Nr | Szene             | Ausgang                     | Soll % | A %  | B %  | B − A | A         | B        | Änderung |
+| -- | ----------------- | --------------------------- | ------ | ---- | ---- | ----- | --------- | -------- | -------- |
+| 1  | Strafstoss        | Tor                         | 74–80  | 75.8 | 65.3 | −10.5 | bestanden | verfehlt | deutlich |
+| 1  | Strafstoss        | Torhüter wehrt ab           | 13–20  | 20.4 | 23.5 | +3.1  | verfehlt  | verfehlt | deutlich |
+| 1  | Strafstoss        | Pfosten, Latte oder daneben | 4–9    | 3.6  | 10.8 | +7.3  | verfehlt  | verfehlt | deutlich |
+| 28 | Elfmeterschiessen | Verwandelt                  | 74–80  | 74.8 | 63.8 | −11.0 | bestanden | verfehlt | deutlich |
+
+Verschlechtert (in A bestanden, in B verfehlt): 2 · verbessert: 1 · in B verfehlt: 81
+Urteil: B besteht nicht alle Zielwerte und Szenen. Nach ME-83 wird die Änderung so nicht übernommen.
+```
+
+Der Vergleich findet die 70 Partien mit geänderter Prüfsumme, die beiden verschlechterten Szenen und den verbesserten Zielwert.
+
+Stärkekurve mit 100 statt 2 000 Partien je Stufe:
+
+```text
+Stärkekurve (V19): Kader aus dem Profilgenerator, 4-4-2, ausgewogen, Stärken symmetrisch um 110
+Stand: Programm 69B6F505F7C5 · Regeldaten F6805E4E2526 · Standardwelt F9C4DD0E26BA
+Eingaben: Auslastung 700 ‰ · Anreise 150 km · Platz trocken · Aufstellung und Wechsel durch die KI nach V10
+100 Partien je Stufe, je zur Hälfte mit getauschtem Heimrecht · Basisstartwert 1
+
+| Abstand | Stärken   | Partien | Sieg % | ±95 % | Remis % | Niederlage % | Tore  | Gegentore |
+| ------- | --------- | ------- | ------ | ----- | ------- | ------------ | ----- | --------- |
+| 0       | 110 / 110 | 100     | 29.0   | 9.5   | 32.0    | 39.0         | 0.93  | 1.08      |
+| 10      | 115 / 105 | 100     | 52.0   | 9.7   | 28.0    | 20.0         | 1.33  | 0.57      |
+| 20      | 120 / 100 | 100     | 78.0   | 9.1   | 13.0    | 9.0          | 2.19  | 0.39      |
+| 30      | 125 / 95  | 100     | 68.0   | 9.7   | 25.0    | 7.0          | 1.94  | 0.42      |
+| 40      | 130 / 90  | 100     | 91.0   | 7.2   | 6.0     | 3.0          | 2.86  | 0.23      |
+| 60      | 140 / 80  | 100     | 95.0   | 6.2   | 5.0     | 0.0          | 4.32  | 0.13      |
+| 80      | 150 / 70  | 100     | 100.0  | 3.7   | 0.0     | 0.0          | 7.47  | 0.10      |
+| 100     | 160 / 60  | 100     | 100.0  | 3.7   | 0.0     | 0.0          | 8.63  | 0.04      |
+| 120     | 170 / 50  | 100     | 100.0  | 3.7   | 0.0     | 0.0          | 11.28 | 0.01      |
+
+| Messregel nach V19                                                                                     | Ist                    | Urteil    |
+| ------------------------------------------------------------------------------------------------------ | ---------------------- | --------- |
+| Stetig steigend: Die Siegquote sinkt von Stufe zu Stufe nie um mehr als 2 Prozentpunkte                | grösster Rückgang 10.0 | verfehlt  |
+| Ohne Sprünge: Sie steigt zwischen zwei Stufen nie um mehr als 15 Prozentpunkte                         | grösster Anstieg 26.0  | verfehlt  |
+| Keine Obergrenze unter 90 %: Bei 120 Punkten gewinnt die stärkere Mannschaft mindestens 90 %           | 100.0 %                | bestanden |
+| Fairness bei Gleichstand: Bei 0 Punkten unterscheiden sich die Siegquoten um höchstens 3 Prozentpunkte | Unterschied 10.0       | verfehlt  |
+Rechenzeit: 214.1 s.
+```
+
+Mit 100 Partien schwankt jede Stufe um rund 10 Prozentpunkte. Die Messregeln «stetig» und «Fairness» lassen sich so nicht beurteilen. Der Sprung von 26 Punkten zwischen 10 und 20 Punkten Unterschied und die Torverhältnisse ab 60 Punkten (4,32:0,13 bis 11,28:0,01) liegen ausserhalb des Zufalls. Der Lauf mit 2 000 Partien je Stufe gehört zu Paket 4.
+
+**Sichtprüfung des Debuggers.** Zwei Dateien des Kandidaten sind in Chromium geöffnet und geprüft: Szene 9 mit 50 Rechenschritten (39 KB) und 40 Sekunden der Partie Chalkleigh Ironwings gegen Ravenbay Ironwings ab Minute 30 mit 800 Rechenschritten (600 KB). Die Seite meldet keinen Skriptfehler. Sichtbar sind Spielfeld, Ball und 22 Spieler mit Blickrichtung, der Sichtkegel des gewählten Spielers, die Optionslinien mit Nutzen und der gewählten Option in Grün, Laufziele, Deckungslinien, beide Abseitslinien, die Angaben zum gewählten Spieler und die Optionstabelle der letzten Entscheidung (im geprüften Bild 18 Optionen bei 2,25 s). 53 der 800 Schritte tragen bewertete Optionen. Die Sichtprüfung von 200 Szenen durch den Projektinhaber nach V24 gehört zu Paket 4.
+
+**Rechenzeit.** Vollsimulation 1,04 Kernsekunden je Partie, eine Laborsaison in 98 s auf vier Kernen. Schnellsimulation 222 Kernmikrosekunden je Partie. 30 Szenen mit je 2 000 Läufen in 17 s. 200 Prüfsummen in 53 s. Die 10 260 Partien der Abnahme brauchen auf dieser Maschine rund 45 Minuten.
+
+**Was das Labor an der Engine zeigt.** Die Werte sind Befunde des Kandidaten und Hindernisse für Paket 4. Eingestellt ist in diesem Schritt nichts.
+
+- Formation und Stärke wirken sprunghaft. Die drei Mannschaften im 5-4-1 kommen auf 1,9 bis 3,3 Schüsse und 0,18 bis 0,45 Tore je Partie. Mannschaft 181 erzielt im 4-3-3 mit hohem Pressing 29,4 Schüsse und 3,42:0,42 Tore, die stärkste Mannschaft 187 im 4-4-2 holt 1,42 Punkte je Spiel. Ab 80 Punkten Unterschied gewinnt der stärkere Kader jede Partie mit 7 bis 11 Toren.
+- Der Ball geht zu leicht verloren. Nach dem Anstoss hält die Mannschaft den Ball nach 10 s nur in 51 % der Läufe (Szene 27), im Positionsangriff verliert sie ihn in 77 % (14), der Konter in Überzahl endet zu 77 und 83 % beim Verteidiger (9, 10), der Rückpass unter Druck zu 39 % mit Ballverlust im eigenen Drittel (29), die Verlagerung kommt in 4 % kontrolliert an (16).
+- Abseits entsteht in den Szenen 13 und 19 nie, in der Liga liegt es mit 2,08 je Mannschaft im Korridor. Ob Aufbau oder Abwehrverhalten die Ursache ist, klärt Paket 4 mit dem Debugger.
+- Schüsse aus 20 m erreichen das Tor nicht: 65 % geblockt, keine Parade, kein Tor (Szene 4). Im Eins-gegen-eins fallen 11 % statt 30 bis 42 % Tore, ein Drittel der Schüsse geht daneben (2).
+- Ecken sind zu selten und zu gefährlich: 2,45 je Mannschaft statt 4,5 bis 5,5, aber 58,5 % erste Bälle der Angreifer und 8,2 % Tore je Ecke (Szene 23). Der Torhüter fängt oder faustet 0,5 % der Ecken und 3,9 % der Flanken.
+- Unentschieden 15,8 % statt 23 bis 27 %, Tore in der zweiten Halbzeit 47,5 % statt 53 bis 57 %, Laufleistung 137 km statt 105 bis 116 km.
+- Strafstösse: In der Liga werden 86,3 % verwandelt (73 Strafstösse, ±7,9), mit Referenzspielern 75,8 %. Der Torhüter wehrt dort 20,4 % ab, 3,6 % gehen daneben.
+
+**Grenzen und Offenes im Labor.**
+
+- Der Gerätevergleich nach QS-02 und V33 braucht den Mac: `bash scripts/lab.sh pruefsummen` auf dem Stand dieses Zweigs. Unter Linux ist nur die Wiederholung belegt.
+- Die Welt hängt von der Unicode-Zerlegung der Laufzeit ab. .NET unter Linux und der Unity-Editor auf dem Mac ergaben in Paket 2 dieselbe Welt. Für die gebaute App (IL2CPP) fehlt dieser Nachweis. Er gehört zum Mac-Build.
+- Nicht gebaut sind die Messwerkzeuge für Attributwirkung (V20), Taktikwirkung (V21), Übertaktik-Suche (V22), die Stichprobe von 200 Szenen mit den automatischen Prüfern (V24) und die Angriffsmuster (V26). Sie gehören zum Abnahmeprotokoll von Paket 4. Attrappen dafür gibt es nicht.
+- Nicht gerechnet sind die 15 weiteren Ligen (`masse --liga alle`), die 27 Laborsaisons der Abnahmeliga, die Stärkekurve mit 2 000 Partien je Stufe und der Vergleich beider Simulationen im Umfang von V23.
+- Die Bühne erkennt Ballberührungen an der letzten Berührung je Rechenschritt. Berühren zwei Spieler den Ball im selben Schritt, sieht sie nur den zweiten. Betroffen sind die Ausgänge «zuerst am Ball». Die Rückpassprüfung der Szene 29 liest darum die Ereignisse.
+- Die Szenenkorridore sind eigene Festlegungen (Kennzeichnung E in V25). Kein Korridor ist an die Engine angepasst.
+- Szene 23 unterscheidet kurz ausgeführte Ecken nicht. In 50 geprüften Läufen kam keine vor.
+- Der Build-Vergleich lehnt vor der ersten Abnahme jeden Stand ab, weil der Kandidat nicht alle Zielwerte besteht. Bis dahin zählt die Zeile «verschlechtert».
 
 ## Stand der Arbeitspakete
 

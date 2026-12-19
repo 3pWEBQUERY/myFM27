@@ -8,6 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Simulation/FootballLegacy.Simulation.csproj" />
+    <ProjectReference Include="../../tools/MatchLab/FootballLegacy.MatchLab.csproj" />
     <Compile Include="../../Assets/FootballLegacy/Client/WorldFactory.cs" Link="Client/WorldFactory.cs" />
     <None Include="../../Assets/StreamingAssets/FootballLegacy/*.txt" Link="Data/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.7.0" />
