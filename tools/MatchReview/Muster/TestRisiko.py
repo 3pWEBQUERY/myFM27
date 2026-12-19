@@ -254,5 +254,49 @@ class Source(unittest.TestCase):
                 risk.parse(raw)
 
 
+class FinishingLimits(unittest.TestCase):
+    def test_empty_season_is_undefined(self):
+        self.assertIsNone(risk.finishing_limit(Counter()))
+
+    def test_one_to_six_cannot_fit_even_one_kind(self):
+        for n in range(1, 7):
+            self.assertEqual(risk.finishing_limit(Counter({PAT:n})), (n, 0, 0))
+
+    def test_exact_limit_and_one_more_for_shared_build_up(self):
+        # Bei zwanzig Toren sind drei je Schussart und neun pro Aufbau möglich.
+        counts = Counter({PAT:4, PAT.replace("Placed", "Power"):3,
+                          PAT.replace("Placed", "Curled"):2, PAT.replace("/1/", "/0/"):6,
+                          PAT.replace("/1/", "/2/"):5})
+        self.assertEqual(risk.finishing_limit(counts), (0, 0, 0))
+        counts[PAT] += 1
+        self.assertEqual(risk.finishing_limit(counts), (1, 0, 0))
+
+    def test_headers_and_other_goals_never_fill_free_foot_slots(self):
+        counts = Counter({PAT:4, PAT.replace("Placed", "Header"):3,
+                          PAT.replace("Placed", "None"):2})
+        self.assertEqual(risk.finishing_limit(counts), (1, 2, 1))
+
+    def test_start_zone_tempo_pass_count_and_restart_stay_separate(self):
+        self.assertEqual(risk.finishing_limit(Counter({
+            PAT:3, PAT.replace("/1/", "/0/"):2, PAT.replace("schnell", "mittel"):2,
+            PAT.replace("direkt", "kurz"):2, PAT.replace("None", "Penalty"):2})), (0, 0, 0))
+
+    def test_minimum_matches_every_split_of_the_three_foot_shots(self):
+        for total in range(1, 41):
+            allowed = 3 * total // 20
+            for fixed in (0, total // 2, total):
+                foot = total - fixed
+                counts = Counter({PAT:foot, PAT.replace("Placed", "Header"):fixed})
+                minimum = min(sum(max(0, n - allowed) for n in (i, j, foot-i-j))
+                              for i in range(foot+1) for j in range(foot-i+1))
+                self.assertEqual(risk.finishing_limit(counts), (minimum, max(0, fixed-allowed), 0))
+
+    def test_summary_keeps_the_original_failing_seasons(self):
+        text=check(*sample())
+        self.assertIn("Über 15 % bei bestimmbarer Quote | 12 von 12", text)
+        self.assertIn("Unvermeidbare Überschreitungen bei festem Aufbau | 12 von 12", text)
+        self.assertIn("Mindestens verbleibende Tore über dem Limit | 156", text)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

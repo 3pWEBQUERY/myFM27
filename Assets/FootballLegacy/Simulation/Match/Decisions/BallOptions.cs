@@ -146,10 +146,10 @@ namespace FootballLegacy.Simulation
                  MatchMath.Length(p.VX, p.VY) > WalkingSpeed))
                 gainOnRun = ApproachGain(p, tick, distanceToGoal, ownThreat, ref obstruction);
             int space = p.Keeper || depth < Halfway || depth > 89500 ? 0 : Math.Max(0, 12 - obstruction - pressure);
-            int incoming = preparation > 0
-                ? PressureAtControl(p, tick, preparation)
-                : GoalAreaPressure(p, tick, carryX, carryY, 150 + plan.Tempo);
-            runPressure = Math.Max(runPressure, incoming);
+            int incoming = PressureAtControl(p, tick, preparation);
+            int carryPressure = preparation == 0
+                ? GoalAreaPressure(p, tick, carryX, carryY, 150 + plan.Tempo) : 0;
+            runPressure = Math.Max(runPressure, Math.Max(incoming, carryPressure));
             int carry = 44 + (p.Skill(Flair) + control) / 2 + role.Carry + risk / 2 + space
                 - runPressure - (plan.Tempo - 50) / 5 - obstruction / 2 + gainOnRun;
             Offer(Dribble, carry, carryX, carryY);
@@ -163,7 +163,9 @@ namespace FootballLegacy.Simulation
             int clear = 16 + Math.Max(pressure, incoming) * 2 - depth / 750 - risk + (p.Keeper ? 10 : 0);
             bool behind = depth < 16700 && wide > 3900 && wide < 22500 && face < 600 && pressure > 6;
             if (behind) clear += pressure;
-            Offer(Clear, clear, Depth(p, behind ? 0 : Math.Min(Length, depth + 47000)), p.Y < Centre ? 4400 : 63600);
+            int clearX = Depth(p, behind ? 0 : Math.Min(Length, depth + 47000));
+            int clearY = p.Y < Centre ? 4400 : 63600;
+            Offer(Clear, clear, clearX, clearY);
 
             int line = ObservedLine(p);
             var group = LocalNumbers(p, tick, line);
@@ -287,6 +289,22 @@ namespace FootballLegacy.Simulation
                         - LaneRisk(p, target, ly, flight, 1680) / 3 - late
                         + Math.Max(0, -shortSupport);
                     Offer(Cross, value, target, ly, i);
+                }
+            }
+
+            // Die Gefahr entsteht erst beim Loslaufen. Wenn der Spieler
+            // den Ball sofort abgibt, erreicht ihn der Anläufer zu spät.
+            // Nur ohne besseres Abspiel die Klärung neu gewichten.
+            if (carryPressure > pressure && p.Action is Dribble or Hold or Clear)
+            {
+                int escape = p.Options[(int)Clear] + 2 * (carryPressure - pressure);
+                p.Options[(int)Clear] = escape;
+                if (escape > best)
+                {
+                    p.Action = Clear;
+                    p.AimX = clearX;
+                    p.AimY = clearY;
+                    p.Receiver = -1;
                 }
             }
 

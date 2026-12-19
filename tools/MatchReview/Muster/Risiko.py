@@ -234,6 +234,22 @@ def decimal(value, places=2):
     return f"{float(value):.{places}f}".replace(".", ",")
 
 
+def finishing_limit(counts):
+    """Rest über dem Limit bei beliebiger Verteilung der drei Fussabschlüsse."""
+    if not counts:
+        return None
+    limit = cap(sum(counts.values()))
+    feet = Counter()
+    fixed = Counter()
+    for pattern, number in counts.items():
+        build, finish = pattern.rsplit("/", 1)
+        if finish in ("Header", "None"):
+            fixed[finish] += max(0, number - limit)
+        else:
+            feet[build] += number
+    return sum(max(0, n - 3*limit) for n in feet.values()), fixed["Header"], fixed["None"]
+
+
 def diagnose(raw, report_bytes):
     report = parse(report_bytes)
     key = sha256(raw).hexdigest().upper()
@@ -257,6 +273,9 @@ def diagnose(raw, report_bytes):
         if counts:
             limit = cap(sum(counts.values()))
             actual[limit] += max(counts.values()) > limit
+    limits = [finishing_limit(g) for g in groups.values() if g]
+    forced = sum(any(row) for row in limits)
+    excess = sum(sum(row) for row in limits)
     sample = len(groups)-missing
     seasons = len(groups)//TEAMS
     season_label = "1 vollständige Saison" if seasons == 1 else f"{seasons} vollständige Saisons"
@@ -277,6 +296,23 @@ def diagnose(raw, report_bytes):
         "F3 wertet jede Mannschaft pro Saison aus. Genau 15 % sind zulässig. Bei 1–6 Toren "
         "überschreitet schon ein einziges Tor je Muster die Grenze. Bei null Toren bleibt der "
         "Anteil undefiniert. Diese Fälle stehen separat und zählen nicht als bestanden.", "",
+        "## Grenzen der Schusswahl", "",
+        "| Bei gleicher Torzahl und gleichem Aufbau | Anzahl |", "| --- | ---: |",
+        f"| Unvermeidbare Überschreitungen bei festem Aufbau | {forced} von {sample} |",
+        f"| Mindestens verbleibende Tore über dem Limit | {excess} |",
+        f"| Davon Fussabschlüsse | {sum(r[0] for r in limits)} |",
+        f"| Davon Kopfbälle | {sum(r[1] for r in limits)} |",
+        f"| Davon Tore ohne zugeordneten Schuss | {sum(r[2] for r in limits)} |", "",
+        "Diese Rechnung hält Standardart, Passgruppe, Startzone, Tempo und Torzahl fest. "
+        "Für jedes so bestimmte Muster bleiben bei einer Grenze von k Toren je Schussart "
+        "höchstens 3k Plätze für Vollspann, Innenseite und Schlenzer zusammen. "
+        "Kopfbälle und Tore ohne zugeordneten Schuss behalten ihre Zuordnung und jeweils "
+        "ein eigenes Limit von k. Gezählt wird pro Mannschaft und Saison. Eine Mannschaftssaison "
+        "mit mehreren Ursachen zählt einmal, die überzähligen Tore werden getrennt addiert.", "",
+        "Das ist eine rechnerische Untergrenze für die vorliegenden Verläufe. "
+        "Die tatsächliche Wahl ist durch Technik, Raum und Stellung beschränkt. "
+        "Andere Entscheidungen können auch die Torzahl und die späteren Angriffe ändern. "
+        "Die Auswertung ändert weder die Simulation noch die Wertung.", "",
         "## Bedingter Vergleich", "",
         "Für jeden Verein bleiben alle beobachteten Musterhäufigkeiten und jede Saisontorzahl fest. "
         "Das Modell verteilt die Tore desselben Vereins ohne Zurücklegen auf seine Saisons. "

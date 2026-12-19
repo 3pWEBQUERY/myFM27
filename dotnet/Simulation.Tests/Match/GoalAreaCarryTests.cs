@@ -8,7 +8,7 @@ namespace FootballLegacy.Simulation.Tests
         // Der zweite Kontakt steht an, 502 läuft aus 5 m Entfernung an.
         private MatchPlayer GoalAreaCarry(int side, bool closing, int depth = 3122, int lateral = 4060,
             int across = 2742, bool hidden = false, bool stale = false, bool fastReaction = false,
-            int wait = 0, int gap = 4224, int offset = 552)
+            int wait = 0, int gap = 4224, int offset = 552, int outlet = 0)
         {
             var game = Game(374);
             var p = game.Players[11 * side + 3];
@@ -25,6 +25,15 @@ namespace FootballLegacy.Simulation.Tests
             p.Boost(PlayerAttribute.Concentration, (fastReaction ? 20 : 5) - p.Skill(PlayerAttribute.Concentration));
             q.X = p.X + gap * d; q.Y = p.Y + across * d;
             q.VX = 154 * run; q.VY = 92 * run;
+            if (outlet > 0)
+            {
+                var mate = game.Players[11 * side + 7];
+                mate.Active = true;
+                mate.X = p.X + outlet * d;
+                mate.Y = p.Y - 11500 * d;
+                mate.VX = 130 * d;
+                mate.VY = -60 * d;
+            }
             game.SetScene(p.Index);
             var b = game.Ball;
             b.X += offset * d; b.Y -= 277 * d;
@@ -67,6 +76,17 @@ namespace FootballLegacy.Simulation.Tests
                     offset: mode == "lost" ? 1400 : 552);
                 Assert.That(Scene(true).Options, Is.EqualTo(Scene(false).Options), mode);
             }
+        }
+
+        [TestCase(0)]
+        [TestCase(1)]
+        public void GoalAreaCarryRiskDoesNotOverrideAnImmediateExitPass(int side)
+        {
+            var p = GoalAreaCarry(side, true, outlet: 20700);
+            TestContext.Progress.WriteLine($"Ausweg {side} · {p.Action} · {string.Join(",", p.Options)}");
+            Assert.That(p.Action, Is.AnyOf(MatchAction.Foot, MatchAction.Lead, MatchAction.Through));
+            Assert.That(p.Receiver, Is.EqualTo(side * 11 + 7));
+            Assert.That(p.Options[(int)p.Action], Is.GreaterThan(p.Options[(int)MatchAction.Clear]));
         }
     }
 }
