@@ -9,7 +9,7 @@ namespace FootballLegacy.Simulation.Tests
         // Verteidiger geben die Linie vor. Die Rückgabe wird neu bewertet.
         private (MatchEngine g, MatchPlayer runner, MatchPlayer wall) CombinationScene(
             int side, byte experience, bool deflected = false, bool intercepted = false,
-            bool stopped = false, bool observed = true, int role = 6, bool released = false)
+            bool stopped = false, bool observed = true, int role = 6, bool released = false, bool sawSource = true)
         {
             var g = Game(127);
             int first = side * 11, opposition = 11 - first, d = 1 - 2 * side;
@@ -40,6 +40,13 @@ namespace FootballLegacy.Simulation.Tests
             runner.Receiver = wall.Index;
             if (observed)
                 runner.Vision.Contacts[wall.Index].See(wall.X, wall.Y, 0, 0, 0);
+            if (sawSource && !released)
+            {
+                wall.Vision.Contacts[runner.Index].See(runner.X, runner.Y, 0, 0, 3);
+                wall.Vision.Ball.See(runner.X, runner.Y, 0, 0, 3);
+                wall.Vision.Owner = runner.Index;
+                wall.Vision.AttackingSide = side;
+            }
             for (int i = 0; i < 4; i++) g.Step();
             Assert.That(g.Events.Count(e => e.Kind == EventKind.Pass), Is.EqualTo(1));
             if (released) return (g, runner, wall);
@@ -73,9 +80,9 @@ namespace FootballLegacy.Simulation.Tests
 
         private (int lead, int shot, ulong state) CombinationReturn(int side, byte experience,
             bool deflected = false, bool intercepted = false, bool stopped = false, bool blocked = false,
-            bool visible = true, bool offside = false, int age = 20, int speed = 150, bool waste = false)
+            bool visible = true, bool offside = false, int age = 20, int speed = 150, bool waste = false, bool sawSource = true)
         {
-            var (g, p, q) = CombinationScene(side, experience, deflected, intercepted, stopped);
+            var (g, p, q) = CombinationScene(side, experience, deflected, intercepted, stopped, sawSource: sawSource);
             int d = p.Direction;
             p.X = q.X + d * 4500;
             p.VX = speed * d;
@@ -95,7 +102,8 @@ namespace FootballLegacy.Simulation.Tests
             var rng = new SimulationRandom(150);
             new DecisionEngine(Data.Value.RoleText).Think(q, g.Players, g.Ball,
                 q.Index, side, plan, g.Tick + age, 0, rng);
-            Assert.That(q.Vision.Contacts[p.Index].Known, Is.EqualTo(visible));
+            Assert.That(q.Vision.Contacts[p.Index].Known &&
+                q.Vision.Contacts[p.Index].SeenAt == g.Tick + age, Is.EqualTo(visible));
             return (q.Options[(int)MatchAction.Lead], q.Options[(int)MatchAction.Shoot], rng.State);
         }
 
@@ -155,6 +163,46 @@ namespace FootballLegacy.Simulation.Tests
             int gain = (p.X - origin) * p.Direction;
             Assert.That(gain, Is.GreaterThanOrEqualTo(3000));
             TestContext.Progress.WriteLine($"Doppelpass {side} · {release} → {passes[1].Tick} → {g.Tick} · {gain} mm Raumgewinn");
+        }
+
+        // Eine frische Sicht auf den Läufer nach der eigenen Ballannahme
+        // verrät noch nicht, von wem der Ball gekommen ist.
+        [TestCase(0)]
+        [TestCase(1)]
+        public void CombinationNeedsEvidenceOfThePasserBeforeReceiving(int side)
+        {
+            var unknown = CombinationReturn(side, 20, sawSource: false);
+            var seen = CombinationReturn(side, 20);
+            Assert.That(unknown, Is.EqualTo(CombinationReturn(side, 0, sawSource: false)));
+            Assert.That(seen.lead, Is.GreaterThan(unknown.lead));
+        }
+
+        [TestCase(0, true, false, false, true)]
+        [TestCase(1, true, false, false, true)]
+        [TestCase(0, false, false, false, false)]
+        [TestCase(1, false, false, false, false)]
+        [TestCase(0, true, true, false, false)]
+        [TestCase(1, true, true, false, false)]
+        [TestCase(0, true, false, true, false)]
+        [TestCase(1, true, false, true, false)]
+        public void CombinationRequiresAnUnambiguousObservedFlight(int side, bool seenBall,
+            bool stray, bool secondSource, bool expected)
+        {
+            var (g, p, q) = CombinationScene(side, 20, released: true, sawSource: false);
+            for (int i = 0; i < 4; i++) g.Step();
+            int d = p.Direction;
+            q.Boost(PlayerAttribute.Anticipation, 20);
+            q.Reaction = 12;
+            var v = q.Vision;
+            v.AttackingSide = side;
+            v.BallAction = MatchAction.Foot;
+            v.BallAge = 4;
+            v.Contacts[p.Index].See(p.X, p.Y, 0, 0, g.Tick);
+            if (seenBall) v.Ball.See(p.X + (stray ? 8000 : 0), p.Y + 1800*d, 0, 450*d, g.Tick);
+            if (secondSource) v.Contacts[11 * side + 4].See(p.X + 600, p.Y, 0, 0, g.Tick);
+            g.Ball.X = q.X; g.Ball.Y = q.Y;
+            g.Take(q);
+            Assert.That(q.Layoff.HasValue, Is.EqualTo(expected));
         }
     }
 }

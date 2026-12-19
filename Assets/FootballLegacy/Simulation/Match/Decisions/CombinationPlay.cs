@@ -12,12 +12,14 @@ namespace FootballLegacy.Simulation
     public sealed partial class MatchEngine
     {
         private MatchPlayer combinationRunner, combinationWall;
+        private bool sawPasser;
 
         private void ResetCombination()
         {
             if (combinationRunner != null) combinationRunner.Outgoing = null;
             if (combinationWall != null) combinationWall.Layoff = null;
             combinationRunner = combinationWall = null;
+            sawPasser = false;
         }
 
         // Das eigene Zuspiel ist bekannt. Eine Antwort des Mitspielers
@@ -37,6 +39,44 @@ namespace FootballLegacy.Simulation
             combinationRunner = p;
             combinationWall = Players[p.Receiver];
             p.Outgoing = (p.Receiver, Tick, depth);
+            var view = combinationWall.Vision;
+            int age = Tick - view.Ball.SeenAt;
+            ref var source = ref view.Contacts[p.Index];
+            sawPasser = view.Ball.Known && view.Owner == p.Index && view.AttackingSide == p.Side &&
+                age >= 0 && age <= Math.Max(4, combinationWall.Reaction) && source.Known &&
+                source.SeenAt == view.Ball.SeenAt;
+        }
+
+        // Vom ersten Teil der gesehenen Flugbahn bis zum vermuteten
+        // Abspielpunkt zurückrechnen. Mehrere mögliche Quellen bleiben
+        // mehrdeutig, auch wenn nur eine davon ein eingespielter Partner ist.
+        private static bool RecognisedFlight(MatchPlayer p, int release, int passer)
+        {
+            var view = p.Vision;
+            ref var ball = ref view.Ball;
+            int age = ball.SeenAt - release;
+            if (!ball.Known || view.Owner >= 0 || view.AttackingSide != p.Side ||
+                view.BallAction is not (MatchAction.Foot or MatchAction.Lead) ||
+                age <= 0 || age > Math.Min(12, 3 + p.Skill(Anticipation)) || view.BallAge != age)
+                return false;
+            // Der Sichtkontakt speichert die ursprüngliche Position auch
+            // dann, wenn ein späterer Blick nur eine Schätzung liefert.
+            var (bx, by) = ball.RelativeTo(p, 0);
+            int radius = 1250 + age * 90;
+            int candidate = -1;
+            for (int i = 0; i < view.Contacts.Length; i++)
+            {
+                ref var seen = ref view.Contacts[i];
+                if (!seen.Known || seen.SeenAt != ball.SeenAt) continue;
+                var (x, y) = seen.RelativeTo(p, 0);
+                int dx = bx - x - age * (ball.VX - seen.VX);
+                int dy = by - y - age * (ball.VY - seen.VY);
+                if (Math.Abs(dx) > radius || Math.Abs(dy) > radius ||
+                    dx * dx + dy * dy > radius * radius) continue;
+                if (candidate >= 0) return false;
+                candidate = i;
+            }
+            return candidate == passer;
         }
 
         private void ReceiveCombination(MatchPlayer p)
@@ -51,7 +91,10 @@ namespace FootballLegacy.Simulation
                 ResetCombination();
                 return;
             }
-            p.Layoff = (lastRelease, pass.Tick);
+            // Der Passgeber kennt seinen Lauf. Dem Empfänger fehlt ohne
+            // eigene Beobachtung die Zuordnung zur eingeübten Rückgabe.
+            if (sawPasser || RecognisedFlight(p, pass.Tick, lastRelease))
+                p.Layoff = (lastRelease, pass.Tick);
         }
     }
 
@@ -87,6 +130,29 @@ namespace FootballLegacy.Simulation
             if (!PitchVision.Visible(p, x, y) || LaneRisk(p, x, y) > 16) return false;
             Move(p, x, y, 165 + role.Runs / 2 + 3 * p.Skill(OffTheBall) + 3 * familiarity);
             return true;
+        }
+
+        // Die Entscheidung für die Ablage muss noch zum Lauf passen.
+        // Je besser die Abstimmung, desto länger reicht der letzte Blick.
+        // Reaktion und Antizipation begrenzen den gemeinsamen Rhythmus.
+        internal static bool ReadyForReturn(MatchPlayer p, int tick, TeamPlan plan)
+        {
+            if (p.Action != MatchAction.Lead || p.Layoff is not { } pass ||
+                pass.Partner != p.Receiver || !Combine(plan, tick, pass.Tick)) return false;
+            var view = p.Vision;
+            int seen = view.Ball.SeenAt, age = tick - seen;
+            int trust = p.CoordinationWith(pass.Partner);
+            if (trust == 0 || !view.Ball.Known || view.Owner != p.Index || age < 0 ||
+                age > trust || age > p.Reaction || age > 3 + p.Skill(Anticipation)) return false;
+            ref var runner = ref view.Contacts[pass.Partner];
+            if (!runner.Known || runner.SeenAt != seen) return false;
+            int x = runner.X + age * runner.VX, y = runner.Y + age * runner.VY;
+            if (!PitchVision.Visible(p, x, y) || Depth(p, x) > ObservedLine(p)) return false;
+
+            int distance = MatchMath.Length(p.AimX - p.X, p.AimY - p.Y);
+            int flight = Math.Clamp(distance / (400 + distance / 52), 3, 27);
+            int risk = ProjectedLaneRisk(p, p.AimX, p.AimY, flight, 0, -1, false, Math.Min(age, 14));
+            return ReturnBenefit(p, pass.Partner, seen, plan, p.AimX, p.AimY, risk) > 0;
         }
 
         // Die Ablage konkurriert mit allen anderen Optionen. Nur einen

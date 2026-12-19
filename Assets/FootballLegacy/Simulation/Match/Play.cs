@@ -75,6 +75,7 @@ namespace FootballLegacy.Simulation
             // früher bedienen. Annahme, Abseits und Passsperre gelten weiter.
             if (p.Action is Lead or Through && Tick - controlSince < MatchMath.Hertz &&
                 DecisionEngine.EarlyRun(p, Tick, plan)) return false;
+            if (p.Layoff.HasValue && DecisionEngine.ReadyForReturn(p, Tick, plan)) return false;
             // Ohne direkten Gegner den Ball im eigenen Lauf halten. Ein
             // nahender Gegner beendet die Vorbereitung beim nächsten Kontakt.
             int dx = p.AimX - p.X, dy = p.AimY - p.Y;
