@@ -8,7 +8,7 @@
 
 **Startwelt nach F13.** Die Startwelt ist nach V28 bis V32 geändert. Unter Linux bestehen 178 .NET-Tests. Die Standardwelt hat die neue Prüfsumme `F9C4DD0E26BA07FA93FBDE7F47AD04343D3FE62E0E426312985D1157965E459F`. Der Mac- und Unity-Lauf für die Härtung und die neue Startwelt steht aus.
 
-**Paket 3 «Match-Engine und Labor» läuft.** Der Projektinhaber hat am 18. Dezember 2026 «direkt weiter» angeordnet. Sein Mac-Lauf vom selben Tag prüfte den Zweig `main` und nicht die neue Startwelt. Die Einzelheiten stehen im Abschnitt [Startwelt nach F13](#startwelt-nach-f13).
+**Paket 3 «Match-Engine und Labor» ist gebaut, aber nicht abgenommen.** Der Projektinhaber hat am 18. Dezember 2026 «direkt weiter» angeordnet. Seit dem 19. Dezember 2026 liegen Vollsimulation, Rechenkern der Schnellsimulation und Labor vor. Unter Linux bestehen 530 .NET-Tests. Der Kandidat besteht in einer Laborsaison 10 von 21 Zielwerten und 3 von 30 Szenen. Der Mac-Lauf vom 18. Dezember prüfte den Zweig `main` und nicht den Entwicklungszweig. Der Mac- und Unity-Lauf mit Gerätevergleich steht aus. Paket 4 hat nicht begonnen. Die Einzelheiten stehen im Abschnitt [Stand von Paket 3](#schritt-310--stand-von-paket-3).
 
 ## Erledigt
 
@@ -357,7 +357,7 @@ Der Projektinhaber hat danach angeordnet, direkt mit Paket 3 weiterzufahren. Die
 
 ## Paket 3 · Match-Engine und Labor
 
-Das Paket läuft seit dem 18. Dezember 2026. Es ist noch nicht abgeschlossen. Die Tabelle zeigt den tatsächlichen Stand je Arbeitsschritt. Jeder Schritt endet mit grünem Testskript und einem eigenen Commit.
+Das Paket lief vom 18. bis 19. Dezember 2026. Alle zehn Arbeitsschritte sind erledigt. Abgenommen ist es nicht, der Lauf auf dem Mac fehlt. Die Tabelle zeigt den Stand je Arbeitsschritt. Jeder Schritt endet mit grünem Testskript und einem eigenen Commit.
 
 | Schritt | Inhalt | Stand |
 | --- | --- | --- |
@@ -369,8 +369,8 @@ Das Paket läuft seit dem 18. Dezember 2026. Es ist noch nicht abgeschlossen. Di
 | 3.6 | Regeln, Standards, Heimvorteil und KI-Trainer im Spiel | Erledigt, Commit `280e134` |
 | 3.7 | Ereignisdaten, Kennzahlen und Matchaufzeichnung | Erledigt, Commit `90be126` |
 | 3.8 | Rechenkern der Schnellsimulation | Erledigt, Commit `659521e` |
-| 3.9 | Labor mit Massensimulation, 30 Szenen, HTML-Debugger und Build-Vergleich | Erledigt |
-| 3.10 | Dokumentation und Bericht | Offen |
+| 3.9 | Labor mit Massensimulation, 30 Szenen, HTML-Debugger und Build-Vergleich | Erledigt, Commit `6f33e39` |
+| 3.10 | Dokumentation und Bericht | Erledigt |
 
 ### Schritt 3.1 · Festkomma-Rechenkern
 
@@ -1232,14 +1232,43 @@ Mit 100 Partien schwankt jede Stufe um rund 10 Prozentpunkte. Die Messregeln «s
 - Szene 23 unterscheidet kurz ausgeführte Ecken nicht. In 50 geprüften Läufen kam keine vor.
 - Der Build-Vergleich lehnt vor der ersten Abnahme jeden Stand ab, weil der Kandidat nicht alle Zielwerte besteht. Bis dahin zählt die Zeile «verschlechtert».
 
+### Schritt 3.10 · Stand von Paket 3
+
+Paket 3 ist gebaut und unter Linux geprüft. Es umfasst 27 Quelldateien der Engine mit 6 932 Zeilen unter `Assets/FootballLegacy/Simulation/Match/`, die Regeldaten `Match.txt` und `Tactics.txt`, den Rechenkern der Schnellsimulation und das Labor mit 15 Quelldateien und 2 900 Zeilen. Die Zahl der Testfälle stieg in Paket 3 von 178 auf 530. Abgenommen ist das Paket nicht: Der Lauf auf dem Mac fehlt. Über die Freigabe des Builds entscheidet Paket 4.
+
+| Abnahmepunkt aus dem [Plan](PLAN-E1.md#labor) | Stand | Nachweis |
+| --- | --- | --- |
+| Engine und Labor kompilieren | Erfüllt unter Linux mit .NET. Unity hat den Code von Paket 3 noch nicht kompiliert | `bash scripts/test.sh` vom 19. Dezember 2026: 530 von 530 in 2,33 Minuten |
+| Jede Regel besitzt einen aussagekräftigen Test | Erfüllt für alle gebauten Regeln | Abschnitte 3.1 bis 3.9 |
+| Tatsächliche Szenenverteilungen | Liegen vor. 3 von 30 Szenen bestehen | Abschnitt 3.9 |
+| Wiederholungsvergleich | Erfüllt. 200 von 200 Partien mit gleicher Prüfsumme | Abschnitt 3.9 |
+| Gerätevergleich | Offen. Er braucht den Mac | – |
+| Sichtprüfung des Debuggers | In Chromium unter Linux erfolgt. Der Blick des Projektinhabers auf dem Mac steht aus | Abschnitt 3.9 |
+| Massensimulationsbericht | Liegt vor. 10 von 21 Zielwerten in einer Laborsaison | Abschnitt 3.9 |
+| Build-Vergleich | Liegt vor, an zwei Standpaaren gezeigt | Abschnitt 3.9 |
+
+**Ausstehender Lauf auf dem Mac.** Die beiden übermittelten Ausgaben vom 18. Dezember 2026 sind derselbe Lauf im Ordner `myFM27-main`. Er prüfte den Zweig `main` mit 135 Tests und der früheren Weltprüfsumme `252BCFF2…`. Paket 3 liegt auf dem Zweig `claude/determined-lovelace-vm84w9`. Für den Nachweis muss dieser Zweig auf dem Mac liegen, als ZIP des Zweigs in einem eigenen Ordner oder nach einer Zusammenführung mit `main`. Zwei Befehle genügen.
+
+```bash
+bash scripts/build-mac.command --test
+```
+
+```bash
+bash scripts/lab.sh pruefsummen
+```
+
+Erwartet sind 530 bestandene .NET-Tests, 6 bestandene Unity-Tests, die Standardwelt `F9C4DD0E26BA07FA93FBDE7F47AD04343D3FE62E0E426312985D1157965E459F` in .NET und Unity und die Zeile «200 von 200 Partien stimmen überein». Weicht eine Prüfsumme ab, nennt das Labor die Partie. Dann ist der Determinismus zwischen den Geräten verletzt und zuerst zu klären.
+
+**Hindernisse für Paket 4.** Der Kandidat besteht die Abnahme nach Kapitel 11.9 und 27 so nicht. Die Befunde stehen im Abschnitt 3.9 unter «Was das Labor an der Engine zeigt». Die beiden Hauptmängel sind die sprunghafte Wirkung von Stärke und Formation und die zu häufigen Ballverluste. Sie berühren V19, V22, fast alle Szenen und die Eichung der Schnellsimulation. Für die Abnahme fehlen ausserdem die Messwerkzeuge zu V20, V21, V22, V24 und V26. Wo die Korrektur der Engine eingeordnet wird, ist als [F14](PLAN-E1.md#engine-vor-den-paketen-3-und-4) offen.
+
 ## Stand der Arbeitspakete
 
 | Paket | Stand | Ausstehender Nachweis |
 | --- | --- | --- |
 | 1 Projektgerüst | Abgenommen | Keiner |
 | 2 Simulationskern | Abgenommen zum Quellstand `e0597e6`. Härtung und Startwelt nach F13 nur unter Linux geprüft | Mac- und Unity-Lauf auf dem Entwicklungszweig mit der neuen Weltprüfsumme. Der Lauf vom 18. Dezember prüfte `main` |
-| 3 Match-Engine und Labor | In Arbeit seit dem 18. Dezember 2026 | Vollsimulation, Rechenkern der Schnellsimulation, 30 Szenentests, 2D-Debugger, Geräte- und Build-Vergleich |
-| 4 Engine-Abnahme | Offen | Mindestens 10 000 Partien, Vergleich beider Simulationen, alle Grenzwerte und Sichtprüfung von 200 Szenen |
+| 3 Match-Engine und Labor | Gebaut am 19. Dezember 2026, unter Linux geprüft. Nicht abgenommen | Mac- und Unity-Lauf auf dem Entwicklungszweig: 530 Tests, Weltprüfsumme und Gerätevergleich über 200 Partien |
+| 4 Engine-Abnahme | Offen, nicht begonnen. Der Kandidat aus Paket 3 besteht die Zielwerte nicht | Korrektur der Engine nach F14, Messwerkzeuge zu V20, V21, V22, V24 und V26, mindestens 10 000 Partien, Vergleich beider Simulationen, alle Grenzwerte und Sichtprüfung von 200 Szenen |
 | 5 Schnellsimulation | Durch ME-07 gesperrt | Einbindung des geprüften Rechenkerns und laufender statistischer Abgleich |
 | 6 Saisonbetrieb | Offen | Liga, Pokal, Kalender und Saisonwechsel |
 | 7 Vereinsführung | Offen | Regeltests für alle E1-Vereinsfunktionen |
@@ -1253,6 +1282,8 @@ Mit 100 Partien schwankt jede Stufe um rund 10 Prozentpunkte. Die Messregeln «s
 Für die weitere Arbeit sind folgende Punkte offen.
 
 - **F8–F11** betreffen Wettbewerbsregeln, Grenzen zwischen den Etappen, Vereinsführung und Kontodienste. Der [Fragenkatalog](PLAN-E1.md#offene-fragen) nennt die ausstehenden Entscheide. Neun Ersatzspieler und die Wechselregeln der Engine gelten als Laborwerte, bis F8 entschieden ist.
+- **Engine-Kandidat.** Die Vollsimulation verfehlt in einer Laborsaison 11 von 21 Zielwerten und 27 von 30 Szenen. Hauptmängel sind die sprunghafte Wirkung von Stärke und Formation und zu häufige Ballverluste. Die Schnellsimulation ist an diesem Stand geeicht und muss nach der Korrektur neu geeicht werden. Die Befunde stehen im Abschnitt [Labor](#schritt-39--labor). ME-07 sperrt die Pakete 5 bis 11 bis zur bestandenen Abnahme.
+- **Mac-Lauf für Paket 3.** Unity hat den Code der Match-Engine noch nicht kompiliert. Der Gerätevergleich über 200 Partien fehlt. Die Welt hängt von der Unicode-Zerlegung der Laufzeit ab, für die gebaute App fehlt dieser Nachweis.
 - **Eigene Zielwerte.** Die Bezugstabelle der erwarteten Tore und fast alle Szenenkorridore im [Messprotokoll](VORSCHLAG-ENGINE-E1.md) sind eigene Festlegungen ohne Datengrundlage (Kennzeichnung E). Erweist sich ein Wert in der ersten vollständigen Messung als unhaltbar, folgt ein begründeter Änderungsantrag. Die Ziele werden nicht still an die Engine angepasst.
 - **Startwelt nach F13.** Der Mac- und Unity-Lauf steht aus. Spielstände der früheren Standardwelt werden beim Laden abgelehnt, eine Migration gibt es nicht. Zwölf Vereine haben ihren Rivalen in der anderen Liga. Für die Spitznamen fehlt ein datengestützter Abgleich mit realen Vereinen. Die Einzelheiten stehen im Abschnitt [Startwelt nach F13](#startwelt-nach-f13).
 - **Sitzung.** Eine Abfrage wartet, solange ein Befehl läuft. Lange Abläufe wie der Tagesfortschritt müssen in Paket 6 in kurze Befehle zerlegt werden oder eine entkoppelte Ansicht erhalten, damit der Hauptthread frei bleibt.

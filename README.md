@@ -1,18 +1,22 @@
 # Football Legacy – Schreibe Fussball Geschichte
 
-## Paket 2 auf dem Mac prüfen
+## Pakete 2 und 3 auf dem Mac prüfen
 
-Der Simulationskern erzeugt eine Standardwelt mit 80 000 Personen und 288 Vereinen oder eine neue Welt mit eigenem Startwert. Die Startszene zeigt weiterhin die URP-Vorlage. Die Match-Engine gehört zu Paket 3, die Spieloberfläche zu Paket 8.
+Der Simulationskern erzeugt eine Standardwelt mit 80 000 Personen und 288 Vereinen oder eine neue Welt mit eigenem Startwert. Seit Paket 3 rechnet die Match-Engine ganze Partien, das [Labor](#labor-der-match-engine) prüft sie. Die Startszene zeigt weiterhin die URP-Vorlage. Die Spieloberfläche gehört zu Paket 8.
 
 **Voraussetzungen.** Apple Silicon, macOS ab 12 und ein bereits lizenzierter, einmal gestarteter Unity-Editor 6000.7.0f1 (6.7 LTS) mit macOS-Buildunterstützung. Das Projekt vor dem Build im Editor schliessen. Beim ersten Lauf benötigen Unity und NuGet Internetzugang für ihre Abhängigkeiten.
 
-Das ZIP in einen eigenen Ordner entpacken, damit die bisherige Projektkopie erhalten bleibt. Im Terminal in den neuen Ordner mit dieser Datei wechseln. Für Paket 2 genügt der reine Testlauf.
+Das ZIP in einen eigenen Ordner entpacken, damit die bisherige Projektkopie erhalten bleibt. Im Terminal in den neuen Ordner mit dieser Datei wechseln. Für die Pakete 2 und 3 genügen der reine Testlauf und danach der Gerätevergleich des Labors.
 
 ```bash
 bash scripts/build-mac.command --test
 ```
 
-Das Skript kompiliert, führt die .NET-Tests und sechs Unity-EditMode-Tests aus und endet vor dem App-Build. Die Prüfung erzeugt weder eine App noch eine Signatur. Der Unity-Test liest die vier Datendateien aus `StreamingAssets/FootballLegacy`, vergleicht die Standardwelt mit dem SHA-256-Wert der unabhängigen Simulation und prüft Speichern und Laden. Der Parameter `--test` gibt den Berichtsordner unter `Build/` aus. Die Zusammenfassung des .NET-Laufs, die Zeile «Unity EditMode» und die Zeile «Standardwelt Unity» genügen für die Prüfung im Chat. Im Fehlerfall ist die erste Fehlermeldung aus `dotnet.log` oder `editmode.log` hilfreich.
+```bash
+bash scripts/lab.sh pruefsummen
+```
+
+Das erste Skript kompiliert, führt die .NET-Tests und sechs Unity-EditMode-Tests aus und endet vor dem App-Build. Die Prüfung erzeugt weder eine App noch eine Signatur. Der Unity-Test liest die vier Datendateien aus `StreamingAssets/FootballLegacy`, vergleicht die Standardwelt mit dem SHA-256-Wert der unabhängigen Simulation und prüft Speichern und Laden. Der Parameter `--test` gibt den Berichtsordner unter `Build/` aus. Die Zusammenfassung des .NET-Laufs, die Zeile «Unity EditMode» und die Zeile «Standardwelt Unity» genügen für die Prüfung im Chat. Im Fehlerfall ist die erste Fehlermeldung aus `dotnet.log` oder `editmode.log` hilfreich. Der Gerätevergleich rechnet 200 Partien in rund einer Minute und endet mit «Ergebnis: gleich» oder nennt die abweichenden Partien. Zum Stand vom 19. Dezember 2026 gehören 530 .NET-Tests und die Standardwelt `F9C4DD0E26BA07FA93FBDE7F47AD04343D3FE62E0E426312985D1157965E459F`.
 
 ## Vollständiger Mac-Build
 

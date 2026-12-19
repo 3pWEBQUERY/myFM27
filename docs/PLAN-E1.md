@@ -390,6 +390,8 @@ Die Nummern F1–F13 bezeichnen Planungsfragen, keine zusätzlichen PRD-IDs. Ein
 
 F3, F5, F6, F7 und F13 sind seit dem 18. Dezember 2026 [entschieden](#bestätigte-entscheide). Vor Paket 3 ist keine Frage mehr offen. Der Projektinhaber hat Paket 3 am 18. Dezember 2026 mit «direkt weiter» gestartet.
 
+**F14 · Korrektur der Engine vor der Abnahme.** Paket 3 ist seit dem 19. Dezember 2026 gebaut. Das Labor zeigt, dass der Kandidat die Abnahme nicht besteht: 10 von 21 Zielwerten und 3 von 30 Szenen in einer Laborsaison, dazu eine sprunghafte Wirkung von Stärke und Formation. Die Einzelheiten stehen im [Status](STATUS.md#schritt-39--labor). Offen ist die Einordnung der Korrektur. Variante A: Paket 4 beginnt mit der Korrektur und dem Einstellen der Engine, baut die fehlenden Messwerkzeuge zu V20, V21, V22, V24 und V26 und rechnet die Abnahme erst für den korrigierten Stand. Variante B: Die Korrektur ist Nacharbeit von Paket 3, und Paket 4 beginnt erst mit einem Kandidaten, der eine Laborsaison besteht. In beiden Varianten gilt ME-83: Jede Änderung wird mit dem Build-Vergleich gemessen. Die Zielwerte bleiben unverändert.
+
 ### Saison, Verein und Oberfläche vor den Paketen 6 bis 8
 
 **F8 · Wettbewerb und Transfermarkt.** Welche Tabellenkriterien, Auf- und Abstiegsplätze, Pokalentscheide, Terminregeln, Geldbeträge, Koeffizienten, Sperren, Wechsel- und Registrierungsregeln sowie Transferfenster gelten je Nation? Welche Stufen aus Kapitel 13 gelten angesichts der späteren Detailfunktionen KAD-03 und TRF-12? Soll TRF-08 die Leihliste als Status führen, obwohl TRF-02 und TRF-09 Leihgeschäfte erst in E2 vorsehen?
